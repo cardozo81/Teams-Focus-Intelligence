@@ -1,6 +1,6 @@
 # ENG-02 — TFI.Normalization 0.1.0 (TFI-F1B-003)
 
-Estado: motor mínimo implementado, validação local Windows PowerShell 5.1 aprovada (51/51); homologação humana pendente. Escopo exclusivo Teams sintético; nenhum acesso a clientes, rede operacional ou gravação de arquivos.
+Estado: motor mínimo implementado, validação local Windows PowerShell 5.1 aprovada (51/51); homologação humana concedida para avanço. Escopo exclusivo Teams sintético; nenhum acesso a clientes, rede operacional ou gravação de arquivos.
 
 ## Porta e contrato
 

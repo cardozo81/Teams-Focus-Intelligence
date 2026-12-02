@@ -49,4 +49,8 @@ Registrar ID, versão/commit, ambiente, comando, entrada sintética, saída espe
 
 ## F1B-003 — ENG-02
 
-`& ./tests/unit/Test-TfiNormalization.ps1` em sessão limpa de desenvolvimento após gate de ambientes, hashes/encoding e parser. 51/51 asserções aprovadas, parser 11/11 arquivos; contrato canônico, snapshot e política, vigência, capacidade/linhagem, UTC, desconhecidos, Unicode, preservação de revisões e ordem, rejeição integral e integração dos três motores/simulador. Execução local PS5.1 aprovada em 02/12/2026, gate pré-execução, 21/21 hashes, codificação 32/32 e workspace preservado; homologação humana pendente. Não é teste de integridade/deduplicação, desempenho, isolamento real ou classificação.
+`& ./tests/unit/Test-TfiNormalization.ps1` em sessão limpa de desenvolvimento após gate de ambientes, hashes/encoding e parser. 51/51 asserções aprovadas, parser 11/11 arquivos; contrato canônico, snapshot e política, vigência, capacidade/linhagem, UTC, desconhecidos, Unicode, preservação de revisões e ordem, rejeição integral e integração dos três motores/simulador. Execução local PS5.1 aprovada em 02/12/2026, gate pré-execução, 21/21 hashes, codificação 32/32 e workspace preservado; homologação humana concedida. Não é teste de integridade/deduplicação, desempenho, isolamento real ou classificação.
+
+## F1B-004 — ENG-03
+
+`& ./tests/unit/Test-TfiIntegrity.ps1` em sessão limpa de desenvolvimento após gate, hashes/encoding e parser. 62 asserções preparadas, parser 13 arquivos; identidade/partição, entrega, revisão, conflito, exclusão, baseline ausente, limites, estado mínimo, rejeição integral, repetição, integração e retomada por reimportação. Execução local pendente. Não exige Teams pessoal ou corporativo; não é teste de persistência, desempenho ou coleta real.

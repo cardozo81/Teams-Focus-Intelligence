@@ -1,6 +1,6 @@
 # Catálogo de motores e serviços
 
-Responsabilidades lógicas; ENG-01 mínimo implementado em TFI.Collection, validação local 35/35 aprovada, homologado para avanço; ENG-04/Policy mínimo implementado em TFI.Configuration, validação local 52/52 aprovada, homologado para avanço; ENG-02 mínimo implementado em TFI.Normalization, validação local 51/51 aprovada, homologação pendente. TFI.Source.Synthetic é adaptador de entrada separado. IDs estáveis ENG-01 a ENG-13. Todos recebem entradas explícitas, retornam objetos estruturados, expõem limitações e admitem substitutos sintéticos. Dependências comuns permitidas: contratos, políticas aplicáveis e portas injetadas, nunca adaptadores concretos.
+Responsabilidades lógicas; ENG-01 mínimo implementado em TFI.Collection, validação local 35/35 aprovada, homologado para avanço; ENG-04/Policy mínimo implementado em TFI.Configuration, validação local 52/52 aprovada, homologado para avanço; ENG-02 mínimo implementado em TFI.Normalization, validação local 51/51 aprovada, homologado para avanço; ENG-03 mínimo implementado em TFI.Integrity, validação pendente. TFI.Source.Synthetic é adaptador de entrada separado. IDs estáveis ENG-01 a ENG-13. Todos recebem entradas explícitas, retornam objetos estruturados, expõem limitações e admitem substitutos sintéticos. Dependências comuns permitidas: contratos, políticas aplicáveis e portas injetadas, nunca adaptadores concretos.
 
 | ID / responsabilidade | Entrada → saída | Limite e teste futuro |
 |---|---|---|
@@ -41,3 +41,7 @@ Dicionários e aliases ajustáveis, regras compostas e precedência: requisito T
 [ENG-04/Policy mínimo](CONFIGURATION.md): resolução de camadas e snapshot em memória, sem matching/classificação. A configuração efetiva precede normalização; proteger identidade, vigência e versões na futura integração.
 
 [ENG-02 mínimo](NORMALIZATION.md): snapshot e relógio explícitos, lote canônico integral, sem semântica ou persistência. A futura orquestração deve vincular a coleta ao mesmo snapshot por lote.
+
+[ENG-03 mínimo](INTEGRITY.md): decisão v1 por entrega e ledger sintético explícito, sem texto; não aplicar contribuições nesta etapa. Orquestração deve coordenar estado, cursor e efeitos posteriores.
+
+Orchestration/ENG-13: ponto de entrada fino e simples, atalhos próprios para acesso a configurações e relatórios, sem acoplar interface aos motores; TFI-RF-017 / issue #3.
