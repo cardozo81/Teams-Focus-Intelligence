@@ -1,0 +1,162 @@
+{
+  "Version": "attention-scenarios-1.0",
+  "Profile": "attention-evaluation-1.0",
+  "Cases": [
+    {
+      "Id": "M3-A01",
+      "Text": "Bom dia!",
+      "FormalMention": "No",
+      "TextStatus": "Known",
+      "Direction": "Received",
+      "FocusState": "Inactive",
+      "ExpectedCategory": "ExclusiveGreeting",
+      "ExpectedPriority": "P4",
+      "ExpectedDecision": "Suppress",
+      "ExpectedReason": "ExclusiveProtocol"
+    },
+    {
+      "Id": "M3-A02",
+      "Text": "Por gentileza, favor verificar o exemplo",
+      "FormalMention": "No",
+      "TextStatus": "Known",
+      "Direction": "Received",
+      "FocusState": "Inactive",
+      "ExpectedCategory": "OperationalDemand",
+      "ExpectedPriority": "P2",
+      "ExpectedDecision": "Alert",
+      "ExpectedReason": "DemandRecommended"
+    },
+    {
+      "Id": "M3-A03",
+      "Text": "Por gentileza, favor verificar o exemplo",
+      "FormalMention": "No",
+      "TextStatus": "Known",
+      "Direction": "Received",
+      "FocusState": "Active",
+      "ExpectedCategory": "OperationalDemand",
+      "ExpectedPriority": "P2",
+      "ExpectedDecision": "Defer",
+      "ExpectedReason": "FocusActive"
+    },
+    {
+      "Id": "M3-A04",
+      "Text": "Por gentileza, favor verificar o exemplo",
+      "FormalMention": "No",
+      "TextStatus": "Known",
+      "Direction": "Received",
+      "FocusState": "Unknown",
+      "ExpectedCategory": "OperationalDemand",
+      "ExpectedPriority": "P2",
+      "ExpectedDecision": "Defer",
+      "ExpectedReason": "FocusUnknown"
+    },
+    {
+      "Id": "M3-A05",
+      "Text": "Ana, favor verificar urgente o exemplo",
+      "FormalMention": "No",
+      "TextStatus": "Known",
+      "Direction": "Received",
+      "FocusState": "Active",
+      "ExpectedCategory": "OperationalDemand",
+      "ExpectedPriority": "P1",
+      "ExpectedDecision": "Alert",
+      "ExpectedReason": "DemandUrgent"
+    },
+    {
+      "Id": "M3-A06",
+      "Text": "Bom dia",
+      "FormalMention": "Yes",
+      "TextStatus": "Known",
+      "Direction": "Received",
+      "FocusState": "Inactive",
+      "ExpectedCategory": "Inconclusive",
+      "ExpectedPriority": "PX",
+      "ExpectedDecision": "Inconclusive",
+      "ExpectedReason": "ClassificationUncertain"
+    },
+    {
+      "Id": "M3-A07",
+      "Text": "bom dia @todos",
+      "FormalMention": "No",
+      "TextStatus": "Known",
+      "Direction": "Received",
+      "FocusState": "Inactive",
+      "ExpectedCategory": "Inconclusive",
+      "ExpectedPriority": "PX",
+      "ExpectedDecision": "Inconclusive",
+      "ExpectedReason": "ClassificationUncertain"
+    },
+    {
+      "Id": "M3-A08",
+      "Text": "Projeto Alfa",
+      "FormalMention": "No",
+      "TextStatus": "Known",
+      "Direction": "Received",
+      "FocusState": "Inactive",
+      "ExpectedCategory": "Inconclusive",
+      "ExpectedPriority": "PX",
+      "ExpectedDecision": "Inconclusive",
+      "ExpectedReason": "ClassificationUncertain"
+    },
+    {
+      "Id": "M3-A09",
+      "Text": null,
+      "FormalMention": "Unsupported",
+      "TextStatus": "Unavailable",
+      "Direction": "Received",
+      "FocusState": "Inactive",
+      "ExpectedCategory": "Inconclusive",
+      "ExpectedPriority": "PX",
+      "ExpectedDecision": "Inconclusive",
+      "ExpectedReason": "ClassificationUncertain"
+    },
+    {
+      "Id": "M3-A10",
+      "Text": "Ana, favor verificar urgente o exemplo",
+      "FormalMention": "No",
+      "TextStatus": "Known",
+      "Direction": "Sent",
+      "FocusState": "Inactive",
+      "ExpectedCategory": "OperationalDemand",
+      "ExpectedPriority": "P3",
+      "ExpectedDecision": "Suppress",
+      "ExpectedReason": "SentCommunication"
+    },
+    {
+      "Id": "M3-A11",
+      "Text": "Por gentileza, favor verificar o exemplo",
+      "FormalMention": "No",
+      "TextStatus": "Known",
+      "Direction": "Unknown",
+      "FocusState": "Inactive",
+      "ExpectedCategory": "OperationalDemand",
+      "ExpectedPriority": "PX",
+      "ExpectedDecision": "Inconclusive",
+      "ExpectedReason": "DirectionUnknown"
+    },
+    {
+      "Id": "M3-A12",
+      "Text": "Bom dia, favor verificar o exemplo",
+      "FormalMention": "No",
+      "TextStatus": "Known",
+      "Direction": "Received",
+      "FocusState": "Inactive",
+      "ExpectedCategory": "OperationalDemand",
+      "ExpectedPriority": "P2",
+      "ExpectedDecision": "Alert",
+      "ExpectedReason": "DemandRecommended"
+    },
+    {
+      "Id": "M3-A13",
+      "Text": "não favor verificar",
+      "FormalMention": "No",
+      "TextStatus": "Known",
+      "Direction": "Received",
+      "FocusState": "Inactive",
+      "ExpectedCategory": "Inconclusive",
+      "ExpectedPriority": "PX",
+      "ExpectedDecision": "Inconclusive",
+      "ExpectedReason": "ClassificationUncertain"
+    }
+  ]
+}

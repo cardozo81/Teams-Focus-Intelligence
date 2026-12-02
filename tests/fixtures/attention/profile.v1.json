@@ -1,0 +1,65 @@
+{
+  "Version": "attention-evaluation-1.0",
+  "Terms": [
+    {
+      "Id": "test-alias-ana",
+      "Category": "PersonalAlias",
+      "Pattern": "Ana",
+      "Mode": "Phrase",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "test-tech",
+      "Category": "Technical",
+      "Pattern": "servidor",
+      "Mode": "Phrase",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "test-case",
+      "Category": "Interest",
+      "Pattern": "SIGLA",
+      "Mode": "Exact",
+      "IgnoreCase": false,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "test-accent",
+      "Category": "Interest",
+      "Pattern": "gestão",
+      "Mode": "Phrase",
+      "IgnoreCase": true,
+      "IgnoreAccents": true,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "test-literal",
+      "Category": "Technical",
+      "Pattern": "a+b",
+      "Mode": "Phrase",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "test-disabled",
+      "Category": "Demand",
+      "Pattern": "palavra desativada",
+      "Mode": "Phrase",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": false
+    }
+  ]
+}

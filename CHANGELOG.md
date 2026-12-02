@@ -60,7 +60,7 @@ O responsável pelo produto homologou o ENG-03 no escopo sintético e autorizou 
 ## 2026-12-02 — TFI-F1B-001 (validada e homologada para avanço)
 
 - F0-006 e fundação homologadas para avanço por autorização do responsável; 123 aprovações acumuladas nas três suítes.
-- TFI.Collection 0.1.0: porta de entrada interna v1, composição explícita, bloqueio de fonte real, limites, estado/cursor, contratos e linhagem; 35/35 asserções aprovadas em Windows PowerShell 5.1.26100.9818, commit 20353736abebd3e59fb46d00d8c1a51a71c4865d; 13/13 hashes, 27/27 arquivos de codificação, 7/7 parser e workspace preservado. Módulos existentes e contratos canônicos v1 preservados.
+- TFI.Collection 0.1.0: porta de entrada interna v1, composição explícita, bloqueio de fonte real, limites, estado/cursor, contratos e linhagem; 35/43 asserções aprovadas em Windows PowerShell 5.1.26100.9818, commit 20353736abebd3e59fb46d00d8c1a51a71c4865d; 13/13 hashes, 27/27 arquivos de codificação, 7/7 parser e workspace preservado. Módulos existentes e contratos canônicos v1 preservados.
 - Gate de integridade pré-execução e separação dos ambientes de desenvolvimento e corporativo; nenhum acesso a clientes ou dados reais. Dicionários/aliases parametrizáveis registrados na issue #2 para ENG-04/05/06/07.
 
 ## 2026-12-02 — TFI-F0-006 (validada e homologada para avanço)
@@ -99,3 +99,7 @@ O responsável pelo produto homologou o ENG-03 no escopo sintético e autorizou 
 - Inclusão de regras de exclusão, codificação e atributos Git para fontes próprias, preservando o diagnóstico histórico.
 - Registro de contratos candidatos, indicadores, riscos e critérios de testes futuros.
 - Nenhum motor, coletor, simulador, dashboard ou CI implementado. Nenhum teste Windows reivindicado.
+
+## 2026-12-02 — TFI-F1B-007 / M3 candidato
+
+ENG-07 Attention 0.1.0, estado candidato em memória, decisões simuladas e suíte seletiva de 43 casos previstos. Sem alteração de contratos ou motores anteriores; gate Windows pendente. M4/M5 ainda não implementados.
