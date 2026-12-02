@@ -1,6 +1,6 @@
 # Arquitetura do TFI
 
-Estado: fundação documental, contratos v1 e adaptador sintético implementados; ENG-01 mínimo homologado para avanço (35/35); ENG-04/Policy mínimo implementado, validação local pendente. Fundação homologada para avanço em PS5.1; demais motores ainda não implementados.
+Estado: fundação documental, contratos v1 e adaptador sintético implementados; ENG-01 mínimo homologado para avanço (35/35); ENG-04/Policy mínimo implementado e validado localmente (52/52), aguardando homologação. Fundação homologada para avanço em PS5.1; demais motores ainda não implementados.
 
 ## Estratégia
 

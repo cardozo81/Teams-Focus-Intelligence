@@ -2,11 +2,11 @@
 
 As entradas descrevem artefatos efetivos, não capacidades futuras. Versionamento de produto e releases ainda não estabelecidos; a primeira versão funcional será definida após homologação. As mudanças não homologadas permanecem em desenvolvimento.
 
-## 2026-12-02 — TFI-F1B-002 (implementada, validação local pendente)
+## 2026-12-02 — TFI-F1B-002 (implementada, validação local aprovada; homologação pendente)
 
 - F1B-001 homologada para avanço por autorização explícita, 35/35 casos; 158 aprovações acumuladas.
-- TFI.Configuration 0.1.0: política sintética fixa, quatro camadas, listas delimitadas, termos/aliases/regras declarativas, vigência, limites, precedência e snapshot JSON versionado; 52 asserções preparadas. TFI-RF-016/issue #2 parcialmente atendidos, sem motor de matching/classificação.
-- Integração prevista com ENG-01 sem alterar módulos homologados ou schemas v1. Sem fonte real, IA, armazenamento, UI ou execução corporativa.
+- TFI.Configuration 0.1.0: política sintética fixa, quatro camadas, listas delimitadas, termos/aliases/regras declarativas, vigência, limites, precedência e snapshot JSON versionado; 52/52 asserções aprovadas em Windows PowerShell 5.1.26100.9818, commit aa2934c12657b906481516d2a0836b9f3c6c1611; 19/19 hashes, codificação 29/29, parser 9/9 e workspace preservado. TFI-RF-016/issue #2 parcialmente atendidos, sem motor de matching/classificação.
+- Integração sintética com ENG-01 aprovada sem alterar módulos homologados ou schemas v1. Sem fonte real, IA, armazenamento, UI ou execução corporativa.
 
 ## 2026-12-02 — TFI-F1B-001 (validada e homologada para avanço)
 

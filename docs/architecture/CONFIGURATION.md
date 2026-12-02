@@ -1,6 +1,6 @@
 # ENG-04 / Policy — TFI.Configuration 0.1.0 (TFI-F1B-002)
 
-Estado: implementação mínima, validação local pendente. Teams sintético exclusivamente. Política fixa da PoC (poc-synthetic-01) é superior a preferências: somente leitura declarada, nenhum modo real, IA desligada, perfil habilitado, escopo WholeMessage e retomada; não representa autorização institucional ou verificação do comportamento de adaptadores.
+Estado: implementação mínima, validação local Windows PowerShell 5.1 aprovada (52/52); homologação humana pendente. Teams sintético exclusivamente. Política fixa da PoC (poc-synthetic-01) é superior a preferências: somente leitura declarada, nenhum modo real, IA desligada, perfil habilitado, escopo WholeMessage e retomada; não representa autorização institucional ou verificação do comportamento de adaptadores.
 
 ## Interface e precedência
 
@@ -26,4 +26,4 @@ Resultado State=Available, SnapshotJson (string imutável em memória) e Error=n
 
 ## Validação
 
-`& ./tests/unit/Test-TfiConfiguration.ps1`, exclusivamente na máquina de desenvolvimento, após [gate de ambientes](../governance/EXECUTION-ENVIRONMENTS.md). 52 asserções preparadas, parser 9 arquivos; teste de compatibilidade com ENG-01 já homologado e simulador. Nenhuma alteração nos 18 contratos, motor de coleta ou adaptador. Sem coleta real, classificação, persistência, UI, IA, rede operacional ou alteração de arquivos de terceiros. TFI-RF-016 e issue #2 parcialmente atendidos na parametrização; interface, matching, avaliação de regras e indicadores ficam nas atividades próprias.
+`& ./tests/unit/Test-TfiConfiguration.ps1`, exclusivamente na máquina de desenvolvimento, após [gate de ambientes](../governance/EXECUTION-ENVIRONMENTS.md). 52/52 asserções aprovadas em 02/12/2026, parser 9/9 arquivos; teste de compatibilidade com ENG-01 já homologado e simulador. Nenhuma alteração nos 18 contratos, motor de coleta ou adaptador. Sem coleta real, classificação, persistência, UI, IA, rede operacional ou alteração de arquivos de terceiros. TFI-RF-016 e issue #2 parcialmente atendidos na parametrização; interface, matching, avaliação de regras e indicadores ficam nas atividades próprias.
