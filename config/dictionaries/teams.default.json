@@ -1,0 +1,43 @@
+{
+  "Version": "teams-01",
+  "Scope": "ChannelDefault",
+  "EffectiveFromUtc": "2026-01-01T00:00:00Z",
+  "EffectiveUntilUtc": null,
+  "MaxBatchSize": null,
+  "PriorityThreshold": null,
+  "Terms": [
+    {
+      "Id": "collective-todos",
+      "Category": "CollectiveAlias",
+      "Mode": "Phrase",
+      "Pattern": "@todos",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "collective-all",
+      "Category": "CollectiveAlias",
+      "Mode": "Phrase",
+      "Pattern": "@all",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "collective-everyone",
+      "Category": "CollectiveAlias",
+      "Mode": "Phrase",
+      "Pattern": "@everyone",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    }
+  ],
+  "RemoveTermIds": [],
+  "Rules": [],
+  "RemoveRuleIds": []
+}

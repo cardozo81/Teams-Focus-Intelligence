@@ -1,0 +1,83 @@
+{
+  "Version": "personal-demo-01",
+  "Scope": "UserGeneral",
+  "EffectiveFromUtc": "2026-01-01T00:00:00Z",
+  "EffectiveUntilUtc": null,
+  "MaxBatchSize": 20,
+  "PriorityThreshold": 0.7,
+  "Terms": [
+    {
+      "Id": "alias-demo-01",
+      "Category": "PersonalAlias",
+      "Mode": "Phrase",
+      "Pattern": "Pessoa Teste",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "alias-demo-02",
+      "Category": "PersonalAlias",
+      "Mode": "Phrase",
+      "Pattern": "pteste",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "interest-demo-01",
+      "Category": "Interest",
+      "Mode": "Phrase",
+      "Pattern": "Projeto Alfa",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "greeting-bdia",
+      "Category": "Greeting",
+      "Mode": "Phrase",
+      "Pattern": "bdia",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "greeting-bomdia",
+      "Category": "Greeting",
+      "Mode": "Phrase",
+      "Pattern": "bomdia",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "greeting-bom-dai",
+      "Category": "Greeting",
+      "Mode": "Phrase",
+      "Pattern": "bom dai",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "greeting-prefix",
+      "Category": "Greeting",
+      "Mode": "Glob",
+      "Pattern": "bom dia *",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    }
+  ],
+  "RemoveTermIds": [],
+  "Rules": [],
+  "RemoveRuleIds": []
+}

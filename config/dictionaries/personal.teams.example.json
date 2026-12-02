@@ -1,0 +1,25 @@
+{
+  "Version": "personal-teams-demo-01",
+  "Scope": "UserChannel",
+  "EffectiveFromUtc": "2026-01-01T00:00:00Z",
+  "EffectiveUntilUtc": null,
+  "MaxBatchSize": 7,
+  "PriorityThreshold": null,
+  "Terms": [
+    {
+      "Id": "alias-demo-03",
+      "Category": "PersonalAlias",
+      "Mode": "Phrase",
+      "Pattern": "P. Teste",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    }
+  ],
+  "RemoveTermIds": [
+    "greeting-boa-noite"
+  ],
+  "Rules": [],
+  "RemoveRuleIds": []
+}

@@ -1,0 +1,134 @@
+{
+  "Version": "product-01",
+  "Scope": "ProductDefault",
+  "EffectiveFromUtc": "2026-01-01T00:00:00Z",
+  "EffectiveUntilUtc": null,
+  "MaxBatchSize": null,
+  "PriorityThreshold": 0.8,
+  "Terms": [
+    {
+      "Id": "greeting-bom-dia",
+      "Category": "Greeting",
+      "Mode": "Phrase",
+      "Pattern": "bom dia",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "greeting-boa-tarde",
+      "Category": "Greeting",
+      "Mode": "Phrase",
+      "Pattern": "boa tarde",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "greeting-boa-noite",
+      "Category": "Greeting",
+      "Mode": "Phrase",
+      "Pattern": "boa noite",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "farewell-ate",
+      "Category": "Farewell",
+      "Mode": "Phrase",
+      "Pattern": "até amanhã",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "thanks-obrigado",
+      "Category": "Thanks",
+      "Mode": "Phrase",
+      "Pattern": "obrigado",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "ack-ok",
+      "Category": "Acknowledgment",
+      "Mode": "Phrase",
+      "Pattern": "ok",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "demand-favor",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "favor verificar",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "urgency-urgente",
+      "Category": "Urgency",
+      "Mode": "Phrase",
+      "Pattern": "urgente",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "neutral-pessoal",
+      "Category": "NeutralComplement",
+      "Mode": "Phrase",
+      "Pattern": "pessoal",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    }
+  ],
+  "RemoveTermIds": [],
+  "Rules": [
+    {
+      "Id": "greeting-unaddressed",
+      "Enabled": true,
+      "Priority": 100,
+      "AllOf": [
+        "GreetingDetected",
+        "NeutralRemainder"
+      ],
+      "AnyOf": [],
+      "NoneOf": [
+        "PersonalMention",
+        "PersonalAlias",
+        "CollectiveMention",
+        "RelevantSubject",
+        "DemandDetected",
+        "UrgencyDetected"
+      ],
+      "Result": "ExclusiveGreeting"
+    },
+    {
+      "Id": "demand-candidate",
+      "Enabled": true,
+      "Priority": 10,
+      "AllOf": [
+        "DemandDetected"
+      ],
+      "AnyOf": [],
+      "NoneOf": [],
+      "Result": "OperationalDemand"
+    }
+  ],
+  "RemoveRuleIds": []
+}

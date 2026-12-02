@@ -1,6 +1,6 @@
 # ENG-01 — TFI.Collection 0.1.0 (TFI-F1B-001)
 
-Estado: motor mínimo implementado, testes locais Windows PowerShell 5.1 aprovados (35/35); homologação humana pendente. Foco Microsoft Teams, fonte exclusivamente sintética. Nenhuma dependência de Teams instalado, Outlook, IA, rede operacional, armazenamento ou privilégios administrativos.
+Estado: motor mínimo implementado, testes locais Windows PowerShell 5.1 aprovados (35/35); homologado para avanço. Foco Microsoft Teams, fonte exclusivamente sintética. Nenhuma dependência de Teams instalado, Outlook, IA, rede operacional, armazenamento ou privilégios administrativos.
 
 ## Porta operacional interna v1
 
@@ -14,6 +14,6 @@ Uma chamada síncrona por invocação. Validar envelope fechado, capacidade, lin
 
 ## Validação e isolamento
 
-`& ./tests/unit/Test-TfiCollection.ps1`, em sessão limpa no ambiente pessoal de desenvolvimento, após sincronização controlada, revisão do conjunto executável e verificação dos bytes locais. 35 asserções unitárias/integradas; mocks em memória e adaptador sintético existente. Nenhum cliente Microsoft é chamado; não usar em equipamento corporativo nesta atividade. Ver [procedimento de ambientes](../governance/EXECUTION-ENVIRONMENTS.md). Teste não comprova ausência absoluta de efeitos colaterais de PowerShell/Windows ou de callback não confiável. PS7, carga, fonte real e integração Policy/ENG-04 pendentes.
+`& ./tests/unit/Test-TfiCollection.ps1`, em sessão limpa no ambiente pessoal de desenvolvimento, após sincronização controlada, revisão do conjunto executável e verificação dos bytes locais. 35 asserções unitárias/integradas; mocks em memória e adaptador sintético existente. Nenhum cliente Microsoft é chamado; não usar em equipamento corporativo nesta atividade. Ver [procedimento de ambientes](../governance/EXECUTION-ENVIRONMENTS.md). Teste não comprova ausência absoluta de efeitos colaterais de PowerShell/Windows ou de callback não confiável. PS7, carga e fonte real pendentes. Compatibilidade com snapshot ENG-04 preparada em F1B-002, validação pendente.
 
 FND-01 tratado nesta porta com teto explícito. FND-02 recebe validação mínima antes da chamada; resolução de política e snapshot permanecem em ENG-04. FND-03–06 permanecem conforme [gate da fundação](../project/FOUNDATION-GATE.md).
