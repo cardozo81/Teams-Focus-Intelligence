@@ -1,6 +1,6 @@
 # Estado do projeto e continuidade
 
-Data de referência: 02/12/2026. Fase 0, TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção entregue e reteste pendente. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
+Data de referência: 02/12/2026. Fase 0, TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologação pendente. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
 
 | Item | Estado |
 |---|---|
@@ -8,7 +8,7 @@ Data de referência: 02/12/2026. Fase 0, TFI-F0-004 — contratos v1 implementad
 | Diagnóstico pessoal e corporativo | Relatado como executado com sucesso em Windows PowerShell 5.1; evidência original não anexada ao repositório |
 | Novo Teams MSIX, WebView2, estruturas locais e política de execução | Identificação de metadados relatada; não prova acesso a mensagens nem ausência de outros controles |
 | Fundação documental | Implementada, validada localmente e homologada para avanço |
-| Contratos executáveis | Catálogo v1 e TFI.Contracts 0.1.1 implementados; reteste local pendente |
+| Contratos executáveis | Catálogo v1 e TFI.Contracts 0.1.1 implementados e aprovados na suíte local de 49 casos; homologação pendente |
 | Simulador, motores de negócio, dashboard, armazenamento | Não implementados |
 | Coleta real | Não validada nem autorizada por esta entrega |
 | Outlook e gestão | Futuro documental |
@@ -33,7 +33,7 @@ A verificação de padrões suspeitos é heurística. O round-trip sintético fo
 
 - Escopo: 18 contratos em catálogo único, 18 fixtures sintéticas e perfil Teams, configuração restrita, módulo TFI.Contracts, suíte específica.
 - Verificação estrutural independente em JavaScript: 18 exemplos e perfil Teams aprovados no subconjunto de schema. Não é execução do módulo PowerShell.
-- Validação de invariantes, importação e compatibilidade efetiva dependem da execução de tests/contracts/Test-TfiContracts.ps1 em PowerShell 5.1. Não houve coleta, rede operacional, integração de IA, dados reais ou implementação de simulador.
+- Validação de invariantes, importação e compatibilidade no escopo da suíte específica aprovada em Windows PowerShell 5.1, conforme reteste registrado abaixo. Não houve coleta, rede operacional, integração de IA, dados reais ou implementação de simulador.
 - ADR-075 registra o subconjunto de JSON Schema e os limites do validador. O contrato de canal fictício demonstra representação extensível, não integração de um novo canal.
 
 ## Ocorrência e correção F0-004
@@ -41,8 +41,16 @@ A verificação de padrões suspeitos é heurística. O round-trip sintético fo
 - Evidência local recebida do responsável pelo produto: commit cb9370d79b354148fdce7196c1dd483f54b1a09f sincronizado em Windows PowerShell 5.1.26100.9818. Codificação dos 30/30 arquivos, atributos Git e round-trip Unicode/JSON aprovados.
 - A importação de TFI.Contracts 0.1.0 falhou por erro de sintaxe na linha 119 e trecho duplicado a partir da linha 201. Os casos funcionais da suíte não foram executados.
 - Causa raiz identificada no conteúdo remoto: substituição textual durante a geração interpretou uma sequência de substituição JavaScript como referência ao sufixo do texto, corrompendo a expressão regular e duplicando o restante do módulo. Não foi falha de UTF-8, política de execução ou ambiente local.
-- Correção 0.1.1: restaurado o módulo a partir do blob anterior à corrupção, com alterações pontuais literais, expressão ancorada sem TrimStart/TrimEnd e verificação estrutural de duplicidade. Incluída etapa de análise sintática com o parser nativo antes da importação na suíte. O reteste em PowerShell 5.1 permanece obrigatório; não declarar aprovação funcional até receber evidência.
+- Correção 0.1.1: restaurado o módulo a partir do blob anterior à corrupção, com alterações pontuais literais, expressão ancorada sem TrimStart/TrimEnd e verificação estrutural de duplicidade. Incluída etapa de análise sintática com o parser nativo antes da importação na suíte. O reteste em PowerShell 5.1 foi realizado após a correção, conforme evidência abaixo.
 - Evitar downloads recorrentes de scripts: preferir sincronização Git controlada e execução de scripts versionados no workspace autorizado. Se controles locais impedirem execução, respeitá-los; sem desbloqueio automático, alteração de política ou bypass. Assinatura confiável, quando disponível e autorizada, é alternativa.
+
+## Reteste local F0-004 — 02/12/2026
+
+- Evidência: saída de console fornecida pelo responsável pelo produto, após instrução de sincronização para o commit corretivo af2a66c04e071fa57edda3c63f3b47f92f75679d. O trecho recebido não exibe o SHA local nem a versão do runtime novamente; a associação ao commit e ao Windows PowerShell 5.1 decorre da sequência de execução informada.
+- Parser PowerShell: 3/3 arquivos aprovados. Suíte de contratos: 49/49 casos aprovados, incluindo os 18 exemplos, configuração, perfil Teams, rejeições esperadas, extensibilidade, objetos aninhados e IDictionary. Exportações e comparação Unicode ordinal aprovadas.
+- Marcadores finais informados: CONTRATOS APROVADOS e RETESTE F0-004 CONCLUÍDO.
+- Falha de sintaxe da versão 0.1.0 encerrada no escopo do reteste da 0.1.1. A aprovação é restrita aos casos executados; não comprova conformidade integral JSON Schema, desempenho, PowerShell 7, segurança de coleta ou operação de motores.
+- Parecer técnico: apta à homologação para avanço; aguardar autorização do responsável pelo produto antes da F0-005.
 
 ## Governança aprovada
 
@@ -50,12 +58,12 @@ Implementação prioritariamente remota por ChatGPT/GitHub; commits dentro de at
 
 ## Pendências e bloqueadores
 
-Recuperar Diagnose.ps1 original com hash e evidências sanitizadas; não reconstruir como versão histórica. Recuperar ADR-001 a ADR-064 sem invenção. Inventário local completo não disponível pela integração remota. Verificações documentais e round-trip sintético em Windows PowerShell 5.1 aprovados conforme evidência apresentada; testes de contratos e componentes permanecem futuros. Repositório público no início desta atividade; não inserir evidências corporativas ou dados pessoais. Recomendada revisão de visibilidade; nenhuma mudança administrativa faz parte da entrega.
+Recuperar Diagnose.ps1 original com hash e evidências sanitizadas; não reconstruir como versão histórica. Recuperar ADR-001 a ADR-064 sem invenção. Inventário local completo não disponível pela integração remota. Verificações documentais e round-trip sintético em Windows PowerShell 5.1 aprovados conforme evidência apresentada; suíte de contratos aprovada em reteste; testes de componentes futuros e PowerShell 7 ainda pendentes. Repositório público no início desta atividade; não inserir evidências corporativas ou dados pessoais. Recomendada revisão de visibilidade; nenhuma mudança administrativa faz parte da entrega.
 
 Riscos ativos principais: viabilidade da fonte, autorização institucional, integridade de origem, dados sensíveis, compatibilidade/encoding e divergência local/remoto.
 
 ## Próximo marco
 
-Validar TFI-F0-004 no Windows PowerShell 5.1, revisar evidências e homologar antes da TFI-F0-005 (simulador básico). Não iniciar Fase 1 nem executar coleta real.
+Homologar TFI-F0-004, tecnicamente validada no escopo da suíte, antes da TFI-F0-005 (simulador básico independente). Não iniciar Fase 1 nem executar coleta real.
 
 Ver [roadmap](ROADMAP.md), [decisões](../architecture/DECISIONS.md) e [testes](../engineering/TEST-PLAN.md).
