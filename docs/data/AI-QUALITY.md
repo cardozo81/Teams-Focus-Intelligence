@@ -20,3 +20,7 @@ Proteger contra prompt injection, validar formato e conteúdo, minimizar dados, 
 ## Parametrização multiprovedor e idioma — requisito futuro
 
 Avaliar na Fase 4 OpenAI/ChatGPT, Anthropic/Claude, DeepSeek, GitHub Copilot, Microsoft Copilot e alternativas autorizadas; compatibilidade não presumida. Separar provedor, modelo, esforço, perfil de execução, roteamento por tarefa, catálogo de prompts e referência segura à credencial. Prompts padrão en-US; interface, relatórios, documentação e apresentação padrão pt-BR. Humano autorizado pode ajustar idioma de prompt e apresentação independentemente, sem traduzir entradas originais ou enums/chaves canônicas. Validar capacidade e idioma antes de ativar alterações; snapshot por requisição, sem fallback externo não autorizado. Avaliar custo de tokens e qualidade empiricamente por idioma e tarefa; não presumir superioridade universal do inglês. Versionar prompt, idioma e perfil; reavaliar qualidade após alterações. Detalhes e critérios de aceite na [issue #1](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/1). Nenhuma integração implementada nesta fase.
+
+## Roteamento por tarefa e prompts candidatos
+
+[Catálogo ENG-11/12](../architecture/AI-TASKS-AND-PROMPTS.md): seis tarefas semânticas explícitas, prompts en-US candidatos versionados, blocos comuns, entradas/saídas propostas, fallback determinístico, validação independente por atributo/relação. Não ativar prompts nem alterar contratos v1 sem gate autorizado. Confiança nominal não equivale a probabilidade calibrada.

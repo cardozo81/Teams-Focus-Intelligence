@@ -34,3 +34,7 @@ M3 aprovado tecnicamente em 02/12/2026 no SHA `0509220b91dfdb19d2e8f567eee1b502d
 ## M4 / TFI-F1B-008 — candidato
 
 TFI-F1B-008 / M4: ENG-08 Metrics 0.1.0, candidato sintético, catálogo v1 de 76 definições e 41 casos previstos no gate seletivo. Base funcional aprovada M3 `0509220b91dfdb19d2e8f567eee1b502d229d462`; 479 casos anteriores em SHAs distintos preservados, não reexecutados. Sem alterações aos contratos v1, módulos anteriores ou fixtures anteriores. Gate Windows pendente; M5 condicionado ao resultado. [Especificação da porta e semântica](../architecture/METRIC-CONTRIBUTIONS.md). M5 deverá distinguir histórico e estoque vigente com substituição/retração entre janelas e versões e preservar cobertura, método e idempotência. Não antecipar C ou implementar issues #5–#7 nesta entrega.
+
+## M4 aprovado — M5 liberado
+
+M4 / TFI-F1B-008 aprovado tecnicamente em 02/12/2026 no SHA `4a86d62aef8ff8bfb0ad1a475a13e894ced22007`: Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818, 64 bits; identidade/codificação 49/49, parser 36/36 (21/21 na suíte), Metrics 41/41, exit 0, workspace preservado. Duas execuções equivalentes no mesmo SHA, contabilizadas uma vez. Integração: 37 observações, 36 entregas distintas, 34 criações, uma edição, uma exclusão, duas interrupções, 35 classificações (Greeting=1; Demand=0; Inconclusive=34), replay sem novas contribuições. 479 casos anteriores preservados em SHAs distintos sem reexecução; total acumulado 520. M5 liberado pelo mandato B, ainda não implementado nesta atualização documental; homologação humana B pendente.

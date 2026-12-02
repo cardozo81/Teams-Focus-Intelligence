@@ -49,3 +49,7 @@ Orchestration/ENG-13: ponto de entrada fino e simples, atalhos próprios para ac
 ENG-13: ver [diretrizes de apresentação analítica](REPORTING.md) e issue #5. Requisito futuro, sem implementação antecipada.
 
 ENG-08 Metrics 0.1.0: candidato sintético M4, [porta e catálogo](METRIC-CONTRIBUTIONS.md); 41 casos previstos, gate Windows pendente. ENG-09 não implementado.
+
+## Responsabilidade transversal de IA
+
+[Catálogo de tarefas e prompts](AI-TASKS-AND-PROMPTS.md) vincula consumidores ao ENG-11 por porta e ENG-12 por avaliação; nenhuma chamada direta a provedor. Extração de fatos, integridade, horários, cálculos, atenção final, áudio e renderização não dependem de IA. Qualificação de grupos/correlações exige especificação futura, não implementação B.

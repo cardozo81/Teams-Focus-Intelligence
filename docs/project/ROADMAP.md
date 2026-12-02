@@ -48,3 +48,7 @@ ENG-13 / TFI-RF-018: dashboard e relatórios interativos de qualidade executiva 
 TFI-F1B-005: ENG-05 mínimo 0.1.0 validado em PS5.1 (62/62 específicos e 385/385 no gate de oito suítes), homologado para avanço; M2–M5 autorizados com gates individuais. [Motor](../architecture/MESSAGE-ANALYSIS.md).
 
 Entrega B: TFI-F1B-006 (M2 Classification) aprovado tecnicamente no reteste focalizado (51/51; 385/385 anteriores preservados). M3 Attention liberado, M4 Metrics e M5 Consolidation condicionados aos respectivos gates anteriores, sem nova autorização intermediária de escopo. Catálogo padrão teve 34/35 inconclusivas e zero demandas; complementar validação sintética representativa sem apagar baseline. C não autorizada. [Mandato B](../engineering/TFI-PILOT-001-B.md).
+
+## Complemento de backlog
+
+[Issue #8](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/8): inteligência de grupos e canais, candidata à trilha de grupos/projetos. [Catálogo ENG-11/12](../architecture/AI-TASKS-AND-PROMPTS.md): dependências, tarefas e prompts candidatos a validar na trilha IA. Preservar gates B/C e necessidade de autorização própria. Diretriz temporal de fonte/SO e exibição São Paulo consta em CHANNELS.md e REPORTING.md.
