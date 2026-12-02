@@ -43,7 +43,7 @@ Gate: codificação dos arquivos desta atividade aprovada; parser 5/5; 24/24 ass
 4. TFI-F1B-004: ENG-03 Integrity; duplicatas, revisões e ordem; sem persistência real inicialmente.
 5. Demais atividades: ENG-05/06, ENG-07, ENG-08/09, persistência própria, ENG-10/13 e HTML local; IA opcional posteriormente conforme issue #1.
 
-TFI-F1B-001 foi autorizada após homologação da fundação; as demais atividades acima permanecem propostas, sem autorização de implementação. Trilha de fontes reais independente, condicionada a autorização institucional; diagnóstico original e ADRs históricas pendentes, não reconstruir. Rollback por revert controlado dos commits desta atividade, sem reescrita.
+TFI-F1B-001 e TFI-F1B-002 foram homologadas para avanço; TFI-F1B-003 autorizada. As atividades posteriores permanecem propostas, sem autorização de implementação. Trilha de fontes reais independente, condicionada a autorização institucional; diagnóstico original e ADRs históricas pendentes, não reconstruir. Rollback por revert controlado dos commits desta atividade, sem reescrita.
 
 ## Resultado do gate técnico
 

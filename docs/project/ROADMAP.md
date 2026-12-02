@@ -1,6 +1,6 @@
 # Roadmap e marcos
 
-F0-003 e F0-004 homologadas para avanço; F0-005 homologada para avanço (50/50); F0-006 suíte integrada aprovada localmente (24/24); homologação humana da fundação concedida; Fase 1B iniciada, TFI-F1B-001 homologada para avanço (35/35); TFI-F1B-002 validada localmente (52/52), homologação humana pendente. Cada fase depende de homologação ou replanejamento explícito.
+F0-003 e F0-004 homologadas para avanço; F0-005 homologada para avanço (50/50); F0-006 suíte integrada aprovada localmente (24/24); homologação humana da fundação concedida; Fase 1B iniciada, TFI-F1B-001 homologada para avanço (35/35); TFI-F1B-002 homologada para avanço (52/52); TFI-F1B-003 implementada, validação local pendente. Cada fase depende de homologação ou replanejamento explícito.
 
 | Atividade | Entrega e gate |
 |---|---|
@@ -11,7 +11,8 @@ F0-003 e F0-004 homologadas para avanço; F0-005 homologada para avanço (50/50)
 | TFI-F0-005 | Simulador independente e reproduzível; importação limpa, duplicatas, fora de ordem, menções, saudações, demandas e indisponibilidade; validação local 50/50 aprovada; homologada para avanço |
 | TFI-F0-006 | Homologar fundação, contratos e simulador antes de avançar; suíte integrada aprovada localmente (24/24), homologada para avanço |
 | TFI-F1B-001 | ENG-01 mínimo, porta interna e controle de lote/cursor; implementado, validação local 35/35 aprovada; homologada para avanço |
-| TFI-F1B-002 | ENG-04/Policy mínimo, camadas, dicionários, regras e snapshot; implementado, validação local 52/52 aprovada; homologação pendente |
+| TFI-F1B-002 | ENG-04/Policy mínimo, camadas, dicionários, regras e snapshot; implementado, validação local 52/52 aprovada; homologada para avanço |
+| TFI-F1B-003 | ENG-02 mínimo, normalização canônica e vigência/linhagem; implementado, validação pendente |
 
 ## PoC (Fases 0–7)
 
@@ -29,6 +30,6 @@ PoC: demonstrar valor sintético, sem depender do tenant ou IA. MVP autorizado: 
 
 Após núcleo sintético funcional e gate próprio: avaliar valor e viabilidade da IA multiprovedor, credenciais protegidas, perfis por tarefa, prompts editáveis em en-US por padrão, apresentação pt-BR por padrão, ambos ajustáveis pelo humano autorizado, e regressões de idioma/modelo. Comparar alternativas e manter IA desligada por padrão. [Requisitos detalhados — issue #1](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/1). Não antecipar implementação.
 
-Detalhamento do gate e proposta de atividades da fatia vertical: [FOUNDATION-GATE.md](FOUNDATION-GATE.md). A autorização atual abrange F1B-002, não coleta real nem demais atividades.
+Detalhamento do gate e proposta de atividades da fatia vertical: [FOUNDATION-GATE.md](FOUNDATION-GATE.md). A autorização atual abrange F1B-003, não coleta real nem demais atividades.
 
 Dicionários, variantes, aliases, assuntos e regras condicionais editáveis sem código/IA: [issue #2](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/2), parametrização mínima implementada na F1B-002, consumir em ENG-05/06/07, interface avançada na Fase 5. Validações em desenvolvimento local; equipamento corporativo somente por gate e autorização específicos.

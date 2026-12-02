@@ -1,6 +1,6 @@
 # ENG-04 / Policy — TFI.Configuration 0.1.0 (TFI-F1B-002)
 
-Estado: implementação mínima, validação local Windows PowerShell 5.1 aprovada (52/52); homologação humana pendente. Teams sintético exclusivamente. Política fixa da PoC (poc-synthetic-01) é superior a preferências: somente leitura declarada, nenhum modo real, IA desligada, perfil habilitado, escopo WholeMessage e retomada; não representa autorização institucional ou verificação do comportamento de adaptadores.
+Estado: implementação mínima, validação local Windows PowerShell 5.1 aprovada (52/52); homologação humana concedida para avanço. Teams sintético exclusivamente. Política fixa da PoC (poc-synthetic-01) é superior a preferências: somente leitura declarada, nenhum modo real, IA desligada, perfil habilitado, escopo WholeMessage e retomada; não representa autorização institucional ou verificação do comportamento de adaptadores.
 
 ## Interface e precedência
 

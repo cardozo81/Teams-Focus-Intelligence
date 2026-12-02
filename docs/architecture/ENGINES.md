@@ -1,6 +1,6 @@
 # Catálogo de motores e serviços
 
-Responsabilidades lógicas; ENG-01 mínimo implementado em TFI.Collection, validação local 35/35 aprovada, homologado para avanço; ENG-04/Policy mínimo implementado em TFI.Configuration, validação local 52/52 aprovada, homologação pendente. TFI.Source.Synthetic é adaptador de entrada separado. IDs estáveis ENG-01 a ENG-13. Todos recebem entradas explícitas, retornam objetos estruturados, expõem limitações e admitem substitutos sintéticos. Dependências comuns permitidas: contratos, políticas aplicáveis e portas injetadas, nunca adaptadores concretos.
+Responsabilidades lógicas; ENG-01 mínimo implementado em TFI.Collection, validação local 35/35 aprovada, homologado para avanço; ENG-04/Policy mínimo implementado em TFI.Configuration, validação local 52/52 aprovada, homologado para avanço; ENG-02 mínimo implementado em TFI.Normalization, validação pendente. TFI.Source.Synthetic é adaptador de entrada separado. IDs estáveis ENG-01 a ENG-13. Todos recebem entradas explícitas, retornam objetos estruturados, expõem limitações e admitem substitutos sintéticos. Dependências comuns permitidas: contratos, políticas aplicáveis e portas injetadas, nunca adaptadores concretos.
 
 | ID / responsabilidade | Entrada → saída | Limite e teste futuro |
 |---|---|---|
@@ -39,3 +39,5 @@ Ver [contratos candidatos](../data/DATA-MODEL.md) e [plano de testes](../enginee
 Dicionários e aliases ajustáveis, regras compostas e precedência: requisito TFI-RF-016 e issue #2; configuração básica antes da classificação, sem categorias canônicas arbitrárias. [ENG-01 mínimo](COLLECTION.md).
 
 [ENG-04/Policy mínimo](CONFIGURATION.md): resolução de camadas e snapshot em memória, sem matching/classificação. A configuração efetiva precede normalização; proteger identidade, vigência e versões na futura integração.
+
+[ENG-02 mínimo](NORMALIZATION.md): snapshot e relógio explícitos, lote canônico integral, sem semântica ou persistência. A futura orquestração deve vincular a coleta ao mesmo snapshot por lote.

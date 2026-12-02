@@ -1,6 +1,6 @@
 # Estado do projeto e continuidade
 
-Data de referência: 02/12/2026. Fase 1B, TFI-F1B-002 validada localmente, apta à homologação para avanço; TFI-F1B-001 homologada para avanço; F0-006 homologada para avanço; TFI-F0-005 homologada para avanço; TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologada para avanço. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
+Data de referência: 02/12/2026. Fase 1B, TFI-F1B-003 implementada e em validação; TFI-F1B-002 homologada para avanço; TFI-F1B-001 homologada para avanço; F0-006 homologada para avanço; TFI-F0-005 homologada para avanço; TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologada para avanço. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
 
 | Item | Estado |
 |---|---|
@@ -12,7 +12,8 @@ Data de referência: 02/12/2026. Fase 1B, TFI-F1B-002 validada localmente, apta 
 | Simulador | F0-005 implementada; suíte local 50/50 aprovada; homologada para avanço |
 | Integração da fundação | F0-006 implementada; suíte integrada 24/24 aprovada; homologada para avanço |
 | ENG-01 Collection | Motor mínimo 0.1.0 implementado; suíte 35/35 aprovada; homologada para avanço |
-| ENG-04 Configuration / Policy | Motor mínimo 0.1.0 implementado; suíte 52/52 aprovada; homologação humana pendente |
+| ENG-04 Configuration / Policy | Motor mínimo 0.1.0 implementado; suíte 52/52 aprovada; homologada para avanço |
+| ENG-02 Normalization | Motor mínimo 0.1.0 implementado; validação local pendente |
 | Demais motores, dashboard, armazenamento | Não implementados |
 | Coleta real | Não validada nem autorizada por esta entrega |
 | Outlook e gestão | Futuro documental |
@@ -68,7 +69,7 @@ Riscos ativos principais: viabilidade da fonte, autorização institucional, int
 
 ## Próximo marco
 
-Obter homologação humana da TFI-F1B-002, validada na máquina de desenvolvimento, antes de TFI-F1B-003. Não executar coleta real.
+Validar TFI-F1B-003 na máquina de desenvolvimento e obter homologação antes de TFI-F1B-004. Não executar coleta real.
 
 Ver [roadmap](ROADMAP.md), [decisões](../architecture/DECISIONS.md) e [testes](../engineering/TEST-PLAN.md).
 
@@ -114,7 +115,7 @@ Autorização do responsável em 02/12/2026 para prosseguir no escopo Teams e pr
 
 ## F1B-002 — ENG-04/Policy mínimo
 
-Autorização humana recebida ("Próximo passo"): F1B-001 homologada para avanço e F1B-002 autorizada em 02/12/2026. TFI.Configuration 0.1.0 implementada, 52/52 asserções aprovadas em Windows PowerShell 5.1, parser 9/9; homologação humana pendente, conforme evidência abaixo. Ver [configuração](../architecture/CONFIGURATION.md). Escopo Teams sintético; política fixa não sobrescrevível, resolução por camadas, lista humana, termos/aliases/regras, vigência e snapshot destacado. Issue #2 parcialmente atendida nesta fronteira; matching, triestado, classificação e ativação persistente futuros. Nenhuma alteração em contratos v1, módulos homologados ou ambiente corporativo. F1B-003 depende de homologação. Rollback por revert controlado do commit, sem reescrita.
+Autorização humana recebida ("Próximo passo"): F1B-001 homologada para avanço e F1B-002 autorizada em 02/12/2026. TFI.Configuration 0.1.0 implementada, 52/52 asserções aprovadas em Windows PowerShell 5.1, parser 9/9; homologação humana concedida posteriormente, conforme evidência abaixo. Ver [configuração](../architecture/CONFIGURATION.md). Escopo Teams sintético; política fixa não sobrescrevível, resolução por camadas, lista humana, termos/aliases/regras, vigência e snapshot destacado. Issue #2 parcialmente atendida nesta fronteira; matching, triestado, classificação e ativação persistente futuros. Nenhuma alteração em contratos v1, módulos homologados ou ambiente corporativo. F1B-003 autorizada posteriormente por homologação da F1B-002. Rollback por revert controlado do commit, sem reescrita.
 
 ## Validação local F1B-002 — 02/12/2026
 
@@ -122,4 +123,8 @@ Autorização humana recebida ("Próximo passo"): F1B-001 homologada para avanç
 - Gate pré-execução: 19/19 hashes de blobs Git sem filtros, codificação UTF-8 estrita/BOM/LF e padrões selecionados de mojibake em 29/29 arquivos, parser 9/9. Reconciliado pela árvore Git: delta da atividade (1e8dc5e7bf69890f63cdedeac3f99993fc649c62 → aa2934c12657b906481516d2a0836b9f3c6c1611) contém 17 arquivos, dos quais 7 pertencem ao conjunto de 19 dependências; união = 29, corrigindo a previsão anterior de 28. Fast-forward desde 20353736abebd3e59fb46d00d8c1a51a71c4865d contém 18 arquivos porque inclui também a atualização documental anterior de EXECUTION-ENVIRONMENTS.md. Não houve exclusões. Sem inconsistência funcional.
 - Comando: tests/unit/Test-TfiConfiguration.ps1. Resultado: 52/52 asserções aprovadas. Padrões e camadas, contratos v1, precedência, limites, política, vigência, aliases e variantes, remoção/desativação/restauração, Unicode, escapes, glob restrito, conflitos, regras protegidas, snapshot determinístico/segregado e compatibilidade com ENG-01 no cenário testado. Workspace preservado.
 - Marcadores finais: STATUS: CONFIGURATION APROVADA — 52 casos; STATUS: TFI-F1B-002 APROVADA NOS TESTES LOCAIS. Acumulado histórico: 49 + 50 + 24 + 35 + 52 = 210 aprovações em cinco suítes, não requisitos distintos nem execução simultânea em um commit.
-- Evidência recebida, sem execução independente no Windows pelo ChatGPT. Não comprova matching de mensagens, avaliação de condições triestado, classificação, persistência/ativação de configuração, desempenho, PS7, isolamento absoluto de terceiros ou coleta real. Equipamento corporativo não necessário nesta atividade. TFI-RF-016/issue #2 permanece parcialmente atendido. Parecer favorável à homologação no escopo sintético; F1B-003 não iniciada, aguarda autorização humana.
+- Evidência recebida, sem execução independente no Windows pelo ChatGPT. Não comprova matching de mensagens, avaliação de condições triestado, classificação, persistência/ativação de configuração, desempenho, PS7, isolamento absoluto de terceiros ou coleta real. Equipamento corporativo não necessário nesta atividade. TFI-RF-016/issue #2 permanece parcialmente atendido. Parecer favorável à homologação no escopo sintético; F1B-003 autorizada posteriormente pelo responsável.
+
+## F1B-003 — ENG-02 mínimo
+
+Autorização humana recebida ("Próximo passo"): F1B-002 homologada para avanço e F1B-003 autorizada em 02/12/2026. TFI.Normalization 0.1.0 implementada, 51 asserções preparadas; parser e execução PS5.1 pendentes. Ver [normalização](../architecture/NORMALIZATION.md). Preserva eventos, versões, linhagem, UTC e estados desconhecidos; lote integral ou erro sanitizado. FND-03 tratado no fluxo integrado preparado. Nova limitação explícita: envelope ENG-01 não identifica snapshot usado na coleta; composição deve conservar snapshot por lote e só confirmar cursor no momento apropriado, sem alterar ENG-01 nesta atividade. Não há coleta real, classificação, deduplicação, IA ou persistência. F1B-004 depende de homologação. Rollback por revert controlado do commit, sem reescrita.

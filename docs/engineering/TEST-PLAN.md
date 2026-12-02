@@ -45,4 +45,8 @@ Registrar ID, versão/commit, ambiente, comando, entrada sintética, saída espe
 
 ## F1B-002 — ENG-04/Policy
 
-`& ./tests/unit/Test-TfiConfiguration.ps1` em sessão limpa de desenvolvimento após gate de ambientes, verificação de hashes/encoding e parser. 52/52 asserções aprovadas, parser 9/9 arquivos; precedência, vigência, tetos, política, dicionários/aliases, listas/Unicode, escapes, glob restrito, conflitos de regras, snapshot versionado e integração ENG-01. Execução local PS5.1 aprovada em 02/12/2026, gate pré-execução, 19/19 hashes, codificação 29/29 e workspace preservado; homologação humana pendente. Não é teste de matching, classificação, isolamento real ou persistência. PS7 e desempenho complementares pendentes.
+`& ./tests/unit/Test-TfiConfiguration.ps1` em sessão limpa de desenvolvimento após gate de ambientes, verificação de hashes/encoding e parser. 52/52 asserções aprovadas, parser 9/9 arquivos; precedência, vigência, tetos, política, dicionários/aliases, listas/Unicode, escapes, glob restrito, conflitos de regras, snapshot versionado e integração ENG-01. Execução local PS5.1 aprovada em 02/12/2026, gate pré-execução, 19/19 hashes, codificação 29/29 e workspace preservado; homologação humana concedida. Não é teste de matching, classificação, isolamento real ou persistência. PS7 e desempenho complementares pendentes.
+
+## F1B-003 — ENG-02
+
+`& ./tests/unit/Test-TfiNormalization.ps1` em sessão limpa de desenvolvimento após gate de ambientes, hashes/encoding e parser. 51 asserções preparadas, parser 11 arquivos; contrato canônico, snapshot e política, vigência, capacidade/linhagem, UTC, desconhecidos, Unicode, preservação de revisões e ordem, rejeição integral e integração dos três motores/simulador. Execução local pendente. Não é teste de integridade/deduplicação, desempenho, isolamento real ou classificação.
