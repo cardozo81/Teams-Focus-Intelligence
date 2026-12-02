@@ -37,3 +37,5 @@ Ainda não há comando de execução da aplicação. Para validar os contratos, 
 [Motor de integridade ENG-03](docs/architecture/INTEGRITY.md) — teste: `& ./tests/unit/Test-TfiIntegrity.ps1` (somente desenvolvimento local sintético).
 
 Operação futura por ponto de entrada único, arquivos de configuração próprios e acesso simplificado aos relatórios: [issue #3](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/3). Os comandos de engenharia acima não são a interface de uso final.
+
+[Plano do piloto sintético](docs/project/TFI-PILOT-001.md) · [Preparação e prompt do ENG-05 para o Codex local](docs/engineering/PROMPT-CODEX-TFI-PILOT-001.md).

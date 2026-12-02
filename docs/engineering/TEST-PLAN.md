@@ -54,3 +54,7 @@ Registrar ID, versão/commit, ambiente, comando, entrada sintética, saída espe
 ## F1B-004 — ENG-03
 
 `& ./tests/unit/Test-TfiIntegrity.ps1` em sessão limpa de desenvolvimento após gate, hashes/encoding e parser. 62/62 asserções aprovadas, parser 13/13 arquivos; identidade/partição, entrega, revisão, conflito, exclusão, baseline ausente, limites, estado mínimo, rejeição integral, repetição, integração e retomada por reimportação. Validação local aprovada, gate pré-execução, 23/23 hashes, codificação 36/36 e workspace preservado. O responsável homologou esta atividade para avanço em 02/12/2026. Não exige Teams pessoal ou corporativo; não é teste de persistência, desempenho ou coleta real.
+
+## Regressão planejada para o piloto sintético
+
+M0 reproduz as sete suítes no mesmo SHA, em processos limpos de Windows PowerShell 5.1. M1 acrescenta casos de consumo de dicionários, sinais coexistentes, desconhecidos e proteção do conteúdo. Cada motor futuro terá gate específico antes de avançar. M9 prevê regressão completa no candidato e avaliação de uso pelo responsável. Os resultados deste novo ciclo serão registrados após a execução. [Gates e roteiro humano](../project/TFI-PILOT-001.md) · [Comandos e critérios do M0](PROMPT-CODEX-TFI-PILOT-001.md).

@@ -2,6 +2,10 @@
 
 As entradas descrevem artefatos efetivos, não capacidades futuras. Versionamento de produto e releases ainda não estabelecidos; a primeira versão funcional será definida após homologação. As mudanças não homologadas permanecem em desenvolvimento.
 
+## 2026-12-02 — Preparação documental do TFI-PILOT-001
+
+Plano em três entregas, proposta de delegação supervisionada e instrução de execução para a regressão da base e o ENG-05. O roteiro de aceite permite avaliar os sinais da análise antes da futura interface. [Plano e gates](docs/project/TFI-PILOT-001.md) · [Prompt local](docs/engineering/PROMPT-CODEX-TFI-PILOT-001.md).
+
 ## 2026-12-02 — Homologação da TFI-F1B-004 para avanço
 
 O responsável pelo produto homologou o ENG-03 no escopo sintético e autorizou o início do ENG-05 MessageAnalysis. A evidência funcional é a do commit `e3018001570b2fb0d44d44ff1e619695ea08d9d9`, registrada em `21f19e44440005b6e41ee55538714653416d1227`. O histórico soma 323 aprovações em sete suítes executadas ao longo das atividades. A nova regressão em Windows PowerShell 5.1 é o primeiro gate do ENG-05. [Decisão e limites](docs/project/PROJECT-STATUS.md#homologação-da-tfi-f1b-004-para-avanço).

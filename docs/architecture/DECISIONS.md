@@ -30,3 +30,7 @@ Registro de fundação. IDs históricos ADR-001 a ADR-064 foram mencionados em p
 | ADR-081 | Implementada em F1B-004, validada e homologada para avanço | Ledger sintético por partição e revisão, sem texto; decisões v1 e referência anterior, limite sem expurgo, idempotência de entrega | Hash apenas sintético; estado confiável, sem persistência ou aplicação de métricas; baseline ausente inconclusivo; ver INTEGRITY.md |
 
 Mudanças devem registrar contexto, decisão, consequências, dependências, status, evidência e relação com requisitos. Recuperar histórico sem sobrescrever estes registros; se houver colisão comprovada, reconciliar explicitamente. Requisitos em [REQUIREMENTS.md](../requirements/REQUIREMENTS.md).
+
+## ADR-082 · Delegação supervisionada para o piloto sintético
+
+**Proposta para decisão do responsável.** O Codex local pode ser designado como executor de um escopo enumerado, em ambiente Windows restrito, com um único escritor e um gate técnico por marco. O ChatGPT revisa pelo GitHub. O responsável decide novo escopo, homologação e promoção. A proposta complementa a ADR-065 e exige decisão expressa para adoção permanente. A regressão da base e o ENG-05 formam o primeiro mandato delimitado. [Redação proposta, papéis e condições](../project/TFI-PILOT-001.md#governança-git-e-responsabilidades).

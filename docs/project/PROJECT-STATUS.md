@@ -161,3 +161,7 @@ Registro da execução e do parecer anterior à decisão de homologação.
 Em 02/12/2026, o responsável pelo produto homologou expressamente a TFI-F1B-004 para avanço e autorizou iniciar o ENG-05 MessageAnalysis com fontes exclusivamente sintéticas. A decisão se apoia na validação do commit `e3018001570b2fb0d44d44ff1e619695ea08d9d9` documentada em `21f19e44440005b6e41ee55538714653416d1227`. O gate pré-execução, 23/23 hashes, 36/36 arquivos de codificação, 13/13 de sintaxe, 62/62 asserções e a preservação do workspace constam do registro original. O trecho de console começa após o cabeçalho e a versão exata do runtime dessa execução continua indeterminada.
 
 A decisão habilita o trabalho no ENG-05 após nova regressão da base no Windows PowerShell 5.1 de desenvolvimento. Os marcos a partir de ENG-06, a persistência, a disponibilização do piloto e a promoção para `main` dependem de decisões próprias. As 323 aprovações são um acumulado histórico em sete suítes.
+
+## Preparação do TFI-PILOT-001
+
+A arquitetura propõe três entregas e reserva ao responsável a homologação de cada perímetro aprovado. A entrega A reúne a regressão prévia e o ENG-05 sintético. As entregas B e C aguardam autorização de escopo. Este registro entrega a instrução de trabalho ao responsável. A execução de M0 e os resultados de M1 permanecem pendentes. [Plano, limites e testes humanos](TFI-PILOT-001.md) · [Prompt do Codex local](../engineering/PROMPT-CODEX-TFI-PILOT-001.md).

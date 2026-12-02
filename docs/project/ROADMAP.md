@@ -36,3 +36,7 @@ Detalhamento do gate e proposta de atividades da fatia vertical: [FOUNDATION-GAT
 Dicionários, variantes, aliases, assuntos e regras condicionais editáveis sem código/IA: [issue #2](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/2), parametrização mínima implementada na F1B-002, consumir em ENG-05/06/07, interface avançada na Fase 5. Validações em desenvolvimento local; equipamento corporativo somente por gate e autorização específicos.
 
 Operação do usuário final: ponto de entrada PowerShell simples, parâmetros em arquivos próprios e atalhos locais para configuração/relatórios; [issue #3](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/3). Implementar na orquestração/ENG-13/Fase 5, não antecipar nesta atividade.
+
+## Proposta TFI-PILOT-001
+
+A regressão da base e o ENG-05 constituem a entrega A. A entrega B proposta cobre ENG-06 a ENG-09. A entrega C proposta cobre ENG-10 mínimo, ENG-13, operação local e homologação humana. O ponto de parada do mandato inicial é a revisão do ENG-05. [Marcos e critérios eliminatórios](TFI-PILOT-001.md).
