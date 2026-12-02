@@ -1,6 +1,6 @@
 ﻿#requires -Version 5.1
 [CmdletBinding()]
-param()
+param([ValidateSet('All','Integration')][string]$Phase='All')
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
@@ -168,6 +168,8 @@ function Invoke-Integrated([int]$BatchSize) {
     $cursor=''; $ledger=$null; $attentionState=$null; $delivered=@(); $acc=$null; $last=$null
     $total=0; $outages=0; $replayed=0; $complete=$false
     for ($i=0;$i -lt 100;$i++) {
+        $batchClock=[Diagnostics.Stopwatch]::StartNew()
+        Write-Host ('PROGRESSO: lote {0}; tamanho {1}; observações acumuladas {2}' -f ($i+1),$BatchSize,$total)
         $batch=TFI.Collection\Get-TfiCollectionBatch -ApplicationConfiguration $snapshot.ApplicationConfiguration -ChannelProfile $snapshot.ChannelProfile -SourcePort $port -ReadBatch $reader -Cursor $cursor -RequestedBatchSize $BatchSize
         if ($null -ne $batch.Error) { throw 'Falha de coleta integrada.' }
         if ($batch.State -ceq 'Unavailable') { $outages++ }
@@ -180,6 +182,8 @@ function Invoke-Integrated([int]$BatchSize) {
             $items=[Collections.Generic.List[object]]::new()
             for ($j=0;$j -lt $norm.Events.Count;$j++) {
                 $e=$norm.Events[$j]; $total++
+                $eventClock=[Diagnostics.Stopwatch]::StartNew()
+                Write-Host ('PROGRESSO: observação {0}/37; análise/classificação/atenção/métricas' -f $total)
                 $a=Get-TfiMessageAnalysis -CanonicalEvent $e -IntegrityRecord $res.Decisions[$j] -SnapshotJson $activeJson
                 if ($null -ne $a.Error) { throw 'Falha de análise integrada.' }
                 $c=$null
@@ -195,15 +199,22 @@ function Invoke-Integrated([int]$BatchSize) {
                 if ($m.State -ceq 'Replay') { $replayed++ }
                 $items.Add($m)
                 $attentionState=$at.NextStateJson
+                Write-Host ('TEMPO: observação {0}; motores_ms={1}' -f $total,$eventClock.ElapsedMilliseconds)
             }
+            Write-Host ('PROGRESSO: consolidação; observações={0}' -f $total)
+            $conClock=[Diagnostics.Stopwatch]::StartNew()
             $last=Apply-Con ($items.ToArray()) $acc
+            Write-Host ('TEMPO: consolidação; tamanho_lote={0}; observações={1}; ms={2}' -f $BatchSize,$total,$conClock.ElapsedMilliseconds)
             $acc=$last.NextStateJson
             $ledger=$res.NextStateJson
         }
+        Write-Host ('TEMPO: lote {0}; tamanho={1}; ms={2}' -f ($i+1),$BatchSize,$batchClock.ElapsedMilliseconds)
         $cursor=$batch.NextCursor
         if ($batch.IsComplete) { $complete=$true; break }
     }
     if (-not $complete -or $null -eq $last) { throw 'Integração incompleta.' }
+    Write-Host ('PROGRESSO: replay; tamanho_lote={0}' -f $BatchSize)
+    $replayClock=[Diagnostics.Stopwatch]::StartNew()
     $replay=Resolve-TfiIntegrityBatch -CanonicalEvents $delivered -StateJson $ledger
     if ($null -ne $replay.Error -or $replay.Decisions.Count -ne 37 -or @($replay.Decisions | Where-Object { $_.Decision.Decision -cne 'Duplicate' }).Count -ne 0) { throw 'Ledger de replay inválido.' }
     $replayItems=[Collections.Generic.List[object]]::new()
@@ -212,7 +223,10 @@ function Invoke-Integrated([int]$BatchSize) {
         if ($m.State -cne 'Replay' -or $m.Contributions.Count -ne 0 -or $null -ne $m.Error) { throw 'Replay de contribuição inválido.' }
         $replayItems.Add($m)
     }
+    $replayConClock=[Diagnostics.Stopwatch]::StartNew()
+    Write-Host 'PROGRESSO: consolidação do replay integral.'
     $after=Apply-Con ($replayItems.ToArray()) $acc
+    Write-Host ('TEMPO: replay; tamanho_lote={0}; total_ms={1}; consolidação_ms={2}' -f $BatchSize,$replayClock.ElapsedMilliseconds,$replayConClock.ElapsedMilliseconds)
     return [pscustomobject]@{Result=$last;AfterReplay=$after;Observations=$total;Outages=$outages;Replayed=$replayed}
 }
 try {
@@ -251,6 +265,7 @@ try {
     $script:ev=$normalized.Events[0]; $script:activeJson=$resolved.SnapshotJson
 
 
+    if ($Phase -ceq 'All') {
     $empty=Apply-Con
     Assert-Case 'Estado vazio não inventa métricas' ($empty.Metrics.Count -eq 0 -and $empty.CurrentMessageCount -eq 0 -and $empty.LogicalIdentityCount -eq 0)
     $event=New-UniqueEvent 'm5-greeting' 'Bom dia!'
@@ -361,10 +376,15 @@ try {
     $private=Invoke-Metrics (New-UniqueEvent 'm5-private' 'MARCADOR_PRIVADO_FICTICIO favor verificar')
     $privateResult=Apply-Con @($private.Metrics)
     Assert-Case 'Estado e consolidado sem conteúdo original' (($privateResult.NextStateJson+(To-Json $privateResult.Metrics)) -cnotmatch 'MARCADOR_PRIVADO_FICTICIO|favor verificar|"Text":|"SnapshotJson":|"Pattern":')
+    }
     Import-Module -Name (Join-Path $root $modules['TFI.Collection'])
     Import-Module -Name (Join-Path $root $modules['TFI.Source.Synthetic'])
+    $integrationClock=[Diagnostics.Stopwatch]::StartNew()
+    Write-Host 'ETAPA: integração com lotes de 7.'
     $batch7=Invoke-Integrated 7
+    Write-Host 'ETAPA: integração com lotes de 3.'
     $batch3=Invoke-Integrated 3
+    Write-Host ('TEMPO: integração comparável; ms={0}' -f $integrationClock.ElapsedMilliseconds)
     $r=$batch7.Result
     Assert-Case '37 observações, 36 entregas distintas, uma reentrega, duas interrupções' ($batch7.Observations -eq 37 -and $batch7.Outages -eq 2 -and $batch7.Replayed -eq 1 -and (Sum-Con $r 'DELIVERY_COUNT') -eq 36 -and (Sum-Con $r 'DUPLICATE_COUNT') -eq 0)
     Assert-Case '34 identidades, 36 revisões, 34 criações, 2 correções' ($r.LogicalIdentityCount -eq 34 -and $r.DistinctRevisionCount -eq 36 -and (Sum-Con $r 'DISTINCT_REVISION_COUNT') -eq 36 -and (Sum-Con $r 'CAPTURED_COUNT') -eq 34 -and (Sum-Con $r 'CORRECTION_COUNT') -eq 2)
@@ -375,6 +395,8 @@ try {
     Assert-Case 'Integração dos nove motores independente dos lotes 7 e 3' ($batch3.Observations -eq 37 -and $batch3.Outages -eq 2 -and $batch3.Replayed -eq 1 -and $batch3.Result.NextStateJson -ceq $r.NextStateJson -and (To-Json $batch3.Result.Metrics) -ceq (To-Json $r.Metrics))
     Assert-Case 'Replay integral: 37 duplicatas, zero novas contribuições, estoque e totais idênticos' ($batch7.AfterReplay.ReplayCount -eq 37 -and $batch7.AfterReplay.AcceptedCount -eq 0 -and $batch7.AfterReplay.CurrentMessageCount -eq 33 -and $batch7.AfterReplay.NextStateJson -ceq $r.NextStateJson -and (To-Json $batch7.AfterReplay.Metrics) -ceq (To-Json $r.Metrics) -and $batch3.AfterReplay.NextStateJson -ceq $r.NextStateJson)
     Write-Host 'RESUMO: Observacoes=37; EntregasDistintas=36; Identidades=34; Revisoes=36; Criacoes=34; Correcoes=2; Edicoes=1; Exclusoes=1; Classificacoes=35; Vigentes=33; Greeting=1; Demand=0; Inconclusive=34; Interrupcoes=2; Replay=37.'
+    $expected=if ($Phase -ceq 'All') {48} else {11}
+    if ($script:passed -ne $expected) { throw 'Contagem de asserções divergente do escopo.' }
     Write-Host ('STATUS: CONSOLIDATION APROVADA — '+$script:passed+' casos.')
 } catch {
     Write-Host ('FALHA: Consolidation; linha {0}; tipo {1}' -f $_.InvocationInfo.ScriptLineNumber,$_.Exception.GetType().Name)

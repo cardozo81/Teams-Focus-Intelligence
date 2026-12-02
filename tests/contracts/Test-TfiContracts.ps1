@@ -86,6 +86,54 @@ try {
     $json = ConvertTo-Json -InputObject $fixtures.SourceEvent -Depth 16 -Compress
     $round = ConvertFrom-Json -InputObject $json
     if (-not [string]::Equals($round.Text,$expected,[StringComparison]::Ordinal)) { throw 'Round-trip Unicode reprovado.' }
+    $public = Get-TfiContractCatalog
+    $public.'$defs'.SourceEvent.properties.SchemaVersion.const = '2.0'
+    Assert-Case 'Cache privado isolado da cópia pública' 'SourceEvent' $fixtures.SourceEvent
+    $x = (Fresh).SourceEvent
+    $x.PSObject.Properties.Remove('EventId')
+    $x | Add-Member -NotePropertyName eventid -NotePropertyValue 'case-test'
+    Assert-Case 'Índice ordinal rejeita caixa divergente' 'SourceEvent' $x 'TFI_UNKNOWN_FIELD'
+    $caseResult = Test-TfiContract -Contract SourceEvent -Value $x
+    if ('TFI_REQUIRED' -cnotin @($caseResult.Errors | ForEach-Object { $_.Code })) { throw 'Obrigatório com caixa divergente não detectado.' }
+    $x = (Fresh).SourceEvent
+    $map = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+    foreach ($p in $x.PSObject.Properties) { $map.Add($p.Name,$p.Value) }
+    Assert-Case 'Índice ordinal aceita dicionário válido' 'SourceEvent' $map
+    $map.Add('eventid','case-test')
+    Assert-Case 'Índice ordinal não colapsa chaves distintas' 'SourceEvent' $map 'TFI_UNKNOWN_FIELD'
+
+    # Mudanças de catálogo somente em cópia temporária, nunca no workspace.
+    $temp = Join-Path ([IO.Path]::GetTempPath()) ('TFI-ContractCache-' + [guid]::NewGuid().ToString('N'))
+    try {
+        $tempModule = Join-Path $temp 'src/modules/TFI.Contracts'
+        $tempRegistryDir = Join-Path $temp 'contracts/v1'
+        $null = New-Item -ItemType Directory -Path $tempModule,$tempRegistryDir -Force
+        Copy-Item -LiteralPath $module -Destination $tempModule
+        Copy-Item -LiteralPath (Join-Path $root 'src/modules/TFI.Contracts/TFI.Contracts.psm1') -Destination $tempModule
+        $registry = Join-Path $tempRegistryDir 'registry.json'
+        Copy-Item -LiteralPath (Join-Path $root 'contracts/v1/registry.json') -Destination $registry
+        $original = [IO.File]::ReadAllBytes($registry)
+        $encoding = [Text.UTF8Encoding]::new($false,$true)
+        $originalText = $encoding.GetString($original)
+        $stamp = [IO.File]::GetLastWriteTimeUtc($registry)
+        Remove-Module -Name TFI.Contracts
+        $null = Import-Module -Name (Join-Path $tempModule 'TFI.Contracts.psd1') -Force -PassThru
+        Assert-Case 'Cache frio em instância isolada' 'SourceEvent' $fixtures.SourceEvent
+        $changed = $originalText.Replace('"const": "1.0"','"const": "2.0"')
+        if ($changed -ceq $originalText -or $encoding.GetByteCount($changed) -ne $original.Length) { throw 'Fixture de invalidação incompatível.' }
+        [IO.File]::WriteAllText($registry,$changed,$encoding)
+        [IO.File]::SetLastWriteTimeUtc($registry,$stamp)
+        Assert-Case 'Cache invalida conteúdo com tamanho e mtime preservados' 'SourceEvent' $fixtures.SourceEvent 'TFI_CONST'
+        [IO.File]::WriteAllText($registry,'{',$encoding)
+        Assert-Case 'Catálogo inválido falha fechado mesmo após cache quente' 'SourceEvent' $fixtures.SourceEvent 'TFI_VALIDATOR'
+        [IO.File]::Delete($registry)
+        Assert-Case 'Catálogo ausente falha fechado' 'SourceEvent' $fixtures.SourceEvent 'TFI_VALIDATOR'
+        [IO.File]::WriteAllBytes($registry,$original)
+        Assert-Case 'Cache recupera catálogo restaurado' 'SourceEvent' $fixtures.SourceEvent
+    } finally {
+        Remove-Module -Name TFI.Contracts -ErrorAction SilentlyContinue
+        if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Recurse -Force }
+    }
     Write-Host ('STATUS: CONTRATOS APROVADOS — ' + $script:passed + ' casos; exports e Unicode aprovados.')
 }
 finally { Remove-Module -Name TFI.Contracts -ErrorAction SilentlyContinue }

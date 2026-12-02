@@ -1,6 +1,10 @@
 ﻿Set-StrictMode -Version Latest
 
-function Get-TfiContractCatalog {
+# Cache privado por instância do módulo, sem I/O na importação.
+$script:validationCatalogText = $null
+$script:validationCatalog = $null
+
+function Get-TfiContractCatalogText {
     [CmdletBinding()]
     param()
     $root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
@@ -9,7 +13,27 @@ function Get-TfiContractCatalog {
     if ($bytes.Length -gt 262144) { throw 'Catálogo de contratos excede o limite.' }
     if ($bytes.Length -ge 3 -and $bytes[0] -eq 239 -and $bytes[1] -eq 187 -and $bytes[2] -eq 191) { throw 'BOM indevido no catálogo.' }
     $utf8 = [System.Text.UTF8Encoding]::new($false,$true)
-    return (ConvertFrom-Json -InputObject ($utf8.GetString($bytes)) -ErrorAction Stop)
+    return $utf8.GetString($bytes)
+}
+
+function Get-TfiContractCatalog {
+    [CmdletBinding()]
+    param()
+    # A API pública sempre entrega uma cópia independente.
+    return (ConvertFrom-Json -InputObject (Get-TfiContractCatalogText) -ErrorAction Stop)
+}
+
+function Get-TfiValidationCatalog {
+    # Conferir conteúdo integral a cada chamada: tamanho/mtime não provam identidade.
+    $text = Get-TfiContractCatalogText
+    if ($null -ne $script:validationCatalog -and [string]::Equals($text,$script:validationCatalogText,[StringComparison]::Ordinal)) {
+        return $script:validationCatalog
+    }
+    $candidate = ConvertFrom-Json -InputObject $text -ErrorAction Stop
+    # Nunca retornar catálogo anterior se a leitura ou parse atual falhar.
+    $script:validationCatalog = $candidate
+    $script:validationCatalogText = $text
+    return $candidate
 }
 
 function Get-TfiMembers {
@@ -90,18 +114,42 @@ function Test-TfiNode {
         'object' {
             $members = @(Get-TfiMembers $Value)
             $known = @($Schema.properties.PSObject.Properties.Name)
+            # Preservar ordem de erros. Chaves não textuais usam o percurso legado.
+            $index = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+            $counts = [Collections.Generic.Dictionary[string,int]]::new([StringComparer]::Ordinal)
+            $allString = $true
             foreach ($member in $members) {
-                if ($member.Name -isnot [string] -or $member.Name -cnotin $known) {
-                    Add-TfiError $Errors 'TFI_UNKNOWN_FIELD' $Path 'Campo não previsto.'
+                if ($member.Name -isnot [string]) { $allString = $false; break }
+                if ($counts.ContainsKey($member.Name)) { $counts[$member.Name]++ }
+                else { $counts.Add($member.Name,1); $index.Add($member.Name,$member.Value) }
+            }
+            if (-not $allString) {
+                foreach ($member in $members) {
+                    if ($member.Name -isnot [string] -or $member.Name -cnotin $known) {
+                        Add-TfiError $Errors 'TFI_UNKNOWN_FIELD' $Path 'Campo não previsto.'
+                    }
                 }
-            }
-            foreach ($name in @($Schema.required)) {
-                if ($name -cnotin @($members | ForEach-Object { $_.Name })) { Add-TfiError $Errors 'TFI_REQUIRED' ($Path + '.' + $name) 'Campo obrigatório ausente.' }
-            }
-            foreach ($property in $Schema.properties.PSObject.Properties) {
-                $matches = @($members | Where-Object { $_.Name -ceq $property.Name })
-                if ($matches.Count -eq 1) { Test-TfiNode $matches[0].Value $property.Value ($Path + '.' + $property.Name) $Errors ($Depth + 1) }
-                elseif ($matches.Count -gt 1) { Add-TfiError $Errors 'TFI_DUPLICATE_FIELD' $Path 'Campo duplicado.' }
+                foreach ($name in @($Schema.required)) {
+                    if ($name -cnotin @($members | ForEach-Object { $_.Name })) { Add-TfiError $Errors 'TFI_REQUIRED' ($Path + '.' + $name) 'Campo obrigatório ausente.' }
+                }
+                foreach ($property in $Schema.properties.PSObject.Properties) {
+                    $matches = @($members | Where-Object { $_.Name -ceq $property.Name })
+                    if ($matches.Count -eq 1) { Test-TfiNode $matches[0].Value $property.Value ($Path + '.' + $property.Name) $Errors ($Depth + 1) }
+                    elseif ($matches.Count -gt 1) { Add-TfiError $Errors 'TFI_DUPLICATE_FIELD' $Path 'Campo duplicado.' }
+                }
+            } else {
+                foreach ($member in $members) {
+                    if ($member.Name -cnotin $known) { Add-TfiError $Errors 'TFI_UNKNOWN_FIELD' $Path 'Campo não previsto.' }
+                }
+                foreach ($name in @($Schema.required)) {
+                    if (-not $counts.ContainsKey($name)) { Add-TfiError $Errors 'TFI_REQUIRED' ($Path + '.' + $name) 'Campo obrigatório ausente.' }
+                }
+                foreach ($property in $Schema.properties.PSObject.Properties) {
+                    if ($counts.ContainsKey($property.Name)) {
+                        if ($counts[$property.Name] -eq 1) { Test-TfiNode $index[$property.Name] $property.Value ($Path + '.' + $property.Name) $Errors ($Depth + 1) }
+                        else { Add-TfiError $Errors 'TFI_DUPLICATE_FIELD' $Path 'Campo duplicado.' }
+                    }
+                }
             }
         }
         'array' {
@@ -182,7 +230,7 @@ function Test-TfiContract {
     )
     $errors = [System.Collections.Generic.List[object]]::new()
     try {
-        $catalog = Get-TfiContractCatalog
+        $catalog = Get-TfiValidationCatalog
         $definition = @($catalog.'$defs'.PSObject.Properties | Where-Object { $_.Name -ceq $Contract })
         if ($definition.Count -ne 1) { Add-TfiError $errors 'TFI_CONTRACT' '$' 'Contrato desconhecido.' }
         else {
