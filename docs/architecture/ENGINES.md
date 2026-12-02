@@ -1,0 +1,37 @@
+# Catálogo de motores e serviços
+
+Responsabilidades lógicas candidatas; não correspondem a módulos existentes. IDs estáveis ENG-01 a ENG-13. Todos recebem entradas explícitas, retornam objetos estruturados, expõem limitações e admitem substitutos sintéticos. Dependências comuns permitidas: contratos, políticas aplicáveis e portas injetadas, nunca adaptadores concretos.
+
+| ID / responsabilidade | Entrada → saída | Limite e teste futuro |
+|---|---|---|
+| ENG-01 Collection | Fonte e capacidade → eventos e estado | Só leitura autorizada; indisponibilidade, cursor e retomada |
+| ENG-02 Normalization | Evento + perfil → evento canônico | Sem escrita; datas, campos desconhecidos e perfil fictício |
+| ENG-03 Integrity | Evento + estado → decisão de integridade | Estado mínimo por porta; duplicatas, revisões, fora de ordem |
+| ENG-04 Configuration | Configurações + escopo/vigência → snapshot | Própria por porta; precedência, limites, conflitos |
+| ENG-05 MessageAnalysis | Evento aceito + snapshot → evidências | Transitório, sem texto persistido; menção, demanda, saudação exclusiva |
+| ENG-06 Classification | Evidências + snapshot + IA opcional → categorias | Sem acesso à IA/armazenamento direto; conflitos, abstenção, fallback |
+| ENG-07 Attention | Classificação + contexto + política → decisão | Não envia alertas; episódio, foco, deduplicação |
+| ENG-08 Metrics | Evento/classificação + catálogo → contribuições | Não consulta origem; unidade, numerador, denominador |
+| ENG-09 Consolidation | Contribuições + janela + qualidade → agregados | Estado próprio por porta; partição, idempotência e revisão |
+| ENG-10 Insights | Indicadores → interpretação e evidências | Sem conteúdo bruto ou ranking; tendências e limitações |
+| ENG-11 AI | Solicitação autorizada/minimizada → evidência e estado | Provedor por porta; quota, timeout, resposta inválida, desligamento |
+| ENG-12 AIQuality | Predição + referência → avaliação | Referência independente; sem texto real persistido; comparação por tarefa |
+| ENG-13 Reporting | Indicadores/decisões autorizadas → modelo/relatório | Só saída própria; não recalcula domínio; renderização e cobertura |
+
+## Serviços transversais
+
+Contracts: validação estrutural e compatibilidade. Policy: autorização, minimização e bloqueio seguro. Environment: capacidade e saúde sem coleta. Persistence: gravação atômica e recuperação. Lifecycle: retenção e expurgo delimitado. Audit: eventos sanitizados. Orchestration: composição, limites, falhas e coordenação. Adaptadores de saída: alerta, persistência concreta, apresentação e, futuramente, provedores autorizados.
+
+## Parametrização
+
+Restrições e capacidades são eliminatórias; política obrigatória não pode ser sobrescrita. Dentro dos limites: preferências específicas do canal, gerais, padrões de canal e produto. Política não obrigatória deve explicitar possibilidade de sobrescrita. Snapshot efetivo imutável por evento, com versões, vigência e origem; validar tipos, pesos, referências, regex com timeout, intervalos e compatibilidade. Alterações atômicas, auditáveis e prospectivas; sem código arbitrário ou autoalteração de regras pela IA.
+
+## Classificação
+
+Separar direção, origem, relevância, urgência, envolvimento, responsabilidade, necessidade de atuação, prioridade P0–P4/PX, método, evidência e confiança heurística. Menção não comprova demanda; mensagem direta não comprova urgência. Categorias primárias mutuamente exclusivas para volumetria, secundárias coexistentes. Saudação exclusiva exige mensagem inteira compatível; saudação com demanda é mista/demanda. Prever despedida, agradecimento, confirmação, comunicação social, institucional, técnica, estratégica, solicitação, demanda, decisão, redundância potencial e inconclusivos. Não inferir informações sensíveis ou improdutividade.
+
+## Testes de isolamento
+
+Importação sem efeitos, exports explícitos, erros estruturados pt-BR, dependências acíclicas, relógio/contexto injetados, entradas inválidas, versões e reexecução. Testes sintéticos sem rede nem clientes Microsoft. Agrupar responsabilidades físicas apenas com decisão documentada, sem perda de isolamento.
+
+Ver [contratos candidatos](../data/DATA-MODEL.md) e [plano de testes](../engineering/TEST-PLAN.md).

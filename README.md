@@ -1,3 +1,23 @@
 # Teams Focus Intelligence (TFI)
 
-Prova de conceito experimental para gestão pessoal da atenção em comunicações corporativas. Fundação documental em preparação (TFI-F0-003). Nenhum coletor ou motor operacional implementado. Somente dados sintéticos no repositório.
+**PoC experimental | Fase 0 | TFI-F0-003**
+
+O TFI pretende melhorar a gestão pessoal da atenção em comunicações corporativas, identificando demandas, relevância e padrões de comunicação. A volumetria de mensagens não equivale à produtividade.
+
+## Situação atual
+
+Esta entrega contém a fundação documental e de engenharia. Não existe coletor, simulador, motor, dashboard, integração de IA ou armazenamento operacional implementado. O diagnóstico histórico, relatado como executado em Windows PowerShell 5.1, não integra esta entrega.
+
+## Escopo e execução
+
+- Baseline: Windows PowerShell 5.1; PowerShell 7 como compatibilidade complementar.
+- PoC: Teams desktop para Windows, inicialmente por fonte sintética. Coleta real depende de autorização e homologação.
+- Outlook desktop: evolução independente, sem código ou dependência na PoC.
+- IA opcional; o núcleo não depende de saldo, provedor ou conectividade.
+- Nenhum dado corporativo real, credencial ou mensagem original pertence a este repositório.
+
+Ainda não há comando de execução da aplicação. Não confundir especificações com funcionalidades existentes.
+
+## Documentação
+
+[Instruções de agentes](AGENTS.md) · [Arquitetura](docs/architecture/ARCHITECTURE.md) · [Requisitos](docs/requirements/REQUIREMENTS.md) · [Segurança](docs/governance/SECURITY.md) · [Roadmap](docs/project/ROADMAP.md) · [Status](docs/project/PROJECT-STATUS.md) · [Contribuição](docs/engineering/CONTRIBUTING.md) · [Histórico](CHANGELOG.md)

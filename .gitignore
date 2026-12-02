@@ -1,0 +1,39 @@
+# Artefatos operacionais não pertencem ao Git.
+/.runtime/
+/local-data/
+/reports/
+/logs/
+/audit/
+/exports/
+/temp/
+/state/
+/feedback/
+/data/
+**/.env
+**/.env.*
+!**/.env.example
+*.local.json
+*.secrets.json
+*.log
+*.tmp
+*.bak
+*.pfx
+*.p12
+*.key
+*.pem
+*.pst
+*.ost
+*.ldb
+*.sqlite
+*.sqlite3
+*.db
+*.dmp
+*.zip
+# Ferramentas e resultados locais
+.vscode/
+.idea/
+TestResults/
+coverage/
+.DS_Store
+Thumbs.db
+# Não ignorar schemas, exemplos ou fixtures sintéticos por extensão.

@@ -1,0 +1,18 @@
+# Registro de decisões arquiteturais
+
+Registro de fundação. IDs históricos ADR-001 a ADR-064 foram mencionados em planejamento anterior, mas o texto individual não está disponível nesta entrega. Não reconstruir, renumerar ou afirmar homologação. Reservar esses IDs. As decisões seguintes recebem IDs novos a partir de ADR-065; aprovação de escopo/metodologia não é homologação funcional.
+
+| ID | Status | Contexto e decisão | Justificativa, consequência e dependência |
+|---|---|---|---|
+| ADR-065 | Aprovada como metodologia | ChatGPT implementa por integração GitHub; remoto referência oficial | Elimina intermediação; commits delimitados por atividade; testes locais via script quando necessários |
+| ADR-066 | Proposta de fundação | Monólito modular, portas/adaptadores e contratos | Isolamento sem processos redundantes; depende de testes de dependências |
+| ADR-067 | Requisito obrigatório | Teams desktop sintético primeiro; Outlook futuro | Reduz escopo e risco; coleta real depende de autorização e homologação |
+| ADR-068 | Requisito obrigatório | Somente leitura absoluta das origens, base própria e expurgo restrito | Evita efeitos colaterais e retenção indevida; testes de limites antes de operação real |
+| ADR-069 | Requisito obrigatório | IA opcional, fallback determinístico, qualidade empírica distinta de confiança | Evita bloqueio e falsa precisão; exige testes comparativos |
+| ADR-070 | Proposta de fundação | Configuração versionada, snapshot imutável e política superior | Rastreabilidade; exige validação de precedência |
+| ADR-071 | Requisito obrigatório | Consolidação por canal, modo, período, unidade, versão e linhagem | Evita agregação inválida; exige reconciliação |
+| ADR-072 | Proposta de fundação | UTF-8 BOM no PowerShell próprio, sem BOM em demais textos conforme padrão; LF | Compatibilidade 5.1 e Git; testar bytes/round-trip e preservar Diagnose.ps1 |
+| ADR-073 | Proposta futura | Gestor consulta camada central autorizada, publicação unidirecional de indicadores | Sem acesso a estações; depende de patrocínio, autorização, RBAC e infraestrutura |
+| ADR-074 | Proposta de fundação | Layout evolutivo, sem pastas vazias; contratos antes de simulador | Evita fachada; depende da homologação F0-003 e F0-004 |
+
+Mudanças devem registrar contexto, decisão, consequências, dependências, status, evidência e relação com requisitos. Recuperar histórico sem sobrescrever estes registros; se houver colisão comprovada, reconciliar explicitamente. Requisitos em [REQUIREMENTS.md](../requirements/REQUIREMENTS.md).

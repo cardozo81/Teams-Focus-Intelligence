@@ -1,0 +1,28 @@
+# Plano de testes e homologação
+
+Testar componentes isoladamente e integração sintética apenas quando necessária. Não executar testes globais indiscriminadamente. IDs de suites abaixo são planejamento, não testes implementados. Nenhum dado corporativo real em fixtures ou logs.
+
+| ID | Escopo e critério | Atividade |
+|---|---|---|
+| TST-01 | Layout real, links relativos, rastreabilidade, UTF-8 estrito, BOM por extensão, ausência de U+FFFD/mojibake, revisão de dados sensíveis e atributos Git | F0-003 |
+| TST-02 | Importação sem efeitos, exports explícitos, DAG de dependências, erro estruturado, perfil fictício, nenhum cliente ou rede | F0-004/005 e motores |
+| TST-03 | Contratos válidos/inválidos, desconhecidos, Unicode, simulador reproduzível, duplicatas e revisões fora de ordem | F0-004/005 e integridade |
+| TST-04 | Precedência, vigência, pesos, regex limitada, configuração inválida sem ampliação de acesso; feedback | Motor Configuration |
+| TST-05 | Classes exclusivas, demanda com saudação, menções, relevância≠urgência, alertas por episódio, abstenção | Fase 2 |
+| TST-06 | Janelas/fuso, numerador/denominador, zero vs indisponível, partições, revisões e reexecução idempotente | Fase 6 |
+| TST-07 | HTML local pt-BR, escaping, sem texto original, sem CDN, cobertura/IA/última atualização explícitas | Fase 3 |
+| TST-08 | IA desligada, sem saldo, timeout, resposta inválida, quota e fallback; avaliação com referência independente | Fase 4 |
+| TST-09 | Atomicidade, recuperação, expurgo dry-run, travessia e junções, isolamento de raiz, ausência de conteúdo original | Fases 6/7 |
+| TST-10 | Fonte autorizada somente leitura, comparação controlada de efeitos de origem, sem alteração de estado, sem credenciais | Fase 1C/7, autorização prévia |
+| TST-11 | PS5.1 e PS7, round-trip ordinal JSON/regras/HTML, medições de desempenho reproduzíveis | Transversal |
+| TST-12 | RBAC, revogação, grupos pequenos, isolamento, envio de indicadores e retenção central | Futuro 8/9 |
+
+## Fundação
+
+Conferir codificação estrita, presença/ausência do BOM, LF, links e IDs, git check-attr, revisão de conteúdo e .gitignore. Se Diagnose.ps1 original recuperado, comparar SHA-256 antes/depois e não reformatar. Teste PowerShell 5.1 de round-trip com referência Unicode independente e temporários próprios, quando ambiente disponível. Relatar o que não foi executado. Não executar diagnóstico novamente sem razão.
+
+GitHub Actions Windows é opção futura, não instalada. A autorização de F0-003 não inclui workflow, teste real, coleta, simulador, contratos executáveis, persistência ou motor. Testes específicos dependentes do Windows deverão receber script local seguro e instruções.
+
+## Evidência
+
+Registrar ID, versão/commit, ambiente, comando, entrada sintética, saída esperada/observada, aprovado/reprovado/não executado, limitações e data. Homologação pelo responsável após evidências; critérios eliminatórios em [segurança](../governance/SECURITY.md). Não confundir testes em ambiente sintético ou CI com validação do Teams corporativo.

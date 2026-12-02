@@ -1,0 +1,34 @@
+# Requisitos e rastreabilidade inicial
+
+IDs novos de fundação, com prefixo TFI-RF ou TFI-RNF. Caso haja IDs históricos recuperados, manter mapeamento e não renumerar silenciosamente. Estado de todos: especificado; implementação/teste/homologação pendentes, salvo fundação documental. TST-* referencia o [plano de testes](../engineering/TEST-PLAN.md), não evidências executadas.
+
+| ID | Requisito funcional | Componente | Decisão / teste |
+|---|---|---|---|
+| TFI-RF-001 | Descobrir capacidades e estado sem acessar conteúdo não autorizado | Environment, ENG-01 | ADR-067 / TST-02 |
+| TFI-RF-002 | Fonte sintética reproduzível, com duplicatas, lacunas e falhas | ENG-01 | ADR-067 / TST-03 |
+| TFI-RF-003 | Normalizar eventos e manter campos desconhecidos; deduplicar e reconciliar revisões | ENG-02/03 | ADR-066 / TST-03 |
+| TFI-RF-004 | Resolver configuração, contexto, regras e vigência com precedência de política | ENG-04 | ADR-070 / TST-04 |
+| TFI-RF-005 | Extrair evidências e classificar relevância, urgência, natureza, demanda e envolvimento | ENG-05/06 | ADR-069 / TST-05 |
+| TFI-RF-006 | Alertar e agrupar episódios sem excesso de interrupções | ENG-07 | ADR-066 / TST-05 |
+| TFI-RF-007 | Calcular contribuições e consolidar por origem, período, unidade, versão e qualidade | ENG-08/09 | ADR-071 / TST-06 |
+| TFI-RF-008 | Apresentar indicadores, histórico, relatórios diários e atualização local, sem texto original | ENG-10/13 | ADR-071 / TST-07 |
+| TFI-RF-009 | IA opcional, controlada, validada e com fallback | ENG-11/12 | ADR-069 / TST-08 |
+| TFI-RF-010 | Receber feedback estruturado, sem autoalterar regras críticas | ENG-04/12 | ADR-070 / TST-04 |
+| TFI-RF-011 | Persistir derivados autorizados, retomar com integridade e expurgar base própria | Persistence/Lifecycle | ADR-068 / TST-09 |
+| TFI-RF-012 | Segregar Teams/Outlook, real/sintético e fontes incompatíveis | ENG-02/09/13 | ADR-067/071 / TST-06 |
+| TFI-RF-013 | Futuro: disponibilizar indicadores autorizados via camada central, sem acesso às estações | Manager/Policy | ADR-073 / TST-12 |
+| TFI-RF-014 | Fonte real Teams somente após viabilidade, autorização e prova de integridade | ENG-01 | ADR-067/068 / TST-10 |
+
+| ID | Requisito não funcional | Decisão / teste |
+|---|---|---|
+| TFI-RNF-001 | Nunca alterar arquivos ou estado de Teams/Outlook, inclusive efeitos indiretos | ADR-068 / TST-10 |
+| TFI-RNF-002 | Nenhum conteúdo original persistido/exibido; sem envio não autorizado, segredos ou dados reais no Git | ADR-068 / TST-09/10 |
+| TFI-RNF-003 | Núcleo funciona sem IA, rede externa, tenant, administração ou Outlook | ADR-067/069 / TST-08 |
+| TFI-RNF-004 | Baseline Windows PowerShell 5.1; PS7 complementar, UTF-8 e pt-BR sem mojibake | ADR-072 / TST-01/11 |
+| TFI-RNF-005 | Módulos isolados, dependências acíclicas, efeitos de importação nulos | ADR-066 / TST-02 |
+| TFI-RNF-006 | Orçamento de hardware medido; sem sacrificar integridade | ADR-066 / TST-11 |
+| TFI-RNF-007 | Diferenciar ausência, desconhecido, inconclusivo, parcial, expurgado e não aplicável de zero | ADR-071 / TST-06/07 |
+| TFI-RNF-008 | Rastreabilidade, versionamento, escopo e homologação por evidência | ADR-065/074 / TST-01 |
+| TFI-RNF-009 | Operação independente por usuário; gestão futura com RBAC e finalidade | ADR-073 / TST-12 |
+
+Não inferir produtividade de volume, saudações ou exposição. Metas preliminares: cobertura controlada ≥95%; precisão de alertas ≥85%; detecção crítica ≥95%; redução potencial de triagem ≥40%; reconciliação 100%; zero duplicidade nos testes. São hipóteses, não resultados; segurança e integridade são critérios eliminatórios.
