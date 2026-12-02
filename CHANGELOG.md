@@ -103,3 +103,7 @@ O responsável pelo produto homologou o ENG-03 no escopo sintético e autorizou 
 ## 2026-12-02 — TFI-F1B-007 / M3 candidato
 
 ENG-07 Attention 0.1.0, estado candidato em memória, decisões simuladas e suíte seletiva de 43 casos previstos. Sem alteração de contratos ou motores anteriores; gate Windows pendente. M4/M5 ainda não implementados.
+
+## 2026-12-02 — M3 aprovado tecnicamente
+
+M3 aprovado tecnicamente em 02/12/2026 no SHA `0509220b91dfdb19d2e8f567eee1b502d229d462`, evidência Windows fornecida pelo responsável: Windows 10.0.26300.0, PS Desktop 5.1.26100.9818, 64 bits; identidade/codificação 45/45, parser 32/32 (19/19 na suíte), Attention 43/43, exit 0, workspace preservado. Integração: 37 entregas, 35 decisões, uma duplicata, uma exclusão, duas interrupções, lotes 7/3 equivalentes e replay integral de 37 duplicatas sem alteração. Distribuição histórica preservada (Greeting=1, Demand=0, Inconclusive=34); corpus complementar 13/13 cenários. 436 evidências anteriores preservadas em SHAs distintos, não reexecutadas; total acumulado 479 casos. M4 liberado dentro do mandato B, homologação humana final pendente. Não confundir testes funcionais com acurácia semântica.

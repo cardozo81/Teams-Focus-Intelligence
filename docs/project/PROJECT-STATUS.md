@@ -253,3 +253,7 @@ Evidência do responsável: SHA `bf49897c8fa2603756afbe0ce4d65fef5cd5a500`, Wind
 ## TFI-F1B-007 — M3 Attention candidato (02/12/2026)
 
 Base documental `8d8e22be08f77ef79b7e88d7a402f20d3a3b9a79`; referência funcional M2 `bf49897c8fa2603756afbe0ce4d65fef5cd5a500`, 436 casos acumulados em SHAs distintos. ENG-07 0.1.0 implementado como candidato sintético; 43 asserções previstas, integração sete motores e replay, executor seletivo Test-TfiPilotM3.ps1. Nenhuma execução Windows pelo ChatGPT. Gate M3 pendente; M4 somente após aprovação. [Método e limites](../architecture/ATTENTION.md). Rollback por revert controlado.
+
+## M3 — gate seletivo aprovado
+
+M3 aprovado tecnicamente em 02/12/2026 no SHA `0509220b91dfdb19d2e8f567eee1b502d229d462`, evidência Windows fornecida pelo responsável: Windows 10.0.26300.0, PS Desktop 5.1.26100.9818, 64 bits; identidade/codificação 45/45, parser 32/32 (19/19 na suíte), Attention 43/43, exit 0, workspace preservado. Integração: 37 entregas, 35 decisões, uma duplicata, uma exclusão, duas interrupções, lotes 7/3 equivalentes e replay integral de 37 duplicatas sem alteração. Distribuição histórica preservada (Greeting=1, Demand=0, Inconclusive=34); corpus complementar 13/13 cenários. 436 evidências anteriores preservadas em SHAs distintos, não reexecutadas; total acumulado 479 casos. M4 liberado dentro do mandato B, homologação humana final pendente. Não confundir testes funcionais com acurácia semântica.
