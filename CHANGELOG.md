@@ -2,6 +2,10 @@
 
 As entradas descrevem artefatos efetivos, não capacidades futuras. Versionamento de produto e releases ainda não estabelecidos; a primeira versão funcional será definida após homologação. As mudanças não homologadas permanecem em desenvolvimento.
 
+## 2026-12-02 — TFI-F1B-005 / M1 (candidato)
+
+TFI.MessageAnalysis 0.1.0, porta de evento/decisão/snapshot, matching lexical parametrizado e evidências v1, sem classificação ou alertas. Adicionadas suíte específica (62 casos previstos) e execução integrada de engenharia M1 (oito suítes, 385 casos esperados). Contratos v1, módulos homologados, simulador, sete suítes originais e executor M0 preservados. Não executado em Windows PowerShell 5.1 nesta sessão; nenhum aceite funcional novo. [Especificação e limites](docs/architecture/MESSAGE-ANALYSIS.md).
+
 ## 2026-12-02 — M0 aprovado e reconciliação documental
 
 Regressão local das sete suítes: 323/323 no SHA `9410f9702b199fa081191064720473c636ff40cf`, Windows PowerShell Desktop 5.1.26100.9818, 64 bits, 31 arquivos de identidade/codificação e 20 de parser aprovados; reconciliação e replay aprovados. Evidência de console fornecida pelo responsável. M1 autorizado e pendente; sem alteração de código/testes nesta atualização. CI Windows permanece proposta separada. [Registro técnico](docs/project/PROJECT-STATUS.md).

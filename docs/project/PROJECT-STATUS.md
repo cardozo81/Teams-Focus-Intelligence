@@ -15,7 +15,7 @@ Data de referência: 02/12/2026. Fase 1B, TFI-F1B-004 homologada para avanço; T
 | ENG-04 Configuration / Policy | Motor mínimo 0.1.0 implementado; suíte 52/52 aprovada; homologada para avanço |
 | ENG-02 Normalization | Motor mínimo 0.1.0 implementado; suíte 51/51 aprovada; homologada para avanço |
 | ENG-03 Integrity | Motor mínimo 0.1.0 com 62/62 aprovações locais e homologação humana para avanço |
-| ENG-05 MessageAnalysis | M0 aprovado (323/323 em PS5.1); implementação M1 autorizada no escopo sintético e pendente |
+| ENG-05 MessageAnalysis | M0 aprovado (323/323 em PS5.1); candidato M1 implementado no escopo sintético, testes Windows e homologação pendentes |
 | Demais motores, dashboard, armazenamento | Não implementados |
 | Coleta real | Não validada nem autorizada por esta entrega |
 | Outlook e gestão | Futuro documental |
@@ -196,3 +196,11 @@ Reconciliação e replay aprovados conforme os marcadores das asserções origin
 ### Higienização e reconciliação de instruções
 
 A revisão remota confirmou a ponta de `feature/tfi-pilot-001` em `6e4345a984b476cf422624edc82c4762caf1333f`, ancestral de `main` no SHA testado (zero commits exclusivos; dois commits adicionais em main; nenhum PR aberto). Exclusão remota autorizada pelo responsável, mas não executada pela integração disponível, que não expõe operação de exclusão de refs. Não criar branches, forçar atualizações ou apagar histórico. A issue #4 permanece encerrada como duplicata de #5; #5 é o registro canônico de TFI-RF-018. O prompt Codex permanece histórico e não executável como mandato vigente. Preservar arquivos históricos; priorizar AGENTS.md e o mandato remoto. Nenhum código ou suíte original é alterado por esta atualização documental.
+
+## TFI-F1B-005 / M1 — candidato ENG-05 (02/12/2026)
+
+Mandato M1 autorizado e M0 aprovado no SHA `9410f9702b199fa081191064720473c636ff40cf`. Base documental desta atividade: `e3c6932eb87d9b5bf720a9d6cc984bd7169f4c10`. Implementação remota via integração GitHub em main. Adicionados manifesto/módulo TFI.MessageAnalysis 0.1.0, suíte específica `tests/unit/Test-TfiMessageAnalysis.ps1`, executor `tests/engineering/Test-TfiPilotM1.ps1` e [documentação do motor](../architecture/MESSAGE-ANALYSIS.md). Sem alteração em contratos v1, motores anteriores, simulador, sete suítes e executor M0. Matching lexical não equivale à compreensão semântica, confirmação de destinatário ou classificação.
+
+Revisão de conteúdo remota e limites documentados; testes de runtime não executados pelo ChatGPT (sem Windows PowerShell 5.1). Esperados: 62 casos da nova suíte, 323 das originais; 385 no gate M1. Integração sintética esperada: 37 entregas, 35 análises de criações/edição, uma duplicata e uma exclusão encaminhadas sem análise, duas interrupções. Evidência ainda não observada. Validar o SHA candidato fixado pelo mantenedor; não usar executor M0 no candidato M1, pois o M0 rejeita novo código por desenho. Homologação humana somente após testes e revisão de casos. M2–M9 e CI Windows não autorizados. Rollback por revert controlado do commit candidato e reteste da base, sem reescrita.
+
+A exclusão de feature/tfi-pilot-001 continua pendente de operação do mantenedor; conector não expõe exclusão de refs. A referência já integrada não é uma branch de trabalho. Não criar outras branches. Não acessar Teams/Outlook reais, IA, rede operacional ou gravar saídas.

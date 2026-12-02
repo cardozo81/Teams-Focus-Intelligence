@@ -42,3 +42,7 @@ Mudanças devem registrar contexto, decisão, consequências, dependências, sta
 ## ADR-084 · Apresentação analítica local
 
 **Requisito de produto registrado, implementação futura.** ENG-13 consome modelos derivados autorizados, separa apresentação de cálculo de domínio e produz relatórios locais interativos com qualidade executiva, acessibilidade, rastreabilidade de filtros e cobertura. Sem texto original, CDN, telemetria ou IA obrigatória. A escolha de biblioteca, formato de exportação e raiz de gravação exige avaliação específica. [Diretrizes](REPORTING.md) · [Issue #5](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/5).
+
+## ADR-085 · Evidências lexicais transitórias do ENG-05
+
+Candidato TFI-F1B-005, sem homologação. Porta unitária por evento com correlação explícita da decisão ENG-03 e snapshot ENG-04; somente criações aceitas e edições aplicadas produzem MessageAnalysis v1. Exact/Phrase/Glob restritos, normalização configurável e prova conservadora do restante neutro por segmentos literais; alvo formal desconhecido, ausência lexical distinta de conclusão semântica, sem copiar conteúdo para derivados. Vocabulário estável e versionado pela evidência LexicalMethodV1. Não altera contratos nem avalia regras do ENG-06. Limites e testes em [MESSAGE-ANALYSIS.md](MESSAGE-ANALYSIS.md); aceite depende de PS5.1 e homologação humana.

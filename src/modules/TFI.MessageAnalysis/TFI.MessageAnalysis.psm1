@@ -1,0 +1,305 @@
+﻿Set-StrictMode -Version Latest
+
+function New-TfiAnalysisError([string]$Code,[string]$Path) {
+    return [pscustomobject]@{State='Error';Analysis=$null;Error=[pscustomobject]@{
+        SchemaVersion='1.0';Code=$Code;Path=$Path;Message='Análise rejeitada; nenhuma evidência foi entregue.'}}
+}
+function Test-TfiAnalysisShape($Value,[string[]]$Fields) {
+    if ($Value -isnot [pscustomobject]) { return $false }
+    $members=@($Value.PSObject.Properties)
+    if ($members.Count -ne $Fields.Count) { return $false }
+    foreach ($m in $members) {
+        if ($m.MemberType -ne [Management.Automation.PSMemberTypes]::NoteProperty -or $m.Name -cnotin $Fields) { return $false }
+    }
+    return $true
+}
+function Get-TfiAnalysisHash([string]$Text) {
+    $sha=[Security.Cryptography.SHA256]::Create()
+    try { return ([BitConverter]::ToString($sha.ComputeHash([Text.UTF8Encoding]::new($false,$true).GetBytes($Text))).Replace('-','').ToLowerInvariant()) }
+    finally { $sha.Dispose() }
+}
+function ConvertTo-TfiAnalysisUtc($Value) {
+    if ($Value -is [datetime]) {
+        if ($Value.Kind -ne [DateTimeKind]::Utc) { throw 'UTC inválido.' }
+        return $Value
+    }
+    if ($Value -isnot [string] -or $Value -cnotmatch '\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,7})?Z\z') { throw 'UTC inválido.' }
+    return [datetimeoffset]::Parse($Value,[Globalization.CultureInfo]::InvariantCulture,[Globalization.DateTimeStyles]::AssumeUniversal).UtcDateTime
+}
+function Test-TfiAnalysisTerm($Term) {
+    if (-not (Test-TfiAnalysisShape $Term @('Id','Category','Mode','Pattern','IgnoreCase','IgnoreAccents','IgnorePunctuation','Enabled'))) { return $false }
+    if ($Term.Id -isnot [string] -or $Term.Id -cnotmatch '\A[a-z0-9][a-z0-9_.-]{0,95}\z' -or
+        $Term.Category -isnot [string] -or $Term.Category -cnotin @('Greeting','Farewell','Thanks','Acknowledgment','Demand','Urgency','PersonalAlias','CollectiveAlias','Interest','Technical','NeutralComplement') -or
+        $Term.Mode -isnot [string] -or $Term.Mode -cnotin @('Exact','Phrase','Glob') -or
+        $Term.Pattern -isnot [string] -or $Term.Pattern.Length -lt 1 -or $Term.Pattern.Length -gt 128 -or
+        $Term.Pattern -cne $Term.Pattern.Trim() -or $Term.Pattern -cmatch '[\p{Cc}\p{Cf}]' -or $Term.Pattern -cnotmatch '[\p{L}\p{N}]' -or
+        $Term.IgnoreCase -isnot [bool] -or $Term.IgnoreAccents -isnot [bool] -or $Term.IgnorePunctuation -isnot [bool] -or $Term.Enabled -isnot [bool]) { return $false }
+    if ($Term.Mode -ceq 'Glob') {
+        if ($Term.Category -cin @('PersonalAlias','CollectiveAlias','NeutralComplement') -or $Term.Pattern -cnotmatch '\A\*?[^*?]+\*?\z' -or -not $Term.Pattern.Contains('*')) { return $false }
+    } elseif ($Term.Pattern.Contains('*')) { return $false }
+    if ($Term.Category -cin @('PersonalAlias','CollectiveAlias') -and $Term.IgnorePunctuation) { return $false }
+    return $true
+}
+function ConvertTo-TfiAnalysisText([string]$Text,$Term) {
+    $s=$Text.Normalize([Text.NormalizationForm]::FormC)
+    if ($Term.IgnoreAccents) {
+        $s=[regex]::Replace($s.Normalize([Text.NormalizationForm]::FormD),'\p{Mn}','').Normalize([Text.NormalizationForm]::FormC)
+    }
+    if ($Term.IgnoreCase) { $s=$s.ToLowerInvariant() }
+    if ($Term.IgnorePunctuation) {
+        # Separar, nunca colar palavras; preservar @ e _.
+        $s=[regex]::Replace($s,'(?![@_])\p{P}',' ')
+    }
+    return ([regex]::Replace($s,'\s+',' ').Trim())
+}
+function New-TfiAnalysisRegex([string]$Pattern) {
+    return [regex]::new($Pattern,[Text.RegularExpressions.RegexOptions]::CultureInvariant,[timespan]::FromMilliseconds(100))
+}
+function Get-TfiAnalysisPattern($Term,[string]$Core,[bool]$ForCoverage) {
+    $literal=[regex]::Escape($Core)
+    $left='(?<![\p{L}\p{M}\p{N}_])'; $right='(?![\p{L}\p{M}\p{N}_])'
+    if ($Core.StartsWith('@')) { $left='(?<![\p{L}\p{M}\p{N}_@])' }
+    if ($Term.Mode -ceq 'Exact') { return ('\A'+$literal+'\z') }
+    if ($Term.Mode -ceq 'Phrase') { return ($left+$literal+$right) }
+    $leading=$Term.Pattern.StartsWith('*'); $trailing=$Term.Pattern.EndsWith('*')
+    if ($ForCoverage) {
+        # O curinga não é prova de conteúdo neutro. Cobrir só a parte literal.
+        if (-not $leading) { $left='\A' }
+        if (-not $trailing) { $right='\z' }
+        return ($left+$literal+$right)
+    }
+    $a='\A'; $b='\z'
+    if ($leading) {
+        $a='\A.*'
+        if ($Term.Pattern.Length -gt 1 -and [char]::IsWhiteSpace($Term.Pattern[1])) { $a='\A(?:.* )?' }
+    }
+    if ($trailing) {
+        $b='.*\z'
+        if ($Term.Pattern.Length -gt 1 -and [char]::IsWhiteSpace($Term.Pattern[$Term.Pattern.Length-2])) { $b='(?: .*)?\z' }
+    }
+    return ($a+$literal+$b)
+}
+function Test-TfiAnalysisAliasMatch([string]$Text,$Match) {
+    # Não interpretar partes de endereços eletrônicos ou cadeias com @ interno como referência.
+    $start=$Match.Index; $end=$start+$Match.Length
+    $l=$start; $h=$end
+    while ($l -gt 0 -and $Text[$l-1] -cmatch '[\p{L}\p{M}\p{N}_.+@%-]') {
+        if ($start-$l -ge 256) { return $false }
+        $l--
+    }
+    while ($h -lt $Text.Length -and $Text[$h] -cmatch '[\p{L}\p{M}\p{N}_.+@%-]') {
+        if ($h-$end -ge 256) { return $false }
+        $h++
+    }
+    $token=$Text.Substring($l,$h-$l)
+    if ($token -cmatch '[^@]+@[^@]+' -or $token.IndexOf('@') -ne $token.LastIndexOf('@')) { return $false }
+    return $true
+}
+function Test-TfiAnalysisNeutral($Group) {
+    # Caminho de cobertura por segmentos literais, sem sobreposição nem consumo pelo curinga.
+    $n=$Group.Text.Length
+    if ($n -eq 0) { return $false }
+    $plain=[bool[]]::new($n+1); $greet=[bool[]]::new($n+1); $plain[0]=$true
+    for ($i=0;$i -lt $n;$i++) {
+        if (-not $plain[$i] -and -not $greet[$i]) { continue }
+        if ($Group.Text[$i] -eq ' ') {
+            if ($plain[$i]) { $plain[$i+1]=$true }
+            if ($greet[$i]) { $greet[$i+1]=$true }
+        }
+        if (-not $Group.Spans.ContainsKey($i)) { continue }
+        foreach ($span in $Group.Spans[$i]) {
+            if ($span.Greeting -and ($plain[$i] -or $greet[$i])) { $greet[$span.End]=$true }
+            elseif (-not $span.Greeting) {
+                if ($plain[$i]) { $plain[$span.End]=$true }
+                if ($greet[$i]) { $greet[$span.End]=$true }
+            }
+        }
+    }
+    return $greet[$n]
+}
+function Get-TfiMessageAnalysis {
+    [CmdletBinding()]
+    param($CanonicalEvent,$IntegrityRecord,$SnapshotJson)
+    $ErrorActionPreference='Stop'
+    try {
+        $e=$CanonicalEvent
+        $common=@('SchemaVersion','CommunicationChannel','SourceMode','InstanceId','SourceAdapterId','SourceAdapterVersion','ClientSurface','EventId','EventRevision','PolicyVersion','ConfigurationVersion','ChannelProfileVersion','ProcessedAtUtc')
+        $eventFields=$common+@('DeliveryId','OccurredAtUtc','ObservedAtUtc','Direction','ConversationKind','ConversationId','EventKind','FormalMention','TextStatus','Text')
+        Import-Module -Name (Join-Path $PSScriptRoot '../TFI.Contracts/TFI.Contracts.psd1') -Scope Local -ErrorAction Stop
+        if (-not (Test-TfiAnalysisShape $e $eventFields) -or -not (TFI.Contracts\Test-TfiContract -Contract CanonicalEvent -Value $e).IsValid -or
+            -not (Test-TfiAnalysisShape $IntegrityRecord @('DeliveryId','Decision','Previous')) -or
+            -not (Test-TfiAnalysisShape $IntegrityRecord.Decision ($common+@('Decision','ReasonCode'))) -or
+            -not (TFI.Contracts\Test-TfiContract -Contract IntegrityDecision -Value $IntegrityRecord.Decision).IsValid) {
+            return (New-TfiAnalysisError 'TFI_ANL_CONTRACT' '$.Input')
+        }
+        $d=$IntegrityRecord.Decision
+        if ($IntegrityRecord.DeliveryId -isnot [string] -or $IntegrityRecord.DeliveryId -cne $e.DeliveryId) { return (New-TfiAnalysisError 'TFI_ANL_LINEAGE' '$.Integrity') }
+        foreach ($name in $common) {
+            if ($name -ceq 'ProcessedAtUtc') {
+                if ((ConvertTo-TfiAnalysisUtc $e.$name) -ne (ConvertTo-TfiAnalysisUtc $d.$name)) { return (New-TfiAnalysisError 'TFI_ANL_LINEAGE' '$.Integrity') }
+            } elseif ($e.$name -cne $d.$name) { return (New-TfiAnalysisError 'TFI_ANL_LINEAGE' '$.Integrity') }
+        }
+        if ($e.CommunicationChannel -cne 'Teams' -or $e.SourceMode -cne 'Synthetic' -or $e.ClientSurface -cne 'Synthetic' -or $e.PolicyVersion -cne 'poc-synthetic-01') {
+            return (New-TfiAnalysisError 'TFI_ANL_POLICY' '$.Input')
+        }
+        if ($SnapshotJson -isnot [string] -or $SnapshotJson.Length -lt 1 -or $SnapshotJson.Length -gt 1048576 -or $e.ConfigurationVersion -cnotmatch '\Acfg-[a-f0-9]{64}\z') {
+            return (New-TfiAnalysisError 'TFI_ANL_SNAPSHOT' '$.Snapshot')
+        }
+        $needle='"ConfigurationVersion":"'+$e.ConfigurationVersion+'"'; $marker='"ConfigurationVersion":"pending"'
+        $original=$SnapshotJson.Replace($needle,$marker)
+        if (($SnapshotJson.Length-$original.Length) -ne (2*($needle.Length-$marker.Length)) -or $e.ConfigurationVersion -cne ('cfg-'+(Get-TfiAnalysisHash $original))) {
+            return (New-TfiAnalysisError 'TFI_ANL_SNAPSHOT' '$.Snapshot')
+        }
+        if ((Get-Command ConvertFrom-Json).Parameters.ContainsKey('DateKind')) { $s=ConvertFrom-Json -InputObject $SnapshotJson -DateKind String }
+        else { $s=ConvertFrom-Json -InputObject $SnapshotJson }
+        if (-not (Test-TfiAnalysisShape $s @('SnapshotVersion','BaseConfigurationVersion','LayerVersions','EffectiveConfiguration','ApplicationConfiguration','ChannelProfile','SourceIdentity','DictionaryDigest','RuleDigest','Terms','Rules')) -or
+            $s.SnapshotVersion -isnot [string] -or $s.SnapshotVersion -cne '1.0' -or $s.Terms -isnot [array] -or $s.Terms.Rank -ne 1 -or $s.Terms.Count -gt 256) { return (New-TfiAnalysisError 'TFI_ANL_SNAPSHOT' '$.Snapshot') }
+        $cfg=$s.EffectiveConfiguration; $app=$s.ApplicationConfiguration; $profile=$s.ChannelProfile
+        if (-not (TFI.Contracts\Test-TfiContract -Contract EffectiveConfiguration -Value $cfg).IsValid -or
+            -not (TFI.Contracts\Test-TfiContract -Contract ApplicationConfiguration -Value $app).IsValid -or
+            -not (TFI.Contracts\Test-TfiContract -Contract ChannelProfile -Value $profile).IsValid) { return (New-TfiAnalysisError 'TFI_ANL_CONTRACT' '$.Snapshot') }
+        foreach ($name in @('CommunicationChannel','SourceMode','InstanceId','PolicyVersion','ConfigurationVersion','ChannelProfileVersion')) {
+            if ($cfg.$name -cne $e.$name) { return (New-TfiAnalysisError 'TFI_ANL_LINEAGE' '$.Snapshot') }
+        }
+        foreach ($name in @('CommunicationChannel','SourceMode','ConfigurationVersion','ChannelProfileVersion')) {
+            if ($app.$name -cne $e.$name) { return (New-TfiAnalysisError 'TFI_ANL_LINEAGE' '$.Snapshot') }
+        }
+        if (-not (Test-TfiAnalysisShape $s.SourceIdentity @('CommunicationChannel','SourceMode','InstanceId','SourceAdapterId','SourceAdapterVersion','ClientSurface','PortVersion','MaxBatchSize','ReadOnly','RequiresAuthorization','SupportsResume','ObservableEventKinds','SupportedFields','LimitationCodes')) -or
+            $s.SourceIdentity.PortVersion -cne '1.0' -or $s.SourceIdentity.ReadOnly -isnot [bool] -or $s.SourceIdentity.RequiresAuthorization -isnot [bool] -or
+            $s.SourceIdentity.SupportsResume -isnot [bool] -or -not $s.SourceIdentity.SupportsResume -or
+            ($s.SourceIdentity.MaxBatchSize -isnot [int] -and $s.SourceIdentity.MaxBatchSize -isnot [long]) -or
+            $s.SourceIdentity.MaxBatchSize -lt 1 -or $s.SourceIdentity.MaxBatchSize -gt 1000 -or $app.MaxBatchSize -gt $s.SourceIdentity.MaxBatchSize) {
+            return (New-TfiAnalysisError 'TFI_ANL_SNAPSHOT' '$.Snapshot.SourceIdentity')
+        }
+        $declared=[ordered]@{SchemaVersion='1.0';Availability='Unknown';CoverageStatus='Unknown'}
+        foreach ($name in @('CommunicationChannel','SourceMode','InstanceId','SourceAdapterId','SourceAdapterVersion','ClientSurface','ReadOnly','RequiresAuthorization','SupportsResume','ObservableEventKinds','SupportedFields','LimitationCodes')) { $declared[$name]=$s.SourceIdentity.$name }
+        if (-not (TFI.Contracts\Test-TfiContract -Contract SourceCapabilities -Value ([pscustomobject]$declared)).IsValid) {
+            return (New-TfiAnalysisError 'TFI_ANL_CONTRACT' '$.Snapshot.SourceIdentity')
+        }
+        foreach ($name in @('CommunicationChannel','SourceMode','InstanceId','SourceAdapterId','SourceAdapterVersion','ClientSurface')) {
+            if ($s.SourceIdentity.$name -cne $e.$name) { return (New-TfiAnalysisError 'TFI_ANL_LINEAGE' '$.Snapshot') }
+        }
+        if ($cfg.AiEnabled -or $cfg.RealCollectionEnabled -or $app.AiEnabled -or $app.RealCollectionEnabled -or
+            $cfg.RuleVersion -cne '1.0' -or -not $profile.Enabled -or $profile.CommunicationChannel -cne 'Teams' -or
+            $profile.ChannelProfileVersion -cne $e.ChannelProfileVersion -or 'Synthetic' -cnotin $profile.AllowedSourceModes -or
+            $profile.GreetingScope -cne 'WholeMessage' -or $s.SourceIdentity.ReadOnly -ne $true -or $s.SourceIdentity.RequiresAuthorization -ne $false) {
+            return (New-TfiAnalysisError 'TFI_ANL_POLICY' '$.Snapshot')
+        }
+        $at=ConvertTo-TfiAnalysisUtc $e.ProcessedAtUtc
+        if ($at -lt (ConvertTo-TfiAnalysisUtc $e.ObservedAtUtc) -or $at -lt (ConvertTo-TfiAnalysisUtc $cfg.EffectiveFromUtc) -or
+            ($null -ne $cfg.EffectiveUntilUtc -and $at -ge (ConvertTo-TfiAnalysisUtc $cfg.EffectiveUntilUtc))) {
+            return (New-TfiAnalysisError 'TFI_ANL_VIGENCY' '$.Input')
+        }
+        $terms=[Collections.Generic.List[object]]::new()
+        $ids=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        foreach ($entry in $s.Terms) {
+            if (-not (Test-TfiAnalysisShape $entry @('Definition','Origin')) -or $entry.Origin -cnotin @('ProductDefault','ChannelDefault','UserGeneral','UserChannel') -or
+                -not (Test-TfiAnalysisTerm $entry.Definition) -or -not $ids.Add($entry.Definition.Id)) { return (New-TfiAnalysisError 'TFI_ANL_TERM' '$.Snapshot.Terms') }
+            if ($entry.Definition.Enabled) { $terms.Add($entry.Definition) }
+        }
+        if ($d.Decision -cin @('Duplicate','Rejected','Inconclusive')) { return [pscustomobject]@{State=$d.Decision;Analysis=$null;Error=$null} }
+        if ($d.Decision -ceq 'Accepted') {
+            if ($e.EventKind -cne 'Created' -or $e.EventRevision -ne 1 -or $d.ReasonCode -cne 'NewEvent' -or $null -ne $IntegrityRecord.Previous) {
+                return (New-TfiAnalysisError 'TFI_ANL_ELIGIBILITY' '$.Integrity')
+            }
+        } elseif ($d.Decision -ceq 'Correction') {
+            $previous=$IntegrityRecord.Previous
+            if (-not (Test-TfiAnalysisShape $previous @('EventRevision','EventKind','PolicyVersion','ConfigurationVersion','ChannelProfileVersion','Applied')) -or
+                $previous.Applied -isnot [bool] -or -not $previous.Applied -or $previous.EventKind -cnotin @('Created','Edited') -or
+                ($previous.EventRevision -isnot [int] -and $previous.EventRevision -isnot [long]) -or $previous.EventRevision -lt 1 -or
+                $previous.EventRevision -ge $e.EventRevision -or $previous.PolicyVersion -cne 'poc-synthetic-01' -or
+                $previous.ConfigurationVersion -isnot [string] -or $previous.ConfigurationVersion -cnotmatch '\Acfg-[a-f0-9]{64}\z' -or
+                $previous.ChannelProfileVersion -isnot [string] -or $previous.ChannelProfileVersion -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}\z' -or
+                ($previous.EventKind -ceq 'Created' -and $previous.EventRevision -ne 1) -or
+                ($previous.EventKind -ceq 'Edited' -and $previous.EventRevision -lt 2) -or $e.EventKind -cnotin @('Edited','Deleted')) {
+                return (New-TfiAnalysisError 'TFI_ANL_ELIGIBILITY' '$.Integrity')
+            }
+            $reason=if ($e.EventKind -ceq 'Edited') {'EditedRevision'} else {'DeletedRevision'}
+            if ($e.EventRevision -gt ($previous.EventRevision+1)) { $reason+='Gap' }
+            if ($d.ReasonCode -cne $reason) { return (New-TfiAnalysisError 'TFI_ANL_ELIGIBILITY' '$.Integrity') }
+            if ($e.EventKind -ceq 'Deleted') { return [pscustomobject]@{State='Deleted';Analysis=$null;Error=$null} }
+        } else { return (New-TfiAnalysisError 'TFI_ANL_ELIGIBILITY' '$.Integrity') }
+        $evidence=[Collections.Generic.List[string]]::new(); $limits=[Collections.Generic.List[string]]::new()
+        $evidence.Add('LexicalMethodV1'); $limits.Add('LexicalNotSemantic')
+        if ($e.FormalMention -cne 'No') { $limits.Add('FormalTargetNotObservable') }
+        $reference='Unknown'; $exclusive='Unknown'; $demand='Unknown'
+        if ($e.TextStatus -cne 'Known') {
+            $limits.Add('Text'+$e.TextStatus)
+        } else {
+            if ($e.Text -isnot [string] -or $e.Text.Length -gt 16384) { return (New-TfiAnalysisError 'TFI_ANL_LIMIT' '$.Text') }
+            $null=[Text.UTF8Encoding]::new($false,$true).GetByteCount($e.Text)
+            $clock=[Diagnostics.Stopwatch]::StartNew()
+            $groups=@{}; $hits=@{}; $available=@{}
+            $coverageWork=0
+            foreach ($term in $terms) {
+                if ($clock.ElapsedMilliseconds -gt 5000) { return (New-TfiAnalysisError 'TFI_ANL_LIMIT' '$.Matching') }
+                $available[$term.Category]=$true
+                $key='{0}:{1}:{2}' -f $term.IgnoreCase,$term.IgnoreAccents,$term.IgnorePunctuation
+                if (-not $groups.ContainsKey($key)) {
+                    $groups[$key]=[pscustomobject]@{Text=(ConvertTo-TfiAnalysisText $e.Text $term);Spans=@{}}
+                }
+                $group=$groups[$key]
+                $core=ConvertTo-TfiAnalysisText ($term.Pattern.Trim('*')) $term
+                if ($core.Length -eq 0) { return (New-TfiAnalysisError 'TFI_ANL_TERM' '$.Snapshot.Terms') }
+                $rx=New-TfiAnalysisRegex (Get-TfiAnalysisPattern $term $core $false)
+                $matched=$false
+                foreach ($m in $rx.Matches($group.Text)) {
+                    if ($clock.ElapsedMilliseconds -gt 5000) { return (New-TfiAnalysisError 'TFI_ANL_LIMIT' '$.Matching') }
+                    if ($term.Category -cin @('PersonalAlias','CollectiveAlias') -and -not (Test-TfiAnalysisAliasMatch $group.Text $m)) { continue }
+                    $matched=$true; break
+                }
+                if (-not $matched) { continue }
+                $hits[$term.Category]=$true
+                if ($term.Category -cin @('Greeting','NeutralComplement')) {
+                    $cover=New-TfiAnalysisRegex (Get-TfiAnalysisPattern $term $core $true)
+                    foreach ($m in $cover.Matches($group.Text)) {
+                        $coverageWork++
+                        if ($coverageWork -gt 65536 -or $clock.ElapsedMilliseconds -gt 5000) { return (New-TfiAnalysisError 'TFI_ANL_LIMIT' '$.Matching') }
+                        if (-not $group.Spans.ContainsKey($m.Index)) { $group.Spans[$m.Index]=[Collections.Generic.List[object]]::new() }
+                        $group.Spans[$m.Index].Add([pscustomobject]@{End=($m.Index+$m.Length);Greeting=($term.Category -ceq 'Greeting')})
+                    }
+                }
+            }
+            $map=[ordered]@{Greeting='GreetingDetected';Farewell='FarewellDetected';Thanks='ThanksDetected';Acknowledgment='AcknowledgmentDetected';Demand='DemandTermMatched';Urgency='UrgencyDetected';PersonalAlias='PersonalAlias';CollectiveAlias='CollectiveReference';Interest='RelevantSubject';Technical='TechnicalDetected';NeutralComplement='NeutralComplementDetected'}
+            foreach ($category in $map.Keys) { if ($hits.ContainsKey($category)) { $evidence.Add($map[$category]) } }
+            $addressed=$hits.ContainsKey('PersonalAlias') -or $hits.ContainsKey('CollectiveAlias')
+            if ($addressed) { $reference='Yes'; $limits.Add('AliasNotIdentity') }
+            elseif ($available.ContainsKey('PersonalAlias') -and $available.ContainsKey('CollectiveAlias')) { $reference='No' }
+            else { $limits.Add('ReferenceTermsAbsent') }
+            if ($hits.ContainsKey('PersonalAlias') -and $hits.ContainsKey('CollectiveAlias')) { $limits.Add('ReferenceAmbiguous') }
+            if ($hits.ContainsKey('Demand')) {
+                $negation=New-TfiAnalysisRegex '(?<![\p{L}\p{M}\p{N}_])(?:não|nao|nunca|sem)(?![\p{L}\p{M}\p{N}_])'
+                if ($negation.IsMatch($e.Text.Normalize([Text.NormalizationForm]::FormC).ToLowerInvariant())) { $limits.Add('DemandContextAmbiguous') }
+                else { $demand='Yes'; $evidence.Add('DemandDetected') }
+            } else { $limits.Add('DemandAbsenceNotProven') }
+            $neutral=$false
+            if ($hits.ContainsKey('Greeting')) {
+                foreach ($group in $groups.Values) {
+                    if (Test-TfiAnalysisNeutral $group) { $neutral=$true; break }
+                }
+                if ($neutral) { $evidence.Add('NeutralRemainder') }
+            }
+            if ($clock.ElapsedMilliseconds -gt 5000) { return (New-TfiAnalysisError 'TFI_ANL_LIMIT' '$.Matching') }
+            $mixed=$addressed -or $e.FormalMention -ceq 'Yes'
+            foreach ($cat in @('Demand','Urgency','Interest','Technical','Farewell','Thanks','Acknowledgment')) {
+                if ($hits.ContainsKey($cat)) { $mixed=$true }
+            }
+            if ($mixed) { $exclusive='No' }
+            elseif (-not $available.ContainsKey('Greeting')) { $limits.Add('GreetingTermsAbsent') }
+            elseif (-not $hits.ContainsKey('Greeting')) { $exclusive='No' }
+            elseif (-not $neutral) { $exclusive='No'; $limits.Add('NeutralRemainderNotProven') }
+            elseif ($e.FormalMention -ceq 'No' -and $reference -ceq 'No') { $exclusive='Yes'; $demand='No' }
+            else { $limits.Add('AddressingUnknown') }
+        }
+        $row=[ordered]@{}
+        foreach ($name in $common) { $row[$name]=$e.$name }
+        $row.ProcessedAtUtc=$at.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'",[Globalization.CultureInfo]::InvariantCulture)
+        $row.FormalMention=$e.FormalMention; $row.TextReference=$reference; $row.ExclusiveGreeting=$exclusive; $row.DemandSignal=$demand
+        $row.EvidenceCodes=$evidence.ToArray(); $row.LimitationCodes=$limits.ToArray()
+        $analysis=[pscustomobject]$row
+        if (-not (TFI.Contracts\Test-TfiContract -Contract MessageAnalysis -Value $analysis).IsValid) { return (New-TfiAnalysisError 'TFI_ANL_CONTRACT' '$.Analysis') }
+        return [pscustomobject]@{State='Available';Analysis=$analysis;Error=$null}
+    } catch [Text.RegularExpressions.RegexMatchTimeoutException] { return (New-TfiAnalysisError 'TFI_ANL_LIMIT' '$.Matching') }
+      catch { return (New-TfiAnalysisError 'TFI_ANL_INTERNAL' '$') }
+}
+Export-ModuleMember -Function Get-TfiMessageAnalysis

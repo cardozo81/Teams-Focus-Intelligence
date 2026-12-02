@@ -8,7 +8,7 @@
 
 ## Entregas e gates
 
-**Estado em 02/12/2026:** M0 aprovado (323/323 em Windows PowerShell 5.1, SHA `9410f9702b199fa081191064720473c636ff40cf`). M1 autorizado e pendente; B e C não autorizadas. CI Windows permanece proposta independente. [Registro de execução](PROJECT-STATUS.md).
+**Estado em 02/12/2026:** M0 aprovado (323/323 em Windows PowerShell 5.1, SHA `9410f9702b199fa081191064720473c636ff40cf`). M1 candidato implementado, testes Windows e homologação pendentes; B e C não autorizadas. CI Windows permanece proposta independente. [Registro de execução](PROJECT-STATUS.md).
 
 Uma entrega única juntaria três decisões com custos de correção diferentes. Um erro de semântica muda todas as contagens. Uma contribuição duplicada pode produzir um HTML convincente e incorreto. Abertura de arquivos, preferências e retenção introduzem permissões que os motores em memória dispensam. Revisar a saída de cada grupo permite corrigir a causa enquanto a mudança ainda é pequena. Os contratos e o simulador existentes servem de entrada em todos os grupos.
 

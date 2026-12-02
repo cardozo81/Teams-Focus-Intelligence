@@ -41,6 +41,8 @@ Operação do usuário final: ponto de entrada PowerShell simples, parâmetros e
 
 A regressão da base e o ENG-05 constituem a entrega A. A entrega B proposta cobre ENG-06 a ENG-09. A entrega C proposta cobre ENG-10 mínimo, ENG-13, operação local e homologação humana. O ponto de parada do mandato inicial é a revisão do ENG-05. [Marcos e critérios eliminatórios](TFI-PILOT-001.md).
 
-Fluxo vigente: somente main, implementação remota por ChatGPT/GitHub, com gates Windows e homologação por SHA. M0 aprovado em 02/12/2026: 323/323 no SHA `9410f9702b199fa081191064720473c636ff40cf`, Windows PowerShell 5.1. M1 autorizado e pendente; CI Windows é proposta separada, não condiciona M1. [Mandato vigente](../engineering/TFI-PILOT-001-REMOTE.md).
+Fluxo vigente: somente main, implementação remota por ChatGPT/GitHub, com gates Windows e homologação por SHA. M0 aprovado em 02/12/2026: 323/323 no SHA `9410f9702b199fa081191064720473c636ff40cf`, Windows PowerShell 5.1. M1 implementado como candidato, testes Windows e homologação pendentes; CI Windows é proposta separada, não condiciona M1. [Mandato vigente](../engineering/TFI-PILOT-001-REMOTE.md).
 
 ENG-13 / TFI-RF-018: dashboard e relatórios interativos de qualidade executiva premium, com filtros coordenados, cobertura e metodologia explícitas, gráficos de valor analítico e navegação local. [Issue #5](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/5) · [Diretrizes](../architecture/REPORTING.md). Refinar e implementar no M7–M9 da entrega C somente após autorização.
+
+TFI-F1B-005: ENG-05 mínimo candidato, 62 casos previstos e gate M1 de oito suítes (385 casos esperados), aguardando evidências em PS5.1. [Motor](../architecture/MESSAGE-ANALYSIS.md).
