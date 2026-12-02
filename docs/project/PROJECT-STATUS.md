@@ -7,7 +7,7 @@ Data de referência: 02/12/2026. Fase 0, TFI-F0-003 — fundação documental em
 | Análise inicial | Concluída preliminarmente segundo histórico do projeto |
 | Diagnóstico pessoal e corporativo | Relatado como executado com sucesso em Windows PowerShell 5.1; evidência original não anexada ao repositório |
 | Novo Teams MSIX, WebView2, estruturas locais e política de execução | Identificação de metadados relatada; não prova acesso a mensagens nem ausência de outros controles |
-| Fundação documental | Implementada e verificada remotamente; homologação pendente |
+| Fundação documental | Implementada, verificada remotamente e validada localmente no escopo documental; homologação pendente |
 | Contratos executáveis, simulador, motores, dashboard, armazenamento | Não implementados |
 | Coleta real | Não validada nem autorizada por esta entrega |
 | Outlook e gestão | Futuro documental |
@@ -22,9 +22,11 @@ Data de referência: 02/12/2026. Fase 0, TFI-F0-003 — fundação documental em
 - 38 ocorrências de links Markdown internos conferidas contra os caminhos previstos: nenhuma referência ausente.
 - 23 requisitos com IDs distintos; referências a 10 registros ADR-065–074 e 12 suites futuras TST-01–12 verificadas; 13 motores documentados.
 - Validação em repositórios Git temporários (Linux): clone em destino novo, merge fast-forward em main sem commit e comportamento dos atributos que preservam Diagnose.ps1. Não equivale a teste local Windows.
-- Script de sincronização local entregue separadamente, em UTF-8 com BOM; execução integral em Windows PowerShell 5.1 ainda pendente. Não houve teste de coleta, IA, dashboard, motor ou ambiente corporativo nesta atividade.
+- Validação local em 02/12/2026, conforme saída do script de sincronização fornecida pelo responsável pelo produto: Windows PowerShell 5.1.26100.9818; clone concluído; commit local 754b85e0a122a1af5abcb5594a0fa165e1c2a30f.
+- Resultado local: 22/22 arquivos em UTF-8 estrito, sem BOM, LF e sem padrões suspeitos detectados; atributos Git de documentação e proteção do diagnóstico aprovados; round-trip sintético UTF-8/JSON e comparação Unicode ordinal aprovados.
+- Status informado pelo script: sincronização e verificações locais concluídas. Evidência recebida como saída de console, sem acesso direto do ChatGPT ao equipamento. Não houve teste de coleta, IA, dashboard, motor ou ambiente corporativo nesta atividade. A aprovação da regra de atributos não comprova a preservação física do Diagnose.ps1 original, ainda ausente.
 
-A verificação de padrões suspeitos é heurística; não substitui validação humana e round-trip no runtime de destino. Nenhuma autorização de coleta decorre das evidências acima.
+A verificação de padrões suspeitos é heurística. O round-trip sintético foi aprovado no runtime de destino; a renderização de futuras interfaces e relatórios permanece sujeita a testes específicos. Nenhuma autorização de coleta decorre das evidências acima.
 
 ## Governança aprovada
 
@@ -32,12 +34,12 @@ Implementação prioritariamente remota por ChatGPT/GitHub; commits dentro de at
 
 ## Pendências e bloqueadores
 
-Recuperar Diagnose.ps1 original com hash e evidências sanitizadas; não reconstruir como versão histórica. Recuperar ADR-001 a ADR-064 sem invenção. Inventário local não disponível pela integração remota. Validar codificação, atributos e compatibilidade em Windows PowerShell 5.1 quando houver ambiente. Repositório público no início desta atividade; não inserir evidências corporativas ou dados pessoais. Recomendada revisão de visibilidade; nenhuma mudança administrativa faz parte da entrega.
+Recuperar Diagnose.ps1 original com hash e evidências sanitizadas; não reconstruir como versão histórica. Recuperar ADR-001 a ADR-064 sem invenção. Inventário local completo não disponível pela integração remota. Verificações documentais e round-trip sintético em Windows PowerShell 5.1 aprovados conforme evidência apresentada; testes de contratos e componentes permanecem futuros. Repositório público no início desta atividade; não inserir evidências corporativas ou dados pessoais. Recomendada revisão de visibilidade; nenhuma mudança administrativa faz parte da entrega.
 
 Riscos ativos principais: viabilidade da fonte, autorização institucional, integridade de origem, dados sensíveis, compatibilidade/encoding e divergência local/remoto.
 
 ## Próximo marco
 
-Revisar e homologar TFI-F0-003. Depois, mediante aprovação, TFI-F0-004: contratos e configurações canônicos, fixtures exclusivamente sintéticas, validação PS5.1 e testes específicos. Não iniciar F0-004, Fase 1 ou implementação operacional automaticamente.
+TFI-F0-003 tecnicamente apta à homologação documental, com ressalvas históricas registradas; aguardar aprovação explícita do responsável pelo produto. Depois, mediante aprovação, TFI-F0-004: contratos e configurações canônicos, fixtures exclusivamente sintéticas, validação PS5.1 e testes específicos. Não iniciar F0-004, Fase 1 ou implementação operacional automaticamente.
 
 Ver [roadmap](ROADMAP.md), [decisões](../architecture/DECISIONS.md) e [testes](../engineering/TEST-PLAN.md).
