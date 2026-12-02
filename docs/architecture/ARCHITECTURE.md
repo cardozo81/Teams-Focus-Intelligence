@@ -1,6 +1,6 @@
 # Arquitetura do TFI
 
-Estado: especificação de fundação; nenhum componente operacional implementado.
+Estado: fundação documental, contratos v1 e adaptador sintético implementados; nenhum motor de negócio operacional. Simulador aguardando validação local.
 
 ## Estratégia
 
@@ -37,3 +37,5 @@ Manager e Administration entram em src/apps quando autorizados; Outlook não ter
 Personal: alertas, foco, feedback e histórico. Manager futuro: consulta a indicadores centrais autorizados, não estações locais. Administration futura: políticas, papéis, retenção e auditoria. Compartilhamento futuro por push autenticado, somente indicadores minimizados, idempotência, revogação e RBAC no servidor. Nenhuma sincronização gerencial na PoC.
 
 Referências: [motores](ENGINES.md), [canais](CHANNELS.md), [decisões](DECISIONS.md), [modelo de dados](../data/DATA-MODEL.md), [segurança](../governance/SECURITY.md).
+
+[Adaptador sintético e interface de entrega](SYNTHETIC-SOURCE.md). IA futura: portas de provedor, perfis e catálogo de prompts independentes, sem acoplamento aos motores consumidores (issue #1).

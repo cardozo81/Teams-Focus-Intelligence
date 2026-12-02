@@ -1,13 +1,13 @@
 # Roadmap e marcos
 
-F0-003 homologada para avanço; F0-004 em validação. Cada fase depende de homologação ou replanejamento explícito.
+F0-003 e F0-004 homologadas para avanço; F0-005 implementada, aguardando validação local. Cada fase depende de homologação ou replanejamento explícito.
 
 | Atividade | Entrega e gate |
 |---|---|
 | TFI-F0-001 | Análise arquitetural inicial, preliminar |
 | TFI-F0-002 | Diagnóstico de metadados relatado validado; original pendente |
 | TFI-F0-003 | Fundação, requisitos, arquitetura, governança e codificação; homologada para avanço |
-| TFI-F0-004 | Contratos, validação PS5.1, exemplos sintéticos e configuração mínima; teste de versões/Unicode/perfil fictício; validação PowerShell pendente |
+| TFI-F0-004 | Contratos, validação PS5.1, exemplos sintéticos e configuração mínima; teste de versões/Unicode/perfil fictício; validação local 49/49 aprovada; homologada para avanço |
 | TFI-F0-005 | Simulador independente e reproduzível; importação limpa, duplicatas, fora de ordem, menções, saudações, demandas e indisponibilidade |
 | TFI-F0-006 | Homologar fundação, contratos e simulador antes de avançar |
 
@@ -22,3 +22,7 @@ F0-003 homologada para avanço; F0-004 em validação. Cada fase depende de homo
 ## Marcos de produto
 
 PoC: demonstrar valor sintético, sem depender do tenant ou IA. MVP autorizado: funcionalidade real limitada após aprovação institucional e viabilidade demonstrada. Produto corporativo: identidade, RBAC, retenção, operação multiusuário e integrações oficiais conforme homologação. Não tratar PoC como autorização de implantação.
+
+## Fase 4 — refinamento obrigatório
+
+Após núcleo sintético funcional e gate próprio: avaliar valor e viabilidade da IA multiprovedor, credenciais protegidas, perfis por tarefa, prompts editáveis em en-US por padrão, apresentação pt-BR por padrão, ambos ajustáveis pelo humano autorizado, e regressões de idioma/modelo. Comparar alternativas e manter IA desligada por padrão. [Requisitos detalhados — issue #1](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/1). Não antecipar implementação.

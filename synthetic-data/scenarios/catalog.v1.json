@@ -1,0 +1,262 @@
+{
+  "Version": "1.0",
+  "Scenarios": [
+    {
+      "Id": "SIM-001",
+      "Title": "Mensagem recebida diretamente",
+      "Steps": [
+        {
+          "Text": "Confira o item fictício A."
+        }
+      ]
+    },
+    {
+      "Id": "SIM-002",
+      "Title": "Mensagem enviada",
+      "Steps": [
+        {
+          "Direction": "Sent",
+          "Text": "Concluí o exemplo."
+        }
+      ]
+    },
+    {
+      "Id": "SIM-003",
+      "Title": "Mensagem em grupo",
+      "Steps": [
+        {
+          "ConversationKind": "Group",
+          "Text": "Equipe fictícia, revisem o exemplo."
+        }
+      ]
+    },
+    {
+      "Id": "SIM-004",
+      "Title": "Mensagem em canal",
+      "Steps": [
+        {
+          "ConversationKind": "Channel",
+          "Text": "Atualização do canal de demonstração."
+        }
+      ]
+    },
+    {
+      "Id": "SIM-005",
+      "Title": "Menção formal",
+      "Steps": [
+        {
+          "FormalMention": "Yes",
+          "Text": "@PessoaTeste, confira o exemplo."
+        }
+      ]
+    },
+    {
+      "Id": "SIM-006",
+      "Title": "Referência textual",
+      "Steps": [
+        {
+          "Text": "PessoaTeste, você pode revisar o exemplo?"
+        }
+      ]
+    },
+    {
+      "Id": "SIM-007",
+      "Title": "Saudação exclusiva",
+      "Steps": [
+        {
+          "Text": "Bom dia!"
+        }
+      ]
+    },
+    {
+      "Id": "SIM-008",
+      "Title": "Despedida exclusiva",
+      "Steps": [
+        {
+          "Text": "Até amanhã!"
+        }
+      ]
+    },
+    {
+      "Id": "SIM-009",
+      "Title": "Agradecimento exclusivo",
+      "Steps": [
+        {
+          "Text": "Obrigado!"
+        }
+      ]
+    },
+    {
+      "Id": "SIM-010",
+      "Title": "Saudação com demanda",
+      "Steps": [
+        {
+          "Text": "Bom dia! Envie o exemplo."
+        }
+      ]
+    },
+    {
+      "Id": "SIM-011",
+      "Title": "Solicitação operacional",
+      "Steps": [
+        {
+          "Text": "Valide a planilha fictícia A."
+        }
+      ]
+    },
+    {
+      "Id": "SIM-012",
+      "Title": "Solicitação urgente",
+      "Steps": [
+        {
+          "Text": "Urgente: revise o exemplo agora."
+        }
+      ]
+    },
+    {
+      "Id": "SIM-013",
+      "Title": "Comunicação social",
+      "Steps": [
+        {
+          "Text": "Vamos ao piquenique no sábado?"
+        }
+      ]
+    },
+    {
+      "Id": "SIM-014",
+      "Title": "Discussão técnica",
+      "Steps": [
+        {
+          "Text": "O algoritmo fictício precisa de revisão."
+        }
+      ]
+    },
+    {
+      "Id": "SIM-015",
+      "Title": "Comunicação estratégica",
+      "Steps": [
+        {
+          "Text": "Proponho priorizar a iniciativa fictícia B."
+        }
+      ]
+    },
+    {
+      "Id": "SIM-016",
+      "Title": "Edição",
+      "Steps": [
+        {
+          "Key": "a",
+          "Text": "Exemplo inicial."
+        },
+        {
+          "Key": "a",
+          "Revision": 2,
+          "EventKind": "Edited",
+          "Text": "Exemplo revisado."
+        }
+      ]
+    },
+    {
+      "Id": "SIM-017",
+      "Title": "Exclusão",
+      "Steps": [
+        {
+          "Key": "a",
+          "Text": "Exemplo descartável."
+        },
+        {
+          "Key": "a",
+          "Revision": 2,
+          "EventKind": "Deleted",
+          "Text": null,
+          "TextStatus": "Unavailable"
+        }
+      ]
+    },
+    {
+      "Id": "SIM-018",
+      "Title": "Duplicata",
+      "Steps": [
+        {
+          "Text": "Entrega fictícia repetida."
+        },
+        {
+          "Action": "Repeat"
+        }
+      ]
+    },
+    {
+      "Id": "SIM-019",
+      "Title": "Fora de ordem",
+      "Steps": [
+        {
+          "Text": "Evento posterior."
+        },
+        {
+          "Text": "Evento anterior.",
+          "OccurredDelta": -2
+        }
+      ]
+    },
+    {
+      "Id": "SIM-020",
+      "Title": "Horário desconhecido",
+      "Steps": [
+        {
+          "Text": "Horário desconhecido.",
+          "UnknownTime": true
+        }
+      ]
+    },
+    {
+      "Id": "SIM-021",
+      "Title": "Conteúdo indisponível",
+      "Steps": [
+        {
+          "Text": null,
+          "TextStatus": "Unavailable"
+        }
+      ]
+    },
+    {
+      "Id": "SIM-022",
+      "Title": "Indisponibilidade",
+      "Steps": [
+        {
+          "Action": "Outage"
+        }
+      ]
+    },
+    {
+      "Id": "SIM-023",
+      "Title": "Retomada",
+      "Steps": [
+        {
+          "Action": "Outage"
+        },
+        {
+          "Text": "Fonte sintética retomada."
+        }
+      ]
+    },
+    {
+      "Id": "SIM-024",
+      "Title": "Rajada",
+      "Steps": [
+        {
+          "Action": "Burst",
+          "Text": "Mensagem fictícia em rajada."
+        }
+      ]
+    },
+    {
+      "Id": "SIM-025",
+      "Title": "Unicode",
+      "Steps": [
+        {
+          "Text": "Gestão, atenção, classificação, ação, € — 漢字 😀."
+        }
+      ]
+    }
+  ]
+}

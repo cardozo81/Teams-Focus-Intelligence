@@ -1,6 +1,6 @@
 # Estado do projeto e continuidade
 
-Data de referência: 02/12/2026. Fase 0, TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologação pendente. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
+Data de referência: 02/12/2026. Fase 0, TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologada para avanço. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
 
 | Item | Estado |
 |---|---|
@@ -8,8 +8,9 @@ Data de referência: 02/12/2026. Fase 0, TFI-F0-004 — contratos v1 implementad
 | Diagnóstico pessoal e corporativo | Relatado como executado com sucesso em Windows PowerShell 5.1; evidência original não anexada ao repositório |
 | Novo Teams MSIX, WebView2, estruturas locais e política de execução | Identificação de metadados relatada; não prova acesso a mensagens nem ausência de outros controles |
 | Fundação documental | Implementada, validada localmente e homologada para avanço |
-| Contratos executáveis | Catálogo v1 e TFI.Contracts 0.1.1 implementados e aprovados na suíte local de 49 casos; homologação pendente |
-| Simulador, motores de negócio, dashboard, armazenamento | Não implementados |
+| Contratos executáveis | Catálogo v1 e TFI.Contracts 0.1.1 implementados e aprovados na suíte local de 49 casos; homologada para avanço |
+| Simulador | F0-005 implementada; validação PowerShell pendente |
+| Motores de negócio, dashboard, armazenamento | Não implementados |
 | Coleta real | Não validada nem autorizada por esta entrega |
 | Outlook e gestão | Futuro documental |
 | IA | Opcional, não implementada |
@@ -67,3 +68,7 @@ Riscos ativos principais: viabilidade da fonte, autorização institucional, int
 Homologar TFI-F0-004, tecnicamente validada no escopo da suíte, antes da TFI-F0-005 (simulador básico independente). Não iniciar Fase 1 nem executar coleta real.
 
 Ver [roadmap](ROADMAP.md), [decisões](../architecture/DECISIONS.md) e [testes](../engineering/TEST-PLAN.md).
+
+## F0-005 — simulador
+
+F0-004 homologada para avanço por autorização explícita do responsável. F0-005 implementa adaptador, catálogo de 25 cenários, configuração interna e suíte específica; nenhuma execução PowerShell reivindicada. Aguardando validação local e posterior homologação. F0-006 permanece bloqueada pelo gate. IA multiprovedor e idiomas registrados para Fase 4 na [issue #1](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/1).

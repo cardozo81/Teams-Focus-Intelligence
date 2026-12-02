@@ -30,3 +30,7 @@ Executar `& ./tests/contracts/Test-TfiContracts.ps1` em PowerShell 5.1 após sin
 ## Evidência
 
 Registrar ID, versão/commit, ambiente, comando, entrada sintética, saída esperada/observada, aprovado/reprovado/não executado, limitações e data. Homologação pelo responsável após evidências; critérios eliminatórios em [segurança](../governance/SECURITY.md). Não confundir testes em ambiente sintético ou CI com validação do Teams corporativo.
+
+## F0-005 — teste específico
+
+`& ./tests/synthetic/Test-TfiSynthetic.ps1`: parser antes da importação, contratos v1, cobertura dos 25 cenários, determinismo, lotes, cursor, retomada, limites, Unicode e estado isolado. Sem Pester ou rede operacional. Execução PS5.1 pendente; PS7 complementar pendente. Não equivale à homologação de coleta real. Fase 4 acrescentará testes de idiomas, troca de provedor/modelo/prompt, compatibilidade e qualidade conforme issue #1.

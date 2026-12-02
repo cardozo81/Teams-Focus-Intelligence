@@ -6,7 +6,7 @@ GitHub é a referência oficial; ChatGPT implementa e revisa atividades autoriza
 
 ## Idioma e encoding
 
-Documentação, interface, comentários e mensagens em pt-BR com acentos e cedilha. Identificadores técnicos internos estáveis em inglês ASCII; preservar APIs, comandos e textos externos obrigatórios.
+Documentação, interface, comentários e mensagens em pt-BR com acentos e cedilha. Identificadores técnicos internos estáveis em inglês ASCII; preservar APIs, comandos e textos externos obrigatórios. Exceção futura: templates de prompts do produto em en-US por padrão; idioma parametrizável independentemente da apresentação pt-BR. Não traduzir identificadores canônicos.
 
 | Arquivos próprios | Codificação |
 |---|---|

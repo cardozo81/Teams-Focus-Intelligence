@@ -2,6 +2,12 @@
 
 As entradas descrevem artefatos efetivos, não capacidades futuras. Versionamento de produto e releases ainda não estabelecidos; a primeira versão funcional será definida após homologação. As mudanças não homologadas permanecem em desenvolvimento.
 
+## 2026-12-02 — TFI-F0-005 (implementada, validação local pendente)
+
+- F0-004 homologada para avanço, conforme reteste local 49/49 e autorização do responsável.
+- Adaptador sintético 0.1.0, catálogo de 25 cenários, configuração interna, cursor e suíte isolada; contratos v1 preservados.
+- Requisito futuro de IA multiprovedor e idiomas registrado na issue #1 e no planejamento; nenhuma integração IA implementada.
+
 ## 2026-12-02 — TFI-F0-004 (correção 0.1.1, reteste pendente)
 
 - Corrigido defeito de sintaxe introduzido na geração do módulo 0.1.0; removido trecho duplicado e restaurada a expressão regular com ancoragem integral.
