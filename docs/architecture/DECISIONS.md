@@ -58,3 +58,7 @@ Validação técnica da ADR-086: M2 aprovado no reteste focalizado (51/51, SHA `
 ## ADR-087 · Atenção simulada e estado candidato M3
 
 Política de atenção v1 sem alteração de classificação, sem IA ou notificação. Contexto explícito, repetição por identidade/episódio e versões, escalonamento P1, tombstone e histórico preservado. Estado candidato confirmado coordenadamente pela composição; não persistir. [Método](ATTENTION.md). Gate Windows pendente.
+
+## ADR-088 · Contribuições de métricas e estoque candidato
+
+Catálogo v1 fechado; janela civil diária por ObservedAtUtc; contribuições de entrega, revisão histórica e estoque vigente separadas; IDs determinísticos, razão das somas, estados desconhecidos explícitos, decisão simulada não significa alerta emitido. Mesmo DeliveryId: replay sem novas contribuições; nova entrega da mesma revisão: contagem própria. Replace/Retract são instruções para consolidação futura, não estado operacional persistido. [Método](METRIC-CONTRIBUTIONS.md). Gate M4 pendente.

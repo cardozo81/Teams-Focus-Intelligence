@@ -107,3 +107,7 @@ ENG-07 Attention 0.1.0, estado candidato em memória, decisões simuladas e suí
 ## 2026-12-02 — M3 aprovado tecnicamente
 
 M3 aprovado tecnicamente em 02/12/2026 no SHA `0509220b91dfdb19d2e8f567eee1b502d229d462`, evidência Windows fornecida pelo responsável: Windows 10.0.26300.0, PS Desktop 5.1.26100.9818, 64 bits; identidade/codificação 45/45, parser 32/32 (19/19 na suíte), Attention 43/43, exit 0, workspace preservado. Integração: 37 entregas, 35 decisões, uma duplicata, uma exclusão, duas interrupções, lotes 7/3 equivalentes e replay integral de 37 duplicatas sem alteração. Distribuição histórica preservada (Greeting=1, Demand=0, Inconclusive=34); corpus complementar 13/13 cenários. 436 evidências anteriores preservadas em SHAs distintos, não reexecutadas; total acumulado 479 casos. M4 liberado dentro do mandato B, homologação humana final pendente. Não confundir testes funcionais com acurácia semântica.
+
+## 2026-12-02 — TFI-F1B-008 / M4 candidato
+
+TFI-F1B-008 / M4: ENG-08 Metrics 0.1.0, candidato sintético, catálogo v1 de 76 definições e 41 casos previstos no gate seletivo. Base funcional aprovada M3 `0509220b91dfdb19d2e8f567eee1b502d229d462`; 479 casos anteriores em SHAs distintos preservados, não reexecutados. Sem alterações aos contratos v1, módulos anteriores ou fixtures anteriores. Gate Windows pendente; M5 condicionado ao resultado.

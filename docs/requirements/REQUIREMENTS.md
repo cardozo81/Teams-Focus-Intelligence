@@ -36,3 +36,11 @@ IDs novos de fundação, com prefixo TFI-RF ou TFI-RNF. Caso haja IDs histórico
 | TFI-RNF-009 | Operação independente por usuário; gestão futura com RBAC e finalidade | ADR-073 / TST-12 |
 
 Não inferir produtividade de volume, saudações ou exposição. Metas preliminares: cobertura controlada ≥95%; precisão de alertas ≥85%; detecção crítica ≥95%; redução potencial de triagem ≥40%; reconciliação 100%; zero duplicidade nos testes. São hipóteses, não resultados; segurança e integridade são critérios eliminatórios.
+
+## Complementos de produto registrados em 02/12/2026
+
+- TFI-RF-018: desktop first, filtros por intervalos/presets, acabamento corporativo premium com cores neutras e pastéis, UX/UI/UC e gestão de produto orientados a decisões. [Diretrizes](../architecture/REPORTING.md) · [Issue #5](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/5).
+- Proposta futura transversal: inteligência de agendas, reunião/ocorrência/revisão, correlação contextual agenda–mensagens com confiabilidade individual por relação, evidência/método, abstenção, calibração independente e IA opcional. [Issue #6](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/6). Não modificar contrato v1 nem antecipar Outlook/agenda real.
+- Proposta futura: adaptador de alerta sonoro local configurável, deduplicação, foco/silêncio, fallback, distinção de decisão versus efeito, sem interferência nos clientes. [Issue #7](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/7). Requer autorização específica e testes de ambiente.
+
+Complementos não alteram o mandato da entrega B; C e extensões reais permanecem não autorizadas.

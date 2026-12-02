@@ -31,3 +31,7 @@ Recomputar razões por numeradores/denominadores compatíveis; não somar percen
 Janelas semiabertas, UTC e calendário/fuso explícitos. Fechamento e completude são dimensões independentes. Tratar períodos abertos, fechados, revisados, parciais, indisponíveis e expurgados sem imputar zero. Contribuições idempotentes por revisão, correção de atraso/edição/exclusão quando observável, escrita atômica; se evidência expurgada, marcar limitação.
 
 Resultados incluem horários, método, participação IA, avaliação/referência de qualidade, revisão, cobertura, completude e limitações. Contagem por método primário exclusiva (humano > IA assistida > regras; inconclusivo explícito), com tags auxiliares separadas. Confiança da IA não pondera totais automaticamente. Insights por tendências e regras documentadas, sem comprovação de produtividade.
+
+## Implementação mínima candidata M4
+
+[ENG-08 Metrics 0.1.0](../architecture/METRIC-CONTRIBUTIONS.md) define 76 IDs versionados, separados por entrega admitida, revisão histórica e estoque vigente. As definições anteriores são propostas, não equivalência automática com os IDs implementados. Granularidade diária por observação com fuso explícito, razões com denominador, desconhecidos nulos. Exibição futura distingue população e escopo; não criar indicadores de reuniões/correlação/alertas reais antes de extensão autorizada. Confiança por relação e alertas efetivos terão metodologia própria, sem ponderar contagens por score nominal. M4 pendente de execução Windows; consolidação M5 não implementada.

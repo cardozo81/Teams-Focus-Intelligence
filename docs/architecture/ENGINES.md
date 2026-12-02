@@ -47,3 +47,5 @@ Dicionários e aliases ajustáveis, regras compostas e precedência: requisito T
 Orchestration/ENG-13: ponto de entrada fino e simples, atalhos próprios para acesso a configurações e relatórios, sem acoplar interface aos motores; TFI-RF-017 / issue #3.
 
 ENG-13: ver [diretrizes de apresentação analítica](REPORTING.md) e issue #5. Requisito futuro, sem implementação antecipada.
+
+ENG-08 Metrics 0.1.0: candidato sintético M4, [porta e catálogo](METRIC-CONTRIBUTIONS.md); 41 casos previstos, gate Windows pendente. ENG-09 não implementado.
