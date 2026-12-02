@@ -45,3 +45,5 @@ Atualização M4: ENG-08 Metrics 0.1.0 candidato sintético (76 definições de 
 ## Atualização de estado
 
 M4 aprovado tecnicamente (41/41, 520 casos acumulados em SHAs distintos). M5 liberado, ainda não implementado. [Catálogo de tarefas e prompts IA](docs/architecture/AI-TASKS-AND-PROMPTS.md) — especificação futura, sem dependência operacional.
+
+M5 / ENG-09 Consolidation 0.1.0: candidato sintético implementado, gate Windows pendente (48 casos previstos). [Porta, reconciliação e limitações](docs/architecture/CONSOLIDATION.md). Entrega B não homologada; C não autorizada.

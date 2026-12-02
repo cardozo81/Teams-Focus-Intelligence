@@ -53,3 +53,5 @@ ENG-08 Metrics 0.1.0: candidato sintético M4, [porta e catálogo](METRIC-CONTRI
 ## Responsabilidade transversal de IA
 
 [Catálogo de tarefas e prompts](AI-TASKS-AND-PROMPTS.md) vincula consumidores ao ENG-11 por porta e ENG-12 por avaliação; nenhuma chamada direta a provedor. Extração de fatos, integridade, horários, cálculos, atenção final, áudio e renderização não dependem de IA. Qualificação de grupos/correlações exige especificação futura, não implementação B.
+
+ENG-09 Consolidation 0.1.0: candidato sintético M5, [porta e estado limitado](CONSOLIDATION.md). Consome envelopes ENG-08 e catálogo, produz ConsolidatedMetric v1; gate Windows pendente, sem dependência de IA ou persistência operacional.

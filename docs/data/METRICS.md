@@ -35,3 +35,5 @@ Resultados incluem horários, método, participação IA, avaliação/referênci
 ## Implementação mínima candidata M4
 
 [ENG-08 Metrics 0.1.0](../architecture/METRIC-CONTRIBUTIONS.md) define 76 IDs versionados, separados por entrega admitida, revisão histórica e estoque vigente. As definições anteriores são propostas, não equivalência automática com os IDs implementados. Granularidade diária por observação com fuso explícito, razões com denominador, desconhecidos nulos. Exibição futura distingue população e escopo; não criar indicadores de reuniões/correlação/alertas reais antes de extensão autorizada. Confiança por relação e alertas efetivos terão metodologia própria, sem ponderar contagens por score nominal. M4 pendente de execução Windows; consolidação M5 não implementada.
+
+[ENG-09 Consolidation 0.1.0](../architecture/CONSOLIDATION.md) candidato M5: reconciliação por razão das somas, separação de histórico/estoque, Unknown/Unavailable nulos e cobertura não inferida. Períodos provisórios, completude não presumida. Gate Windows pendente; nenhum resultado real ou homologação B.

@@ -52,3 +52,5 @@ Entrega B: TFI-F1B-006 (M2 Classification) aprovado tecnicamente no reteste foca
 ## Complemento de backlog
 
 [Issue #8](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/8): inteligência de grupos e canais, candidata à trilha de grupos/projetos. [Catálogo ENG-11/12](../architecture/AI-TASKS-AND-PROMPTS.md): dependências, tarefas e prompts candidatos a validar na trilha IA. Preservar gates B/C e necessidade de autorização própria. Diretriz temporal de fonte/SO e exibição São Paulo consta em CHANNELS.md e REPORTING.md.
+
+M5 / TFI-F1B-009 candidato implementado, gate Windows pendente; B não homologada. [ENG-09](../architecture/CONSOLIDATION.md). C exige autorização específica; proposta futura de M6 Insights, M7A Product Design/UX/UI/UC e M7B Reporting HTML, M8 orquestração e M9 integração/homologação não constitui mandato de implementação.
