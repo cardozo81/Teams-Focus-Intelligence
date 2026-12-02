@@ -1,6 +1,6 @@
 # Estado do projeto e continuidade
 
-Data de referência: 02/12/2026. Fase 0, TFI-F0-004 — contratos v1 implementados; validação PowerShell pendente. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
+Data de referência: 02/12/2026. Fase 0, TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção entregue e reteste pendente. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
 
 | Item | Estado |
 |---|---|
@@ -8,7 +8,7 @@ Data de referência: 02/12/2026. Fase 0, TFI-F0-004 — contratos v1 implementad
 | Diagnóstico pessoal e corporativo | Relatado como executado com sucesso em Windows PowerShell 5.1; evidência original não anexada ao repositório |
 | Novo Teams MSIX, WebView2, estruturas locais e política de execução | Identificação de metadados relatada; não prova acesso a mensagens nem ausência de outros controles |
 | Fundação documental | Implementada, validada localmente e homologada para avanço |
-| Contratos executáveis | Catálogo v1 e TFI.Contracts 0.1.0 implementados; validação local pendente |
+| Contratos executáveis | Catálogo v1 e TFI.Contracts 0.1.1 implementados; reteste local pendente |
 | Simulador, motores de negócio, dashboard, armazenamento | Não implementados |
 | Coleta real | Não validada nem autorizada por esta entrega |
 | Outlook e gestão | Futuro documental |
@@ -35,6 +35,14 @@ A verificação de padrões suspeitos é heurística. O round-trip sintético fo
 - Verificação estrutural independente em JavaScript: 18 exemplos e perfil Teams aprovados no subconjunto de schema. Não é execução do módulo PowerShell.
 - Validação de invariantes, importação e compatibilidade efetiva dependem da execução de tests/contracts/Test-TfiContracts.ps1 em PowerShell 5.1. Não houve coleta, rede operacional, integração de IA, dados reais ou implementação de simulador.
 - ADR-075 registra o subconjunto de JSON Schema e os limites do validador. O contrato de canal fictício demonstra representação extensível, não integração de um novo canal.
+
+## Ocorrência e correção F0-004
+
+- Evidência local recebida do responsável pelo produto: commit cb9370d79b354148fdce7196c1dd483f54b1a09f sincronizado em Windows PowerShell 5.1.26100.9818. Codificação dos 30/30 arquivos, atributos Git e round-trip Unicode/JSON aprovados.
+- A importação de TFI.Contracts 0.1.0 falhou por erro de sintaxe na linha 119 e trecho duplicado a partir da linha 201. Os casos funcionais da suíte não foram executados.
+- Causa raiz identificada no conteúdo remoto: substituição textual durante a geração interpretou uma sequência de substituição JavaScript como referência ao sufixo do texto, corrompendo a expressão regular e duplicando o restante do módulo. Não foi falha de UTF-8, política de execução ou ambiente local.
+- Correção 0.1.1: restaurado o módulo a partir do blob anterior à corrupção, com alterações pontuais literais, expressão ancorada sem TrimStart/TrimEnd e verificação estrutural de duplicidade. Incluída etapa de análise sintática com o parser nativo antes da importação na suíte. O reteste em PowerShell 5.1 permanece obrigatório; não declarar aprovação funcional até receber evidência.
+- Evitar downloads recorrentes de scripts: preferir sincronização Git controlada e execução de scripts versionados no workspace autorizado. Se controles locais impedirem execução, respeitá-los; sem desbloqueio automático, alteração de política ou bypass. Assinatura confiável, quando disponível e autorizada, é alternativa.
 
 ## Governança aprovada
 

@@ -5,6 +5,21 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $module = Join-Path $root 'src/modules/TFI.Contracts/TFI.Contracts.psd1'
+# Verificar sintaxe de todos os arquivos PowerShell desta entrega antes da importação.
+$syntaxFiles = @(
+    'src/modules/TFI.Contracts/TFI.Contracts.psd1',
+    'src/modules/TFI.Contracts/TFI.Contracts.psm1',
+    'tests/contracts/Test-TfiContracts.ps1'
+)
+foreach ($relative in $syntaxFiles) {
+    $tokens = $null
+    $parseErrors = $null
+    $null = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $root $relative), [ref]$tokens, [ref]$parseErrors)
+    if (@($parseErrors).Count -gt 0) {
+        throw ('Sintaxe reprovada: ' + $relative + ' — ' + (($parseErrors | ForEach-Object { $_.ErrorId + ' (linha ' + $_.Extent.StartLineNumber + ')' }) -join '; '))
+    }
+}
+Write-Host ('APROVADO: sintaxe PowerShell — ' + $syntaxFiles.Count + ' arquivos.')
 $loaded = Import-Module -Name $module -Force -PassThru -ErrorAction Stop
 $script:passed = 0
 function Read-Fixture([string]$Relative) {

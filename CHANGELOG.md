@@ -2,7 +2,14 @@
 
 As entradas descrevem artefatos efetivos, não capacidades futuras. Versionamento de produto e releases ainda não estabelecidos; a primeira versão funcional será definida após homologação. As mudanças não homologadas permanecem em desenvolvimento.
 
-## 2026-12-02 — TFI-F0-004 (contratos v1, aguardando validação local)
+## 2026-12-02 — TFI-F0-004 (correção 0.1.1, reteste pendente)
+
+- Corrigido defeito de sintaxe introduzido na geração do módulo 0.1.0; removido trecho duplicado e restaurada a expressão regular com ancoragem integral.
+- Incrementada versão do módulo para 0.1.1, sem alteração dos contratos v1.
+- Adicionada análise sintática nativa antes da importação no teste local. Codificação e round-trip locais da versão anterior aprovados; suíte funcional não executada devido à falha de importação.
+- Formalizado uso preferencial de scripts versionados e sincronização controlada, sem alteração de políticas.
+
+## 2026-12-02 — TFI-F0-004 (contratos v1, primeira execução reprovada)
 
 - Catálogo canônico de 18 contratos fechados, exemplos sintéticos, configuração e perfil Teams sintético.
 - Módulo TFI.Contracts 0.1.0, exportações explícitas e validação estrutural/semântica com erros sanitizados.

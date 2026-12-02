@@ -25,7 +25,7 @@ GitHub Actions Windows é opção futura, não instalada. A autorização de F0-
 
 ## F0-004 — Suíte específica de contratos
 
-Executar `& ./tests/contracts/Test-TfiContracts.ps1` em PowerShell 5.1 após sincronização controlada. Importação, exports, exemplos, tipos, nulabilidade, enums, versão, campos extras, período, razão, cobertura, IA desabilitada, configuração, perfil fictício e comparação Unicode ordinal. Sem Pester, rede operacional ou clientes Microsoft. A suíte é parcial em relação a TST-02, TST-03 e TST-11; não valida simulador, deduplicação, desempenho, HTML ou segurança de coleta. PS7 é complementar e deve ser testado separadamente. Não declarar testes PowerShell aprovados até obter saída efetiva.
+Executar `& ./tests/contracts/Test-TfiContracts.ps1` em PowerShell 5.1 após sincronização controlada. Análise sintática nativa dos três arquivos PowerShell antes de importar o módulo, importação, exports, exemplos, tipos, nulabilidade, enums, versão, campos extras, período, razão, cobertura, IA desabilitada, configuração, perfil fictício e comparação Unicode ordinal. Sem Pester, rede operacional ou clientes Microsoft. A suíte é parcial em relação a TST-02, TST-03 e TST-11; não valida simulador, deduplicação, desempenho, HTML ou segurança de coleta. PS7 é complementar e deve ser testado separadamente. Não declarar testes PowerShell aprovados até obter saída efetiva.
 
 ## Evidência
 
