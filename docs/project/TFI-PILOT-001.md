@@ -1,6 +1,6 @@
 # TFI-PILOT-001 · Plano do piloto sintético
 
-**Decisão de 02/12/2026.** O responsável homologou a TFI-F1B-004 para avanço e autorizou iniciar o ENG-05. O primeiro trabalho local é verificar o ambiente e repetir a regressão da base. Recomenda-se um piloto dividido em três entregas revisáveis, com um único executor por vez. O ponto de aceite da experiência de uso será a execução de `.\Start-TFI.ps1` com dashboard local. [Registro da homologação](PROJECT-STATUS.md#homologação-da-tfi-f1b-004-para-avanço).
+**Decisão de 02/12/2026.** O responsável homologou a TFI-F1B-004 para avanço e autorizou iniciar o ENG-05. O primeiro trabalho é verificar a base e repetir a regressão em Windows PowerShell 5.1 no ambiente autorizado. Em decisão posterior no mesmo dia, o responsável determinou implementação remota por ChatGPT/GitHub e uso exclusivo de main; não retomar Codex local. Recomenda-se um piloto dividido em três entregas revisáveis, com um único executor por vez. O ponto de aceite da experiência de uso será a execução de `.\Start-TFI.ps1` com dashboard local. [Registro da homologação](PROJECT-STATUS.md#homologação-da-tfi-f1b-004-para-avanço).
 
 ## Base de trabalho
 
@@ -12,22 +12,22 @@ Uma entrega única juntaria três decisões com custos de correção diferentes.
 
 | Entrega | Marcos | Resultado verificável | Autorização |
 |---|---|---|---|
-| A · Análise da mensagem | M0–M1 | Base reproduzida no mesmo SHA e evidências de análise verificáveis em exemplos escolhidos pelo responsável | Regressão e início do ENG-05 autorizados. A entrega do prompt pelo responsável designa o executor local desta atividade |
+| A · Análise da mensagem | M0–M1 | Base reproduzida no mesmo SHA e evidências de análise verificáveis em exemplos escolhidos pelo responsável | Regressão e início do ENG-05 autorizados. ChatGPT/GitHub é o executor vigente; validação Windows permanece obrigatória |
 | B · Decisões e indicadores | M2–M5 | Classificação explicável, decisões de atenção simuladas e totais reconciliados por período | Proposta. Aprovação expressa do perímetro e dos gates antes de M2 |
 | C · Piloto utilizável | M6–M9 | Interpretação mínima, HTML offline, entrada simples e pacote para homologação humana | Proposta. Aprovação expressa antes de M6 e autorização da raiz de saída antes da primeira gravação operacional |
 
 | Marco | Dependência e implementação proposta | Gate técnico que libera a revisão |
 |---|---|---|
-| M0 · Ambiente | Git, caminho, sandbox, bytes e dependências revisados. Executar as sete suítes existentes em processos separados do Windows PowerShell 5.1 | Registrar edição e versão exatas, SHA, resultados e controles pré/pós. Conferir os totais independentes abaixo |
+| M0 · Ambiente | Git, caminho, isolamento, bytes e dependências revisados. Executar as sete suítes existentes em processos separados do Windows PowerShell 5.1 | Registrar edição e versão exatas, SHA, resultados e controles pré/pós. Conferir os totais independentes abaixo |
 | M1 · ENG-05 MessageAnalysis | Evento canônico elegível do ENG-03 e snapshot ENG-04. Consumir termos ativos e produzir `MessageAnalysis` v1 | Casos positivos, negativos, mistos e desconhecidos. Validar contrato, determinismo, versões, limites e ausência de texto em qualquer derivado. Parar para revisão humana |
 | M2 · ENG-06 Classification | Análise, contexto canônico mínimo e regras ativas do mesmo snapshot. Produzir `ClassificationResult` v1 | Tabela-verdade de `AllOf`, `AnyOf` e `NoneOf`. Conflito material ou condição decisiva desconhecida exige abstenção explícita. Categoria primária única e sinais coexistentes. Testar variação configurada de regras sem editar código |
 | M3 · ENG-07 Attention | Classificação, contexto de episódio e política. Produzir `AttentionDecision` simulado | Mesma menção ou conversa direta pode resultar em decisões diferentes conforme as evidências. Verificar prioridade, supressão explicada, duplicata, edição, exclusão, replay e ausência de notificação externa |
 | M4 · ENG-08 Metrics | Decisões, eventos elegíveis, catálogo de métricas e versão da metodologia. Gerar `MetricContribution` v1 | Tabela de referência independente por unidade e janela. Distinguir histórico de entregas e mensagens, estado atual e classificação vigente. Declarar numerador, denominador, elegibilidade, desconhecidos e origem |
 | M5 · ENG-09 Consolidation | Contribuições, revisão aplicada anteriormente e estado próprio limitado em memória. Gerar `ConsolidatedMetric` v1 | Edição substitui a contribuição vigente. Exclusão preserva histórico e reduz estoque. Replay tem delta zero inclusive com outro tamanho de lote. Versões incompatíveis e períodos parciais ficam identificados |
 | M6 · ENG-10 Insights | Indicadores consolidados compatíveis, com método, cobertura e versões | Uma observação simples deve ser reconstituível a partir de indicadores identificados. Cobertura insuficiente ou denominador ausente gera limitação explícita. Sem ranking ou inferência de produtividade |
-| M7 · ENG-13 Reporting | Consolidado e insights. Renderizar HTML em memória antes de autorizar a materialização | HTML pt-BR, identificação visível de dados sintéticos, volumes, períodos, classificações, saudações exclusivas, demandas, urgência, referências, revisões, duplicatas, versões e cobertura. Testar escape por contexto, URLs autorizadas, Unicode e ausência de scripts/conteúdo livre, telemetria, CDN e recomputação de regras |
+| M7 · ENG-13 Reporting | Consolidado e insights. Renderizar HTML em memória antes de autorizar a materialização | HTML pt-BR, identificação visível de dados sintéticos, volumes, períodos, classificações, saudações exclusivas, demandas, urgência, referências, revisões, duplicatas, versões e cobertura. Interatividade local com filtros coordenados, gráficos úteis e detalhamento agregado; testar escape por contexto, URLs autorizadas, Unicode, ausência de scripts externos ou conteúdo livre, telemetria, CDN e recomputação de regras. Ver TFI-RF-018 |
 | M8 · Orquestração e operação | Composição explícita, snapshot antes da coleta, confirmação coordenada em memória, arquivos próprios de parâmetros e entrada fina `Start-TFI.ps1` | Um comando a partir da distribuição. Testar falha entre etapas e repetição, restauração da versão válida quando vigente, preservação de personalizações e rejeição de caminhos redirecionados. Testar H/R/C/D/A/S apenas no menu local |
-| M9 · Candidato | SHA fixo da entrega C, integração desde a fonte até HTML, revisão de segurança e documentação operacional | Sete suítes originais e cada suíte nova no candidato, rastreabilidade dos resultados, regressão com falhas injetadas, relatório reproduzível, teste humano abaixo e manifesto final. O responsável decide homologação e eventual promoção |
+| M9 · Candidato | SHA fixo da entrega C, integração desde a fonte até HTML, revisão de segurança e documentação operacional | Sete suítes originais e cada suíte nova no candidato, rastreabilidade dos resultados, regressão com falhas injetadas, relatório reproduzível, teste humano abaixo e manifesto final. O responsável decide homologação e eventual liberação |
 
 **Referência independente para M0, M5 e M9.** Na primeira leitura do catálogo padrão há 37 entregas, 36 IDs de entrega distintos, 34 identidades lógicas, 34 decisões `Accepted`, duas `Correction` e uma `Duplicate`. Há 36 revisões distintas, 33 mensagens vigentes, uma excluída e duas interrupções da fonte. A repetição das 37 entregas com o ledger final deve resultar em 37 decisões `Duplicate` e estado idêntico. A partir de M5, verificar também zero novas contribuições e totais idênticos. Registrar as observações da execução e os resultados por unidade. [Suíte de integridade](../../tests/unit/Test-TfiIntegrity.ps1).
 
@@ -43,19 +43,16 @@ Uma entrega única juntaria três decisões com custos de correção diferentes.
 
 ## Governança, Git e responsabilidades
 
-**Redação proposta para o AGENTS.md.** “O responsável pode designar o Codex local para implementar e testar uma atividade identificada na máquina de desenvolvimento. O ChatGPT planeja e revisa pelo GitHub. Um pacote aprovado identifica nominalmente os marcos, o que cada um pode alterar, o executor, os gates e o ponto de parada. Executa-se uma atividade por vez. Um gate técnico aprovado libera somente o próximo marco expressamente delegado. Mudança de escopo, contrato, origem, destino, permissão, retenção ou base homologada volta ao responsável. Homologação e promoção de branch são decisões humanas.”
-
-A redação está em consulta. Para torná-la permanente, reconciliar os trechos correspondentes de AGENTS.md, CONTRIBUTING, PROJECT-STATUS e ADR-065 mediante decisão do responsável. A entrega explícita do prompt ao Codex é a designação limitada para A. A proposta de pacote, a presença dos arquivos em uma branch e o êxito de testes não concedem mandato para B ou C. [Instruções vigentes](../../AGENTS.md) · [Decisões](../architecture/DECISIONS.md).
+**Decisão vigente de 02/12/2026.** A proposta de delegação ao Codex local (ADR-082) foi superada pela retomada remota. O responsável determinou ChatGPT/GitHub como canal exclusivo de implementação e main como única branch de desenvolvimento. A indisponibilidade do Codex não reduz os gates técnicos nem amplia o escopo. [Mandato remoto](../engineering/TFI-PILOT-001-REMOTE.md) · [Decisões](../architecture/DECISIONS.md).
 
 | Quem | Atribuição |
 |---|---|
-| ChatGPT | Confirmar base e escopo oficiais, registrar decisões, definir contratos de entrada/saída e revisar diff, evidência e riscos do SHA entregue. Devolver achados ao executor |
-| Codex local designado | Ser o único escritor na branch durante sua atividade. Verificar ambiente, implementar o marco ativo, corrigir falhas de implementação, executar gates, preparar evidência sanitizada e devolver SHA ao revisor |
-| Responsável pelo produto | Designar executor, delimitar novos marcos e raízes de saída, resolver mudanças de contrato ou permissão, avaliar exemplos e experiência humana, homologar e decidir PR e promoção |
+| ChatGPT via GitHub | Confirmar SHA e escopo, implementar remotamente após os gates, verificar contratos, diff, bytes e evidências; revisar riscos e preparar testes Windows |
+| Responsável pelo produto | Delimitar escopo, ambiente e raízes; executar ou autorizar os testes de runtime quando necessários; avaliar resultados, homologar e decidir liberações |
 
-Usar `feature/tfi-pilot-001` por partir de base homologada. Conferir origem, HEAD, alterações, hooks e filtros relevantes antes de escrever. Mudança concorrente suspende a escrita até reconciliar. Cada commit de marco reúne código, testes e documentação pertinente. Registrar base e SHA testado e repetir o gate afetado se o conteúdo executável mudar antes da entrega. Preparar comparação e corpo de eventual PR com resultados verificáveis. Abrir PR ou promover a `main` somente conforme autorização. Sem force-push, reescrita, reset ou clean destrutivo.
+Um único escritor por vez. Não criar branches, não abrir PRs de implementação nem reescrever histórico. Fixar SHA inicial e atualizar main apenas por avanço sem força com conferência da referência esperada. Cada commit de marco reúne código, testes e documentação pertinente. Enquanto não homologado, o conteúdo de main é candidato e não representa versão liberada. Manter referência funcional homologada, evidência por SHA e resultado de cada gate. Se outro autor avançar main, interromper a escrita e reconciliar.
 
-**Rollback.** Antes de promoção, o usuário pode usar a base homologada em uma cópia limpa. Para desfazer um marco já integrado na branch, preparar `git revert <SHA-do-marco>`, do dependente mais recente para o anterior, sob revisão do mantenedor. Reexecutar os gates afetados e preservar o registro de homologação como fato histórico. Um rollback de código não expurga saídas nem preferências.
+**Rollback.** Preparar revert controlado de commits afetados, do dependente mais recente para o anterior; revisar e reexecutar gates. Preservar registros históricos. Não usar reset ou force-push. Um rollback de código não expurga preferências ou saídas.
 
 ## Critérios eliminatórios e evidência
 
@@ -76,6 +73,6 @@ Cada marco entrega um registro com escopo, base/commit, caminhos criados e alter
 | Usar C e D | Identificar padrões e arquivos pessoais separados. Adicionar uma variante fictícia no arquivo documentado e validar ativação no lote seguinte. Mudança inválida produz erro legível e preserva a última versão ainda válida |
 | Rodar a sequência padrão, editar e excluir no cenário sintético e repetir | Confirmar 37/36/34 nas unidades indicadas, 33 vigentes e uma excluída. Histórico preservado e total estável na repetição. Rodadas de configuração diferente ficam identificadas |
 | Ler os resultados de saudação, demanda, urgência e referência | Reconhecer condições mistas e limitações, acentos íntegros, ausência de mensagem original/alias em relatório e ausência de alerta real |
-| Usar S e reiniciar | Encerramento explícito, preferências preservadas e resultado reconstruído para a mesma configuração. Registrar legibilidade, dificuldades e decisão sobre a promoção |
+| Usar S e reiniciar | Encerramento explícito, preferências preservadas e resultado reconstruído para a mesma configuração. Registrar legibilidade, dificuldades e decisão sobre a liberação |
 
-[Prompt e preparação da sessão local](../engineering/PROMPT-CODEX-TFI-PILOT-001.md).
+[Mandato remoto vigente para M0–M1](../engineering/TFI-PILOT-001-REMOTE.md) · [Diretrizes de relatórios interativos](../architecture/REPORTING.md).

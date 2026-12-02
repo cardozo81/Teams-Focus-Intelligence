@@ -2,6 +2,10 @@
 
 As entradas descrevem artefatos efetivos, não capacidades futuras. Versionamento de produto e releases ainda não estabelecidos; a primeira versão funcional será definida após homologação. As mudanças não homologadas permanecem em desenvolvimento.
 
+## 2026-12-02 — Retomada remota e requisito de Reporting
+
+Registrada a decisão de implementação por ChatGPT/GitHub exclusivamente em main, sem novas branches, mantendo gate M0 e homologação por SHA. O roteiro Codex anterior ficou histórico. TFI-RF-018 e issue #5 formalizam relatórios interativos premium; não implementados. Nenhuma suíte foi executada neste ciclo documental.
+
 ## 2026-12-02 — Preparação documental do TFI-PILOT-001
 
 Plano em três entregas, proposta de delegação supervisionada e instrução de execução para a regressão da base e o ENG-05. O roteiro de aceite permite avaliar os sinais da análise antes da futura interface. [Plano e gates](docs/project/TFI-PILOT-001.md) · [Prompt local](docs/engineering/PROMPT-CODEX-TFI-PILOT-001.md).

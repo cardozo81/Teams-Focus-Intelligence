@@ -17,7 +17,7 @@ Trabalhar em uma atividade por vez, a partir de [status](docs/project/PROJECT-ST
 
 ## Engenharia e Git
 
-Inspecionar estado, referência e arquivos antes de escrever; preservar alterações alheias. Usar main para atividades iniciais delimitadas; justificar branch isolada quando houver risco relevante ou base homologada. Commits remotos são autorizados apenas no escopo de uma atividade aprovada; evitar force-push, reescrita de histórico, operações destrutivas e publicações não aprovadas. Não publicar informação corporativa mesmo se o repositório for privado.
+Inspecionar estado, referência e arquivos antes de escrever; preservar alterações alheias. Usar exclusivamente `main` para desenvolvimento, em atividades delimitadas; não criar branches nem PRs de implementação. Um único escritor por vez, SHA de base fixado, commit atômico e avanço sem força. Commits em main ainda não homologados devem ser identificados como candidatos; a referência de último conteúdo homologado permanece explícita. Codex local não é o executor vigente. Não delegar a agentes que criem branches automaticamente ou alegar acionamento sem evidência. Commits remotos são autorizados apenas no escopo de uma atividade aprovada; evitar force-push, reescrita de histórico, operações destrutivas e publicações não aprovadas. Não publicar informação corporativa mesmo se o repositório for privado.
 
 Documentar em pt-BR com acentos e cedilha. PowerShell próprio em UTF-8 com BOM; demais textos próprios em UTF-8 sem BOM conforme [CONTRIBUTING.md](docs/engineering/CONTRIBUTING.md). Preservar bytes do Diagnose.ps1 histórico. Mojibake impede homologação. Não criar pastas vazias ou módulos de fachada.
 

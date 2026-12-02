@@ -10,7 +10,7 @@ Testar componentes isoladamente e integração sintética apenas quando necessá
 | TST-04 | Precedência, vigência, pesos, regex limitada, configuração inválida sem ampliação de acesso; feedback | Motor Configuration |
 | TST-05 | Classes exclusivas, demanda com saudação, menções, relevância≠urgência, alertas por episódio, abstenção | Fase 2 |
 | TST-06 | Janelas/fuso, numerador/denominador, zero vs indisponível, partições, revisões e reexecução idempotente | Fase 6 |
-| TST-07 | HTML local pt-BR, escaping, sem texto original, sem CDN, cobertura/IA/última atualização explícitas | Fase 3 |
+| TST-07 | HTML local pt-BR interativo, escaping por contexto, sem texto original/CDN/telemetria; cobertura/IA/última atualização explícitas; filtros reconciliados, reset, acessibilidade e avaliação visual humana | Fase 3 |
 | TST-08 | IA desligada, sem saldo, timeout, resposta inválida, quota e fallback; avaliação com referência independente | Fase 4 |
 | TST-09 | Atomicidade, recuperação, expurgo dry-run, travessia e junções, isolamento de raiz, ausência de conteúdo original | Fases 6/7 |
 | TST-10 | Fonte autorizada somente leitura, comparação controlada de efeitos de origem, sem alteração de estado, sem credenciais | Fase 1C/7, autorização prévia |
@@ -58,3 +58,5 @@ Registrar ID, versão/commit, ambiente, comando, entrada sintética, saída espe
 ## Regressão planejada para o piloto sintético
 
 M0 reproduz as sete suítes no mesmo SHA, em processos limpos de Windows PowerShell 5.1. M1 acrescenta casos de consumo de dicionários, sinais coexistentes, desconhecidos e proteção do conteúdo. Cada motor futuro terá gate específico antes de avançar. M9 prevê regressão completa no candidato e avaliação de uso pelo responsável. Os resultados deste novo ciclo serão registrados após a execução. [Gates e roteiro humano](../project/TFI-PILOT-001.md) · [Comandos e critérios do M0](PROMPT-CODEX-TFI-PILOT-001.md).
+
+TFI-RF-018 / TST-07: validar dados sintéticos, denominadores, desconhecidos, filtros combinados, totais antes/depois de reset, ordenação, navegação e interatividade local; testar injeção, inexistência de requisições externas e apresentação em tamanhos de tela relevantes. Não confundir testes planejados com executados. [Critérios de Reporting](../architecture/REPORTING.md).

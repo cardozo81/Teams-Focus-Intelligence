@@ -40,3 +40,7 @@ Operação do usuário final: ponto de entrada PowerShell simples, parâmetros e
 ## Proposta TFI-PILOT-001
 
 A regressão da base e o ENG-05 constituem a entrega A. A entrega B proposta cobre ENG-06 a ENG-09. A entrega C proposta cobre ENG-10 mínimo, ENG-13, operação local e homologação humana. O ponto de parada do mandato inicial é a revisão do ENG-05. [Marcos e critérios eliminatórios](TFI-PILOT-001.md).
+
+Fluxo vigente: somente main, implementação remota por ChatGPT/GitHub, com gates Windows e homologação por SHA. M0 pendente; M1 só após a aprovação técnica da regressão. [Mandato vigente](../engineering/TFI-PILOT-001-REMOTE.md).
+
+ENG-13 / TFI-RF-018: dashboard e relatórios interativos de qualidade executiva premium, com filtros coordenados, cobertura e metodologia explícitas, gráficos de valor analítico e navegação local. [Issue #5](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/5) · [Diretrizes](../architecture/REPORTING.md). Refinar e implementar no M7–M9 da entrega C somente após autorização.

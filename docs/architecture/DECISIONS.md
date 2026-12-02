@@ -33,4 +33,12 @@ Mudanças devem registrar contexto, decisão, consequências, dependências, sta
 
 ## ADR-082 · Delegação supervisionada para o piloto sintético
 
-**Proposta para decisão do responsável.** O Codex local pode ser designado como executor de um escopo enumerado, em ambiente Windows restrito, com um único escritor e um gate técnico por marco. O ChatGPT revisa pelo GitHub. O responsável decide novo escopo, homologação e promoção. A proposta complementa a ADR-065 e exige decisão expressa para adoção permanente. A regressão da base e o ENG-05 formam o primeiro mandato delimitado. [Redação proposta, papéis e condições](../project/TFI-PILOT-001.md#governança-git-e-responsabilidades).
+**Proposta histórica, superada pela ADR-083.** O Codex local poderia ser designado como executor de um escopo enumerado, em ambiente Windows restrito, com um único escritor e um gate técnico por marco. O ChatGPT revisaria pelo GitHub. A regressão da base e o ENG-05 constituíam o primeiro mandato delimitado. Não usar esta proposta como instrução vigente.
+
+## ADR-083 · Retomada remota e main exclusiva
+
+**Aprovada como metodologia pelo responsável em 02/12/2026.** Restabelecer ADR-065 como fluxo de implementação: ChatGPT por integração GitHub, somente main, sem novas branches. Um escritor por vez, base fixa, commits delimitados, revisão de diff e avanço sem força; distinguir candidato de referência homologada. Revert controlado em caso de falha. A desativação da execução local pelo Codex não dispensa Windows PowerShell 5.1 nem permite executar em ambiente não autorizado. M0 antecede M1; B e C aguardam autorização. [Mandato remoto](../engineering/TFI-PILOT-001-REMOTE.md).
+
+## ADR-084 · Apresentação analítica local
+
+**Requisito de produto registrado, implementação futura.** ENG-13 consome modelos derivados autorizados, separa apresentação de cálculo de domínio e produz relatórios locais interativos com qualidade executiva, acessibilidade, rastreabilidade de filtros e cobertura. Sem texto original, CDN, telemetria ou IA obrigatória. A escolha de biblioteca, formato de exportação e raiz de gravação exige avaliação específica. [Diretrizes](REPORTING.md) · [Issue #5](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/5).

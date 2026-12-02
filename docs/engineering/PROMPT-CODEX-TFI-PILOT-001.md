@@ -1,4 +1,6 @@
-# TFI-PILOT-001 · Instrução para o Codex local
+# TFI-PILOT-001 · Instrução histórica para o Codex local
+
+> **ARQUIVO HISTÓRICO — NÃO EXECUTAR.** Em 02/12/2026, o responsável determinou a retomada remota por ChatGPT/GitHub e o uso exclusivo de main. Os comandos de criação de branch e de sessão Codex abaixo foram superados. Usar [mandato vigente](TFI-PILOT-001-REMOTE.md). O conteúdo original subsequente é preservado para rastreabilidade.
 
 O responsável pode preparar o checkout e a sessão com as duas seções a seguir. Depois, basta enviar ao Codex **“Execute a seção ‘Prompt para o Codex local’ deste arquivo até a entrega de M1.”** Essa instrução designa o executor local para a atividade de ENG-05 já autorizada. Equipe de engenharia prepara o ambiente. A experiência prevista para o usuário final está no [plano e roteiro humano](../project/TFI-PILOT-001.md).
 

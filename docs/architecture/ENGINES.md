@@ -16,7 +16,7 @@ Responsabilidades lógicas; ENG-01 mínimo implementado em TFI.Collection, valid
 | ENG-10 Insights | Indicadores → interpretação e evidências | Sem conteúdo bruto ou ranking; tendências e limitações |
 | ENG-11 AI | Solicitação autorizada/minimizada → evidência e estado | Provedor por porta; quota, timeout, resposta inválida, desligamento |
 | ENG-12 AIQuality | Predição + referência → avaliação | Referência independente; sem texto real persistido; comparação por tarefa |
-| ENG-13 Reporting | Indicadores/decisões autorizadas → modelo/relatório | Só saída própria; não recalcula domínio; renderização e cobertura |
+| ENG-13 Reporting | Indicadores/insights autorizados → modelo/relatório interativo | Só saída própria; não recalcula domínio; renderização, filtros, cobertura e acessibilidade; TFI-RF-018 |
 
 ## Serviços transversais
 
@@ -45,3 +45,5 @@ Dicionários e aliases ajustáveis, regras compostas e precedência: requisito T
 [ENG-03 mínimo](INTEGRITY.md): decisão v1 por entrega e ledger sintético explícito, sem texto; não aplicar contribuições nesta etapa. Orquestração deve coordenar estado, cursor e efeitos posteriores.
 
 Orchestration/ENG-13: ponto de entrada fino e simples, atalhos próprios para acesso a configurações e relatórios, sem acoplar interface aos motores; TFI-RF-017 / issue #3.
+
+ENG-13: ver [diretrizes de apresentação analítica](REPORTING.md) e issue #5. Requisito futuro, sem implementação antecipada.
