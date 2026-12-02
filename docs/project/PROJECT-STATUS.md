@@ -1,6 +1,6 @@
 # Estado do projeto e continuidade
 
-Data de referência: 02/12/2026. Fase 0, TFI-F0-006 validada localmente, apta à homologação da fundação; TFI-F0-005 homologada para avanço; TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologada para avanço. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
+Data de referência: 02/12/2026. Fase 1B, TFI-F1B-001 implementada e em validação; F0-006 homologada para avanço; TFI-F0-005 homologada para avanço; TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologada para avanço. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
 
 | Item | Estado |
 |---|---|
@@ -10,8 +10,9 @@ Data de referência: 02/12/2026. Fase 0, TFI-F0-006 validada localmente, apta à
 | Fundação documental | Implementada, validada localmente e homologada para avanço |
 | Contratos executáveis | Catálogo v1 e TFI.Contracts 0.1.1 implementados e aprovados na suíte local de 49 casos; homologada para avanço |
 | Simulador | F0-005 implementada; suíte local 50/50 aprovada; homologada para avanço |
-| Integração da fundação | F0-006 implementada; suíte integrada 24/24 aprovada; homologação humana pendente |
-| Motores de negócio, dashboard, armazenamento | Não implementados |
+| Integração da fundação | F0-006 implementada; suíte integrada 24/24 aprovada; homologada para avanço |
+| ENG-01 Collection | Motor mínimo 0.1.0 implementado; validação pendente |
+| Demais motores, dashboard, armazenamento | Não implementados |
 | Coleta real | Não validada nem autorizada por esta entrega |
 | Outlook e gestão | Futuro documental |
 | IA | Opcional, não implementada |
@@ -66,7 +67,7 @@ Riscos ativos principais: viabilidade da fonte, autorização institucional, int
 
 ## Próximo marco
 
-Obter homologação humana da TFI-F0-006 e da fundação, tecnicamente validadas no escopo das suítes, antes de iniciar TFI-F1B-001. Não iniciar Fase 1 nem executar coleta real.
+Validar TFI-F1B-001 na máquina de desenvolvimento e obter homologação antes de TFI-F1B-002. Não executar coleta real.
 
 Ver [roadmap](ROADMAP.md), [decisões](../architecture/DECISIONS.md) e [testes](../engineering/TEST-PLAN.md).
 
@@ -86,7 +87,7 @@ F0-004 homologada para avanço por autorização explícita do responsável. F0-
 
 ## F0-006 — gate integrado
 
-Autorização humana recebida ("Próximo passo"): homologação de F0-005 para avanço e início de F0-006. Suíte integrada com 24 asserções implementada e validada em PS5.1, conforme evidência abaixo; homologação humana da fundação pendente. Ver [gate integrado e achados](FOUNDATION-GATE.md). Módulos, schemas, configurações e testes isolados anteriores preservados. Não iniciar Fase 1 até gate aprovado.
+Autorização humana recebida ("Próximo passo"): homologação de F0-005 para avanço e início de F0-006. Suíte integrada com 24 asserções implementada e validada em PS5.1, conforme evidência abaixo; homologação humana da fundação concedida posteriormente. Ver [gate integrado e achados](FOUNDATION-GATE.md). Módulos, schemas, configurações e testes isolados anteriores preservados. Fase 1B autorizada posteriormente pelo responsável.
 
 ## Validação local F0-006 — 02/12/2026
 
@@ -95,4 +96,8 @@ Autorização humana recebida ("Próximo passo"): homologação de F0-005 para a
 - Confirmados na suíte: composição da configuração/perfil, bloqueios de IA e coleta real, disponibilidade dos 18 contratos e 18 fixtures, catálogo de 25 cenários, 37 entregas/36 IDs de entrega/34 IDs lógicos, duas revisões de nível 2, dois estados de indisponibilidade, round-trip, projeção canônica de teste, limites efetivos, retomada após reimportação, segregação de instâncias, rejeição de texto bruto em derivado e configurações preservadas.
 - Marcadores finais: STATUS: FUNDACAO INTEGRADA APROVADA — 24 casos; STATUS: TFI-F0-006 APROVADA NOS TESTES LOCAIS. Acumulado histórico: 49 + 50 + 24 = 123 aprovações de casos em três suítes, não 123 requisitos distintos nem execução simultânea de todas no mesmo commit.
 - Evidência recebida, sem acesso independente ao Windows. Não comprova coleta real, motores de produção, deduplicação efetiva, desempenho, PS7 ou segurança operacional abrangente. Não publicar log bruto ou caminho pessoal. Diagnose.ps1 original e ADR-001–064 ainda pendentes.
-- Parecer técnico favorável à homologação da fundação no escopo sintético. Gate humano pendente; Fase 1 e TFI-F1B-001 não iniciadas. Nenhuma autorização de coleta real ou integração IA decorre deste resultado.
+- Parecer técnico favorável à homologação da fundação no escopo sintético. Gate humano posteriormente aprovado; início da Fase 1B autorizado, exclusivamente sintético. Nenhuma autorização de coleta real ou integração IA decorre deste resultado.
+
+## F1B-001 — ENG-01 mínimo
+
+Autorização do responsável em 02/12/2026 para prosseguir no escopo Teams e preservar absolutamente arquivos/estado de terceiros: F0-006 e fundação homologadas para avanço, Fase 1B iniciada exclusivamente sintética. TFI.Collection 0.1.0 implementada; 35 asserções preparadas, execução PowerShell 5.1 pendente. Ver [motor](../architecture/COLLECTION.md) e [gate de ambientes](../governance/EXECUTION-ENVIRONMENTS.md). Não solicitar validação corporativa nesta atividade. Issue #2 (dicionários/aliases/regras editáveis) vinculada a ENG-04/05/06/07, sem antecipar classificação. Nenhuma coleta real, IA ou persistência autorizada. Próxima atividade F1B-002 depende da homologação F1B-001.

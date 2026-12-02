@@ -1,6 +1,6 @@
 # Roadmap e marcos
 
-F0-003 e F0-004 homologadas para avanço; F0-005 homologada para avanço (50/50); F0-006 suíte integrada aprovada localmente (24/24); homologação humana da fundação pendente. Cada fase depende de homologação ou replanejamento explícito.
+F0-003 e F0-004 homologadas para avanço; F0-005 homologada para avanço (50/50); F0-006 suíte integrada aprovada localmente (24/24); homologação humana da fundação concedida; Fase 1B iniciada, TFI-F1B-001 implementada, validação local pendente. Cada fase depende de homologação ou replanejamento explícito.
 
 | Atividade | Entrega e gate |
 |---|---|
@@ -9,11 +9,12 @@ F0-003 e F0-004 homologadas para avanço; F0-005 homologada para avanço (50/50)
 | TFI-F0-003 | Fundação, requisitos, arquitetura, governança e codificação; homologada para avanço |
 | TFI-F0-004 | Contratos, validação PS5.1, exemplos sintéticos e configuração mínima; teste de versões/Unicode/perfil fictício; validação local 49/49 aprovada; homologada para avanço |
 | TFI-F0-005 | Simulador independente e reproduzível; importação limpa, duplicatas, fora de ordem, menções, saudações, demandas e indisponibilidade; validação local 50/50 aprovada; homologada para avanço |
-| TFI-F0-006 | Homologar fundação, contratos e simulador antes de avançar; suíte integrada aprovada localmente (24/24), homologação pendente |
+| TFI-F0-006 | Homologar fundação, contratos e simulador antes de avançar; suíte integrada aprovada localmente (24/24), homologada para avanço |
+| TFI-F1B-001 | ENG-01 mínimo, porta interna e controle de lote/cursor; implementado, validação local pendente |
 
 ## PoC (Fases 0–7)
 
-0 fundação; 1 fontes e coleta (1A investigação, 1B simulador/contrato, 1C real condicionado); 2 classificação e alertas; 3 dashboard e relatórios; 4 IA opcional; 5 parametrização; 6 consolidação e indicadores; 7 integridade, segurança, otimização e homologação. A sequência de domínios não obriga implementar IA antes do núcleo. Após F0-006, propor fatia vertical sintética: consumo sintético → política/configuração mínima → normalização/integridade → análise/classificação → atenção → contribuição/consolidação → persistência → relatório HTML. IA desligada no primeiro piloto. Investigar coleta real em trilha separada autorizada.
+0 fundação; 1 fontes e coleta (1A investigação, 1B simulador/contrato, 1C real condicionado); 2 classificação e alertas; 3 dashboard e relatórios; 4 IA opcional; 5 parametrização; 6 consolidação e indicadores; 7 integridade, segurança, otimização e homologação. A sequência de domínios não obriga implementar IA antes do núcleo. Após F0-006, executar fatia vertical sintética por atividades aprovadas: consumo sintético → política/configuração mínima → normalização/integridade → análise/classificação → atenção → contribuição/consolidação → persistência → relatório HTML. IA desligada no primeiro piloto. Investigar coleta real em trilha separada autorizada.
 
 ## Evolução (Fases 8–16)
 
@@ -27,4 +28,6 @@ PoC: demonstrar valor sintético, sem depender do tenant ou IA. MVP autorizado: 
 
 Após núcleo sintético funcional e gate próprio: avaliar valor e viabilidade da IA multiprovedor, credenciais protegidas, perfis por tarefa, prompts editáveis em en-US por padrão, apresentação pt-BR por padrão, ambos ajustáveis pelo humano autorizado, e regressões de idioma/modelo. Comparar alternativas e manter IA desligada por padrão. [Requisitos detalhados — issue #1](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/1). Não antecipar implementação.
 
-Detalhamento do gate e proposta de atividades da fatia vertical: [FOUNDATION-GATE.md](FOUNDATION-GATE.md). A proposta não autoriza início da Fase 1.
+Detalhamento do gate e proposta de atividades da fatia vertical: [FOUNDATION-GATE.md](FOUNDATION-GATE.md). A autorização atual abrange F1B-001, não coleta real nem demais atividades.
+
+Dicionários, variantes, aliases, assuntos e regras condicionais editáveis sem código/IA: [issue #2](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/2), preparar na F1B-002, consumir em ENG-05/06/07, interface avançada na Fase 5. Validações em desenvolvimento local; equipamento corporativo somente por gate e autorização específicos.

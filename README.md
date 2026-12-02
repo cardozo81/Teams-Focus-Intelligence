@@ -1,12 +1,12 @@
 # Teams Focus Intelligence (TFI)
 
-**PoC experimental | Fase 0 | TFI-F0-006**
+**PoC experimental | Fase 1B | TFI-F1B-001**
 
 O TFI pretende melhorar a gestão pessoal da atenção em comunicações corporativas, identificando demandas, relevância e padrões de comunicação. A volumetria de mensagens não equivale à produtividade.
 
 ## Situação atual
 
-Esta entrega contém fundação documental, contratos v1, TFI.Contracts 0.1.1 homologado para avanço e adaptador sintético 0.1.0 validado localmente em PowerShell 5.1 (50/50 casos), homologado para avanço; suíte integrada F0-006 aprovada localmente em PS5.1 (24/24), aguardando homologação da fundação. Não existe coletor real, motor de negócio, dashboard, IA ou armazenamento operacional implementado. O diagnóstico histórico, relatado como executado em Windows PowerShell 5.1, não integra esta entrega.
+Esta entrega contém fundação documental, contratos v1, TFI.Contracts 0.1.1 homologado para avanço e adaptador sintético 0.1.0 validado localmente em PowerShell 5.1 (50/50 casos), homologado para avanço; suíte integrada F0-006 aprovada localmente em PS5.1 (24/24), homologada para avanço. ENG-01 mínimo (TFI.Collection 0.1.0) implementado, aguardando validação local. Coletor real, demais motores, dashboard, IA e armazenamento operacional ainda não foram implementados. O diagnóstico histórico, relatado como executado em Windows PowerShell 5.1, não integra esta entrega.
 
 ## Escopo e execução
 
@@ -27,3 +27,5 @@ Ainda não há comando de execução da aplicação. Para validar os contratos, 
 [Simulador sintético](docs/architecture/SYNTHETIC-SOURCE.md) — teste específico: `& ./tests/synthetic/Test-TfiSynthetic.ps1`.
 
 [Gate integrado da fundação](docs/project/FOUNDATION-GATE.md) — teste específico: `& ./tests/integration/Test-TfiFoundation.ps1`.
+
+[Motor de coleta ENG-01](docs/architecture/COLLECTION.md) — teste: `& ./tests/unit/Test-TfiCollection.ps1`. [Gate de ambientes e integridade](docs/governance/EXECUTION-ENVIRONMENTS.md): executar apenas em desenvolvimento local nesta atividade.

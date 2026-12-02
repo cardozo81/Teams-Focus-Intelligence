@@ -37,4 +37,8 @@ Registrar ID, versão/commit, ambiente, comando, entrada sintética, saída espe
 
 ## F0-006 — integração da fundação
 
-`& ./tests/integration/Test-TfiFoundation.ps1` em sessão limpa. Parser antes de importar; 24 asserções e validação por evento, composição, limites, round-trip, projeção canônica de teste, retomada após reimportação, isolamento e rejeição de dados brutos nos derivados. Referência e critérios no [gate integrado](../project/FOUNDATION-GATE.md). Execução PS5.1 aprovada em 02/12/2026 (24/24 asserções, parser 5/5); PS7 complementar e homologação humana pendentes. Não são testes de motores de produção.
+`& ./tests/integration/Test-TfiFoundation.ps1` em sessão limpa. Parser antes de importar; 24 asserções e validação por evento, composição, limites, round-trip, projeção canônica de teste, retomada após reimportação, isolamento e rejeição de dados brutos nos derivados. Referência e critérios no [gate integrado](../project/FOUNDATION-GATE.md). Execução PS5.1 aprovada em 02/12/2026 (24/24 asserções, parser 5/5); Homologação humana da fundação concedida; PS7 complementar pendente. Não são testes de motores de produção.
+
+## F1B-001 — ENG-01
+
+`& ./tests/unit/Test-TfiCollection.ps1` em sessão limpa de desenvolvimento, após gate de ambientes, revisão e sincronização controlada. Parser 7 arquivos; 35 asserções preparadas, porta fictícia e simulador, bloqueio pré-chamada, limite, contrato, linhagem, indisponibilidade, cursor, erro sanitizado e reconciliação de entregas. Execução local pendente. Não repetir suítes anteriores indiscriminadamente. Não é prova de isolamento de fonte real. Requisito TFI-RF-016 receberá casos de variantes, aliases, condições compostas e alterações versionadas nas atividades ENG-04/05/06/07.

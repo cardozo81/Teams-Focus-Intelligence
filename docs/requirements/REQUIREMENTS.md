@@ -14,6 +14,7 @@ IDs novos de fundação, com prefixo TFI-RF ou TFI-RNF. Caso haja IDs histórico
 | TFI-RF-008 | Apresentar indicadores, histórico, relatórios diários e atualização local, sem texto original | ENG-10/13 | ADR-071 / TST-07 |
 | TFI-RF-009 | IA opcional, controlada, validada e com fallback | ENG-11/12 | ADR-069 / TST-08 |
 | TFI-RF-015 | Futuro: IA multiprovedor, perfis e prompts ajustáveis; en-US nos prompts e pt-BR na apresentação por padrão, idiomas independentes e editáveis | ENG-04/11/12/13 | ADR-069 / TST-08; issue #1 |
+| TFI-RF-016 | Dicionários, variantes, aliases pessoais/coletivos e assuntos de interesse editáveis, com regras condicionais, exclusões, limites, versionamento e proteção de dados; sem anular demanda por saudação | ENG-04/05/06/07 | ADR-070 / TST-04/05/06/11; issue #2 |
 | TFI-RF-010 | Receber feedback estruturado, sem autoalterar regras críticas | ENG-04/12 | ADR-070 / TST-04 |
 | TFI-RF-011 | Persistir derivados autorizados, retomar com integridade e expurgar base própria | Persistence/Lifecycle | ADR-068 / TST-09 |
 | TFI-RF-012 | Segregar Teams/Outlook, real/sintético e fontes incompatíveis | ENG-02/09/13 | ADR-067/071 / TST-06 |

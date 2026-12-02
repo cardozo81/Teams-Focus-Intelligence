@@ -1,0 +1,20 @@
+# Separação de ambientes e gate de integridade de origem
+
+## Desenvolvimento local versus equipamento corporativo
+
+Desenvolvimento e testes sintéticos: máquina pessoal/local, workspace Git dedicado e confiável, sem dados corporativos. Sincronização Git explicitamente comandada pelo responsável, somente repositório oficial e avanço fast-forward; não usar reset, clean, execução remota avulsa ou alteração de política. A sincronização modifica apenas o workspace/repositório Git previsto, e o próprio Git/OS pode manter metadados auxiliares normais. Não executar código TFI em diretórios de clientes Microsoft.
+
+Equipamento corporativo: não instalar, baixar ou executar TFI por inferência de aprovação do produto. Cada atividade de diagnóstico ou validação nesse ambiente exige autorização institucional e instrução específica (versão/commit, finalidade, arquivos, leitura prevista, comandos, evidências sanitizadas e critérios de interrupção). Respeitar EDR, WDAC, AppLocker, política de execução, restrições de rede e acesso. Sem administrador, tokens extraídos, inspeção de cache não autorizada ou mudança de cliente. Não usar logs brutos ou conteúdo corporativo no Git.
+
+## Gate antes de qualquer execução
+
+1. Identificar SHA aprovado, escopo, dependências transitivas e comandos executáveis. Revisar estaticamente operações de arquivo, processo, registro, rede, COM/UIA, alteração de estado, carregamento de módulos e callbacks. Bloquear alterações fora da raiz própria explicitamente autorizada. Sem raiz operacional de escrita nesta fase.
+2. No workspace dedicado, validar origem, branch, estado limpo, caminhos locais e ausência de redirecionamento por links/junções nos caminhos utilizados; sincronizar apenas se necessário. Verificar HEAD, bytes/encoding e identidade dos arquivos de execução/fixtures contra versão revisada. Analisar sintaxe antes de importar; sessão limpa e ambiente confiável. Se houver divergência, bloqueio administrativo ou dúvida, interromper, sem contornar.
+3. Em teste sintético, usar mocks e fixtures próprias; não abrir ou sequer sondar arquivos de Teams, Outlook ou outros aplicativos. Não criar arquivos operacionais, iniciar clientes, modificar configuração de aplicativos ou enviar dados. Verificar workspace preservado após a suíte.
+4. Antes de futura coleta real: autorização institucional específica, análise do mecanismo de leitura e efeitos indiretos (inclusive bloqueios, atime, estado de leitura, presença e sincronização), teste controlado com referência independente e monitoramento de efeitos atribuíveis ao TFI em ambiente autorizado. Separar mudanças naturais dos clientes de alterações causadas pelo TFI; qualquer alteração indevida, efeito incerto ou técnica que exija reparo/cópia para contornar restrições bloqueia a liberação. Não tentar restaurar arquivos de terceiros. Preferir interface oficialmente autorizada quando viável.
+
+Garantia absoluta de ausência de efeitos em todo o sistema não pode ser inferida de revisão estática, atributo ReadOnly, Git limpo ou suíte sintética. A exigência é eliminatória: só liberar a operação cujo isolamento e efeitos tenham evidência suficiente; falhar fechado. Não prometer homologação corporativa nesta atividade. Não acessar diretórios reais para demonstrar integridade sem autorização.
+
+## Entrega F1B-001
+
+Revisão de TFI.Collection, TFI.Contracts, TFI.Source.Synthetic e suíte: lógica em memória, leitura de JSON versionado próprio e importação explícita; nenhuma operação de escrita de arquivo, cliente, registro, rede, persistência ou processo implementada no núcleo. O callback somente é autorizado na composição confiável da suíte sintética; não é isolamento de segurança contra código arbitrário. Validação local em máquina de desenvolvimento pendente. A etapa corporativa não está autorizada.

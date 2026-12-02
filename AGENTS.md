@@ -23,6 +23,6 @@ Documentar em pt-BR com acentos e cedilha. PowerShell próprio em UTF-8 com BOM;
 
 ## Evidências e conclusão
 
-Executar testes específicos proporcionais ao risco; indicar ambiente, comando, resultado e limitações. Testes automatizados Windows poderão ser adotados em atividade autorizada; não presumir sua existência. Atualizar documentação pertinente, CHANGELOG e PROJECT-STATUS; informar arquivos, commits, verificações, riscos, desvios, rollback e próxima atividade. Implementação não equivale a homologação. Não avançar fase sem aprovação.
+Executar testes específicos proporcionais ao risco; indicar ambiente, comando, resultado e limitações. Testes automatizados Windows poderão ser adotados em atividade autorizada; não presumir sua existência. Atualizar documentação pertinente, CHANGELOG e PROJECT-STATUS; informar arquivos, commits, verificações, riscos, desvios, rollback e próxima atividade. Implementação não equivale a homologação. Não avançar fase sem aprovação. Separar máquina de desenvolvimento de equipamentos corporativos; seguir o [gate de execução e integridade](docs/governance/EXECUTION-ENVIRONMENTS.md) antes de qualquer teste. Não solicitar execução corporativa sem autorização institucional específica.
 
 Referências: [arquitetura](docs/architecture/ARCHITECTURE.md), [motores](docs/architecture/ENGINES.md), [segurança](docs/governance/SECURITY.md), [privacidade](docs/governance/PRIVACY.md), [testes](docs/engineering/TEST-PLAN.md).

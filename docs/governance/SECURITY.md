@@ -2,7 +2,7 @@
 
 Requisito eliminatório: TFI é observador somente leitura. Nenhum script, dependência, adaptador, diagnóstico, teste, limpeza ou atualização poderá criar, alterar, mover, renomear, excluir, truncar, reparar, compactar ou substituir arquivos de Teams ou Outlook. Nenhuma alteração de estado de mensagens/e-mails, leitura, presença, permissões, perfil, configurações ou sincronização induzida. Não copiar bases para contornar restrições, nem aceitar interfaces que exijam escrita ou bloqueio incompatível. Na dúvida, falhar fechado.
 
-Não extrair tokens ou credenciais, interceptar HTTPS, injetar código, elevar privilégio indevidamente, desabilitar EDR/WDAC/AppLocker ou contornar política de execução. Autorização para executar código não equivale à autorização para tratar mensagens. Coleta real depende de autorização específica e teste de efeitos colaterais; estrutura de cache presente não comprova mensagens acessíveis. Nesta fundação não acessar fontes reais.
+Não extrair tokens ou credenciais, interceptar HTTPS, injetar código, elevar privilégio indevidamente, desabilitar EDR/WDAC/AppLocker ou contornar política de execução. Autorização para executar código não equivale à autorização para tratar mensagens. Coleta real depende de autorização específica e teste de efeitos colaterais; estrutura de cache presente não comprova mensagens acessíveis. Na Fase 1B sintética não acessar fontes reais. Aplicar o [gate de ambientes e integridade](EXECUTION-ENVIRONMENTS.md) antes de toda execução.
 
 ## Base própria e controle
 
