@@ -27,6 +27,6 @@ Registro de fundação. IDs históricos ADR-001 a ADR-064 foram mencionados em p
 
 | ADR-080 | Implementada em F1B-003; validada e homologada para avanço | Normalização atômica em lote, snapshot íntegro e vigente no horário de processamento injetado; preservação dos 19 campos e versões | Sem deduplicação, classificação ou gravação; SHA-256 não autentica; composição deve vincular o snapshot à coleta; ver NORMALIZATION.md |
 
-| ADR-081 | Implementada em F1B-004; validação pendente | Ledger sintético por partição e revisão, sem texto; decisões v1 e referência anterior, limite sem expurgo, idempotência de entrega | Hash apenas sintético; estado confiável, sem persistência ou aplicação de métricas; baseline ausente inconclusivo; ver INTEGRITY.md |
+| ADR-081 | Implementada em F1B-004; validação local aprovada; homologação pendente | Ledger sintético por partição e revisão, sem texto; decisões v1 e referência anterior, limite sem expurgo, idempotência de entrega | Hash apenas sintético; estado confiável, sem persistência ou aplicação de métricas; baseline ausente inconclusivo; ver INTEGRITY.md |
 
 Mudanças devem registrar contexto, decisão, consequências, dependências, status, evidência e relação com requisitos. Recuperar histórico sem sobrescrever estes registros; se houver colisão comprovada, reconciliar explicitamente. Requisitos em [REQUIREMENTS.md](../requirements/REQUIREMENTS.md).

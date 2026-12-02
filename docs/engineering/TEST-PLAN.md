@@ -53,4 +53,4 @@ Registrar ID, versão/commit, ambiente, comando, entrada sintética, saída espe
 
 ## F1B-004 — ENG-03
 
-`& ./tests/unit/Test-TfiIntegrity.ps1` em sessão limpa de desenvolvimento após gate, hashes/encoding e parser. 62 asserções preparadas, parser 13 arquivos; identidade/partição, entrega, revisão, conflito, exclusão, baseline ausente, limites, estado mínimo, rejeição integral, repetição, integração e retomada por reimportação. Execução local pendente. Não exige Teams pessoal ou corporativo; não é teste de persistência, desempenho ou coleta real.
+`& ./tests/unit/Test-TfiIntegrity.ps1` em sessão limpa de desenvolvimento após gate, hashes/encoding e parser. 62/62 asserções aprovadas, parser 13/13 arquivos; identidade/partição, entrega, revisão, conflito, exclusão, baseline ausente, limites, estado mínimo, rejeição integral, repetição, integração e retomada por reimportação. Validação local aprovada, gate pré-execução, 23/23 hashes, codificação 36/36 e workspace preservado; homologação humana pendente. Não exige Teams pessoal ou corporativo; não é teste de persistência, desempenho ou coleta real.

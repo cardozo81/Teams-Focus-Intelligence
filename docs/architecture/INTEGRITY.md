@@ -1,6 +1,6 @@
 # ENG-03 — TFI.Integrity 0.1.0 (TFI-F1B-004)
 
-Estado: motor mínimo implementado; validação local PS5.1 pendente. Teams sintético exclusivamente. Sem acesso a clientes, mensagens reais, rede operacional ou armazenamento.
+Estado: motor mínimo implementado; validação local aprovada (62/62); homologação humana pendente. Teams sintético exclusivamente. Sem acesso a clientes, mensagens reais, rede operacional ou armazenamento.
 
 ## Porta e estado
 
@@ -30,6 +30,6 @@ Mesmo EventId em outro estado/partição não é duplicata. Não correlacionar e
 
 ## Testes e limites
 
-`& ./tests/unit/Test-TfiIntegrity.ps1` em sessão limpa de desenvolvimento após [gate de ambientes](../governance/EXECUTION-ENVIRONMENTS.md). 62 asserções preparadas, parser 13 arquivos; unitários e integração ENG-04/01/02/03 com simulador. Referência esperada: 37 entregas, 34 Accepted, 2 Correction, 1 Duplicate, 36 revisões e entregas distintas, 34 identidades lógicas (33 não excluídas, 1 excluída), duas interrupções. Reexecução com estado preservado não reaplica revisões; testes de retomada após reimportação, conflitos, limites e partição. Nenhuma alteração nos 18 contratos v1 ou motores anteriores. Não comprova desempenho, persistência, retomada após falha real, idempotência transacional entre motores, classificação ou integridade de origem real. Estado e cursor precisam de commit coordenado futuro.
+`& ./tests/unit/Test-TfiIntegrity.ps1` em sessão limpa de desenvolvimento após [gate de ambientes](../governance/EXECUTION-ENVIRONMENTS.md). 62/62 asserções aprovadas, parser 13/13 arquivos; unitários e integração ENG-04/01/02/03 com simulador. Resultado sintético aprovado: 37 entregas, 34 Accepted, 2 Correction, 1 Duplicate, 36 revisões e entregas distintas, 34 identidades lógicas (33 não excluídas, 1 excluída), duas interrupções. Reexecução com estado preservado não reaplica revisões; testes de retomada após reimportação, conflitos, limites e partição. Nenhuma alteração nos 18 contratos v1 ou motores anteriores. Não comprova desempenho, persistência, retomada após falha real, idempotência transacional entre motores, classificação ou integridade de origem real. Estado e cursor precisam de commit coordenado futuro.
 
-TFI-RF-003 parcialmente implementado no núcleo sintético; validação e homologação pendentes. Ambiente local possui Teams pessoal segundo responsável, mas não é necessário para ENG-03 nem equivalente ao corporativo. Não acessar o cliente nesta atividade.
+TFI-RF-003 parcialmente implementado no núcleo sintético; validação local aprovada; homologação pendente. Ambiente local possui Teams pessoal segundo responsável, mas não é necessário para ENG-03 nem equivalente ao corporativo. Não acessar o cliente nesta atividade.

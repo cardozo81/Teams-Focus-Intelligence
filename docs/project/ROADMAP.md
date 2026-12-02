@@ -1,6 +1,6 @@
 # Roadmap e marcos
 
-F0-003 e F0-004 homologadas para avanço; F0-005 homologada para avanço (50/50); F0-006 suíte integrada aprovada localmente (24/24); homologação humana da fundação concedida; Fase 1B iniciada, TFI-F1B-001 homologada para avanço (35/35); TFI-F1B-002 homologada para avanço (52/52); TFI-F1B-003 homologada para avanço (51/51); TFI-F1B-004 implementada, validação local pendente. Cada fase depende de homologação ou replanejamento explícito.
+F0-003 e F0-004 homologadas para avanço; F0-005 homologada para avanço (50/50); F0-006 suíte integrada aprovada localmente (24/24); homologação humana da fundação concedida; Fase 1B iniciada, TFI-F1B-001 homologada para avanço (35/35); TFI-F1B-002 homologada para avanço (52/52); TFI-F1B-003 homologada para avanço (51/51); TFI-F1B-004 validada localmente (62/62), homologação humana pendente. Cada fase depende de homologação ou replanejamento explícito.
 
 | Atividade | Entrega e gate |
 |---|---|
@@ -13,7 +13,7 @@ F0-003 e F0-004 homologadas para avanço; F0-005 homologada para avanço (50/50)
 | TFI-F1B-001 | ENG-01 mínimo, porta interna e controle de lote/cursor; implementado, validação local 35/35 aprovada; homologada para avanço |
 | TFI-F1B-002 | ENG-04/Policy mínimo, camadas, dicionários, regras e snapshot; implementado, validação local 52/52 aprovada; homologada para avanço |
 | TFI-F1B-003 | ENG-02 mínimo, normalização canônica e vigência/linhagem; implementado, validação local 51/51 aprovada; homologada para avanço |
-| TFI-F1B-004 | ENG-03 mínimo, deduplicação, revisão e estado em memória; implementado, validação pendente |
+| TFI-F1B-004 | ENG-03 mínimo, deduplicação, revisão e estado em memória; implementado, validação local 62/62 aprovada; homologação pendente |
 
 ## PoC (Fases 0–7)
 

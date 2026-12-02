@@ -28,3 +28,7 @@ Validação local declarada em ambiente de desenvolvimento em 02/12/2026, commit
 ## Entrega F1B-003
 
 Validação local declarada em ambiente de desenvolvimento em 02/12/2026, commit 9578058deaa2fde34be808f161a3be47b6b9a54d: gate pré-execução aprovado, 21/21 hashes, 32/32 arquivos de codificação, parser 11/11, 51/51 asserções e workspace preservado. Normalização em memória, sem acesso aos clientes, escrita ou coleta real. Evidência em [PROJECT-STATUS.md](../project/PROJECT-STATUS.md). Não implica autorização corporativa nem prova absoluta de ausência de efeitos fora do workspace.
+
+## Entrega F1B-004
+
+Validação local relatada em 02/12/2026, commit e3018001570b2fb0d44d44ff1e619695ea08d9d9: gate pré-execução aprovado, 23/23 hashes, 36/36 arquivos de codificação, parser 13/13, 62/62 asserções e workspace preservado. Trecho de console fornecido não inclui a identificação exata do runtime nem os controles iniciais. Estado de integridade em memória sem texto original, fingerprints exclusivamente sintéticos. Evidência e limites em [PROJECT-STATUS.md](../project/PROJECT-STATUS.md). Não implica autorização corporativa nem prova absoluta de ausência de efeitos fora do workspace.

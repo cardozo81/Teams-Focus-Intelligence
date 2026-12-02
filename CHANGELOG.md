@@ -2,10 +2,10 @@
 
 As entradas descrevem artefatos efetivos, não capacidades futuras. Versionamento de produto e releases ainda não estabelecidos; a primeira versão funcional será definida após homologação. As mudanças não homologadas permanecem em desenvolvimento.
 
-## 2026-12-02 — TFI-F1B-004 (implementada, validação local pendente)
+## 2026-12-02 — TFI-F1B-004 (implementada, validação local aprovada; homologação pendente)
 
 - F1B-003 homologada para avanço por autorização explícita, 51/51 casos; 261 aprovações acumuladas.
-- TFI.Integrity 0.1.0: estado explícito por partição, deduplicação, conflito de identidade, revisão, exclusão, lacuna, baseline ausente, limite e decisão v1; 62 asserções preparadas. Sem texto no estado/decisões; fingerprints exclusivamente sintéticos, sem persistência. Contratos e motores anteriores preservados.
+- TFI.Integrity 0.1.0: estado explícito por partição, deduplicação, conflito de identidade, revisão, exclusão, lacuna, baseline ausente, limite e decisão v1; 62/62 asserções aprovadas na validação local, commit e3018001570b2fb0d44d44ff1e619695ea08d9d9; 23/23 hashes, codificação 36/36, parser 13/13 e workspace preservado. Sem texto no estado/decisões; fingerprints exclusivamente sintéticos, sem persistência. Contratos e motores anteriores preservados.
 - Requisito TFI-RF-017 e issue #3: ponto de entrada simples, configuração por arquivos e atalhos locais para pastas de configuração/relatórios; entrega futura, sem código de interface nesta atividade.
 - Teams pessoal disponível no ambiente de desenvolvimento, conforme relato do responsável; uso não necessário nesta etapa, separado do escopo corporativo. Não autoriza acesso real nem modifica políticas ou clientes.
 
