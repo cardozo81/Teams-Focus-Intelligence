@@ -2,10 +2,11 @@
 
 As entradas descrevem artefatos efetivos, não capacidades futuras. Versionamento de produto e releases ainda não estabelecidos; a primeira versão funcional será definida após homologação. As mudanças não homologadas permanecem em desenvolvimento.
 
-## 2026-12-02 — TFI-F0-006 (suíte integrada implementada, validação local pendente)
+## 2026-12-02 — TFI-F0-006 (suíte integrada implementada, validação local aprovada; homologação pendente)
 
 - F0-005 homologada para avanço por autorização do responsável, após 50/50 casos aprovados.
 - Suíte integrada com 24 asserções e gate documental; nenhuma alteração nos módulos, schemas ou configurações homologados.
+- Evidência local do commit 179cc6239786e1f9c99a00eb8c4d03ec2ce8caf7 em Windows PowerShell 5.1.26100.9818: encoding 10/10, parser 5/5, integração 24/24 e workspace preservado.
 - Registrados limites de composição, ordem do snapshot de política/configuração e proposta de fatia vertical. Nenhuma fonte real, IA ou motor de negócio implementado.
 
 ## 2026-12-02 — TFI-F0-005 (implementada, validada e homologada para avanço)

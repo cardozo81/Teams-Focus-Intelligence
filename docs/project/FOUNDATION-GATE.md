@@ -1,6 +1,6 @@
 # TFI-F0-006 — Gate integrado da fundação
 
-Estado: suíte implementada, aguardando execução local PS5.1 e homologação humana. F0-005 homologada para avanço em 02/12/2026, com 50/50 casos; F0-004 já homologada, 49/49 casos. Evidências anteriores não substituem a nova suíte.
+Estado: suíte implementada e aprovada localmente em PS5.1 (24/24); homologação humana pendente. F0-005 homologada para avanço em 02/12/2026, com 50/50 casos; F0-004 já homologada, 49/49 casos. Evidências anteriores não substituem a nova suíte.
 
 ## Escopo e fronteiras
 
@@ -44,3 +44,7 @@ Gate: codificação dos arquivos desta atividade aprovada; parser 5/5; 24/24 ass
 5. Demais atividades: ENG-05/06, ENG-07, ENG-08/09, persistência própria, ENG-10/13 e HTML local; IA opcional posteriormente conforme issue #1.
 
 IDs acima são proposta de planejamento, não autorização de implementação. Trilha de fontes reais independente, condicionada a autorização institucional; diagnóstico original e ADRs históricas pendentes, não reconstruir. Rollback por revert controlado dos commits desta atividade, sem reescrita.
+
+## Resultado do gate técnico
+
+Validação local aprovada no commit 179cc6239786e1f9c99a00eb8c4d03ec2ce8caf7: Windows PowerShell 5.1.26100.9818, encoding 10/10, parser 5/5, asserções 24/24, workspace preservado. Evidência detalhada em [PROJECT-STATUS.md](PROJECT-STATUS.md). Homologação humana pendente; nenhuma atividade posterior iniciada. Os achados FND-01–06 permanecem diretrizes/limitações a tratar nas atividades correspondentes, não funcionalidades implementadas.

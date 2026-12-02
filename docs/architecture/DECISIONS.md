@@ -19,6 +19,6 @@ Registro de fundação. IDs históricos ADR-001 a ADR-064 foram mencionados em p
 
 | ADR-076 | Implementada, validada e homologada para avanço | Catálogo sintético separado do gerador determinístico, relógio virtual e cursor por configuração | Contratos v1 intactos; envelope operacional interno, sem persistência; ver SYNTHETIC-SOURCE.md |
 
-| ADR-077 | Proposta de composição registrada em F0-006; validação integrada pendente | Resolver política/snapshot mínimo antes de CanonicalEvent e combinar limites de aplicação e capacidade de fonte | Preserva contratos v1; predicado e projeção de teste não são motores de produção; ver gate F0-006 |
+| ADR-077 | Proposta de composição registrada em F0-006; validação integrada de teste aprovada; homologação pendente | Resolver política/snapshot mínimo antes de CanonicalEvent e combinar limites de aplicação e capacidade de fonte | Preserva contratos v1; predicado e projeção de teste não são motores de produção; ver gate F0-006 |
 
 Mudanças devem registrar contexto, decisão, consequências, dependências, status, evidência e relação com requisitos. Recuperar histórico sem sobrescrever estes registros; se houver colisão comprovada, reconciliar explicitamente. Requisitos em [REQUIREMENTS.md](../requirements/REQUIREMENTS.md).

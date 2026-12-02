@@ -1,6 +1,6 @@
 # Estado do projeto e continuidade
 
-Data de referência: 02/12/2026. Fase 0, TFI-F0-006 em validação; TFI-F0-005 homologada para avanço; TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologada para avanço. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
+Data de referência: 02/12/2026. Fase 0, TFI-F0-006 validada localmente, apta à homologação da fundação; TFI-F0-005 homologada para avanço; TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologada para avanço. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
 
 | Item | Estado |
 |---|---|
@@ -10,6 +10,7 @@ Data de referência: 02/12/2026. Fase 0, TFI-F0-006 em validação; TFI-F0-005 h
 | Fundação documental | Implementada, validada localmente e homologada para avanço |
 | Contratos executáveis | Catálogo v1 e TFI.Contracts 0.1.1 implementados e aprovados na suíte local de 49 casos; homologada para avanço |
 | Simulador | F0-005 implementada; suíte local 50/50 aprovada; homologada para avanço |
+| Integração da fundação | F0-006 implementada; suíte integrada 24/24 aprovada; homologação humana pendente |
 | Motores de negócio, dashboard, armazenamento | Não implementados |
 | Coleta real | Não validada nem autorizada por esta entrega |
 | Outlook e gestão | Futuro documental |
@@ -65,7 +66,7 @@ Riscos ativos principais: viabilidade da fonte, autorização institucional, int
 
 ## Próximo marco
 
-Executar a suíte integrada TFI-F0-006 e obter homologação humana da fundação antes de iniciar Fase 1. Não iniciar Fase 1 nem executar coleta real.
+Obter homologação humana da TFI-F0-006 e da fundação, tecnicamente validadas no escopo das suítes, antes de iniciar TFI-F1B-001. Não iniciar Fase 1 nem executar coleta real.
 
 Ver [roadmap](ROADMAP.md), [decisões](../architecture/DECISIONS.md) e [testes](../engineering/TEST-PLAN.md).
 
@@ -85,4 +86,13 @@ F0-004 homologada para avanço por autorização explícita do responsável. F0-
 
 ## F0-006 — gate integrado
 
-Autorização humana recebida ("Próximo passo"): homologação de F0-005 para avanço e início de F0-006. Suíte integrada com 24 asserções preparada; validação PS5.1 e homologação da fundação pendentes. Ver [gate integrado e achados](FOUNDATION-GATE.md). Módulos, schemas, configurações e testes isolados anteriores preservados. Não iniciar Fase 1 até gate aprovado.
+Autorização humana recebida ("Próximo passo"): homologação de F0-005 para avanço e início de F0-006. Suíte integrada com 24 asserções implementada e validada em PS5.1, conforme evidência abaixo; homologação humana da fundação pendente. Ver [gate integrado e achados](FOUNDATION-GATE.md). Módulos, schemas, configurações e testes isolados anteriores preservados. Não iniciar Fase 1 até gate aprovado.
+
+## Validação local F0-006 — 02/12/2026
+
+- Evidência: saída de console fornecida pelo responsável pelo produto, commit remoto e local 179cc6239786e1f9c99a00eb8c4d03ec2ce8caf7; origem oficial, branch main, avanço fast-forward e workspace preservado ao final. Runtime Windows PowerShell 5.1.26100.9818.
+- Comando: tests/integration/Test-TfiFoundation.ps1 após sincronização controlada e verificação de codificação. UTF-8 estrito, BOM conforme extensão, LF e padrões selecionados de mojibake: 10/10 arquivos do delta F0-006 aprovados. Parser nativo: 5/5. Suíte integrada: 24/24 asserções aprovadas.
+- Confirmados na suíte: composição da configuração/perfil, bloqueios de IA e coleta real, disponibilidade dos 18 contratos e 18 fixtures, catálogo de 25 cenários, 37 entregas/36 IDs de entrega/34 IDs lógicos, duas revisões de nível 2, dois estados de indisponibilidade, round-trip, projeção canônica de teste, limites efetivos, retomada após reimportação, segregação de instâncias, rejeição de texto bruto em derivado e configurações preservadas.
+- Marcadores finais: STATUS: FUNDACAO INTEGRADA APROVADA — 24 casos; STATUS: TFI-F0-006 APROVADA NOS TESTES LOCAIS. Acumulado histórico: 49 + 50 + 24 = 123 aprovações de casos em três suítes, não 123 requisitos distintos nem execução simultânea de todas no mesmo commit.
+- Evidência recebida, sem acesso independente ao Windows. Não comprova coleta real, motores de produção, deduplicação efetiva, desempenho, PS7 ou segurança operacional abrangente. Não publicar log bruto ou caminho pessoal. Diagnose.ps1 original e ADR-001–064 ainda pendentes.
+- Parecer técnico favorável à homologação da fundação no escopo sintético. Gate humano pendente; Fase 1 e TFI-F1B-001 não iniciadas. Nenhuma autorização de coleta real ou integração IA decorre deste resultado.

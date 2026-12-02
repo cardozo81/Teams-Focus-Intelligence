@@ -37,4 +37,4 @@ Registrar ID, versão/commit, ambiente, comando, entrada sintética, saída espe
 
 ## F0-006 — integração da fundação
 
-`& ./tests/integration/Test-TfiFoundation.ps1` em sessão limpa. Parser antes de importar; 24 asserções e validação por evento, composição, limites, round-trip, projeção canônica de teste, retomada após reimportação, isolamento e rejeição de dados brutos nos derivados. Referência e critérios no [gate integrado](../project/FOUNDATION-GATE.md). Execução PS5.1 pendente; PS7 complementar pendente. Não são testes de motores de produção.
+`& ./tests/integration/Test-TfiFoundation.ps1` em sessão limpa. Parser antes de importar; 24 asserções e validação por evento, composição, limites, round-trip, projeção canônica de teste, retomada após reimportação, isolamento e rejeição de dados brutos nos derivados. Referência e critérios no [gate integrado](../project/FOUNDATION-GATE.md). Execução PS5.1 aprovada em 02/12/2026 (24/24 asserções, parser 5/5); PS7 complementar e homologação humana pendentes. Não são testes de motores de produção.
