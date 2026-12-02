@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 2026-12-02 — M5-PERF-02 · candidato local
+
+ENG-09 mantém índices privados de entrega, revisão e estoque, atualiza os grupos atingidos e conserva o formato v1 de estado e de métricas. Inclui oráculo PERF-01 com identidade de blob, 28 casos diferenciais novos, telemetria opcional e ensaios pareados de desempenho e capacidade. A revisão desta entrega foi estática. Gate humano de 48 + 28 casos e benchmarks pendentes. [Especificação e critérios](docs/engineering/M5-PERF-02.md).
+
 As entradas descrevem artefatos efetivos, não capacidades futuras. Versionamento de produto e releases ainda não estabelecidos; a primeira versão funcional será definida após homologação. As mudanças não homologadas permanecem em desenvolvimento.
 
 ## 2026-12-02 — M2: reteste focalizado aprovado e risco de utilidade registrado

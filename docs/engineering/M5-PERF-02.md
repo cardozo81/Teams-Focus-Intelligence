@@ -1,5 +1,41 @@
 # M5-PERF-02 — Consolidação incremental segura
 
+## Candidato para validação humana · 02/12/2026
+
+Base de implementação `e09a7e4598251176b646e1bc637263943368dcad`. Referência técnica aprovada `083153dc969f9af30bcbf7d815dfc38cb9e18664`. Blob do oráculo `25777133a7de561a9ef798e8b7c5e208bd86df86`. O candidato local foi preparado para revisão por SHA exato. A execução, o ganho de desempenho e o aceite humano permanecem pendentes.
+
+| Entregáveis preparados | Implementação ou evidência a produzir |
+|---|---|
+| PERF02-01 e 02 | Oráculo imutável e responsabilidades privadas de identidade, preparação do contexto, aplicação, atualização dos saldos e materialização |
+| PERF02-03 a 07 | Contexto volátil por módulo, índices ordinais, revisões, tombstones e acumuladores reversíveis por grupo e janela |
+| PERF02-08 e 09 | Posse exclusiva durante o lote, descarte em erro e recuperação integral do JSON v1 |
+| PERF02-10 | Comparação com o blob aprovado para as mesmas entradas e data, com igualdade ordinal do estado, métricas, erros e contadores |
+| PERF02-11 e 12 | Cronômetros monotônicos, CPU acumulada do processo em diferença, working set corrente e pico do processo |
+| PERF02-13 e 14 | Corpus produzido pelos motores sintéticos, ensaios pareados progressivos e cenários de limites e recuperação |
+| PERF02-15 a 17 | Executor seletivo, documentação de impacto e versionamento local para identificação do candidato |
+
+### Etapas e leitura dos resultados
+
+Usar Windows PowerShell Desktop 5.1 x64 sem elevação, em máquina de desenvolvimento, na raiz revisada. O executor `tests/engineering/Test-TfiPilotM5Perf02.ps1` exige `-ExpectedCommit` (40 dígitos) e uma única `-Stage`. Cada etapa confere SHA, escopo do delta, identidade física, UTF-8/BOM, parser nativo, oráculo e SHA-256 do protótipo. O SHA completo do candidato integra o relatório de entrega e o cabeçalho da execução. Novos documentos fora da lista revisada exigem análise de impacto.
+
+| Ordem | Etapa | Critério |
+|---|---|---|
+| 1 | Preflight | Árvore aprovada de PERF-01, ancestralidade, origem, main, inventário e parser válidos |
+| 2 | Consolidation | 48 casos históricos no candidato, incluindo integração de nove motores, lotes 7/3 e replay |
+| 3 | Incremental | 28 casos novos, comparação diferencial, cache comprovadamente quente, invalidação, recuperação e integridade |
+| 4 | Benchmark | Trajetórias de 37 observações com lotes 1/3/7, duas implementações, replay e reconstrução fria. Apurar o P95 das chegadas ordinárias por lote e o P95 de análise/classificação/atenção por observação |
+| 5 | ExtendedBenchmark | Ensaio independente, selecionado expressamente. Patamares 37/100/250/500 ou recusa atômica por capacidade comprovada pelo oráculo, com recuperação do último prefixo |
+
+O ensaio usa identidades produzidas pelo adaptador sintético e datas fixas. O focal acompanha novas chegadas, edições, exclusões, rajadas e reentrega do catálogo. O estendido aumenta o número de ciclos com identidades distintas. Para cada patamar V prepara um prefixo de V−7 observações e compara as próximas 1, 3 e 7 entradas, três vezes, sobre o mesmo prefixo. O campo Offset identifica o tamanho real do prefixo. As repetições são amostras temporais. A construção do corpus, a comparação dos resultados e a preparação de prefixos ficam fora do tempo pareado de consolidação.
+
+`AMOSTRA` delimita a duração da chamada pública e as medidas de processo de cada implementação. O estado recusado tem tamanho indisponível na amostra. O candidato usa telemetria opcional nesse ensaio. `FASES` informa tempo de parede em ms por cronômetro interno. Rebuild inclui a aplicação dos envelopes históricos. Semantics inclui validação contratual e parte da identidade. Accumulators inclui Retraction. Materialization inclui OutputValidation. Os tempos aninhados não devem ser somados. Replay interno mede a decisão de reentrega, enquanto a fronteira externa Replay inclui toda a chamada. StateBytes fica nulo quando o lote falha. O estado de disponibilidade das medidas de processo consta na amostra interna.
+
+`DISTRIBUICAO` agrupa implementação, etapa, patamar, lote e estado. Informa N, P50/P95 por posto superior, máximo, intervalo interquartil e CPU total. WorkingSetBytes mede memória residente no instante da leitura e PeakWorkingSetBytes é o pico desde o início do processo, compartilhado entre implementações. `ANALISE_ATENCAO` mede do início do ENG-05 ao retorno do ENG-07 no corpus, incluindo classificação aplicável. O processo compartilhado e os caches do SO limitam a inferência causal e a comparação com PERF-01. Apresentar o tamanho da amostra junto a cada percentil.
+
+Devolver cabeçalho, SHA, contagens, tempos, marcador final, exit code e, nos ensaios, amostras e distribuições sanitizadas. Em falha, devolver a primeira etapa e o diagnóstico, preservar o JSON confirmado e retestar apenas o delta afetado. Zero divergências, perdas e duplicidades indevidas são requisitos funcionais. A meta de P95 de 2 s em cada fronteira é preliminar. Se excedida, registrar cenário e fases dominantes antes da decisão de desempenho. Um ensaio concluído pode ter excedido a meta.
+
+A [arquitetura](../architecture/CONSOLIDATION.md) documenta compatibilidade, posse, limites e complexidade. Os dados abaixo registram a medição anterior e a especificação que originou o candidato.
+
 ## Decisão e evidências
 
 Data: 02/12/2026. PERF-01 tecnicamente aprovado, não homologado operacionalmente. Referência funcional e de comparação: SHA `083153dc969f9af30bcbf7d815dfc38cb9e18664`; árvore `8dd8e9714426c0e6447c2544ac531edf124252d7`. Contracts 58/58 e Consolidation 48/48 no mesmo SHA, exit 0 e workspace preservado. 471 casos históricos de outras suítes não reexecutados. Não repetir Contracts por rotina.

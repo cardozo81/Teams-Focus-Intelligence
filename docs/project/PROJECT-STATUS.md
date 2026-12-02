@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## Atividade corrente · M5-PERF-02
+
+Em 02/12/2026, o responsável autorizou implementação local com escritor único em main e reservou a execução ao humano. Base `e09a7e4598251176b646e1bc637263943368dcad`. O candidato implementa consolidação incremental sintética, recuperação integral, comparação diferencial e instrumentação. Revisão estática realizada. Parser, 48 casos de Consolidation, 28 casos novos e medições aguardam Windows PowerShell 5.1 x64. A referência técnica aprovada continua em `083153dc969f9af30bcbf7d815dfc38cb9e18664`. Homologação humana B pendente, entrega C condicionada a autorização própria. [Gate e critérios](../engineering/M5-PERF-02.md).
+
 Data de referência: 02/12/2026. Fase 1B, TFI-F1B-004 homologada para avanço; TFI-F1B-003 homologada para avanço; TFI-F1B-002 homologada para avanço; TFI-F1B-001 homologada para avanço; F0-006 homologada para avanço; TFI-F0-005 homologada para avanço; TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologada para avanço. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
 
 | Item | Estado |

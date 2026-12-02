@@ -1,5 +1,11 @@
 # Plano de testes e homologação
 
+## Seleção vigente para o candidato M5-PERF-02
+
+A mudança estrutural no ENG-09 exige os 48 casos de Consolidation, incluindo sua integração, e 28 casos diferenciais novos. A base PERF-01 aprovou Contracts 58/58. As outras 471 evidências pertencem aos seus SHAs históricos. O executor confere a ancestralidade, a identidade do oráculo e o delta das dependências transitivas antes de permitir essa seleção. Em divergência, reavaliar o impacto.
+
+Preflight, Consolidation e Incremental são etapas independentes. Benchmark focal e ExtendedBenchmark têm comandos próprios. Os 28 casos incluem mutação de entradas e saídas, falha tardia, retentativa, configuração e dia civil, reentrega após tombstone, fronteira de 100/101 por chamada e recusa de 513 envelopes no estado, estado acima de 32 MiB, catálogo adulterado com tamanho/data preservados, catálogo ausente e restauração. A suíte de invalidação usa uma raiz temporária exclusiva com cópias de engenharia. A regressão M9 continua prevista. Critérios e evidências esperadas estão no [mandato PERF-02](M5-PERF-02.md).
+
 Testar componentes isoladamente e integração sintética apenas quando necessária. Não executar testes globais indiscriminadamente. IDs de suítes abaixo representam domínios de testes; F0-004 implementa uma suíte específica de contratos, aprovada no reteste local PowerShell 5.1. Nenhum dado corporativo real em fixtures ou logs.
 
 | ID | Escopo e critério | Atividade |

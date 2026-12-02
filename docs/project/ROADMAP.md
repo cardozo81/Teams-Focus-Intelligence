@@ -1,5 +1,11 @@
 # Roadmap e marcos
 
+## Posição após a implementação local do PERF-02
+
+O próximo marco é a validação seletiva humana do ENG-09 incremental e a revisão independente das evidências. M6 depende de homologação B e autorização C. Em M7A, mapear as visões da baseline TFI-UX-BASELINE-001 a indicadores disponíveis, cobertura, estado e origem. M7B implementará a apresentação aprovada e M9 incluirá regressão integral e homologação visual.
+
+M8 prevê uma aplicação única e sequencial com barreira inicial por instância, corte escolhido pelo usuário quando suportado, distinção entre lote vazio e indisponibilidade, retomada com lacunas explícitas e confirmação conjunta de cursor e estado. Filtros de relatório atuam na visualização. Após M9, MC-01 trata duas fontes sintéticas em sequência, MC-02 avalia concorrência limitada e MC-03 homologa a composição multicanal. São decisões de planejamento das issues [#9](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/9), [#10](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/10) e [#12](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/12).
+
 F0-003 e F0-004 homologadas para avanço; F0-005 homologada para avanço (50/50); F0-006 suíte integrada aprovada localmente (24/24); homologação humana da fundação concedida; Fase 1B iniciada, TFI-F1B-001 homologada para avanço (35/35); TFI-F1B-002 homologada para avanço (52/52); TFI-F1B-003 homologada para avanço (51/51); TFI-F1B-004 homologada para avanço após validação local (62/62). O responsável autorizou iniciar o ENG-05 sintético. Cada fase depende de homologação ou replanejamento explícito.
 
 | Atividade | Entrega e gate |
