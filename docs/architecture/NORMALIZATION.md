@@ -1,6 +1,6 @@
 # ENG-02 — TFI.Normalization 0.1.0 (TFI-F1B-003)
 
-Estado: motor mínimo implementado, validação Windows PowerShell 5.1 pendente. Escopo exclusivo Teams sintético; nenhum acesso a clientes, rede operacional ou gravação de arquivos.
+Estado: motor mínimo implementado, validação local Windows PowerShell 5.1 aprovada (51/51); homologação humana pendente. Escopo exclusivo Teams sintético; nenhum acesso a clientes, rede operacional ou gravação de arquivos.
 
 ## Porta e contrato
 
@@ -16,4 +16,4 @@ Estado: motor mínimo implementado, validação Windows PowerShell 5.1 pendente.
 
 ## Testes e limites
 
-`& ./tests/unit/Test-TfiNormalization.ps1` em sessão limpa de desenvolvimento após [gate de ambientes](../governance/EXECUTION-ENVIRONMENTS.md). 51 asserções preparadas, parser de 11 arquivos; integração dos três motores e simulador com referência de 37 entregas, 36 identificadores de entrega distintos, 34 eventos lógicos distintos e duas interrupções. Testes sintéticos e sem persistência. PS7, desempenho, integridade/deduplicação, orquestração final e homologação corporativa pendentes. FND-03 tratado no fluxo de teste explícito; não autoriza fontes reais.
+`& ./tests/unit/Test-TfiNormalization.ps1` em sessão limpa de desenvolvimento após [gate de ambientes](../governance/EXECUTION-ENVIRONMENTS.md). 51/51 asserções aprovadas em 02/12/2026, parser 11/11 arquivos; integração dos três motores e simulador com referência de 37 entregas, 36 identificadores de entrega distintos, 34 eventos lógicos distintos e duas interrupções. Testes sintéticos e sem persistência. PS7, desempenho, integridade/deduplicação, orquestração final e homologação corporativa pendentes. FND-03 tratado no fluxo de teste explícito; não autoriza fontes reais.

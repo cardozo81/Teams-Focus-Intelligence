@@ -1,6 +1,6 @@
 # Estado do projeto e continuidade
 
-Data de referência: 02/12/2026. Fase 1B, TFI-F1B-003 implementada e em validação; TFI-F1B-002 homologada para avanço; TFI-F1B-001 homologada para avanço; F0-006 homologada para avanço; TFI-F0-005 homologada para avanço; TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologada para avanço. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
+Data de referência: 02/12/2026. Fase 1B, TFI-F1B-003 validada localmente, apta à homologação para avanço; TFI-F1B-002 homologada para avanço; TFI-F1B-001 homologada para avanço; F0-006 homologada para avanço; TFI-F0-005 homologada para avanço; TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologada para avanço. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
 
 | Item | Estado |
 |---|---|
@@ -13,7 +13,7 @@ Data de referência: 02/12/2026. Fase 1B, TFI-F1B-003 implementada e em validaç
 | Integração da fundação | F0-006 implementada; suíte integrada 24/24 aprovada; homologada para avanço |
 | ENG-01 Collection | Motor mínimo 0.1.0 implementado; suíte 35/35 aprovada; homologada para avanço |
 | ENG-04 Configuration / Policy | Motor mínimo 0.1.0 implementado; suíte 52/52 aprovada; homologada para avanço |
-| ENG-02 Normalization | Motor mínimo 0.1.0 implementado; validação local pendente |
+| ENG-02 Normalization | Motor mínimo 0.1.0 implementado; suíte 51/51 aprovada; homologação humana pendente |
 | Demais motores, dashboard, armazenamento | Não implementados |
 | Coleta real | Não validada nem autorizada por esta entrega |
 | Outlook e gestão | Futuro documental |
@@ -69,7 +69,7 @@ Riscos ativos principais: viabilidade da fonte, autorização institucional, int
 
 ## Próximo marco
 
-Validar TFI-F1B-003 na máquina de desenvolvimento e obter homologação antes de TFI-F1B-004. Não executar coleta real.
+Obter homologação humana da TFI-F1B-003, validada na máquina de desenvolvimento, antes de TFI-F1B-004. Não executar coleta real.
 
 Ver [roadmap](ROADMAP.md), [decisões](../architecture/DECISIONS.md) e [testes](../engineering/TEST-PLAN.md).
 
@@ -127,4 +127,12 @@ Autorização humana recebida ("Próximo passo"): F1B-001 homologada para avanç
 
 ## F1B-003 — ENG-02 mínimo
 
-Autorização humana recebida ("Próximo passo"): F1B-002 homologada para avanço e F1B-003 autorizada em 02/12/2026. TFI.Normalization 0.1.0 implementada, 51 asserções preparadas; parser e execução PS5.1 pendentes. Ver [normalização](../architecture/NORMALIZATION.md). Preserva eventos, versões, linhagem, UTC e estados desconhecidos; lote integral ou erro sanitizado. FND-03 tratado no fluxo integrado preparado. Nova limitação explícita: envelope ENG-01 não identifica snapshot usado na coleta; composição deve conservar snapshot por lote e só confirmar cursor no momento apropriado, sem alterar ENG-01 nesta atividade. Não há coleta real, classificação, deduplicação, IA ou persistência. F1B-004 depende de homologação. Rollback por revert controlado do commit, sem reescrita.
+Autorização humana recebida ("Próximo passo"): F1B-002 homologada para avanço e F1B-003 autorizada em 02/12/2026. TFI.Normalization 0.1.0 implementada, 51/51 asserções aprovadas em Windows PowerShell 5.1, parser 11/11; homologação humana pendente, conforme evidência abaixo. Ver [normalização](../architecture/NORMALIZATION.md). Preserva eventos, versões, linhagem, UTC e estados desconhecidos; lote integral ou erro sanitizado. FND-03 tratado no fluxo integrado validado. Nova limitação explícita: envelope ENG-01 não identifica snapshot usado na coleta; composição deve conservar snapshot por lote e só confirmar cursor no momento apropriado, sem alterar ENG-01 nesta atividade. Não há coleta real, classificação, deduplicação, IA ou persistência. F1B-004 depende de homologação. Rollback por revert controlado do commit, sem reescrita.
+
+## Validação local F1B-003 — 02/12/2026
+
+- Evidência: saída de console fornecida pelo responsável, desenvolvimento local, Teams sintético, Windows PowerShell 5.1.26100.9818. Commit 9578058deaa2fde34be808f161a3be47b6b9a54d confirmado local/remoto; origem oficial, branch main, caminhos, hooks Git, avanço fast-forward e workspace limpo aprovados.
+- Gate pré-execução: 21/21 hashes de blobs Git sem filtros, codificação UTF-8 estrita/BOM/LF e padrões selecionados de mojibake em 32/32 arquivos, parser 11/11. Árvores Git reconciliadas: delta da atividade (78b47b3d0dad1b0d9fce1f760b21e1e80fb9ec80 → 9578058deaa2fde34be808f161a3be47b6b9a54d) contém 14 arquivos, três comuns ao conjunto de 21 dependências; união = 32. Fast-forward desde aa2934c12657b906481516d2a0836b9f3c6c1611 contém 16 arquivos por incluir as atualizações documentais anteriores de COLLECTION.md e EXECUTION-ENVIRONMENTS.md. Sem exclusões ou divergência funcional.
+- Comando: tests/unit/Test-TfiNormalization.ps1. Resultado: 51/51 asserções aprovadas; importação isolada, CanonicalEvent v1, preservação dos 19 campos de origem e associação das quatro informações de política/configuração/perfil/processamento, relógio explícito UTC, precisão, estados desconhecidos, Unicode, ordem, revisões, rejeição integral de lote, snapshot íntegro/vigente, política, capacidade/linhagem e erros sanitizados. Integração ENG-04/01/02 com simulador: 37 entregas canônicas, 36 IDs de entrega distintos, 34 IDs lógicos distintos, duas revisões de nível 2, uma exclusão, duas interrupções de fonte, uma ocorrência sem horário e dois eventos com texto indisponível, sem deduplicação. Workspace preservado.
+- Marcadores finais: STATUS: NORMALIZATION APROVADA — 51 casos; STATUS: TFI-F1B-003 APROVADA NOS TESTES LOCAIS. Acumulado histórico: 49 + 50 + 24 + 35 + 52 + 51 = 261 aprovações em seis suítes, não requisitos distintos nem execução simultânea em um commit.
+- Evidência recebida, sem execução independente no Windows pelo ChatGPT. Não comprova deduplicação, reconciliação, classificação, desempenho, PS7, isolamento absoluto de terceiros ou coleta real. O hash do snapshot não autentica origem; vínculo do mesmo snapshot à coleta e confirmação de cursor permanecem requisitos da orquestração. Nenhum teste corporativo necessário nesta atividade. Parecer favorável à homologação no escopo sintético; F1B-004 não iniciada, aguarda autorização humana.

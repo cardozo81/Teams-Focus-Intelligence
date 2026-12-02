@@ -22,3 +22,7 @@ Revisão de TFI.Collection, TFI.Contracts, TFI.Source.Synthetic e suíte: lógic
 ## Entrega F1B-002
 
 Validação local declarada em ambiente de desenvolvimento em 02/12/2026, commit aa2934c12657b906481516d2a0836b9f3c6c1611: gate pré-execução aprovado, 19/19 hashes, 29/29 arquivos de codificação, parser 9/9, 52/52 asserções e workspace preservado. Motor de configuração sem escrita, regras declarativas e snapshot em memória; fonte exclusivamente sintética. Evidência em [PROJECT-STATUS.md](../project/PROJECT-STATUS.md). Não implica autorização corporativa nem prova absoluta de ausência de efeitos fora do workspace.
+
+## Entrega F1B-003
+
+Validação local declarada em ambiente de desenvolvimento em 02/12/2026, commit 9578058deaa2fde34be808f161a3be47b6b9a54d: gate pré-execução aprovado, 21/21 hashes, 32/32 arquivos de codificação, parser 11/11, 51/51 asserções e workspace preservado. Normalização em memória, sem acesso aos clientes, escrita ou coleta real. Evidência em [PROJECT-STATUS.md](../project/PROJECT-STATUS.md). Não implica autorização corporativa nem prova absoluta de ausência de efeitos fora do workspace.

@@ -2,10 +2,10 @@
 
 As entradas descrevem artefatos efetivos, não capacidades futuras. Versionamento de produto e releases ainda não estabelecidos; a primeira versão funcional será definida após homologação. As mudanças não homologadas permanecem em desenvolvimento.
 
-## 2026-12-02 — TFI-F1B-003 (implementada, validação local pendente)
+## 2026-12-02 — TFI-F1B-003 (implementada, validação local aprovada; homologação pendente)
 
 - F1B-002 homologada para avanço por autorização explícita, 52/52 casos; 210 aprovações acumuladas.
-- TFI.Normalization 0.1.0: lote canônico v1, snapshot íntegro, vigência, linhagem e capacidade, UTC explícito, preservação de campos e rejeição integral de lote inválido; 51 asserções preparadas. Contratos e módulos anteriormente homologados preservados.
+- TFI.Normalization 0.1.0: lote canônico v1, snapshot íntegro, vigência, linhagem e capacidade, UTC explícito, preservação de campos e rejeição integral de lote inválido; 51/51 asserções aprovadas em Windows PowerShell 5.1.26100.9818, commit 9578058deaa2fde34be808f161a3be47b6b9a54d; 21/21 hashes, codificação 32/32, parser 11/11 e workspace preservado. Contratos e módulos anteriormente homologados preservados.
 - Fonte exclusivamente sintética, sem gravação, classificação, deduplicação, IA ou coleta real. Vínculo do snapshot com a coleta pela composição confiável; envelope ENG-01 não carrega versão, requisito de orquestração registrado.
 
 ## 2026-12-02 — TFI-F1B-002 (validada e homologada para avanço)
