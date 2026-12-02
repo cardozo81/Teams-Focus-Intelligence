@@ -6,7 +6,7 @@ Decisão do responsável de 02/12/2026: ChatGPT por integração GitHub como exe
 
 - Base funcional homologada para avanço: `e3018001570b2fb0d44d44ff1e619695ea08d9d9`.
 - Último HEAD remoto observado antes da transição: `6e4345a984b476cf422624edc82c4762caf1333f`. Consultar HEAD novamente antes de qualquer atividade; não congelar a referência documental como se fosse atual.
-- M0 aprovado em 02/12/2026 (323/323 no SHA `9410f9702b199fa081191064720473c636ff40cf`); M1 candidato no escopo sintético implementado, validação Windows e homologação pendentes. M2–M9 não autorizados. CI Windows não é condição adicional de M1. [Evidência](../project/PROJECT-STATUS.md).
+- M0 aprovado em 02/12/2026 (323/323 no SHA `9410f9702b199fa081191064720473c636ff40cf`); M1 implementado e validado localmente em PS5.1 (385/385 no SHA `4069378313a2b3328d8e3e7789d11dd833380c0d`); homologação humana pendente. M2–M9 não autorizados. CI Windows não é condição adicional de M1. [Evidência](../project/PROJECT-STATUS.md).
 - Sete suítes originais, 18 contratos v1 e motores homologados preservados. Nenhuma coleta real, IA, saída operacional ou alteração de arquivo/estado de terceiros.
 
 ## M0 · Regressão de base
@@ -54,3 +54,5 @@ Registrar SHA base, SHA candidato, arquivos, testes de fato executados, evidênc
 ## Execução vigente do candidato M1
 
 Após sincronizar main por fast-forward e conferir o SHA candidato, usar `powershell.exe -NoLogo -NoProfile -NonInteractive -File .\tests\engineering\Test-TfiPilotM1.ps1 -ExpectedCommit <SHA completo>` após gate prévio manual. O executor M0 original permanece restrito à base M0. Não afirmar aprovação do candidato antes de observar o gate M1. [Documentação](../architecture/MESSAGE-ANALYSIS.md).
+
+Gate M1 aprovado localmente em 02/12/2026, conforme [registro técnico](../project/PROJECT-STATUS.md). Parar para revisão humana e autorização explícita do próximo marco. Não executar novamente somente por atualização documental.

@@ -15,7 +15,7 @@ Data de referência: 02/12/2026. Fase 1B, TFI-F1B-004 homologada para avanço; T
 | ENG-04 Configuration / Policy | Motor mínimo 0.1.0 implementado; suíte 52/52 aprovada; homologada para avanço |
 | ENG-02 Normalization | Motor mínimo 0.1.0 implementado; suíte 51/51 aprovada; homologada para avanço |
 | ENG-03 Integrity | Motor mínimo 0.1.0 com 62/62 aprovações locais e homologação humana para avanço |
-| ENG-05 MessageAnalysis | M0 aprovado (323/323 em PS5.1); candidato M1 implementado no escopo sintético, testes Windows e homologação pendentes |
+| ENG-05 MessageAnalysis | M0 aprovado (323/323 em PS5.1); M1 aprovado localmente em PS5.1 (62/62 específicos; 385/385 no gate); homologação humana pendente |
 | Demais motores, dashboard, armazenamento | Não implementados |
 | Coleta real | Não validada nem autorizada por esta entrega |
 | Outlook e gestão | Futuro documental |
@@ -204,3 +204,25 @@ Mandato M1 autorizado e M0 aprovado no SHA `9410f9702b199fa081191064720473c636ff
 Revisão de conteúdo remota e limites documentados; testes de runtime não executados pelo ChatGPT (sem Windows PowerShell 5.1). Esperados: 62 casos da nova suíte, 323 das originais; 385 no gate M1. Integração sintética esperada: 37 entregas, 35 análises de criações/edição, uma duplicata e uma exclusão encaminhadas sem análise, duas interrupções. Evidência ainda não observada. Validar o SHA candidato fixado pelo mantenedor; não usar executor M0 no candidato M1, pois o M0 rejeita novo código por desenho. Homologação humana somente após testes e revisão de casos. M2–M9 e CI Windows não autorizados. Rollback por revert controlado do commit candidato e reteste da base, sem reescrita.
 
 A exclusão de feature/tfi-pilot-001 continua pendente de operação do mantenedor; conector não expõe exclusão de refs. A referência já integrada não é uma branch de trabalho. Não criar outras branches. Não acessar Teams/Outlook reais, IA, rede operacional ou gravar saídas.
+
+## TFI-F1B-005 / M1 — validação local e higienização remota (02/12/2026)
+
+Evidência: saída de console fornecida pelo responsável, SHA `4069378313a2b3328d8e3e7789d11dd833380c0d`, Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818, 64 bits. Identidade e codificação 35/35 arquivos; parser nativo 24/24; parser específico 15/15. Execução do gate `tests/engineering/Test-TfiPilotM1.ps1` conforme procedimento da atividade.
+
+| Suíte | Resultado | Exit |
+|---|---:|---:|
+| Contratos | 49/49 | 0 |
+| Simulador | 50/50 | 0 |
+| Fundação integrada | 24/24 | 0 |
+| Collection | 35/35 | 0 |
+| Configuration | 52/52 | 0 |
+| Normalization | 51/51 | 0 |
+| Integrity | 62/62 | 0 |
+| MessageAnalysis | 62/62 | 0 |
+| Total | 385/385 | 0 por suíte |
+
+Reconciliação de integridade e replay aprovados. Integração ENG-05: 37 entregas, 35 análises (34 criações e uma edição), uma duplicata, uma exclusão; asserção também exige duas interrupções. Testes de matching, coexistência de sinais, negação, desconhecidos, aliases, Unicode, vigência, versões, limites, imutabilidade, fonte real bloqueada e ausência de conteúdo nos derivados passaram nos cenários testados. Marcador final M1 APROVADO — 385/385 casos em oito suítes; workspace preservado. Evidência recebida, sem execução independente do ChatGPT. Não comprova qualidade semântica, precisão/recall, desempenho em produção, coleta real, isolamento absoluto, atomicidade durável ou cobertura total de casos Unicode/adversariais. Não houve medição explícita de timeout nem teste exaustivo do teto de 256 termos na suíte apresentada.
+
+Higienização: consulta GitHub após o teste confirmou exclusivamente main no SHA testado e zero PRs abertos. A branch feature/tfi-pilot-001 não existe mais remotamente. A exclusão foi realizada fora do conector; não se presume o estado das referências locais sem saída correspondente. Histórico anteriormente verificado como integralmente incorporado. Issue #4 permanece encerrada como duplicata de #5.
+
+**Parecer técnico:** favorável à homologação do ENG-05 no perímetro sintético. O gate automatizado M1 está aprovado; a revisão humana dos cinco exemplos e a decisão explícita do responsável continuam necessárias. M2 (ENG-06) e entrega B não autorizados automaticamente. A referência funcional de M1 testada é o SHA acima, não o commit documental posterior. Sem novo código, CI, acesso real ou IA nesta atualização.

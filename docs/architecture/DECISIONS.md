@@ -46,3 +46,5 @@ Mudanças devem registrar contexto, decisão, consequências, dependências, sta
 ## ADR-085 · Evidências lexicais transitórias do ENG-05
 
 Candidato TFI-F1B-005, sem homologação. Porta unitária por evento com correlação explícita da decisão ENG-03 e snapshot ENG-04; somente criações aceitas e edições aplicadas produzem MessageAnalysis v1. Exact/Phrase/Glob restritos, normalização configurável e prova conservadora do restante neutro por segmentos literais; alvo formal desconhecido, ausência lexical distinta de conclusão semântica, sem copiar conteúdo para derivados. Vocabulário estável e versionado pela evidência LexicalMethodV1. Não altera contratos nem avalia regras do ENG-06. Limites e testes em [MESSAGE-ANALYSIS.md](MESSAGE-ANALYSIS.md); aceite depende de PS5.1 e homologação humana.
+
+Validação local da ADR-085: em 02/12/2026, 62/62 casos específicos e 385/385 no gate M1, no SHA `4069378313a2b3328d8e3e7789d11dd833380c0d`, conforme evidência de console do responsável. Homologação humana pendente. Sem alteração do método ou contratos neste registro.
