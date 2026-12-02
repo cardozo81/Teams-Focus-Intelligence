@@ -7,12 +7,24 @@ Data de referência: 02/12/2026. Fase 0, TFI-F0-003 — fundação documental em
 | Análise inicial | Concluída preliminarmente segundo histórico do projeto |
 | Diagnóstico pessoal e corporativo | Relatado como executado com sucesso em Windows PowerShell 5.1; evidência original não anexada ao repositório |
 | Novo Teams MSIX, WebView2, estruturas locais e política de execução | Identificação de metadados relatada; não prova acesso a mensagens nem ausência de outros controles |
-| Fundação documental | Entregue para revisão; verificar referência/arquivos e resultados em relatório de execução |
+| Fundação documental | Implementada e verificada remotamente; homologação pendente |
 | Contratos executáveis, simulador, motores, dashboard, armazenamento | Não implementados |
 | Coleta real | Não validada nem autorizada por esta entrega |
 | Outlook e gestão | Futuro documental |
 | IA | Opcional, não implementada |
 | CI Windows | Não implementada |
+
+## Evidências de F0-003
+
+- Inicialização de main: a5e17deffc98126dbaebf5be6e588b53782e9b7e.
+- Fundação: a779135510aa2b45fb34829e209d788d70ce3fdb; referência main confirmada após atualização sem força.
+- Leitura dos 22 arquivos do commit de fundação em Base64, decodificação UTF-8 estrita, ausência de BOM, U+FFFD, CR e padrões selecionados de mojibake: 22/22 aprovados.
+- 38 ocorrências de links Markdown internos conferidas contra os caminhos previstos: nenhuma referência ausente.
+- 23 requisitos com IDs distintos; referências a 10 registros ADR-065–074 e 12 suites futuras TST-01–12 verificadas; 13 motores documentados.
+- Validação em repositórios Git temporários (Linux): clone em destino novo, merge fast-forward em main sem commit e comportamento dos atributos que preservam Diagnose.ps1. Não equivale a teste local Windows.
+- Script de sincronização local entregue separadamente, em UTF-8 com BOM; execução integral em Windows PowerShell 5.1 ainda pendente. Não houve teste de coleta, IA, dashboard, motor ou ambiente corporativo nesta atividade.
+
+A verificação de padrões suspeitos é heurística; não substitui validação humana e round-trip no runtime de destino. Nenhuma autorização de coleta decorre das evidências acima.
 
 ## Governança aprovada
 
