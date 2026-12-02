@@ -1,6 +1,6 @@
 # Modelo de dados e contratos v1
 
-F0-004 implementa o [catálogo canônico v1](../../contracts/v1/registry.json), com 18 definições fechadas, tipos, nulabilidade, enums, limites e exemplos. A documentação abaixo descreve fronteiras e não substitui o schema. O módulo TFI.Contracts valida objetos desserializados e invariantes específicas; execução em Windows PowerShell 5.1 pendente de teste. Parse JSON não equivale a validação.
+F0-004 implementa o [catálogo canônico v1](../../contracts/v1/registry.json), com 18 definições fechadas, tipos, nulabilidade, enums, limites e exemplos. A documentação abaixo descreve fronteiras e não substitui o schema. O módulo TFI.Contracts valida objetos desserializados e invariantes específicas; execução em Windows PowerShell 5.1 aprovada no reteste F0-004. Parse JSON não equivale a validação.
 
 | Contrato | Fronteira | Persistência permitida |
 |---|---|---|

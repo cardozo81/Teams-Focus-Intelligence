@@ -1,6 +1,6 @@
 # Estado do projeto e continuidade
 
-Data de referência: 02/12/2026. Fase 0, TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologada para avanço. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
+Data de referência: 02/12/2026. Fase 0, TFI-F0-005 em validação local; TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologada para avanço. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
 
 | Item | Estado |
 |---|---|
@@ -65,7 +65,7 @@ Riscos ativos principais: viabilidade da fonte, autorização institucional, int
 
 ## Próximo marco
 
-Homologar TFI-F0-004, tecnicamente validada no escopo da suíte, antes da TFI-F0-005 (simulador básico independente). Não iniciar Fase 1 nem executar coleta real.
+Validar localmente TFI-F0-005 e obter homologação antes de iniciar TFI-F0-006. Não iniciar Fase 1 nem executar coleta real.
 
 Ver [roadmap](ROADMAP.md), [decisões](../architecture/DECISIONS.md) e [testes](../engineering/TEST-PLAN.md).
 

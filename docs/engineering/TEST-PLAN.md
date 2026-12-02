@@ -1,6 +1,6 @@
 # Plano de testes e homologação
 
-Testar componentes isoladamente e integração sintética apenas quando necessária. Não executar testes globais indiscriminadamente. IDs de suítes abaixo representam domínios de testes; F0-004 implementa uma suíte específica de contratos, ainda não executada em PowerShell. Nenhum dado corporativo real em fixtures ou logs.
+Testar componentes isoladamente e integração sintética apenas quando necessária. Não executar testes globais indiscriminadamente. IDs de suítes abaixo representam domínios de testes; F0-004 implementa uma suíte específica de contratos, aprovada no reteste local PowerShell 5.1. Nenhum dado corporativo real em fixtures ou logs.
 
 | ID | Escopo e critério | Atividade |
 |---|---|---|
