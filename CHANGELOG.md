@@ -2,10 +2,11 @@
 
 As entradas descrevem artefatos efetivos, não capacidades futuras. Versionamento de produto e releases ainda não estabelecidos; a primeira versão funcional será definida após homologação. As mudanças não homologadas permanecem em desenvolvimento.
 
-## 2026-12-02 — TFI-F0-005 (implementada, validação local pendente)
+## 2026-12-02 — TFI-F0-005 (implementada, validação local aprovada; homologação pendente)
 
 - F0-004 homologada para avanço, conforme reteste local 49/49 e autorização do responsável.
 - Adaptador sintético 0.1.0, catálogo de 25 cenários, configuração interna, cursor e suíte isolada; contratos v1 preservados.
+- Evidência local recebida para o commit 50aeefd3c8a7c8be772053e07e82e1b2c3e2ef50 em Windows PowerShell 5.1.26100.9818: encoding 19/19, parser 5/5, cenários 25/25 e suíte 50/50 aprovados; workspace limpo ao final.
 - Requisito futuro de IA multiprovedor e idiomas registrado na issue #1 e no planejamento; nenhuma integração IA implementada.
 
 ## 2026-12-02 — TFI-F0-004 (correção 0.1.1, reteste pendente)

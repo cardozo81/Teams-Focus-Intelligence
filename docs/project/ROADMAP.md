@@ -1,6 +1,6 @@
 # Roadmap e marcos
 
-F0-003 e F0-004 homologadas para avanço; F0-005 implementada, aguardando validação local. Cada fase depende de homologação ou replanejamento explícito.
+F0-003 e F0-004 homologadas para avanço; F0-005 implementada, validação local aprovada (50/50), aguardando homologação humana. Cada fase depende de homologação ou replanejamento explícito.
 
 | Atividade | Entrega e gate |
 |---|---|
@@ -8,7 +8,7 @@ F0-003 e F0-004 homologadas para avanço; F0-005 implementada, aguardando valida
 | TFI-F0-002 | Diagnóstico de metadados relatado validado; original pendente |
 | TFI-F0-003 | Fundação, requisitos, arquitetura, governança e codificação; homologada para avanço |
 | TFI-F0-004 | Contratos, validação PS5.1, exemplos sintéticos e configuração mínima; teste de versões/Unicode/perfil fictício; validação local 49/49 aprovada; homologada para avanço |
-| TFI-F0-005 | Simulador independente e reproduzível; importação limpa, duplicatas, fora de ordem, menções, saudações, demandas e indisponibilidade |
+| TFI-F0-005 | Simulador independente e reproduzível; importação limpa, duplicatas, fora de ordem, menções, saudações, demandas e indisponibilidade; validação local 50/50 aprovada; homologação pendente |
 | TFI-F0-006 | Homologar fundação, contratos e simulador antes de avançar |
 
 ## PoC (Fases 0–7)

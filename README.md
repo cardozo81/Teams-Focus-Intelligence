@@ -6,7 +6,7 @@ O TFI pretende melhorar a gestão pessoal da atenção em comunicações corpora
 
 ## Situação atual
 
-Esta entrega contém fundação documental, contratos v1, TFI.Contracts 0.1.1 homologado para avanço e adaptador sintético 0.1.0 aguardando validação PowerShell local. Não existe coletor real, motor de negócio, dashboard, IA ou armazenamento operacional implementado. O diagnóstico histórico, relatado como executado em Windows PowerShell 5.1, não integra esta entrega.
+Esta entrega contém fundação documental, contratos v1, TFI.Contracts 0.1.1 homologado para avanço e adaptador sintético 0.1.0 validado localmente em PowerShell 5.1 (50/50 casos), aguardando homologação. Não existe coletor real, motor de negócio, dashboard, IA ou armazenamento operacional implementado. O diagnóstico histórico, relatado como executado em Windows PowerShell 5.1, não integra esta entrega.
 
 ## Escopo e execução
 

@@ -17,6 +17,6 @@ Registro de fundação. IDs históricos ADR-001 a ADR-064 foram mencionados em p
 
 | ADR-075 | Implementada, teste local aprovado e homologada para avanço | Catálogo v1 único em JSON Schema 2020-12, subconjunto explícito; validador de objetos PowerShell próprio e invariantes | Sem dependência externa obrigatória; versão fechada, não oferece validação JSON Schema genérica, parse bruto ou autorização; validar em PS5.1 antes do simulador |
 
-| ADR-076 | Implementada; validação local pendente | Catálogo sintético separado do gerador determinístico, relógio virtual e cursor por configuração | Contratos v1 intactos; envelope operacional interno, sem persistência; ver SYNTHETIC-SOURCE.md |
+| ADR-076 | Implementada; validação local aprovada; homologação pendente | Catálogo sintético separado do gerador determinístico, relógio virtual e cursor por configuração | Contratos v1 intactos; envelope operacional interno, sem persistência; ver SYNTHETIC-SOURCE.md |
 
 Mudanças devem registrar contexto, decisão, consequências, dependências, status, evidência e relação com requisitos. Recuperar histórico sem sobrescrever estes registros; se houver colisão comprovada, reconciliar explicitamente. Requisitos em [REQUIREMENTS.md](../requirements/REQUIREMENTS.md).

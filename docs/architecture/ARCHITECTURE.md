@@ -1,6 +1,6 @@
 # Arquitetura do TFI
 
-Estado: fundação documental, contratos v1 e adaptador sintético implementados; nenhum motor de negócio operacional. Simulador aguardando validação local.
+Estado: fundação documental, contratos v1 e adaptador sintético implementados; nenhum motor de negócio operacional. Simulador validado localmente em PS5.1, aguardando homologação.
 
 ## Estratégia
 

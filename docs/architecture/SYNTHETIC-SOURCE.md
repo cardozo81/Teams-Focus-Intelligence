@@ -16,4 +16,4 @@ $b = Get-TfiSyntheticBatch -BatchSize 5
 $b = Get-TfiSyntheticBatch -Cursor $b.NextCursor -BatchSize 5
 & ./tests/synthetic/Test-TfiSynthetic.ps1
 ```
-Limitação: sequência reconstruída em memória em cada chamada, sem promessa de desempenho operacional; medir em atividade futura. Sem integração ENG-01 completa, deduplicação ou classificação. Validação Windows pendente até evidência.
+Limitação: sequência reconstruída em memória em cada chamada, sem promessa de desempenho operacional; medir em atividade futura. Sem integração ENG-01 completa, deduplicação ou classificação. Validação local em Windows PowerShell 5.1.26100.9818 aprovada: 50/50 casos, incluindo 25/25 cenários; evidência no PROJECT-STATUS.md. PowerShell 7 e homologação humana pendentes.
