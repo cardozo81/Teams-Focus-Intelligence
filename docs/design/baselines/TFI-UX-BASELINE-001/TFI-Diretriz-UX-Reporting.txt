@@ -1,0 +1,344 @@
+# TFI — DIRETRIZ COMPLEMENTAR DE PRODUTO, UX/UI E REPORTING
+
+## 1. Contexto e aprovação formal
+
+O responsável pelo projeto Teams Focus Intelligence (TFI) avaliou o protótipo HTML interativo anexado, denominado `TFI_Prototipo_Interativo.html`, versão 0.1, e aprovou integralmente sua proposta visual, organização das informações, navegação, disposição dos elementos, recursos gráficos e experiência funcional conceitual.
+
+Estabelecer este artefato como referência de produto:
+
+- Identificador: TFI-UX-BASELINE-001.
+- Data de aprovação: 02/12/2026.
+- Status: aprovado visual e funcionalmente em nível conceitual.
+- Componente principal: ENG-13 — Reporting.
+- Natureza: baseline de referência visual e funcional.
+- Homologação técnica operacional: pendente.
+
+A aprovação não representa homologação dos motores, autorização de acesso a dados corporativos reais ou liberação antecipada de funcionalidades condicionadas a gates anteriores.
+
+## 2. Objetivo
+
+Utilizar o protótipo HTML anexado como referência prioritária para a futura implementação dos relatórios, dashboards e interfaces analíticas do TFI.
+
+A implementação definitiva deverá manter o maior grau possível de fidelidade visual, estrutural e funcional ao protótipo aprovado.
+
+Não utilizar o arquivo apenas como inspiração genérica.
+
+Analisar sua estrutura HTML, CSS, JavaScript, componentes, navegação, interações, hierarquia visual, comportamento dos filtros e disposição dos indicadores.
+
+Preservar os elementos aprovados, salvo necessidade técnica, arquitetural, funcional, de segurança ou acessibilidade devidamente fundamentada.
+
+## 3. Identidade visual obrigatória
+
+Preservar, sempre que tecnicamente aplicável:
+
+- Paleta de cores e tokens visuais.
+- Tipografia e hierarquia das informações.
+- Menu lateral escuro, compacto e retrátil.
+- Identidade visual TFI.
+- Cabeçalho e barra de contexto.
+- Seletores de fontes de comunicação.
+- Cards de indicadores.
+- Espaçamentos, margens, bordas e proporções.
+- Badges de status.
+- Legendas, ícones e elementos gráficos.
+- Organização em grids responsivos.
+- Disposição e dimensionamento dos gráficos.
+- Estética corporativa premium, adequada ao nível de diretoria.
+- Divulgação progressiva das informações.
+- Consistência visual entre todas as páginas.
+
+Evitar redesign arbitrário, substituição por templates genéricos, simplificação excessiva ou perda de recursos aprovados.
+
+Utilizar os estilos existentes no protótipo como referência inicial para um design system próprio do TFI.
+
+## 4. Arquitetura multicanal
+
+O TFI é uma ferramenta de inteligência aplicada à comunicação corporativa, não uma ferramenta exclusivamente dedicada ao Microsoft Teams.
+
+O Microsoft Teams constitui a primeira fonte de comunicação implementada.
+
+A arquitetura visual, os contratos de apresentação e os componentes deverão estar preparados para expansão incremental, respeitando o escopo e as autorizações de cada etapa.
+
+Hierarquia conceitual:
+
+TFI — Inteligência de Comunicação Corporativa
+
+- Microsoft Teams:
+  - Conversas individuais.
+  - Conversas em grupos.
+  - Canais internos do Teams.
+  - Conversas não identificadas.
+- Microsoft Outlook:
+  - Subtipos a serem formalizados em etapa futura.
+- Outras fontes:
+  - Extensões futuras.
+
+Distinguir explicitamente fonte de comunicação, tipo de conversação, grupo, canal interno, direção e demais dimensões.
+
+Não confundir um aplicativo monitorado com um canal interno do Microsoft Teams.
+
+Preparar a arquitetura de apresentação para coexistência de múltiplas fontes, inclusive processamento concorrente quando autorizado.
+
+Não antecipar a implementação operacional multicanal antes da validação funcional e dos gates estabelecidos.
+
+## 5. Visões aprovadas
+
+Preservar as dez visões do protótipo:
+
+1. Visão executiva.
+2. Análise detalhada.
+3. Grupos e canais.
+4. Atenção e alertas.
+5. Histórico e períodos.
+6. Operação.
+7. Qualidade e governança.
+8. IA e confiabilidade.
+9. Evoluções previstas.
+10. Validação e aceite.
+
+Avaliar a organização definitiva da décima visão, considerando sua finalidade de homologação e governança, podendo ser disponibilizada em área técnica ou administrativa sem perda de rastreabilidade.
+
+Não eliminar visões ou recursos aprovados sem justificativa e aprovação do responsável.
+
+Funcionalidades ainda indisponíveis deverão apresentar estados explícitos de indisponibilidade, planejamento futuro ou ausência de autorização.
+
+## 6. Recursos interativos
+
+Preservar os recursos aprovados, observadas as capacidades dos contratos:
+
+- Filtros por intervalo de datas.
+- Presets Hoje, Ontem, Últimos 7 dias, Últimos 30 dias, Semana e Mês.
+- Filtros por fonte de comunicação.
+- Filtros por tipo de conversação.
+- Filtros por grupo e canal interno.
+- Filtros por categoria, prioridade e direção.
+- Atualização coordenada de indicadores, gráficos e tabelas.
+- Identificação explícita dos filtros ativos.
+- Reset de filtros.
+- Detalhamento agregado por interação com gráficos.
+- Tooltips informativos.
+- Ordenação de tabelas.
+- Comparação entre períodos compatíveis.
+- Navegação entre visões.
+- Preservação do contexto durante atualizações, quando aplicável.
+- Alternância entre histórico e estoque vigente.
+- Matriz de volume versus demanda.
+- Pareto de demandas.
+- Indicadores quantitativos e qualitativos de grupos acompanhados.
+
+Quando determinada dimensão não se aplicar a um indicador, informar essa condição explicitamente.
+
+Não produzir falsa impressão de filtragem coordenada em populações incompatíveis.
+
+## 7. Integridade e responsabilidade dos motores
+
+O protótipo é referência de apresentação, não fonte autoritativa de regras de negócio.
+
+Não transportar para a implementação definitiva:
+
+- Dados fictícios como dados operacionais.
+- Indicadores hardcoded.
+- Datas fixas.
+- Estados de execução simulados.
+- Limiares ilustrativos não homologados.
+- Fórmulas simplificadas incompatíveis com os contratos.
+- Recomendações de acompanhamento sem metodologia aprovada.
+
+A interface deverá consumir resultados estruturados dos motores oficiais do TFI.
+
+Preservar a segregação de responsabilidades:
+
+- ENG-01: coleta.
+- ENG-02: normalização.
+- ENG-03: integridade.
+- ENG-04: configuração e política.
+- ENG-05: análise de mensagens.
+- ENG-06: classificação.
+- ENG-07: atenção.
+- ENG-08: contribuições de métricas.
+- ENG-09: consolidação.
+- ENG-10: insights.
+- ENG-11: inteligência artificial.
+- ENG-12: qualidade da IA.
+- ENG-13: apresentação e reporting.
+
+O HTML e o JavaScript não deverão implementar regras paralelas de classificação, prioridade, responsabilidade, integridade ou decisão de atenção.
+
+Permitir exclusivamente operações de apresentação e agregações autorizadas, reconciliáveis com os resultados dos motores.
+
+## 8. Inteligência de grupos e canais
+
+Preservar a visão específica aprovada para quantificação e qualificação de grupos ativos e acompanhados.
+
+Distinguir:
+
+- Universo de grupos conhecidos.
+- Grupos com atividade observada.
+- Grupos com classificações disponíveis.
+- Volumetria.
+- Demandas operacionais.
+- Demandas prioritárias.
+- Preferência declarada pelo usuário.
+- Necessidade sustentada por regras.
+- Recomendação inferida por IA.
+- Confiabilidade e limitações das recomendações.
+
+Não interpretar volume elevado como relevância elevada ou responsabilidade do usuário.
+
+Os limiares demonstrativos do protótipo não constituem regras de negócio homologadas.
+
+Qualquer recomendação deverá possuir metodologia, versão, evidências, denominador, cobertura e estado de avaliação, conforme aplicável.
+
+## 9. Inteligência artificial
+
+Preservar a IA como funcionalidade complementar e opcional.
+
+Nenhuma indisponibilidade de modelo, provedor, saldo, autorização ou conectividade deverá impedir o funcionamento das funcionalidades determinísticas do TFI.
+
+Toda funcionalidade que utilizar IA deverá explicitar:
+
+- Motor consumidor.
+- Identificador da tarefa.
+- Identificador e versão do prompt.
+- Provedor e modelo, quando disponíveis.
+- Método.
+- Evidências autorizadas.
+- Confiança individual.
+- Estado de avaliação.
+- Limitações.
+- Fallback determinístico.
+
+Não inventar scores de confiança, qualidade, precisão ou cobertura.
+
+Não confundir confiança nominal de modelo com probabilidade calibrada.
+
+A apresentação e a consolidação de indicadores não deverão depender de IA.
+
+Respeitar integralmente o catálogo AI-TASKS-AND-PROMPTS.md.
+
+## 10. Temporalidade e apresentação regional
+
+Toda apresentação deverá utilizar pt-BR.
+
+Datas: dd/MM/yyyy.
+
+Datas e horários: dd/MM/yyyy HH:mm:ss, em formato de 24 horas.
+
+Fuso de apresentação: America/Sao_Paulo.
+
+Preservar internamente timestamps estruturados e normalizados em UTC.
+
+Distinguir horário de ocorrência, observação, processamento e atualização.
+
+Não assumir que o formato, cultura ou fuso de uma data obtida de um aplicativo corresponde automaticamente às configurações do sistema operacional.
+
+Indicar explicitamente timestamps desconhecidos, janelas parciais, dados defasados e períodos incompatíveis.
+
+Não apresentar atualização em tempo real quando houver apenas snapshot ou atualização periódica.
+
+## 11. Arquitetura técnica do reporting
+
+O protótipo foi disponibilizado em um único HTML autocontido para facilitar sua avaliação.
+
+A implementação definitiva não precisa reproduzir essa organização monolítica internamente.
+
+Estruturar o ENG-13 separando, conforme a arquitetura do projeto:
+
+- Contratos e modelos de apresentação.
+- Templates.
+- Componentes visuais reutilizáveis.
+- Design tokens.
+- Estilos.
+- Componentes gráficos.
+- Gerenciamento de filtros.
+- Navegação.
+- Renderização.
+- Atualização dos dados.
+- Validação e testes.
+
+Preservar a experiência de uso aprovada independentemente da organização interna dos arquivos.
+
+Avaliar a geração de artefatos HTML locais, autocontidos ou acompanhados de recursos locais autorizados.
+
+Não utilizar CDN, telemetria, dependências externas obrigatórias ou chamadas de rede não autorizadas.
+
+## 12. Segurança, privacidade e governança
+
+Manter integralmente as restrições vigentes do TFI.
+
+Não incluir conteúdo original de mensagens, dados pessoais reais, credenciais, aliases livres ou informações corporativas não autorizadas nos relatórios.
+
+Tratar dados recebidos pelos componentes de apresentação como não confiáveis.
+
+Aplicar validação estrutural, escape contextual e proteção contra injeção HTML e JavaScript.
+
+Não criar mecanismos de compartilhamento, exportação ou acesso centralizado sem autorização.
+
+Não inferir produtividade, tempo perdido, tempo economizado ou desempenho individual a partir da volumetria de comunicações.
+
+## 13. Critérios de aceite do ENG-13
+
+A futura homologação deverá contemplar:
+
+- Fidelidade visual ao protótipo aprovado.
+- Fidelidade funcional dos recursos interativos.
+- Consistência entre indicadores, gráficos e tabelas.
+- Reconciliação com os resultados oficiais dos motores.
+- Validação de filtros isolados e combinados.
+- Tratamento de denominador zero.
+- Tratamento de dados desconhecidos e indisponíveis.
+- Segregação de origem, versão, método e período.
+- Correção de estoque vigente após edições e exclusões entre janelas.
+- Funcionamento integral sem IA.
+- Funcionamento offline.
+- Ausência de chamadas externas não autorizadas.
+- Segurança contra injeção.
+- Compatibilidade com UTF-8 e pt-BR.
+- Validação desktop em 1366×768 e 1920×1080.
+- Navegação por teclado, contraste e acessibilidade.
+- Meta WCAG 2.2 AA.
+- Comparação visual mediante capturas de tela.
+- Validação humana final.
+
+Criar uma matriz de rastreabilidade relacionando os requisitos, os componentes do protótipo, a implementação, as fontes dos indicadores, os testes e as evidências de aceite.
+
+## 14. Estratégia de execução e preservação do roadmap
+
+Considerar esta orientação complementar ao roadmap e aos mandatos vigentes.
+
+Não interromper o marco atualmente em execução para antecipar o ENG-13.
+
+Concluir os gates técnicos e funcionais previstos, preservando a integridade das entregas já validadas.
+
+Avaliar antecipadamente se os contratos de saída dos motores suportarão as necessidades de apresentação demonstradas no protótipo.
+
+Registrar eventuais lacunas arquiteturais ou contratuais, classificando-as como:
+
+- Impeditivas para o núcleo funcional.
+- Necessárias para o reporting.
+- Evoluções futuras.
+- Dependentes de autorização.
+- Dependentes de IA opcional.
+
+Não modificar contratos homologados exclusivamente para atender conveniências visuais sem análise de impacto e autorização.
+
+Quando o marco autorizado de implementação do ENG-13 for alcançado, utilizar a baseline TFI-UX-BASELINE-001 como referência obrigatória de UX/UI e funcionalidade.
+
+## 15. Entregáveis desta análise
+
+Apresentar:
+
+1. Parecer de aderência entre o protótipo e a arquitetura vigente.
+2. Matriz de rastreabilidade dos recursos aprovados.
+3. Identificação das lacunas entre os contratos existentes e os indicadores desejados.
+4. Proposta de arquitetura interna do ENG-13.
+5. Estratégia de reutilização dos componentes visuais.
+6. Dependências por motor.
+7. Momento recomendado de implementação.
+8. Estratégia de testes e homologação.
+9. Riscos e medidas de mitigação.
+10. Registro formal da aprovação visual e funcional conceitual.
+
+Nesta atividade, não realizar commits, push, alterações no repositório ou implementação operacional sem autorização expressa.
+
+Preservar o protótipo original como referência imutável de comparação.

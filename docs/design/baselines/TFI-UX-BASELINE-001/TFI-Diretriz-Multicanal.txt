@@ -1,0 +1,293 @@
+# TFI — Diretriz arquitetural complementar e continuidade da implementação
+
+## 1. Contexto e decisão aprovada
+
+Em análise arquitetural complementar realizada em 02/12/2026, foi identificada e aprovada a necessidade de evolução do Teams Focus Intelligence (TFI) para uma aplicação única, modular, multicanal, multifonte e com capacidade de processamento paralelo.
+
+Atualmente, o desenvolvimento está concentrado no Microsoft Teams. Futuramente, deverá contemplar o Microsoft Outlook e outras ferramentas de comunicação corporativa, mediante adaptadores específicos, sem duplicação desnecessária dos motores existentes.
+
+A solução deverá possuir um ponto único de execução, cabendo ao próprio TFI administrar a distribuição do processamento, a supervisão das fontes, a consolidação dos dados e o gerenciamento dos recursos computacionais.
+
+A decisão foi registrada no GitHub:
+
+- Issue #9 — Arquitetura multicanal, multifonte e paralelismo progressivo.
+- https://github.com/cardozo81/Teams-Focus-Intelligence/issues/9
+
+A formalização foi realizada exclusivamente por meio da issue, sem alterações na branch main, nos contratos ou no código, para preservar a implementação do M5 em andamento e a governança de validação por SHA.
+
+## 2. Diretriz estratégica
+
+A estratégia de implementação deverá obedecer ao seguinte princípio:
+
+**Construir o TFI desde agora para suportar N fontes, executar inicialmente com N = 1 e, após a homologação funcional, expandir para N > 1.**
+
+Portanto:
+
+- Não interromper a execução do M5.
+- Não antecipar a implementação de paralelismo.
+- Não antecipar o desenvolvimento do adaptador Outlook.
+- Não ampliar desnecessariamente o escopo da entrega B.
+- Não reconstruir motores homologados sem justificativa técnica comprovada.
+- Concluir a primeira fatia vertical funcional em modo monocanal, com uma fonte e processamento sequencial.
+- Preparar as fronteiras arquiteturais para expansão posterior.
+- Implementar e homologar a concorrência em uma trilha independente após a homologação funcional do piloto.
+
+A prioridade permanece obter um piloto funcional, confiável, utilizável e passível de avaliação humana.
+
+## 3. Premissas arquiteturais aprovadas
+
+O TFI deverá evoluir para um monólito modular com portas e adaptadores, orquestração centralizada e capacidade de execução concorrente controlada.
+
+Distinguir formalmente:
+
+- **Multicanal:** diferentes ferramentas de comunicação, como Teams e Outlook.
+- **Multifonte:** diferentes instâncias ou adaptadores autorizados, inclusive de um mesmo canal.
+- **Multiprovedor:** diferentes provedores de inteligência artificial, dimensão independente das fontes de comunicação.
+
+A arquitetura-alvo deverá contemplar:
+
+- Ponto único de inicialização.
+- Orquestrador central.
+- Supervisor de fontes.
+- Workers independentes ou compartilhados conforme responsabilidade.
+- Filas limitadas por fonte.
+- Controle de concorrência.
+- Gerenciamento adaptativo de recursos.
+- Isolamento de falhas.
+- Configurações globais e específicas por fonte.
+- Perfis semânticos por canal.
+- Estado operacional segregado.
+- Cursores independentes.
+- Controle de idempotência.
+- Consolidação centralizada com particionamento lógico.
+- Relatórios HTML integrados e segmentáveis por origem.
+- Inteligência artificial opcional e independente do núcleo determinístico.
+
+A independência lógica dos motores não implica obrigatoriamente a criação de um processo operacional para cada motor.
+
+Reutilizar a implementação dos motores sem compartilhar indiscriminadamente estados mutáveis.
+
+## 4. Direcionamento imediato — M5 / ENG-09 Consolidation
+
+Prosseguir com a implementação e validação do M5 conforme o mandato vigente.
+
+Antes de homologar o M5, verificar se a arquitetura e os resultados contemplam adequadamente:
+
+- Identificação inequívoca da origem e instância.
+- Particionamento por canal, fonte, modo de operação, configuração, política, perfil, metodologia e período, conforme aplicabilidade.
+- Segregação entre histórico e estoque vigente.
+- Idempotência e replay sem alteração indevida dos indicadores.
+- Tratamento de revisões, substituições e exclusões.
+- Retração de contribuições entre janelas e configurações.
+- Independência lógica dos estados.
+- Preservação de denominadores, cobertura, limitações e qualidade.
+- Ausência de dependência estrutural desnecessária do Microsoft Teams no núcleo do motor.
+- Compatibilidade com a futura inclusão de novas fontes.
+
+Não exigir que o M5 implemente processamento paralelo, workers, filas concorrentes ou supervisão operacional de aplicativos.
+
+Caso seja identificada deficiência estrutural que inviabilize a evolução multicanal, documentar a causa, avaliar o impacto e realizar somente a adequação indispensável, respeitando os gates e as regras de alteração de contratos.
+
+Distinguir claramente o que foi verificado documentalmente, implementado e efetivamente testado.
+
+## 5. Sequenciamento recomendado
+
+| Marco | Entrega | Direcionamento |
+|---|---|---|
+| M5 | ENG-09 Consolidation | Garantir segregação lógica, integridade e consolidação por origem |
+| M6 | ENG-10 Insights | Consumir indicadores independentes do adaptador de origem |
+| M7 | ENG-13 Reporting | Preparar apresentação e navegação para múltiplas origens |
+| M8 | Orquestração operacional | Implementar execução sequencial com fronteiras de estado por fonte |
+| M9 | Homologação funcional | Validar integralmente o piloto sintético monocanal |
+| MC-01 | Multifonte sequencial | Validar duas ou mais fontes sintéticas independentes |
+| MC-02 | Paralelismo controlado | Implementar supervisão, workers, filas e gerenciamento de recursos |
+| MC-03 | Homologação multicanal | Validar concorrência, isolamento, integridade e desempenho |
+| Futuro | Adaptador Outlook | Investigar, autorizar, implementar e homologar independentemente |
+
+Os identificadores MC-01 a MC-03 constituem uma proposta de organização da futura trilha de desenvolvimento. Formalizar sua nomenclatura e posicionamento definitivo no roadmap no momento adequado.
+
+Esta diretriz não representa autorização automática para iniciar a entrega C, a coleta real ou as atividades posteriores ao M9.
+
+## 6. Cuidados para as implementações M6 a M9
+
+### M6 — ENG-10 Insights
+
+- Não vincular regras de interpretação diretamente ao aplicativo de origem.
+- Consumir indicadores canônicos e suas respectivas metodologias.
+- Preservar origem, período, cobertura e confiabilidade.
+- Não realizar correlações multicanal sem metodologia e evidência.
+- Vincular explicitamente ao ENG-11 e ao ENG-12 as funcionalidades que necessitarem de IA, incluindo os respectivos prompts versionados.
+- Garantir funcionamento determinístico sem IA.
+
+### M7 — ENG-13 Reporting
+
+Preparar a arquitetura dos relatórios HTML para futura evolução multicanal, sem apresentar funcionalidades ou dados inexistentes no piloto.
+
+Preservar os requisitos já aprovados:
+
+- Qualidade visual premium, em nível de diretoria corporativa.
+- Relatórios navegáveis e interativos.
+- Gráficos com efetivo valor analítico.
+- Filtros coordenados.
+- Identificação da origem dos indicadores.
+- Distinção entre dados sintéticos e reais.
+- Cobertura, metodologia, limitações e confiabilidade.
+- Quantificação e futura qualificação de grupos que exigem acompanhamento.
+- Apresentação temporal no padrão dd/MM/yyyy HH:mm:ss, horário de São Paulo.
+- Normalização interna de datas e horários em UTC.
+- Ausência de dependências externas desnecessárias.
+- Não somar indiscriminadamente mensagens do Teams e e-mails do Outlook.
+
+### M8 — Orquestração operacional
+
+Implementar inicialmente uma execução sequencial, mas estruturar suas responsabilidades de forma que a futura introdução de concorrência não exija reconstrução completa.
+
+Garantir:
+
+- Ponto único de inicialização.
+- Composição explícita dos motores.
+- Fronteira de processamento por fonte.
+- Estado, cursor e snapshot de configuração associados à identidade da fonte.
+- Confirmação coordenada do processamento.
+- Tratamento estruturado de falhas.
+- Encerramento seguro.
+- Ausência de estado global mutável desnecessário.
+- Independência em relação a adaptadores concretos.
+- Persistência controlada e recuperável.
+
+Não antecipar a implementação de pools de runspaces, filas concorrentes ou múltiplos processos.
+
+### M9 — Homologação funcional
+
+Concluir e homologar o piloto sintético ponta a ponta, estabelecendo uma baseline funcional e de desempenho.
+
+Além dos critérios previamente definidos, registrar:
+
+- Consumo de CPU.
+- Consumo de memória.
+- Latência de processamento.
+- Tempo de consolidação.
+- Tempo de geração e atualização do relatório.
+- Capacidade de processamento por volume.
+- Comportamento diante de indisponibilidade da fonte.
+- Integridade em reprocessamentos.
+- Limitações conhecidas.
+- Evidências de utilidade funcional e qualidade analítica.
+
+Não confundir aprovação de testes técnicos com comprovação de utilidade semântica. Preservar a avaliação humana das classificações, incluindo o tratamento dos resultados inconclusivos observados no catálogo sintético padrão.
+
+Essa baseline deverá servir de referência para avaliar o custo-benefício do paralelismo.
+
+## 7. Futura trilha de expansão multicanal
+
+### MC-01 — Multifonte sequencial
+
+Antes de implementar concorrência, validar a coexistência de múltiplas fontes sintéticas mediante processamento sequencial intercalado.
+
+Comprovar:
+
+- Independência de estados e cursores.
+- Ausência de colisões de identidade.
+- Configuração específica por fonte.
+- Isolamento de indicadores.
+- Independência de revisões e exclusões.
+- Integridade da consolidação.
+- Compatibilidade dos motores existentes.
+- Extensibilidade sem duplicação de código.
+
+Inicialmente, utilizar duas instâncias sintéticas de canal compatível. Posteriormente, avaliar perfil fictício de outro canal, conforme os contratos e políticas autorizados.
+
+### MC-02 — Paralelismo controlado
+
+Avaliar e implementar mecanismos compatíveis com Windows PowerShell 5.1, incluindo Runspaces, RunspacePool e processos isolados quando tecnicamente justificados.
+
+Não determinar antecipadamente a tecnologia definitiva sem evidência de desempenho, estabilidade e compatibilidade.
+
+Contemplar:
+
+- Supervisor central.
+- Limites de concorrência.
+- Filas independentes e limitadas.
+- Backpressure.
+- Controle de CPU e memória.
+- Retentativas limitadas.
+- Timeouts e mecanismos efetivos de isolamento.
+- Prevenção de condições de corrida.
+- Prevenção de deadlocks.
+- Recuperação individual de fontes.
+- Proteção contra monopolização dos recursos.
+- Confirmação transacional ou escritor coordenado.
+- Encerramento seguro.
+- Independência da IA e dos relatórios em relação aos alertas prioritários.
+
+A distribuição de recursos deverá ser administrada pelo próprio TFI, dentro de limites configuráveis e homologados.
+
+### MC-03 — Homologação multicanal
+
+Comparar a execução paralela com a baseline sequencial.
+
+O paralelismo deverá aumentar a capacidade operacional sem alterar indevidamente os resultados de negócio.
+
+Testes eliminatórios:
+
+- IDs iguais em fontes distintas não produzem colisões indevidas.
+- Replays não duplicam indicadores.
+- Revisões e exclusões de uma fonte não afetam outra.
+- A indisponibilidade de uma fonte não interrompe indevidamente as demais.
+- A indisponibilidade da IA não interrompe o núcleo.
+- Filas saturadas não provocam descarte silencioso.
+- Encerramentos inesperados permitem recuperação consistente.
+- Resultados sequenciais e paralelos são semanticamente equivalentes.
+- Novos adaptadores não exigem duplicação dos motores.
+- A execução com apenas uma fonte continua sendo suportada.
+- O desempenho permanece dentro dos limites homologados.
+- O relatório distingue corretamente origem, cobertura, estado e metodologia.
+
+## 8. Governança e rastreabilidade
+
+Manter todas as premissas já aprovadas no projeto, incluindo:
+
+- Documentação em português do Brasil.
+- Organização rigorosa dos diretórios.
+- Uso de UTF-8 e preservação de caracteres Unicode.
+- Compatibilidade principal com Windows PowerShell 5.1.
+- Compatibilidade complementar com PowerShell 7.
+- Desenvolvimento e validação com dados sintéticos.
+- Coleta real condicionada à autorização específica.
+- Segurança, minimização de dados e integridade.
+- IA opcional e multiprovedor.
+- Prompts e configurações versionados.
+- Independência dos motores.
+- Validação por SHA.
+- Um único escritor no repositório por vez.
+- Preservação das evidências técnicas anteriores.
+- Reexecução de testes conforme impacto e dependências, exceto nos gates que exigirem regressão integral.
+- Homologações humanas nos marcos definidos.
+- Nenhuma ampliação silenciosa de escopo.
+- Nenhum enfraquecimento de testes para obter aprovação artificial.
+
+Após a estabilização do M5, incorporar a Issue #9 à documentação arquitetural, ao ADR correspondente, aos requisitos aplicáveis e ao roadmap.
+
+Preservar o histórico das decisões e registrar o momento previsto para implementação de cada requisito.
+
+## 9. Ação solicitada neste chat
+
+Considere esta comunicação uma extensão formal do contexto e das premissas arquiteturais do projeto.
+
+Execute as seguintes ações:
+
+1. Identifique o estado efetivo da implementação do M5 e o SHA correspondente.
+2. Preserve o trabalho em andamento.
+3. Avalie a aderência do ENG-09 às premissas de segregação por fonte e futura expansão multicanal.
+4. Identifique eventuais riscos arquiteturais impeditivos.
+5. Conclua o M5 dentro do mandato vigente.
+6. Registre a rastreabilidade da Issue #9.
+7. Após o gate técnico, indique as adequações documentais necessárias.
+8. Prepare o encaminhamento para homologação da entrega B e posterior avaliação da entrega C.
+9. Mantenha a implementação de paralelismo e dos novos adaptadores no backlog, respeitando o sequenciamento definido.
+
+Não interrompa o desenvolvimento atual para realizar uma reestruturação abrangente.
+
+Não trate as funcionalidades futuras como implementadas ou homologadas.
+
+**Diretriz final: preparar agora a arquitetura, concluir a validação funcional monocanal, estabelecer uma baseline confiável e somente depois expandir para processamento multifonte, multicanal e paralelo.**
