@@ -2,6 +2,10 @@
 
 As entradas descrevem artefatos efetivos, não capacidades futuras. Versionamento de produto e releases ainda não estabelecidos; a primeira versão funcional será definida após homologação. As mudanças não homologadas permanecem em desenvolvimento.
 
+## 2026-12-02 — Homologação de M1, autorização B e candidato M2
+
+O responsável homologou expressamente TFI-F1B-005 para avanço e autorizou M2–M5, preservando gates individuais, contratos e escopo exclusivamente sintético. TFI.Classification 0.1.0 implementado como candidato: regras triestado, prioridade, abstenção e projeção v1; 50 novos casos previstos, gate M2 de nove suítes/435 casos esperados. Sem execução Windows nesta sessão; não iniciar M3 antes da aprovação de M2. [Mandato B](docs/engineering/TFI-PILOT-001-B.md) · [Motor](docs/architecture/CLASSIFICATION.md).
+
 ## 2026-12-02 — TFI-F1B-005 / M1 (validação local aprovada)
 
 Evidência de console fornecida pelo responsável: Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818, 64 bits, SHA `4069378313a2b3328d8e3e7789d11dd833380c0d`. Gate M1 aprovado: identidade/codificação 35/35, parser 24/24, oito suítes 385/385, incluindo MessageAnalysis 62/62; todos exit 0, reconciliação e workspace preservados. Consulta remota confirmou somente main e nenhum PR aberto. Sem alteração executável neste registro. Homologação humana de M1 e autorização de M2 permanecem pendentes.

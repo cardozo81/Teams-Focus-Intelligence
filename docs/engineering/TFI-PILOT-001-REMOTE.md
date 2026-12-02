@@ -56,3 +56,7 @@ Registrar SHA base, SHA candidato, arquivos, testes de fato executados, evidênc
 Após sincronizar main por fast-forward e conferir o SHA candidato, usar `powershell.exe -NoLogo -NoProfile -NonInteractive -File .\tests\engineering\Test-TfiPilotM1.ps1 -ExpectedCommit <SHA completo>` após gate prévio manual. O executor M0 original permanece restrito à base M0. Não afirmar aprovação do candidato antes de observar o gate M1. [Documentação](../architecture/MESSAGE-ANALYSIS.md).
 
 Gate M1 aprovado localmente em 02/12/2026, conforme [registro técnico](../project/PROJECT-STATUS.md). Parar para revisão humana e autorização explícita do próximo marco. Não executar novamente somente por atualização documental.
+
+## Encerramento do mandato A
+
+M1 homologado para avanço pelo responsável em 02/12/2026. As instruções de M0–M1 acima são históricas para esta entrega; a autorização posterior abrange B (M2–M5), com gates técnicos individuais, sem ampliar contratos ou escopo sintético. Usar [mandato vigente B](TFI-PILOT-001-B.md). C não autorizada.

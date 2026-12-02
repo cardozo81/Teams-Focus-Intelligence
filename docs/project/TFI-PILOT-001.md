@@ -8,14 +8,14 @@
 
 ## Entregas e gates
 
-**Estado em 02/12/2026:** M0 aprovado (323/323 em Windows PowerShell 5.1, SHA `9410f9702b199fa081191064720473c636ff40cf`). M1 implementado e aprovado localmente (385/385 em PS5.1, SHA `4069378313a2b3328d8e3e7789d11dd833380c0d`), homologação humana pendente; B e C não autorizadas. CI Windows permanece proposta independente. [Registro de execução](PROJECT-STATUS.md).
+**Estado em 02/12/2026:** M0 aprovado (323/323 em Windows PowerShell 5.1, SHA `9410f9702b199fa081191064720473c636ff40cf`). M1 implementado e aprovado localmente (385/385 em PS5.1, SHA `4069378313a2b3328d8e3e7789d11dd833380c0d`), homologado para avanço. B autorizada (M2–M5) com gates técnicos individuais; C não autorizada. M2 candidato implementado; testes pendentes. CI Windows permanece proposta independente. [Registro de execução](PROJECT-STATUS.md).
 
 Uma entrega única juntaria três decisões com custos de correção diferentes. Um erro de semântica muda todas as contagens. Uma contribuição duplicada pode produzir um HTML convincente e incorreto. Abertura de arquivos, preferências e retenção introduzem permissões que os motores em memória dispensam. Revisar a saída de cada grupo permite corrigir a causa enquanto a mudança ainda é pequena. Os contratos e o simulador existentes servem de entrada em todos os grupos.
 
 | Entrega | Marcos | Resultado verificável | Autorização |
 |---|---|---|---|
 | A · Análise da mensagem | M0–M1 | Base reproduzida no mesmo SHA e evidências de análise verificáveis em exemplos escolhidos pelo responsável | Regressão e início do ENG-05 autorizados. ChatGPT/GitHub é o executor vigente; validação Windows permanece obrigatória |
-| B · Decisões e indicadores | M2–M5 | Classificação explicável, decisões de atenção simuladas e totais reconciliados por período | Proposta. Aprovação expressa do perímetro e dos gates antes de M2 |
+| B · Decisões e indicadores | M2–M5 | Classificação explicável, decisões de atenção simuladas e totais reconciliados por período | Autorizada em 02/12/2026. Gates técnicos individuais obrigatórios; homologação humana ao final de B |
 | C · Piloto utilizável | M6–M9 | Interpretação mínima, HTML offline, entrada simples e pacote para homologação humana | Proposta. Aprovação expressa antes de M6 e autorização da raiz de saída antes da primeira gravação operacional |
 
 | Marco | Dependência e implementação proposta | Gate técnico que libera a revisão |

@@ -41,8 +41,10 @@ Operação do usuário final: ponto de entrada PowerShell simples, parâmetros e
 
 A regressão da base e o ENG-05 constituem a entrega A. A entrega B proposta cobre ENG-06 a ENG-09. A entrega C proposta cobre ENG-10 mínimo, ENG-13, operação local e homologação humana. O ponto de parada do mandato inicial é a revisão do ENG-05. [Marcos e critérios eliminatórios](TFI-PILOT-001.md).
 
-Fluxo vigente: somente main, implementação remota por ChatGPT/GitHub, com gates Windows e homologação por SHA. M0 aprovado em 02/12/2026: 323/323 no SHA `9410f9702b199fa081191064720473c636ff40cf`, Windows PowerShell 5.1. M1 validado localmente (385/385), homologação humana pendente; CI Windows é proposta separada, não condiciona M1. [Mandato vigente](../engineering/TFI-PILOT-001-REMOTE.md).
+Fluxo vigente: somente main, implementação remota por ChatGPT/GitHub, com gates Windows e homologação por SHA. M0 aprovado em 02/12/2026: 323/323 no SHA `9410f9702b199fa081191064720473c636ff40cf`, Windows PowerShell 5.1. M1 homologado para avanço (385/385); entrega B autorizada, M2 candidato pendente de validação; CI Windows é proposta separada, não condiciona M1. [Mandato vigente](../engineering/TFI-PILOT-001-REMOTE.md).
 
 ENG-13 / TFI-RF-018: dashboard e relatórios interativos de qualidade executiva premium, com filtros coordenados, cobertura e metodologia explícitas, gráficos de valor analítico e navegação local. [Issue #5](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/5) · [Diretrizes](../architecture/REPORTING.md). Refinar e implementar no M7–M9 da entrega C somente após autorização.
 
-TFI-F1B-005: ENG-05 mínimo 0.1.0 validado em PS5.1 (62/62 específicos e 385/385 no gate de oito suítes), aguardando homologação humana e autorização de M2. [Motor](../architecture/MESSAGE-ANALYSIS.md).
+TFI-F1B-005: ENG-05 mínimo 0.1.0 validado em PS5.1 (62/62 específicos e 385/385 no gate de oito suítes), homologado para avanço; M2–M5 autorizados com gates individuais. [Motor](../architecture/MESSAGE-ANALYSIS.md).
+
+Entrega B: TFI-F1B-006 (M2 Classification) candidato implementado; gate M2 esperado 435/435 em nove suítes. M3 Attention, M4 Metrics e M5 Consolidation aguardam respectivos gates anteriores, sem nova autorização intermediária de escopo. C não autorizada. [Mandato B](../engineering/TFI-PILOT-001-B.md).

@@ -1,6 +1,6 @@
 # ENG-05 · MessageAnalysis mínimo 0.1.0
 
-TFI-F1B-005 / M1 / ADR-085. Candidato de engenharia sintético validado localmente em Windows PowerShell 5.1, 62/62 casos específicos e 385/385 no gate M1. Homologação humana pendente.
+TFI-F1B-005 / M1 / ADR-085. Candidato de engenharia sintético validado localmente em Windows PowerShell 5.1, 62/62 casos específicos e 385/385 no gate M1. Homologado para avanço pelo responsável em 02/12/2026.
 
 ## Porta e fronteira
 
@@ -27,6 +27,6 @@ Limitações estáveis: LexicalNotSemantic, FormalTargetNotObservable, TextUnkno
 
 Texto até 16.384 caracteres de unidade UTF-16, snapshot até 1.048.576, termos até 256 de 128 caracteres, regex de literais com timeout de 100 ms, trabalho de cobertura até 65.536 segmentos e orçamento cooperativo de 5 s para matching (não preempção rígida; medir em Windows). Unicode inválido rejeitado; limite/erro não retorna análise parcial. Limites não garantem latência do lote ou desempenho em dados reais. Sem conteúdo original persistido.
 
-Suíte focalizada com 62 casos previstos e composição com os motores homologados e simulador. Cenário padrão: 37 entregas, 35 análises, uma duplicata, uma exclusão e duas interrupções. Gate M1 exige também 323 casos originais no SHA candidato, total esperado 385. Execução local em 02/12/2026 aprovada: 62/62 e 385/385 no SHA `4069378313a2b3328d8e3e7789d11dd833380c0d`, PS5.1 Desktop, conforme saída fornecida pelo responsável. Não executada independentemente pelo ChatGPT. Sem medição explícita de timeout, teste exaustivo de 256 termos ou avaliação de qualidade semântica. Revisão humana: saudação exclusiva, saudação com demanda/urgência, alias abreviado, referência coletiva, indisponibilidade; verificar coexistência, desconhecidos e ausência de conteúdo no derivado. M2 não autorizado.
+Suíte focalizada com 62 casos previstos e composição com os motores homologados e simulador. Cenário padrão: 37 entregas, 35 análises, uma duplicata, uma exclusão e duas interrupções. Gate M1 exige também 323 casos originais no SHA candidato, total esperado 385. Execução local em 02/12/2026 aprovada: 62/62 e 385/385 no SHA `4069378313a2b3328d8e3e7789d11dd833380c0d`, PS5.1 Desktop, conforme saída fornecida pelo responsável. Não executada independentemente pelo ChatGPT. Sem medição explícita de timeout, teste exaustivo de 256 termos ou avaliação de qualidade semântica. Revisão humana: saudação exclusiva, saudação com demanda/urgência, alias abreviado, referência coletiva, indisponibilidade; verificar coexistência, desconhecidos e ausência de conteúdo no derivado. M2–M5 autorizados em 02/12/2026 com gates técnicos individuais.
 
 Rollback por revert controlado da atividade, preservando referência homologada e reexecutando gate aplicável. Não reescrever histórico.

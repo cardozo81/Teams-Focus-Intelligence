@@ -8,8 +8,8 @@ Responsabilidades lógicas; ENG-01 mínimo implementado em TFI.Collection, valid
 | ENG-02 Normalization | Evento + perfil → evento canônico | Sem escrita; datas, campos desconhecidos e perfil fictício |
 | ENG-03 Integrity | Evento + estado → decisão de integridade | Estado mínimo por porta; duplicatas, revisões, fora de ordem |
 | ENG-04 Configuration | Configurações + escopo/vigência → snapshot | Própria por porta; precedência, limites, conflitos |
-| ENG-05 MessageAnalysis | Evento canônico + decisão de integridade + snapshot → evidências | Sintético 0.1.0, sem texto persistido; [método e limites](MESSAGE-ANALYSIS.md), 62/62 aprovados localmente, homologação pendente |
-| ENG-06 Classification | Evidências + snapshot + IA opcional → categorias | Sem acesso à IA/armazenamento direto; conflitos, abstenção, fallback |
+| ENG-05 MessageAnalysis | Evento canônico + decisão de integridade + snapshot → evidências | Sintético 0.1.0, sem texto persistido; [método e limites](MESSAGE-ANALYSIS.md), 62/62 aprovados localmente, homologado para avanço |
+| ENG-06 Classification | Evidências + contexto canônico + snapshot → categorias | Candidato sintético 0.1.0, [método e limites](CLASSIFICATION.md); gate M2 pendente; IA futura |
 | ENG-07 Attention | Classificação + contexto + política → decisão | Não envia alertas; episódio, foco, deduplicação |
 | ENG-08 Metrics | Evento/classificação + catálogo → contribuições | Não consulta origem; unidade, numerador, denominador |
 | ENG-09 Consolidation | Contribuições + janela + qualidade → agregados | Estado próprio por porta; partição, idempotência e revisão |

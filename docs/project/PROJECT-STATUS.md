@@ -15,7 +15,8 @@ Data de referência: 02/12/2026. Fase 1B, TFI-F1B-004 homologada para avanço; T
 | ENG-04 Configuration / Policy | Motor mínimo 0.1.0 implementado; suíte 52/52 aprovada; homologada para avanço |
 | ENG-02 Normalization | Motor mínimo 0.1.0 implementado; suíte 51/51 aprovada; homologada para avanço |
 | ENG-03 Integrity | Motor mínimo 0.1.0 com 62/62 aprovações locais e homologação humana para avanço |
-| ENG-05 MessageAnalysis | M0 aprovado (323/323 em PS5.1); M1 aprovado localmente em PS5.1 (62/62 específicos; 385/385 no gate); homologação humana pendente |
+| ENG-05 MessageAnalysis | M0 aprovado (323/323 em PS5.1); M1 aprovado localmente em PS5.1 (62/62 específicos; 385/385 no gate); homologado para avanço em 02/12/2026 |
+| ENG-06 Classification | M2 candidato 0.1.0 implementado; gate de 435 casos previsto, validação pendente |
 | Demais motores, dashboard, armazenamento | Não implementados |
 | Coleta real | Não validada nem autorizada por esta entrega |
 | Outlook e gestão | Futuro documental |
@@ -226,3 +227,11 @@ Reconciliação de integridade e replay aprovados. Integração ENG-05: 37 entre
 Higienização: consulta GitHub após o teste confirmou exclusivamente main no SHA testado e zero PRs abertos. A branch feature/tfi-pilot-001 não existe mais remotamente. A exclusão foi realizada fora do conector; não se presume o estado das referências locais sem saída correspondente. Histórico anteriormente verificado como integralmente incorporado. Issue #4 permanece encerrada como duplicata de #5.
 
 **Parecer técnico:** favorável à homologação do ENG-05 no perímetro sintético. O gate automatizado M1 está aprovado; a revisão humana dos cinco exemplos e a decisão explícita do responsável continuam necessárias. M2 (ENG-06) e entrega B não autorizados automaticamente. A referência funcional de M1 testada é o SHA acima, não o commit documental posterior. Sem novo código, CI, acesso real ou IA nesta atualização.
+
+## Homologação de M1 e autorização da entrega B — 02/12/2026
+
+Decisão expressa do responsável: homologar TFI-F1B-005 (ENG-05 MessageAnalysis) para avanço e autorizar a implementação da entrega B, abrangendo M2–M5, preservando os gates técnicos individuais, contratos homologados e escopo exclusivamente sintético. Base funcional homologada para avanço: `4069378313a2b3328d8e3e7789d11dd833380c0d`, evidência local 385/385 registrada em `8f55335191e64c3c24cdf0e6f6a52c75130d20df`. Nenhuma nova autorização humana intermediária de escopo será exigida dentro de B; a aprovação técnica de cada gate precede a implementação dependente. A homologação da entrega B permanece humana. Entrega C, CI Windows, coleta real e IA operacional não autorizadas. [Mandato B](../engineering/TFI-PILOT-001-B.md).
+
+## TFI-F1B-006 / M2 — candidato ENG-06
+
+Base documental `8f55335191e64c3c24cdf0e6f6a52c75130d20df`; implementado em main exclusivamente. Adicionados TFI.Classification 0.1.0 (manifesto e módulo), `tests/unit/Test-TfiClassification.ps1`, `tests/engineering/Test-TfiPilotM2.ps1` e [documentação](../architecture/CLASSIFICATION.md). Nenhum contrato, módulo, fixture ou suíte homologada alterados. Método determinístico 1.0, três resultados primários suportados pelas regras v1, prioridades por política declarada, evidências secundárias e abstenção conservadora. Não provar titularidade ou urgência imediata. Confiança heurística nominal não calibrada; qualidade IA não avaliada. Testes esperados: 50 novos + 385 existentes = 435; integração 37 entregas, 35 classificações, uma duplicata, uma exclusão, duas interrupções. Execução obrigatória PS5.1 não realizada pelo ChatGPT. M3–M5 autorizados mas dependentes dos respectivos gates. Rollback por revert controlado sem reescrita. Não publicar versão ou confundir candidato com homologação.
