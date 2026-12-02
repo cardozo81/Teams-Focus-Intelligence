@@ -1,6 +1,6 @@
 # ENG-01 — TFI.Collection 0.1.0 (TFI-F1B-001)
 
-Estado: motor mínimo implementado, testes PowerShell pendentes. Foco Microsoft Teams, fonte exclusivamente sintética. Nenhuma dependência de Teams instalado, Outlook, IA, rede operacional, armazenamento ou privilégios administrativos.
+Estado: motor mínimo implementado, testes locais Windows PowerShell 5.1 aprovados (35/35); homologação humana pendente. Foco Microsoft Teams, fonte exclusivamente sintética. Nenhuma dependência de Teams instalado, Outlook, IA, rede operacional, armazenamento ou privilégios administrativos.
 
 ## Porta operacional interna v1
 

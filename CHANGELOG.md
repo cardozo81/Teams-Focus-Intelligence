@@ -2,10 +2,10 @@
 
 As entradas descrevem artefatos efetivos, não capacidades futuras. Versionamento de produto e releases ainda não estabelecidos; a primeira versão funcional será definida após homologação. As mudanças não homologadas permanecem em desenvolvimento.
 
-## 2026-12-02 — TFI-F1B-001 (implementada, validação local pendente)
+## 2026-12-02 — TFI-F1B-001 (implementada, validação local aprovada; homologação pendente)
 
 - F0-006 e fundação homologadas para avanço por autorização do responsável; 123 aprovações acumuladas nas três suítes.
-- TFI.Collection 0.1.0: porta de entrada interna v1, composição explícita, bloqueio de fonte real, limites, estado/cursor, contratos e linhagem; 35 asserções preparadas. Módulos existentes e contratos canônicos v1 preservados.
+- TFI.Collection 0.1.0: porta de entrada interna v1, composição explícita, bloqueio de fonte real, limites, estado/cursor, contratos e linhagem; 35/35 asserções aprovadas em Windows PowerShell 5.1.26100.9818, commit 20353736abebd3e59fb46d00d8c1a51a71c4865d; 13/13 hashes, 27/27 arquivos de codificação, 7/7 parser e workspace preservado. Módulos existentes e contratos canônicos v1 preservados.
 - Gate de integridade pré-execução e separação dos ambientes de desenvolvimento e corporativo; nenhum acesso a clientes ou dados reais. Dicionários/aliases parametrizáveis registrados na issue #2 para ENG-04/05/06/07.
 
 ## 2026-12-02 — TFI-F0-006 (validada e homologada para avanço)

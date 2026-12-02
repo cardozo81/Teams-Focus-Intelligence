@@ -1,6 +1,6 @@
 # Estado do projeto e continuidade
 
-Data de referência: 02/12/2026. Fase 1B, TFI-F1B-001 implementada e em validação; F0-006 homologada para avanço; TFI-F0-005 homologada para avanço; TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologada para avanço. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
+Data de referência: 02/12/2026. Fase 1B, TFI-F1B-001 validada localmente, apta à homologação para avanço; F0-006 homologada para avanço; TFI-F0-005 homologada para avanço; TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologada para avanço. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
 
 | Item | Estado |
 |---|---|
@@ -11,7 +11,7 @@ Data de referência: 02/12/2026. Fase 1B, TFI-F1B-001 implementada e em validaç
 | Contratos executáveis | Catálogo v1 e TFI.Contracts 0.1.1 implementados e aprovados na suíte local de 49 casos; homologada para avanço |
 | Simulador | F0-005 implementada; suíte local 50/50 aprovada; homologada para avanço |
 | Integração da fundação | F0-006 implementada; suíte integrada 24/24 aprovada; homologada para avanço |
-| ENG-01 Collection | Motor mínimo 0.1.0 implementado; validação pendente |
+| ENG-01 Collection | Motor mínimo 0.1.0 implementado; suíte 35/35 aprovada; homologação humana pendente |
 | Demais motores, dashboard, armazenamento | Não implementados |
 | Coleta real | Não validada nem autorizada por esta entrega |
 | Outlook e gestão | Futuro documental |
@@ -67,7 +67,7 @@ Riscos ativos principais: viabilidade da fonte, autorização institucional, int
 
 ## Próximo marco
 
-Validar TFI-F1B-001 na máquina de desenvolvimento e obter homologação antes de TFI-F1B-002. Não executar coleta real.
+Obter homologação humana da TFI-F1B-001, validada na máquina de desenvolvimento, antes de TFI-F1B-002. Não executar coleta real.
 
 Ver [roadmap](ROADMAP.md), [decisões](../architecture/DECISIONS.md) e [testes](../engineering/TEST-PLAN.md).
 
@@ -100,4 +100,13 @@ Autorização humana recebida ("Próximo passo"): homologação de F0-005 para a
 
 ## F1B-001 — ENG-01 mínimo
 
-Autorização do responsável em 02/12/2026 para prosseguir no escopo Teams e preservar absolutamente arquivos/estado de terceiros: F0-006 e fundação homologadas para avanço, Fase 1B iniciada exclusivamente sintética. TFI.Collection 0.1.0 implementada; 35 asserções preparadas, execução PowerShell 5.1 pendente. Ver [motor](../architecture/COLLECTION.md) e [gate de ambientes](../governance/EXECUTION-ENVIRONMENTS.md). Não solicitar validação corporativa nesta atividade. Issue #2 (dicionários/aliases/regras editáveis) vinculada a ENG-04/05/06/07, sem antecipar classificação. Nenhuma coleta real, IA ou persistência autorizada. Próxima atividade F1B-002 depende da homologação F1B-001.
+Autorização do responsável em 02/12/2026 para prosseguir no escopo Teams e preservar absolutamente arquivos/estado de terceiros: F0-006 e fundação homologadas para avanço, Fase 1B iniciada exclusivamente sintética. TFI.Collection 0.1.0 implementada; 35/35 asserções aprovadas em Windows PowerShell 5.1, conforme evidência abaixo; homologação humana pendente. Ver [motor](../architecture/COLLECTION.md) e [gate de ambientes](../governance/EXECUTION-ENVIRONMENTS.md). Não solicitar validação corporativa nesta atividade. Issue #2 (dicionários/aliases/regras editáveis) vinculada a ENG-04/05/06/07, sem antecipar classificação. Nenhuma coleta real, IA ou persistência autorizada. Próxima atividade F1B-002 depende da homologação F1B-001.
+
+## Validação local F1B-001 — 02/12/2026
+
+- Evidência: saída de console fornecida pelo responsável, ambiente declarado de desenvolvimento local, fonte Teams sintética, Windows PowerShell 5.1.26100.9818. Commit local/remoto confirmado: 20353736abebd3e59fb46d00d8c1a51a71c4865d. Origem oficial, branch main, avanço fast-forward, verificação de caminhos e hooks Git e workspace limpo aprovados.
+- Gate pré-execução aprovado: 13/13 hashes de blobs Git calculados sem filtros no conjunto executável e dependências; UTF-8 estrito, BOM conforme extensão, LF e padrões selecionados de mojibake em 27/27 arquivos (união do delta de 17 arquivos e dependências); parser nativo 7/7. Workspace preservado após testes.
+- Comando: tests/unit/Test-TfiCollection.ps1. Resultado: 35/35 asserções aprovadas, incluindo importação isolada, injeção confiável de porta fictícia, uma chamada, limites combinados, bloqueio pré-chamada de fonte real/IA/perfil incompatível, rejeição de porta com escrita, texto executável, cursor e versão inválidos, validação de linhagem, contratos e capacidades, rejeição integral de lote inválido, indisponibilidade explícita, sanitização de erros, integração de 37 entregas e duas interrupções, 36 IDs de entrega/34 IDs lógicos, preservação de duplicatas/revisões e conclusão estável. 
+- Marcadores finais: STATUS: COLLECTION APROVADA — 35 casos; STATUS: TFI-F1B-001 APROVADA NOS TESTES LOCAIS. Acumulado histórico: 49 + 50 + 24 + 35 = 158 aprovações de casos em quatro suítes, não 158 requisitos distintos nem execução simultânea em um único commit.
+- Evidência recebida, sem execução independente do ChatGPT no Windows. Gate e workspace limpo não demonstram ausência absoluta de alterações fora do repositório, nem garantem isolamento de callbacks arbitrários. PS7, desempenho, timeout/preempção de fonte, política efetiva, deduplicação, coleta real e validação corporativa seguem pendentes. Não houve necessidade de solicitar acesso corporativo.
+- Parecer técnico favorável à homologação da F1B-001 no escopo sintético validado. Homologação humana pendente; F1B-002 não iniciada. TFI-RF-016/issue #2 devem orientar configuração, dicionários, aliases e regras antes da análise/classificação. Restrições de segurança e autorização institucional mantidas.

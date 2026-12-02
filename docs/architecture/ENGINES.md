@@ -1,6 +1,6 @@
 # Catálogo de motores e serviços
 
-Responsabilidades lógicas; ENG-01 mínimo implementado em TFI.Collection, validação pendente. TFI.Source.Synthetic é adaptador de entrada separado. IDs estáveis ENG-01 a ENG-13. Todos recebem entradas explícitas, retornam objetos estruturados, expõem limitações e admitem substitutos sintéticos. Dependências comuns permitidas: contratos, políticas aplicáveis e portas injetadas, nunca adaptadores concretos.
+Responsabilidades lógicas; ENG-01 mínimo implementado em TFI.Collection, validação local 35/35 aprovada, homologação pendente. TFI.Source.Synthetic é adaptador de entrada separado. IDs estáveis ENG-01 a ENG-13. Todos recebem entradas explícitas, retornam objetos estruturados, expõem limitações e admitem substitutos sintéticos. Dependências comuns permitidas: contratos, políticas aplicáveis e portas injetadas, nunca adaptadores concretos.
 
 | ID / responsabilidade | Entrada → saída | Limite e teste futuro |
 |---|---|---|

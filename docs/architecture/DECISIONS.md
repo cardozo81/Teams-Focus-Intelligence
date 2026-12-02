@@ -21,6 +21,6 @@ Registro de fundação. IDs históricos ADR-001 a ADR-064 foram mencionados em p
 
 | ADR-077 | Proposta de composição registrada em F0-006; validação integrada de teste aprovada; homologada para avanço da fundação | Resolver política/snapshot mínimo antes de CanonicalEvent e combinar limites de aplicação e capacidade de fonte | Preserva contratos v1; predicado e projeção de teste não são motores de produção; ver gate F0-006 |
 
-| ADR-078 | Implementada em F1B-001; validação pendente | Porta interna v1 injetada explicitamente, teto da fonte declarado, lote integral validado e erro sanitizado | Sem descoberta automática ou execução de código configurável; somente Teams sintético; contratos canônicos intactos; ver COLLECTION.md |
+| ADR-078 | Implementada em F1B-001; validação local aprovada; homologação pendente | Porta interna v1 injetada explicitamente, teto da fonte declarado, lote integral validado e erro sanitizado | Sem descoberta automática ou execução de código configurável; somente Teams sintético; contratos canônicos intactos; ver COLLECTION.md |
 
 Mudanças devem registrar contexto, decisão, consequências, dependências, status, evidência e relação com requisitos. Recuperar histórico sem sobrescrever estes registros; se houver colisão comprovada, reconciliar explicitamente. Requisitos em [REQUIREMENTS.md](../requirements/REQUIREMENTS.md).

@@ -1,6 +1,6 @@
 # Roadmap e marcos
 
-F0-003 e F0-004 homologadas para avanço; F0-005 homologada para avanço (50/50); F0-006 suíte integrada aprovada localmente (24/24); homologação humana da fundação concedida; Fase 1B iniciada, TFI-F1B-001 implementada, validação local pendente. Cada fase depende de homologação ou replanejamento explícito.
+F0-003 e F0-004 homologadas para avanço; F0-005 homologada para avanço (50/50); F0-006 suíte integrada aprovada localmente (24/24); homologação humana da fundação concedida; Fase 1B iniciada, TFI-F1B-001 validada localmente (35/35), homologação humana pendente. Cada fase depende de homologação ou replanejamento explícito.
 
 | Atividade | Entrega e gate |
 |---|---|
@@ -10,7 +10,7 @@ F0-003 e F0-004 homologadas para avanço; F0-005 homologada para avanço (50/50)
 | TFI-F0-004 | Contratos, validação PS5.1, exemplos sintéticos e configuração mínima; teste de versões/Unicode/perfil fictício; validação local 49/49 aprovada; homologada para avanço |
 | TFI-F0-005 | Simulador independente e reproduzível; importação limpa, duplicatas, fora de ordem, menções, saudações, demandas e indisponibilidade; validação local 50/50 aprovada; homologada para avanço |
 | TFI-F0-006 | Homologar fundação, contratos e simulador antes de avançar; suíte integrada aprovada localmente (24/24), homologada para avanço |
-| TFI-F1B-001 | ENG-01 mínimo, porta interna e controle de lote/cursor; implementado, validação local pendente |
+| TFI-F1B-001 | ENG-01 mínimo, porta interna e controle de lote/cursor; implementado, validação local 35/35 aprovada; homologação pendente |
 
 ## PoC (Fases 0–7)
 
