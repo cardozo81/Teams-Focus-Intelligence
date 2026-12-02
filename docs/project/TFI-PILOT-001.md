@@ -78,3 +78,5 @@ Cada marco entrega um registro com escopo, base/commit, caminhos criados e alter
 | Usar S e reiniciar | Encerramento explícito, preferências preservadas e resultado reconstruído para a mesma configuração. Registrar legibilidade, dificuldades e decisão sobre a liberação |
 
 [Mandato remoto vigente para M0–M1](../engineering/TFI-PILOT-001-REMOTE.md) · [Diretrizes de relatórios interativos](../architecture/REPORTING.md).
+
+Atualização vigente: M2 aprovado tecnicamente em 02/12/2026 (51/51 focalizados no SHA `bf49897c8fa2603756afbe0ce4d65fef5cd5a500`); M3 liberado, M4/M5 condicionados aos gates anteriores. A política seletiva de testes e a lacuna observada de 34/35 classificações inconclusivas constam no [mandato B](../engineering/TFI-PILOT-001-B.md), que prevalece sobre estados históricos de pendência. C não autorizada.

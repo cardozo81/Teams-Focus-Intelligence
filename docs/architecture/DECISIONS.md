@@ -52,3 +52,5 @@ Validação local da ADR-085: em 02/12/2026, 62/62 casos específicos e 385/385 
 ## ADR-086 · Classificação determinística v1 e prioridade de regras
 
 Candidato M2 autorizado. Avaliar AllOf/AnyOf/NoneOf em lógica triestado, menor prioridade numérica primeiro; condição superior desconhecida impede selecionar resultado inferior. Não ampliar os três resultados parametrizáveis v1. Guardas de evidência prevalecem sobre regra permissiva; sinais secundários permanecem códigos fechados, sem responsabilidade presumida. Confiança nominal versionada, não precisão empírica. [Método](CLASSIFICATION.md). A validação local é obrigatória antes de M3. M1 homologado para avanço pelo responsável em 02/12/2026, entrega B autorizada, C pendente.
+
+Validação técnica da ADR-086: M2 aprovado no reteste focalizado (51/51, SHA `bf49897c8fa2603756afbe0ce4d65fef5cd5a500`, PS5.1). A distribuição padrão (1 saudação, 0 demandas, 34 inconclusivas) exige avaliação de utilidade com referência sintética complementar sem alterar o significado do método ou forçar resultados. M3 liberado dentro da autorização B; homologação humana final pendente.
