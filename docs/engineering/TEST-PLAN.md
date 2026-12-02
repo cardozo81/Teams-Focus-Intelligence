@@ -1,6 +1,6 @@
 # Plano de testes e homologação
 
-Testar componentes isoladamente e integração sintética apenas quando necessária. Não executar testes globais indiscriminadamente. IDs de suites abaixo são planejamento, não testes implementados. Nenhum dado corporativo real em fixtures ou logs.
+Testar componentes isoladamente e integração sintética apenas quando necessária. Não executar testes globais indiscriminadamente. IDs de suítes abaixo representam domínios de testes; F0-004 implementa uma suíte específica de contratos, ainda não executada em PowerShell. Nenhum dado corporativo real em fixtures ou logs.
 
 | ID | Escopo e critério | Atividade |
 |---|---|---|
@@ -22,6 +22,10 @@ Testar componentes isoladamente e integração sintética apenas quando necessá
 Conferir codificação estrita, presença/ausência do BOM, LF, links e IDs, git check-attr, revisão de conteúdo e .gitignore. Se Diagnose.ps1 original recuperado, comparar SHA-256 antes/depois e não reformatar. Teste PowerShell 5.1 de round-trip com referência Unicode independente e temporários próprios, quando ambiente disponível. Relatar o que não foi executado. Não executar diagnóstico novamente sem razão.
 
 GitHub Actions Windows é opção futura, não instalada. A autorização de F0-003 não inclui workflow, teste real, coleta, simulador, contratos executáveis, persistência ou motor. Testes específicos dependentes do Windows deverão receber script local seguro e instruções.
+
+## F0-004 — Suíte específica de contratos
+
+Executar `& ./tests/contracts/Test-TfiContracts.ps1` em PowerShell 5.1 após sincronização controlada. Importação, exports, exemplos, tipos, nulabilidade, enums, versão, campos extras, período, razão, cobertura, IA desabilitada, configuração, perfil fictício e comparação Unicode ordinal. Sem Pester, rede operacional ou clientes Microsoft. A suíte é parcial em relação a TST-02, TST-03 e TST-11; não valida simulador, deduplicação, desempenho, HTML ou segurança de coleta. PS7 é complementar e deve ser testado separadamente. Não declarar testes PowerShell aprovados até obter saída efetiva.
 
 ## Evidência
 

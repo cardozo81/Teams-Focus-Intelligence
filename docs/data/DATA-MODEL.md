@@ -1,6 +1,6 @@
-# Modelo de dados e contratos candidatos
+# Modelo de dados e contratos v1
 
-A F0-004 definirá schemas canônicos, tipos, nulabilidade, enums, invariantes, exemplos e validação compatível com Windows PowerShell 5.1. Parse JSON não equivale a validação. Não há schema executável nesta entrega.
+F0-004 implementa o [catálogo canônico v1](../../contracts/v1/registry.json), com 18 definições fechadas, tipos, nulabilidade, enums, limites e exemplos. A documentação abaixo descreve fronteiras e não substitui o schema. O módulo TFI.Contracts valida objetos desserializados e invariantes específicas; execução em Windows PowerShell 5.1 pendente de teste. Parse JSON não equivale a validação.
 
 | Contrato | Fronteira | Persistência permitida |
 |---|---|---|
@@ -19,42 +19,8 @@ A F0-004 definirá schemas canônicos, tipos, nulabilidade, enums, invariantes, 
 | ShareableMetric | Projeção mínima e escopo autorizado | Futuro |
 | HumanFeedback / AuditEvent | Rótulo/ação estruturada e resultado | Própria sanitizada |
 
-Envelope candidato: SchemaVersion, CommunicationChannel, SourceMode, SourceAdapterId, SourceAdapterVersion, ClientSurface, InstanceId, EventId, EventRevision, OccurredAtUtc, ObservedAtUtc, ProcessedAtUtc, PolicyVersion, ConfigurationVersion, ChannelProfileVersion. Identidade de entrega, evento lógico, revisão e contribuição não são equivalentes. Minimizar identificadores; não pressupor equivalência de IDs entre adaptadores. Campos desconhecidos e não suportados explícitos.
+Envelope de referência (campos variam por contrato): SchemaVersion, CommunicationChannel, SourceMode, SourceAdapterId, SourceAdapterVersion, ClientSurface, InstanceId, EventId, EventRevision, OccurredAtUtc, ObservedAtUtc, ProcessedAtUtc, PolicyVersion, ConfigurationVersion, ChannelProfileVersion. Identidade de entrega, evento lógico, revisão e contribuição não são equivalentes. Minimizar identificadores; não pressupor equivalência de IDs entre adaptadores. Campos desconhecidos e não suportados explícitos.
 
-## Exemplo ilustrativo, não schema definitivo
+## Exemplos e evolução
 
-```json
-{
-  "SchemaVersion": "1.0",
-  "CommunicationChannel": "Teams",
-  "SourceMode": "Synthetic",
-  "SourceLineage": [{"AdapterId": "Synthetic", "AdapterVersion": "0.1.0"}],
-  "InstanceId": "demo-01",
-  "MetricId": "EXCLUSIVE_GREETING_RATE",
-  "MetricVersion": "1.0",
-  "PeriodStartUtc": "2026-12-02T03:00:00Z",
-  "PeriodEndUtc": "2026-12-03T03:00:00Z",
-  "BusinessTimeZone": "E. South America Standard Time",
-  "TimeBasis": "OccurredAtUtc",
-  "Unit": "Ratio",
-  "MetricNumerator": 15,
-  "MetricDenominator": 100,
-  "MetricValue": 0.15,
-  "CoverageStatus": "Unknown",
-  "CoverageRate": null,
-  "PeriodStatus": "Provisional",
-  "CompletenessStatus": "Unknown",
-  "ClassificationVersion": "1.0",
-  "ConfigurationVersion": "demo-config-01",
-  "PolicyVersion": "demo-policy-01",
-  "ChannelProfileVersion": "demo-teams-01",
-  "ClassificationMethodBreakdown": {"RulesOnly": 100, "AiAssisted": 0, "HumanReviewed": 0, "Inconclusive": 0},
-  "AiStatus": "Disabled",
-  "AiQualityStatus": "NotEvaluated",
-  "AiQualityEvaluationRef": null,
-  "Revision": 1,
-  "SharingScope": "Personal"
-}
-```
-
-A razão de 15% se refere apenas aos elegíveis classificados; cobertura desconhecida. Sem texto original nos dados persistidos ou relatórios. Janelas [início, fim), UTC com fuso de negócio explícito. Separar horário do evento, observação, processamento e geração. Não imputar horário de envio desconhecido. Referências: [métricas](METRICS.md), [qualidade IA](AI-QUALITY.md), [privacidade](../governance/PRIVACY.md).
+Consultar [fixtures sintéticas canônicas](../../contracts/v1/examples/synthetic-contracts.json), incluindo ConsolidatedMetric, configuração mínima, perfis de canal e erro estruturado. Janelas [início, fim), UTC com fuso de negócio explícito. Não imputar horário desconhecido. O catálogo v1 tem campos explícitos de versão, identidade, entrega/revisão, estado de valor, cobertura, método, proveniência e qualidade. Validação estrutural não autoriza operação real. Identidade entre fontes, deduplicação, reconciliação, cálculo empírico de métricas, precedência de políticas e persistência serão implementados em seus motores próprios. Referências: [métricas](METRICS.md), [qualidade IA](AI-QUALITY.md), [privacidade](../governance/PRIVACY.md), [limites do validador](../../contracts/v1/README.md).

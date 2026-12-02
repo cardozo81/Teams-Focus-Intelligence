@@ -1,12 +1,12 @@
 # Teams Focus Intelligence (TFI)
 
-**PoC experimental | Fase 0 | TFI-F0-003**
+**PoC experimental | Fase 0 | TFI-F0-004**
 
 O TFI pretende melhorar a gestão pessoal da atenção em comunicações corporativas, identificando demandas, relevância e padrões de comunicação. A volumetria de mensagens não equivale à produtividade.
 
 ## Situação atual
 
-Esta entrega contém a fundação documental e de engenharia. Não existe coletor, simulador, motor, dashboard, integração de IA ou armazenamento operacional implementado. O diagnóstico histórico, relatado como executado em Windows PowerShell 5.1, não integra esta entrega.
+Esta entrega contém a fundação documental, os contratos v1 e o módulo TFI.Contracts de validação. A suíte específica de contratos está disponível, com execução em Windows PowerShell 5.1 pendente de evidência. Não existe coletor, simulador, motor, dashboard, integração de IA ou armazenamento operacional implementado. O diagnóstico histórico, relatado como executado em Windows PowerShell 5.1, não integra esta entrega.
 
 ## Escopo e execução
 
@@ -16,7 +16,9 @@ Esta entrega contém a fundação documental e de engenharia. Não existe coleto
 - IA opcional; o núcleo não depende de saldo, provedor ou conectividade.
 - Nenhum dado corporativo real, credencial ou mensagem original pertence a este repositório.
 
-Ainda não há comando de execução da aplicação. Não confundir especificações com funcionalidades existentes.
+Ainda não há comando de execução da aplicação. Para validar os contratos, execute no workspace sincronizado: `& ./tests/contracts/Test-TfiContracts.ps1`. Não confundir especificações com funcionalidades existentes.
+
+[Catálogo de contratos v1](contracts/v1/README.md)
 
 ## Documentação
 

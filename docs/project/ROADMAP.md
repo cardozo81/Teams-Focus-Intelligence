@@ -1,13 +1,13 @@
 # Roadmap e marcos
 
-Escopo aprovado de F0-003: fundação documental. Cada fase depende de homologação ou replanejamento explícito.
+F0-003 homologada para avanço; F0-004 em validação. Cada fase depende de homologação ou replanejamento explícito.
 
 | Atividade | Entrega e gate |
 |---|---|
 | TFI-F0-001 | Análise arquitetural inicial, preliminar |
 | TFI-F0-002 | Diagnóstico de metadados relatado validado; original pendente |
-| TFI-F0-003 | Fundação, requisitos, arquitetura, governança e codificação; revisão de evidências |
-| TFI-F0-004 | Contratos, validação PS5.1, exemplos sintéticos e configuração mínima; teste de versões/Unicode/perfil fictício |
+| TFI-F0-003 | Fundação, requisitos, arquitetura, governança e codificação; homologada para avanço |
+| TFI-F0-004 | Contratos, validação PS5.1, exemplos sintéticos e configuração mínima; teste de versões/Unicode/perfil fictício; validação PowerShell pendente |
 | TFI-F0-005 | Simulador independente e reproduzível; importação limpa, duplicatas, fora de ordem, menções, saudações, demandas e indisponibilidade |
 | TFI-F0-006 | Homologar fundação, contratos e simulador antes de avançar |
 

@@ -1,0 +1,11 @@
+{
+  "SchemaVersion": "1.0",
+  "ConfigurationVersion": "demo-config-01",
+  "CommunicationChannel": "Teams",
+  "SourceMode": "Synthetic",
+  "AiEnabled": false,
+  "RealCollectionEnabled": false,
+  "BusinessTimeZone": "E. South America Standard Time",
+  "ChannelProfileVersion": "demo-teams-01",
+  "MaxBatchSize": 100
+}

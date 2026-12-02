@@ -1,0 +1,19 @@
+{
+  "SchemaVersion": "1.0",
+  "CommunicationChannel": "Teams",
+  "ChannelProfileVersion": "demo-teams-01",
+  "Enabled": true,
+  "AllowedSourceModes": [
+    "Synthetic"
+  ],
+  "SupportedConversationKinds": [
+    "Direct",
+    "Group",
+    "Channel",
+    "Unknown"
+  ],
+  "GreetingScope": "WholeMessage",
+  "LimitationCodes": [
+    "SyntheticOnly"
+  ]
+}
