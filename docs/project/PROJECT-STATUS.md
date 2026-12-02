@@ -1,6 +1,6 @@
 # Estado do projeto e continuidade
 
-Data de referência: 02/12/2026. Fase 0, TFI-F0-005 validada localmente, apta à homologação; TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologada para avanço. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
+Data de referência: 02/12/2026. Fase 0, TFI-F0-006 em validação; TFI-F0-005 homologada para avanço; TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologada para avanço. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
 
 | Item | Estado |
 |---|---|
@@ -9,7 +9,7 @@ Data de referência: 02/12/2026. Fase 0, TFI-F0-005 validada localmente, apta à
 | Novo Teams MSIX, WebView2, estruturas locais e política de execução | Identificação de metadados relatada; não prova acesso a mensagens nem ausência de outros controles |
 | Fundação documental | Implementada, validada localmente e homologada para avanço |
 | Contratos executáveis | Catálogo v1 e TFI.Contracts 0.1.1 implementados e aprovados na suíte local de 49 casos; homologada para avanço |
-| Simulador | F0-005 implementada; suíte local 50/50 aprovada; homologação pendente |
+| Simulador | F0-005 implementada; suíte local 50/50 aprovada; homologada para avanço |
 | Motores de negócio, dashboard, armazenamento | Não implementados |
 | Coleta real | Não validada nem autorizada por esta entrega |
 | Outlook e gestão | Futuro documental |
@@ -65,13 +65,13 @@ Riscos ativos principais: viabilidade da fonte, autorização institucional, int
 
 ## Próximo marco
 
-Obter homologação humana da TFI-F0-005, tecnicamente validada no escopo da suíte, antes de iniciar TFI-F0-006. Não iniciar Fase 1 nem executar coleta real.
+Executar a suíte integrada TFI-F0-006 e obter homologação humana da fundação antes de iniciar Fase 1. Não iniciar Fase 1 nem executar coleta real.
 
 Ver [roadmap](ROADMAP.md), [decisões](../architecture/DECISIONS.md) e [testes](../engineering/TEST-PLAN.md).
 
 ## F0-005 — simulador
 
-F0-004 homologada para avanço por autorização explícita do responsável. F0-005 implementa adaptador, catálogo de 25 cenários, configuração interna e suíte específica. Validação local aprovada conforme evidência abaixo; homologação humana pendente. F0-006 permanece bloqueada pelo gate. IA multiprovedor e idiomas registrados para Fase 4 na [issue #1](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/1).
+F0-004 homologada para avanço por autorização explícita do responsável. F0-005 implementa adaptador, catálogo de 25 cenários, configuração interna e suíte específica. Validação local aprovada conforme evidência abaixo; homologada para avanço por autorização explícita do responsável em 02/12/2026. F0-006 autorizada. IA multiprovedor e idiomas registrados para Fase 4 na [issue #1](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/1).
 
 ## Validação local F0-005 — 02/12/2026
 
@@ -81,4 +81,8 @@ F0-004 homologada para avanço por autorização explícita do responsável. F0-
 - Parser nativo: 5/5 arquivos aprovados. Suíte específica: 50/50 casos, incluindo 25/25 cenários e 25 verificações adicionais. Exportação, identidade/revisão/entrega, exclusão sem texto, duplicata, ordem temporal, indisponibilidade/retomada, rajada, Unicode ordinal, determinismo entre lotes, relógio, semente, cursor, limites, configuração inválida, isolamento de estado e configuração padrão aprovados.
 - Marcadores finais: STATUS: SIMULADOR APROVADO — 50 casos; STATUS: TFI-F0-005 APROVADA NOS TESTES LOCAIS.
 - Evidência recebida, não execução independente do ChatGPT no Windows. Nenhum log bruto, nome de usuário ou caminho pessoal publicado. Não comprova PS7, desempenho, ausência de todos os efeitos colaterais possíveis, coleta real, deduplicação efetiva ou operação de motores futuros.
-- Parecer técnico: apta à homologação para avanço no escopo da suíte; aguardar decisão explícita do responsável. F0-006 não iniciada. Nenhuma autorização de acesso a dados reais ou IA.
+- Parecer técnico: apta à homologação para avanço no escopo da suíte; homologação autorizada posteriormente pelo responsável. Nenhuma autorização de acesso a dados reais ou IA.
+
+## F0-006 — gate integrado
+
+Autorização humana recebida ("Próximo passo"): homologação de F0-005 para avanço e início de F0-006. Suíte integrada com 24 asserções preparada; validação PS5.1 e homologação da fundação pendentes. Ver [gate integrado e achados](FOUNDATION-GATE.md). Módulos, schemas, configurações e testes isolados anteriores preservados. Não iniciar Fase 1 até gate aprovado.

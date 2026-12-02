@@ -33,4 +33,8 @@ Registrar ID, versão/commit, ambiente, comando, entrada sintética, saída espe
 
 ## F0-005 — teste específico
 
-`& ./tests/synthetic/Test-TfiSynthetic.ps1`: parser antes da importação, contratos v1, cobertura dos 25 cenários, determinismo, lotes, cursor, retomada, limites, Unicode e estado isolado. Sem Pester ou rede operacional. Execução PS5.1 aprovada em 02/12/2026 (50/50 casos, 25/25 cenários, parser 5/5); PS7 complementar e homologação humana pendentes. Não equivale à homologação de coleta real. Fase 4 acrescentará testes de idiomas, troca de provedor/modelo/prompt, compatibilidade e qualidade conforme issue #1.
+`& ./tests/synthetic/Test-TfiSynthetic.ps1`: parser antes da importação, contratos v1, cobertura dos 25 cenários, determinismo, lotes, cursor, retomada, limites, Unicode e estado isolado. Sem Pester ou rede operacional. Execução PS5.1 aprovada em 02/12/2026 (50/50 casos, 25/25 cenários, parser 5/5); Homologação humana para avanço concedida; PS7 complementar pendente. Não equivale à homologação de coleta real. Fase 4 acrescentará testes de idiomas, troca de provedor/modelo/prompt, compatibilidade e qualidade conforme issue #1.
+
+## F0-006 — integração da fundação
+
+`& ./tests/integration/Test-TfiFoundation.ps1` em sessão limpa. Parser antes de importar; 24 asserções e validação por evento, composição, limites, round-trip, projeção canônica de teste, retomada após reimportação, isolamento e rejeição de dados brutos nos derivados. Referência e critérios no [gate integrado](../project/FOUNDATION-GATE.md). Execução PS5.1 pendente; PS7 complementar pendente. Não são testes de motores de produção.

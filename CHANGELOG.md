@@ -2,7 +2,13 @@
 
 As entradas descrevem artefatos efetivos, não capacidades futuras. Versionamento de produto e releases ainda não estabelecidos; a primeira versão funcional será definida após homologação. As mudanças não homologadas permanecem em desenvolvimento.
 
-## 2026-12-02 — TFI-F0-005 (implementada, validação local aprovada; homologação pendente)
+## 2026-12-02 — TFI-F0-006 (suíte integrada implementada, validação local pendente)
+
+- F0-005 homologada para avanço por autorização do responsável, após 50/50 casos aprovados.
+- Suíte integrada com 24 asserções e gate documental; nenhuma alteração nos módulos, schemas ou configurações homologados.
+- Registrados limites de composição, ordem do snapshot de política/configuração e proposta de fatia vertical. Nenhuma fonte real, IA ou motor de negócio implementado.
+
+## 2026-12-02 — TFI-F0-005 (implementada, validada e homologada para avanço)
 
 - F0-004 homologada para avanço, conforme reteste local 49/49 e autorização do responsável.
 - Adaptador sintético 0.1.0, catálogo de 25 cenários, configuração interna, cursor e suíte isolada; contratos v1 preservados.

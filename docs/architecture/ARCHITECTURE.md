@@ -1,6 +1,6 @@
 # Arquitetura do TFI
 
-Estado: fundação documental, contratos v1 e adaptador sintético implementados; nenhum motor de negócio operacional. Simulador validado localmente em PS5.1, aguardando homologação.
+Estado: fundação documental, contratos v1 e adaptador sintético implementados; nenhum motor de negócio operacional. Simulador homologado para avanço em PS5.1; gate integrado F0-006 aguardando validação local.
 
 ## Estratégia
 
@@ -10,7 +10,7 @@ Fluxo por canal: política + capacidade + configuração efetiva → fonte autor
 
 ## Dependências
 
-- Aplicação (composition root) instancia orquestração, motores, portas e adaptadores explicitamente.
+- Aplicação (composition root) instancia orquestração, motores, portas e adaptadores explicitamente. Resolver política e snapshot mínimo de configuração antes de produzir CanonicalEvent, que exige as versões de política, configuração e perfil.
 - Orquestração chama contratos, políticas, motores e portas injetadas; não classifica nem conhece particularidades de fornecedores.
 - Motores dependem de contratos e entradas explícitas, não de adaptadores concretos, UI, provedor de IA ou caminhos operacionais.
 - Adaptadores implementam portas; serviços de persistência/auditoria/lifecycle não decidem significado das métricas.
