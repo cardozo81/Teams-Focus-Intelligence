@@ -1,6 +1,6 @@
 # Estado do projeto e continuidade
 
-Data de referência: 02/12/2026. Fase 1B, TFI-F1B-004 validada localmente, apta à homologação para avanço; TFI-F1B-003 homologada para avanço; TFI-F1B-002 homologada para avanço; TFI-F1B-001 homologada para avanço; F0-006 homologada para avanço; TFI-F0-005 homologada para avanço; TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologada para avanço. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
+Data de referência: 02/12/2026. Fase 1B, TFI-F1B-004 homologada para avanço; TFI-F1B-003 homologada para avanço; TFI-F1B-002 homologada para avanço; TFI-F1B-001 homologada para avanço; F0-006 homologada para avanço; TFI-F0-005 homologada para avanço; TFI-F0-004 — contratos v1 implementados; primeira execução reprovada por sintaxe, correção 0.1.1 e reteste local aprovados; homologada para avanço. F0-003 homologada para avanço por autorização explícita do responsável pelo produto.
 
 | Item | Estado |
 |---|---|
@@ -14,7 +14,8 @@ Data de referência: 02/12/2026. Fase 1B, TFI-F1B-004 validada localmente, apta 
 | ENG-01 Collection | Motor mínimo 0.1.0 implementado; suíte 35/35 aprovada; homologada para avanço |
 | ENG-04 Configuration / Policy | Motor mínimo 0.1.0 implementado; suíte 52/52 aprovada; homologada para avanço |
 | ENG-02 Normalization | Motor mínimo 0.1.0 implementado; suíte 51/51 aprovada; homologada para avanço |
-| ENG-03 Integrity | Motor mínimo 0.1.0 implementado; suíte 62/62 aprovada; homologação humana pendente |
+| ENG-03 Integrity | Motor mínimo 0.1.0 com 62/62 aprovações locais e homologação humana para avanço |
+| ENG-05 MessageAnalysis | Início autorizado no escopo sintético. Regressão da base e implementação pendentes |
 | Demais motores, dashboard, armazenamento | Não implementados |
 | Coleta real | Não validada nem autorizada por esta entrega |
 | Outlook e gestão | Futuro documental |
@@ -70,7 +71,7 @@ Riscos ativos principais: viabilidade da fonte, autorização institucional, int
 
 ## Próximo marco
 
-Obter homologação humana da TFI-F1B-004, validada na máquina de desenvolvimento, antes de iniciar ENG-05. Não executar coleta real.
+Executar a regressão das sete suítes na máquina de desenvolvimento sob o gate de integridade e implementar o ENG-05 MessageAnalysis com fonte sintética após aprovação técnica da base. O responsável já autorizou o início desta atividade.
 
 Ver [roadmap](ROADMAP.md), [decisões](../architecture/DECISIONS.md) e [testes](../engineering/TEST-PLAN.md).
 
@@ -140,11 +141,13 @@ Autorização humana recebida ("Próximo passo"): F1B-002 homologada para avanç
 
 ## F1B-004 — ENG-03 mínimo
 
-Autorização humana recebida ("Próximo passo"): F1B-003 homologada para avanço e F1B-004 autorizada em 02/12/2026. TFI.Integrity 0.1.0 implementada, 62/62 asserções aprovadas na validação local, parser 13/13; homologação humana pendente, conforme evidência abaixo. Ver [integridade](../architecture/INTEGRITY.md). Ledger limitado em memória e decisões v1, deduplicação, revisões, conflitos, exclusão e lacunas, sem conteúdo original no estado. Fingerprints exclusivamente sintéticos. Persistência e atomicidade entre motores, reconciliação de contribuições e recuperação de baseline futuras. O ambiente de desenvolvimento dispõe de Teams pessoal (relato do responsável), potencial laboratório separado; não necessário nesta atividade e não representa tenant corporativo. Nenhuma coleta real ou alteração de cliente autorizada nesta entrega. ENG-05 depende de homologação. Rollback por revert controlado do commit, sem reescrita.
+Autorização humana recebida ("Próximo passo"): F1B-003 homologada para avanço e F1B-004 autorizada em 02/12/2026. TFI.Integrity 0.1.0 implementada, 62/62 asserções aprovadas na validação local, parser 13/13. A homologação para avanço foi concedida após o registro técnico abaixo. Ver [integridade](../architecture/INTEGRITY.md). Ledger limitado em memória e decisões v1, deduplicação, revisões, conflitos, exclusão e lacunas, sem conteúdo original no estado. Fingerprints exclusivamente sintéticos. Persistência e atomicidade entre motores, reconciliação de contribuições e recuperação de baseline futuras. O ambiente de desenvolvimento dispõe de Teams pessoal (relato do responsável), potencial laboratório separado; não necessário nesta atividade e não representa tenant corporativo. Nenhuma coleta real ou alteração de cliente autorizada nesta entrega. O início do ENG-05 foi autorizado na decisão registrada ao final. Rollback por revert controlado do commit, sem reescrita.
 
 Requisito adicional do responsável: executável PowerShell simples e objetivo, parametrização por arquivos com localização explícita e atalhos para pastas de configurações e relatórios. Registrado como TFI-RF-017 e issue #3; interface/launcher ainda não implementados. Comandos de validação de engenharia não são comandos do usuário final.
 
 ## Validação local F1B-004 — 02/12/2026
+
+Registro da execução e do parecer anterior à decisão de homologação.
 
 - Evidência: trecho de saída de console fornecido pelo responsável, referente à execução solicitada em desenvolvimento local, commit e3018001570b2fb0d44d44ff1e619695ea08d9d9. Commit local aprovado, caminhos preservados após sincronização, gate pré-execução aprovado. O trecho começa após as verificações iniciais; versão exata do runtime, origem, branch, hooks e saída do fast-forward não estão reproduzidos neste trecho. Windows PowerShell 5.1 é o ambiente exigido pelo procedimento, não uma versão observada independentemente nesta execução.
 - Gate: 23/23 hashes de blobs Git sem filtros, codificação UTF-8 estrita/BOM/LF e padrões selecionados de mojibake em 36/36 arquivos, parser 13/13. Comando da suíte: tests/unit/Test-TfiIntegrity.ps1, acionado pelo procedimento de validação F1B-004. Workspace preservado.
@@ -152,3 +155,9 @@ Requisito adicional do responsável: executável PowerShell simples e objetivo, 
 - Marcadores finais: STATUS: INTEGRITY APROVADA — 62 casos; STATUS: TFI-F1B-004 APROVADA NOS TESTES LOCAIS. Acumulado histórico: 49 + 50 + 24 + 35 + 52 + 51 + 62 = 323 aprovações em sete suítes, não requisitos distintos nem execução simultânea em um commit.
 - Evidência recebida, sem execução independente no Windows pelo ChatGPT. Não comprova persistência durável, recuperação de baseline, atomicidade de estado/cursor/contribuições entre motores, classificação, desempenho, PS7, isolamento absoluto de terceiros ou coleta real. Fingerprints exclusivamente sintéticos. Nenhum teste no Teams pessoal ou corporativo foi necessário. Parecer favorável à homologação no escopo sintético; ENG-05 não iniciado, aguarda autorização humana.
 - TFI-RF-016/issue #2 segue para matching de mensagens e avaliação de regras; TFI-RF-017/issue #3 segue para orquestração/ENG-13/Fase 5. Ponto de entrada simples, parâmetros pessoais fora do Git, atalhos locais e relatórios ainda não implementados.
+
+## Homologação da TFI-F1B-004 para avanço
+
+Em 02/12/2026, o responsável pelo produto homologou expressamente a TFI-F1B-004 para avanço e autorizou iniciar o ENG-05 MessageAnalysis com fontes exclusivamente sintéticas. A decisão se apoia na validação do commit `e3018001570b2fb0d44d44ff1e619695ea08d9d9` documentada em `21f19e44440005b6e41ee55538714653416d1227`. O gate pré-execução, 23/23 hashes, 36/36 arquivos de codificação, 13/13 de sintaxe, 62/62 asserções e a preservação do workspace constam do registro original. O trecho de console começa após o cabeçalho e a versão exata do runtime dessa execução continua indeterminada.
+
+A decisão habilita o trabalho no ENG-05 após nova regressão da base no Windows PowerShell 5.1 de desenvolvimento. Os marcos a partir de ENG-06, a persistência, a disponibilização do piloto e a promoção para `main` dependem de decisões próprias. As 323 aprovações são um acumulado histórico em sete suítes.

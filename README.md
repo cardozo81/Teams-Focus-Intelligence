@@ -1,12 +1,12 @@
 # Teams Focus Intelligence (TFI)
 
-**PoC experimental | Fase 1B | TFI-F1B-004**
+**PoC experimental | ENG-03 homologado para avanço | ENG-05 sintético autorizado**
 
 O TFI pretende melhorar a gestão pessoal da atenção em comunicações corporativas, identificando demandas, relevância e padrões de comunicação. A volumetria de mensagens não equivale à produtividade.
 
 ## Situação atual
 
-Esta entrega contém fundação documental, contratos v1, TFI.Contracts 0.1.1 homologado para avanço e adaptador sintético 0.1.0 validado localmente em PowerShell 5.1 (50/50 casos), homologado para avanço; suíte integrada F0-006 aprovada localmente em PS5.1 (24/24), homologada para avanço. ENG-01 mínimo (TFI.Collection 0.1.0) implementado e validado localmente em PS5.1 (35/35), homologado para avanço. ENG-04/Policy mínimo (TFI.Configuration 0.1.0) implementado e validado localmente em PS5.1 (52/52), homologado para avanço. ENG-02 mínimo (TFI.Normalization 0.1.0) implementado e validado localmente em PS5.1 (51/51), homologado para avanço. ENG-03 mínimo (TFI.Integrity 0.1.0) implementado e validado localmente (62/62), aguardando homologação. Coletor real, demais motores, dashboard, IA e armazenamento operacional ainda não foram implementados. O diagnóstico histórico, relatado como executado em Windows PowerShell 5.1, não integra esta entrega.
+Esta entrega contém fundação documental, contratos v1, TFI.Contracts 0.1.1 homologado para avanço e adaptador sintético 0.1.0 validado localmente em PowerShell 5.1 (50/50 casos), homologado para avanço; suíte integrada F0-006 aprovada localmente em PS5.1 (24/24), homologada para avanço. ENG-01 mínimo (TFI.Collection 0.1.0) implementado e validado localmente em PS5.1 (35/35), homologado para avanço. ENG-04/Policy mínimo (TFI.Configuration 0.1.0) implementado e validado localmente em PS5.1 (52/52), homologado para avanço. ENG-02 mínimo (TFI.Normalization 0.1.0) implementado e validado localmente em PS5.1 (51/51), homologado para avanço. ENG-03 mínimo (TFI.Integrity 0.1.0) implementado e validado localmente (62/62), homologado para avanço pelo responsável em 02/12/2026. Coletor real, demais motores, dashboard, IA e armazenamento operacional ainda não foram implementados. O diagnóstico histórico, relatado como executado em Windows PowerShell 5.1, não integra esta entrega.
 
 ## Escopo e execução
 

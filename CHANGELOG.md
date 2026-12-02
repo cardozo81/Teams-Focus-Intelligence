@@ -2,7 +2,11 @@
 
 As entradas descrevem artefatos efetivos, não capacidades futuras. Versionamento de produto e releases ainda não estabelecidos; a primeira versão funcional será definida após homologação. As mudanças não homologadas permanecem em desenvolvimento.
 
-## 2026-12-02 — TFI-F1B-004 (implementada, validação local aprovada; homologação pendente)
+## 2026-12-02 — Homologação da TFI-F1B-004 para avanço
+
+O responsável pelo produto homologou o ENG-03 no escopo sintético e autorizou o início do ENG-05 MessageAnalysis. A evidência funcional é a do commit `e3018001570b2fb0d44d44ff1e619695ea08d9d9`, registrada em `21f19e44440005b6e41ee55538714653416d1227`. O histórico soma 323 aprovações em sete suítes executadas ao longo das atividades. A nova regressão em Windows PowerShell 5.1 é o primeiro gate do ENG-05. [Decisão e limites](docs/project/PROJECT-STATUS.md#homologação-da-tfi-f1b-004-para-avanço).
+
+## 2026-12-02 — TFI-F1B-004 (resultado técnico anterior à homologação)
 
 - F1B-003 homologada para avanço por autorização explícita, 51/51 casos; 261 aprovações acumuladas.
 - TFI.Integrity 0.1.0: estado explícito por partição, deduplicação, conflito de identidade, revisão, exclusão, lacuna, baseline ausente, limite e decisão v1; 62/62 asserções aprovadas na validação local, commit e3018001570b2fb0d44d44ff1e619695ea08d9d9; 23/23 hashes, codificação 36/36, parser 13/13 e workspace preservado. Sem texto no estado/decisões; fingerprints exclusivamente sintéticos, sem persistência. Contratos e motores anteriores preservados.
