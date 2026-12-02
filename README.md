@@ -1,6 +1,6 @@
 # Teams Focus Intelligence (TFI)
 
-**PoC experimental | ENG-03 homologado para avanço | ENG-05 sintético autorizado**
+**PoC experimental | ENG-03 homologado para avanço | M0 aprovado (323/323) | ENG-05 sintético autorizado**
 
 O TFI pretende melhorar a gestão pessoal da atenção em comunicações corporativas, identificando demandas, relevância e padrões de comunicação. A volumetria de mensagens não equivale à produtividade.
 

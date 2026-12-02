@@ -2,6 +2,10 @@
 
 As entradas descrevem artefatos efetivos, não capacidades futuras. Versionamento de produto e releases ainda não estabelecidos; a primeira versão funcional será definida após homologação. As mudanças não homologadas permanecem em desenvolvimento.
 
+## 2026-12-02 — M0 aprovado e reconciliação documental
+
+Regressão local das sete suítes: 323/323 no SHA `9410f9702b199fa081191064720473c636ff40cf`, Windows PowerShell Desktop 5.1.26100.9818, 64 bits, 31 arquivos de identidade/codificação e 20 de parser aprovados; reconciliação e replay aprovados. Evidência de console fornecida pelo responsável. M1 autorizado e pendente; sem alteração de código/testes nesta atualização. CI Windows permanece proposta separada. [Registro técnico](docs/project/PROJECT-STATUS.md).
+
 ## 2026-12-02 — Retomada remota e requisito de Reporting
 
 Registrada a decisão de implementação por ChatGPT/GitHub exclusivamente em main, sem novas branches, mantendo gate M0 e homologação por SHA. O roteiro Codex anterior ficou histórico. TFI-RF-018 e issue #5 formalizam relatórios interativos premium; não implementados. Nenhuma suíte foi executada neste ciclo documental.

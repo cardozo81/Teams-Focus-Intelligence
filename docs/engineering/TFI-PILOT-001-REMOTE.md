@@ -6,7 +6,7 @@ Decisão do responsável de 02/12/2026: ChatGPT por integração GitHub como exe
 
 - Base funcional homologada para avanço: `e3018001570b2fb0d44d44ff1e619695ea08d9d9`.
 - Último HEAD remoto observado antes da transição: `6e4345a984b476cf422624edc82c4762caf1333f`. Consultar HEAD novamente antes de qualquer atividade; não congelar a referência documental como se fosse atual.
-- M0 e início de M1 autorizados no escopo sintético. M1 somente após M0 aprovado. M2–M9 não autorizados.
+- M0 aprovado em 02/12/2026 (323/323 no SHA `9410f9702b199fa081191064720473c636ff40cf`); M1 autorizado no escopo sintético e pendente. M2–M9 não autorizados. CI Windows não é condição adicional de M1. [Evidência](../project/PROJECT-STATUS.md).
 - Sete suítes originais, 18 contratos v1 e motores homologados preservados. Nenhuma coleta real, IA, saída operacional ou alteração de arquivo/estado de terceiros.
 
 ## M0 · Regressão de base

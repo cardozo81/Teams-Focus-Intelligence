@@ -15,7 +15,7 @@ Data de referência: 02/12/2026. Fase 1B, TFI-F1B-004 homologada para avanço; T
 | ENG-04 Configuration / Policy | Motor mínimo 0.1.0 implementado; suíte 52/52 aprovada; homologada para avanço |
 | ENG-02 Normalization | Motor mínimo 0.1.0 implementado; suíte 51/51 aprovada; homologada para avanço |
 | ENG-03 Integrity | Motor mínimo 0.1.0 com 62/62 aprovações locais e homologação humana para avanço |
-| ENG-05 MessageAnalysis | Início autorizado no escopo sintético. Regressão da base e implementação pendentes |
+| ENG-05 MessageAnalysis | M0 aprovado (323/323 em PS5.1); implementação M1 autorizada no escopo sintético e pendente |
 | Demais motores, dashboard, armazenamento | Não implementados |
 | Coleta real | Não validada nem autorizada por esta entrega |
 | Outlook e gestão | Futuro documental |
@@ -170,6 +170,29 @@ A arquitetura propõe três entregas e reserva ao responsável a homologação d
 
 O responsável determinou a continuidade exclusivamente por ChatGPT com integração GitHub e o desenvolvimento apenas em main, sem novas branches. O Codex local foi interrompido por limite de uso segundo relato do responsável; não há evidência de execução M0 ou de implementação M1. A consulta remota confirmou main e feature/tfi-pilot-001 em `6e4345a984b476cf422624edc82c4762caf1333f`; os três commits após a base funcional `e3018001570b2fb0d44d44ff1e619695ea08d9d9` alteram exclusivamente documentação. A branch do piloto já está integrada; sua remoção não foi executada porque a integração disponível não expõe exclusão de refs. Estado do checkout local não observado nesta sessão; preservar eventuais alterações locais.
 
-A execução M0 em Windows PowerShell 5.1 permanece pendente, antecede M1 e não é substituída por inspeção estática. As sete suítes originais e as 323 aprovações históricas não equivalem à regressão atual. O repositório permanece público e não contém CI Windows na base consultada. A adoção de CI Windows exigirá decisão específica de ambiente, segurança, escopo e permissões. Não retomar Codex local nem iniciar agente externo que crie branches. [Mandato vigente e retomada](../engineering/TFI-PILOT-001-REMOTE.md).
+Naquele momento, a execução M0 em Windows PowerShell 5.1 permanecia pendente; as 323 aprovações históricas não substituíam a nova regressão. O resultado posterior consta na seção M0 abaixo. O repositório permanece público e não contém CI Windows na base consultada. A adoção de CI Windows exigirá decisão específica de ambiente, segurança, escopo e permissões. Não retomar Codex local nem iniciar agente externo que crie branches. [Mandato vigente e retomada](../engineering/TFI-PILOT-001-REMOTE.md).
 
 TFI-RF-018: relatórios interativos de qualidade executiva premium, formalizado no backlog [issue #5](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/5); requisito documentado, não implementado. As entregas B e C seguem propostas, sem autorização automática. [Diretrizes de Reporting](../architecture/REPORTING.md).
+
+## M0 — regressão integrada aprovada em 02/12/2026
+
+Evidência de console fornecida pelo responsável pelo produto, em ambiente de desenvolvimento local, SHA testado `9410f9702b199fa081191064720473c636ff40cf`. Windows 10.0.26300.0; PowerShell Desktop 5.1.26100.9818; processo 64 bits. Executor versionado `tests/engineering/Test-TfiPilotM0.ps1`. Identidade e codificação de 31/31 arquivos, parser nativo 20/20 arquivos e preservação do workspace informadas como aprovadas.
+
+| Suíte | Casos aprovados | Código de saída |
+|---|---:|---:|
+| Contratos | 49/49 | 0 |
+| Simulador | 50/50 | 0 |
+| Fundação integrada | 24/24 | 0 |
+| Collection | 35/35 | 0 |
+| Configuration | 52/52 | 0 |
+| Normalization | 51/51 | 0 |
+| Integrity | 62/62 | 0 |
+| Total | 323/323 | — |
+
+Reconciliação e replay aprovados conforme os marcadores das asserções originais: 37 entregas, 36 IDs de entrega e revisões distintas, 34 Accepted, 2 Correction, 1 Duplicate, 34 identidades lógicas, 33 não excluídas, uma excluída e duas interrupções; reexecução sem reaplicação nem crescimento de estado. A referência é o cenário padrão testado, não uma medição de ambiente real. Desta vez, as sete suítes foram executadas no mesmo SHA, separadamente, segundo evidência recebida. Não se trata de execução independente do ChatGPT nem de prova de ausência absoluta de efeitos externos. Não publicar logs brutos ou caminhos pessoais.
+
+**Parecer:** M0 aprovado; M1 (ENG-05) liberado dentro do mandato já autorizado, ainda não implementado. M2–M9 permanecem condicionados à autorização própria. CI Windows é melhoria opcional proposta, não pré-requisito novo para M1 e não autorizada por esta evidência.
+
+### Higienização e reconciliação de instruções
+
+A revisão remota confirmou a ponta de `feature/tfi-pilot-001` em `6e4345a984b476cf422624edc82c4762caf1333f`, ancestral de `main` no SHA testado (zero commits exclusivos; dois commits adicionais em main; nenhum PR aberto). Exclusão remota autorizada pelo responsável, mas não executada pela integração disponível, que não expõe operação de exclusão de refs. Não criar branches, forçar atualizações ou apagar histórico. A issue #4 permanece encerrada como duplicata de #5; #5 é o registro canônico de TFI-RF-018. O prompt Codex permanece histórico e não executável como mandato vigente. Preservar arquivos históricos; priorizar AGENTS.md e o mandato remoto. Nenhum código ou suíte original é alterado por esta atualização documental.
