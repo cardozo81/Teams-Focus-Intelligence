@@ -24,7 +24,7 @@ Write-Host ('APROVADO: sintaxe — '+$paths.Count+' arquivos.')
 if (@(Get-Module -Name ([string[]]@($modules.Keys)) -All).Count -ne 0) { throw 'Execute em sessão limpa.' }
 $script:passed=0
 function Assert-Case([string]$Name,[bool]$Condition) {
-    if (-not $Condition) { throw ('REPROVADO: '+$Name) }
+    if (-not $Condition) { Write-Host ('REPROVADO: '+$Name); throw ('REPROVADO: '+$Name) }
     $script:passed++; Write-Host ('APROVADO: '+$Name)
 }
 function From-Json([string]$Text) {
@@ -196,10 +196,14 @@ try {
     $rule=New-Rule 'test-rule' 1 'Inconclusive' @('DemandDetected') @() @() $false
     $json=New-RuleSnapshot @($rule)
     Assert-Primary 'Regra desativada não participa' (With-Snapshot $demand $json) 'OperationalDemand' 'P2' $json
+    # ENG-04 homologado exige GreetingDetected/NeutralRemainder e os seis vetos.
+    # Esta regra adversarial deve falhar na resolução, antes de existir snapshot.
     $rule=New-Rule 'test-rule' 1 'ExclusiveGreeting' @('DemandDetected')
-    $json=New-RuleSnapshot @($rule)
-    $r=Invoke-Classification (With-Snapshot $demand $json) $json
-    Assert-Case 'Regra permissiva não converte demanda em saudação' ((Test-Classification $r) -and $r.Classification.PrimaryCategory -ceq 'Inconclusive' -and 'ExclusiveGreetingNotProven' -cin $r.Classification.LimitationCodes)
+    $invalidLayer=Copy-Value $general; $invalidLayer.Rules=@($rule)
+    $invalid=Resolve-TfiConfiguration -ApplicationConfiguration $app -ChannelProfile $profile -SourcePort $port -ProductDefaults $product -ChannelDefaults $channelDefault -UserGeneral $invalidLayer -UserChannel $channel -AsOfUtc '2026-12-02T12:00:00Z'
+    Assert-Case 'ENG-04 bloqueia regra que converteria demanda em saudação antes do snapshot' ($invalid.State -ceq 'Error' -and $null -eq $invalid.SnapshotJson -and $null -ne $invalid.Error -and $invalid.Error.Code -ceq 'TFI_CFG_LAYER' -and (TFI.Contracts\Test-TfiContract -Contract ContractError -Value $invalid.Error).IsValid)
+    # A mesma demanda com configuração válida continua sendo classificada corretamente.
+    Assert-Primary 'Demanda preservada sob configuração válida após rejeição da regra' $demand 'OperationalDemand' 'P2'
     $rule=New-Rule 'test-rule' 1 'OperationalDemand' @('GreetingDetected')
     $json=New-RuleSnapshot @($rule)
     $r=Invoke-Classification (With-Snapshot $greet $json) $json
@@ -244,4 +248,8 @@ try {
     Assert-Case 'Categorias primárias reconciliadas' (($totals.ExclusiveGreeting+$totals.OperationalDemand+$totals.Inconclusive) -eq 35)
     Write-Host ('RESUMO: Greeting={0}; Demand={1}; Inconclusive={2}' -f $totals.ExclusiveGreeting,$totals.OperationalDemand,$totals.Inconclusive)
     Write-Host ('STATUS: CLASSIFICATION APROVADA — '+$script:passed+' casos.')
+ } catch {
+    # Diagnóstico sem valores de entrada, caminho pessoal ou mensagem livre de exceção.
+    Write-Host ('FALHA: Classification; linha {0}; tipo {1}' -f $_.InvocationInfo.ScriptLineNumber,$_.Exception.GetType().Name)
+    throw
 } finally { Remove-Module -Name ([string[]]@($modules.Keys)) -ErrorAction SilentlyContinue }

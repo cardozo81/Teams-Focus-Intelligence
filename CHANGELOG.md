@@ -2,6 +2,10 @@
 
 As entradas descrevem artefatos efetivos, não capacidades futuras. Versionamento de produto e releases ainda não estabelecidos; a primeira versão funcional será definida após homologação. As mudanças não homologadas permanecem em desenvolvimento.
 
+## 2026-12-02 — M2: correção da suíte e validação seletiva
+
+No SHA `39d22038422f5a511e9f0a5f7f74b513666cfed5`, Windows PowerShell Desktop 5.1.26100.9818, 64 bits: oito suítes anteriores 385/385, identidade/codificação 39/39 e parser 28/28 aprovados. Suíte Classification interrompida com exit 1 após os casos iniciais; M2 reprovado. Revisão do próximo caso identificou regra ExclusiveGreeting incompatível com as guardas do ENG-04; a suíte esperava um snapshot que o resolvedor rejeita. Corrigido o caso para verificar TFI_CFG_LAYER, SnapshotJson nulo e preservação da demanda sob configuração válida. Total específico passa a 51 casos. Executor M2 focalizado em Classification (inclui integração), preserva evidências anteriores mediante verificação de delta/identidade e exibe diagnóstico sanitizado. Nenhum módulo de domínio, contrato ou suíte anterior alterado. Política permanente de execução por impacto atualizada por determinação do responsável. Reteste Windows pendente; não avançar M3.
+
 ## 2026-12-02 — Homologação de M1, autorização B e candidato M2
 
 O responsável homologou expressamente TFI-F1B-005 para avanço e autorizou M2–M5, preservando gates individuais, contratos e escopo exclusivamente sintético. TFI.Classification 0.1.0 implementado como candidato: regras triestado, prioridade, abstenção e projeção v1; 50 novos casos previstos, gate M2 de nove suítes/435 casos esperados. Sem execução Windows nesta sessão; não iniciar M3 antes da aprovação de M2. [Mandato B](docs/engineering/TFI-PILOT-001-B.md) · [Motor](docs/architecture/CLASSIFICATION.md).

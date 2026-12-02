@@ -40,14 +40,22 @@ function Assert-Workspace {
 Assert-Workspace
 $functionalBase = '4069378313a2b3328d8e3e7789d11dd833380c0d'
 Invoke-TfiGit @('merge-base','--is-ancestor',$functionalBase,$ExpectedCommit) | Out-Null
-$diff = @(Invoke-TfiGit @('diff','--no-ext-diff','--name-only',$functionalBase,$ExpectedCommit,'--','src','config','contracts','synthetic-data','tests'))
+$diff = @(Invoke-TfiGit @('diff','--no-ext-diff','--name-only',$functionalBase,$ExpectedCommit) | Where-Object { $_ -cnotmatch '\.md$' })
 $allowed=@(
     'src/modules/TFI.Classification/TFI.Classification.psd1',
     'src/modules/TFI.Classification/TFI.Classification.psm1',
     'tests/unit/Test-TfiClassification.ps1',
     'tests/engineering/Test-TfiPilotM2.ps1'
 )
-if ($diff.Count -ne $allowed.Count -or @($diff | Where-Object { $_ -cnotin $allowed }).Count -ne 0) { throw 'Delta executável fora do escopo M2.' }
+if ($diff.Count -ne $allowed.Count -or @($diff | Where-Object { $_ -cnotin $allowed }).Count -ne 0) { throw 'Delta não documental fora do escopo M2.' }
+# O reteste é restrito: o SHA anterior já executou e aprovou as oito suítes da base.
+$previousTested='39d22038422f5a511e9f0a5f7f74b513666cfed5'
+Invoke-TfiGit @('merge-base','--is-ancestor',$previousTested,$ExpectedCommit) | Out-Null
+$changed=@(Invoke-TfiGit @('diff','--no-ext-diff','--name-only',$previousTested,$ExpectedCommit) | Where-Object { $_ -cnotmatch '\.md$' })
+$retestAllowed=@('tests/unit/Test-TfiClassification.ps1','tests/engineering/Test-TfiPilotM2.ps1')
+if ($changed.Count -ne $retestAllowed.Count -or @($changed | Where-Object { $_ -cnotin $retestAllowed }).Count -ne 0) {
+    throw 'Delta de reteste divergente; revisar impacto e seleção de suítes.'
+}
 $files = @(Invoke-TfiGit @('ls-tree','-r','--name-only',$ExpectedCommit,'--','src','config','contracts','synthetic-data','tests'))
 if ($files.Count -eq 0) { throw 'Inventário vazio.' }
 $strictUtf8 = [Text.UTF8Encoding]::new($false,$true)
@@ -77,47 +85,19 @@ foreach ($relative in $files) {
 Write-Output ('AMBIENTE: Windows {0}; PowerShell {1} {2}; {3} bits; SHA {4}' -f [Environment]::OSVersion.Version,$PSVersionTable.PSEdition,$PSVersionTable.PSVersion,(8*[IntPtr]::Size),$ExpectedCommit)
 Write-Output ('APROVADO: identidade e codificação de {0} arquivos; parser nativo {1} arquivos.' -f $files.Count,$parsed)
 $ps51 = Join-Path $PSHOME 'powershell.exe'
-$suites = [ordered]@{
-    'tests/contracts/Test-TfiContracts.ps1' = 49
-    'tests/synthetic/Test-TfiSynthetic.ps1' = 50
-    'tests/integration/Test-TfiFoundation.ps1' = 24
-    'tests/unit/Test-TfiCollection.ps1' = 35
-    'tests/unit/Test-TfiConfiguration.ps1' = 52
-    'tests/unit/Test-TfiNormalization.ps1' = 51
-    'tests/unit/Test-TfiIntegrity.ps1' = 62
-    'tests/unit/Test-TfiMessageAnalysis.ps1' = 62
-    'tests/unit/Test-TfiClassification.ps1' = 50
-}
-$integrityCases = @(
-    'Integração completa com quatro motores e duas interrupções',
-    'Reconciliação: 34 aceitas, duas correções, uma duplicata',
-    '36 revisões e 36 entregas distintas',
-    '34 identidades lógicas, 33 não excluídas e uma excluída',
-    'Reexecução completa sem reaplicação ou crescimento de estado'
-)
-$total = 0
+# O inventário e o parser permanecem integrais; somente a execução dinâmica é seletiva.
+Write-Output ('PRESERVADO: 385/385 casos em oito suítes no SHA '+$previousTested+'; não reexecutados neste reteste.')
+Write-Output 'ESCOPO: Classification — 51 casos, incluindo integração dos seis motores.'
+$relative='tests/unit/Test-TfiClassification.ps1'
 try {
-    foreach ($relative in $suites.Keys) {
-        $console = @(& $ps51 -NoLogo -NoProfile -NonInteractive -File (Join-Path $root $relative))
-        $exitCode = $LASTEXITCODE
-        $marker = '^STATUS: .*APROVAD[AO].*\b' + $suites[$relative] + ' casos\b'
-        if ($exitCode -ne 0 -or @($console -match $marker).Count -ne 1) {
-            $console | Where-Object { [string]$_ -match '^APROVADO:|^STATUS:|^RESUMO:' } | Write-Output
-            throw ('Suíte reprovada ou marcador ausente: '+$relative+'; código '+$exitCode)
-        }
-        Write-Output ('APROVADO: {0} — {1}/{1}; exit {2}' -f $relative,$suites[$relative],$exitCode)
-        if ($relative -ceq 'tests/unit/Test-TfiIntegrity.ps1') {
-            foreach ($case in $integrityCases) {
-                if (@($console | Where-Object { [string]$_ -ceq ('APROVADO: '+$case) }).Count -ne 1) { throw 'Evidência de reconciliação ausente.' }
-                Write-Output ('APROVADO: '+$case)
-            }
-        }
-        if ($relative -ceq 'tests/unit/Test-TfiClassification.ps1') {
-            $console | Where-Object { [string]$_ -match '^APROVADO:|^STATUS:|^RESUMO:' } | Write-Output
-        }
-        $total += $suites[$relative]
+    $console=@(& $ps51 -NoLogo -NoProfile -NonInteractive -File (Join-Path $root $relative))
+    $exitCode=$LASTEXITCODE
+    $console | Where-Object { [string]$_ -match '^APROVADO:|^REPROVADO:|^FALHA:|^STATUS:|^RESUMO:' } | Write-Output
+    if ($exitCode -ne 0 -or @($console -match '^STATUS: CLASSIFICATION APROVADA.*\b51 casos\b').Count -ne 1) {
+        throw ('Suíte focalizada reprovada ou marcador ausente: '+$relative+'; código '+$exitCode)
     }
+    Write-Output ('APROVADO: {0} — 51/51; exit {1}' -f $relative,$exitCode)
 } finally {
     Assert-Workspace
 }
-Write-Output ('STATUS: M2 APROVADO — {0}/435 casos em nove suítes; workspace preservado.' -f $total)
+Write-Output 'STATUS: M2 APROVADO — 51/51 casos no reteste focalizado; 385 casos anteriores preservados; workspace preservado.'

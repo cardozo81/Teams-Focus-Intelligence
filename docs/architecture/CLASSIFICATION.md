@@ -1,6 +1,6 @@
 # ENG-06 · Classification mínimo 0.1.0
 
-TFI-F1B-006 / M2 / ADR-086. Candidato sintético, validação Windows e homologação B pendentes.
+TFI-F1B-006 / M2 / ADR-086. Candidato sintético, primeira execução Windows reprovada na suíte específica, reteste focalizado e homologação B pendentes.
 
 ## Porta
 
@@ -29,4 +29,4 @@ ReasonCodes: ClassificationRulesV1, vocabulário fechado de evidências ENG-05, 
 
 ## Testes e riscos
 
-50 casos previstos; teste de composição dos seis motores e simulador, 37 entregas, 35 classificações válidas (incluindo inconclusivas), uma duplicata, uma exclusão, duas interrupções. Gate M2: 435 casos esperados em nove suítes; validação Windows não executada nesta sessão. Limites: não é classificador semântico geral; não prova relevância real, destinatário, responsabilidade, produtividade ou calibração. Regras superiores desconhecidas podem elevar a taxa de abstenção; decisão conservadora para não ocultar demandas. Não há classificação automática de Não Trabalho. M3 somente após aprovação técnica M2. Rollback por revert controlado.
+51 casos previstos após correção da suíte; teste de composição dos seis motores e simulador, 37 entregas, 35 classificações válidas (incluindo inconclusivas), uma duplicata, uma exclusão, duas interrupções. Primeiro gate M2 no SHA `39d22038422f5a511e9f0a5f7f74b513666cfed5`: 385/385 anteriores aprovados; suíte nova exit 1. O caso seguinte ao último aprovado tentou resolver uma regra ExclusiveGreeting que viola as condições obrigatórias do ENG-04. Corrigido o teste para esperar TFI_CFG_LAYER sem snapshot e comprovar a demanda preservada com configuração válida. Reteste focalizado: 51 casos (incluindo integração), sem repetir suítes inalteradas. Validação Windows da correção ainda pendente; nenhuma alteração no módulo ENG-06. Limites: não é classificador semântico geral; não prova relevância real, destinatário, responsabilidade, produtividade ou calibração. Regras superiores desconhecidas podem elevar a taxa de abstenção; decisão conservadora para não ocultar demandas. Não há classificação automática de Não Trabalho. M3 somente após aprovação técnica M2. Rollback por revert controlado.
