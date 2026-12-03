@@ -16,6 +16,9 @@ $first=& $start -Name $name -FromUtc '2026-12-02T12:00:01Z' -MaxPolls 1
 Assert-Case ($first.Polls -eq 1 -and $first.Critical -gt 0 -and $first.Analytical -eq $first.Critical -and $first.Backlog -eq 0) 'primeira rodada com projeção'
 Assert-Case ($first.ReportState -cin @('Available','Partial') -and (Test-Path -LiteralPath $first.ReportPath -PathType Leaf)) 'HTML gerado pela composição C1'
 $settingsHash=(Get-FileHash -LiteralPath $first.SettingsPath -Algorithm SHA256).Hash
+$settingsBytes=[IO.File]::ReadAllBytes($first.SettingsPath)
+$templateBytes=[IO.File]::ReadAllBytes((Join-Path $root 'config/monitor.synthetic.example.json'))
+Assert-Case ([Convert]::ToBase64String($settingsBytes) -ceq [Convert]::ToBase64String($templateBytes)) 'arquivo UTF-8 sem BOM copiado byte a byte'
 $read=Open-TfiPersistence -Name $name -ReadOnly
 try {
     $initial=Get-TfiPersistenceState $read 'demo-01'
@@ -42,4 +45,15 @@ try {
     $state=Get-TfiPersistenceState $store 'demo-01'
     Assert-Case ($state.initial_utc -ceq '2026-12-02T12:00:01.0000000Z') 'limite inicial preservado na base'
 } finally { Close-TfiPersistence $store }
+# Prova negativa exclusivamente no arquivo próprio do laboratório novo, sem alterar o template.
+$rejectedBom=$false
+try {
+    [IO.File]::WriteAllBytes($first.SettingsPath,[byte[]](@(239,187,191)+$settingsBytes))
+    try { $null=& $start -Name $name -MaxPolls 1 } catch {
+        $rejectedBom=$_.Exception.GetBaseException().Message -ceq 'TFI_MON_SETTINGS_INVALID_READ_TFI_MON_SETTINGS'
+    }
+} finally {
+    [IO.File]::WriteAllBytes($first.SettingsPath,$settingsBytes)
+}
+Assert-Case ($rejectedBom -and (Get-FileHash -LiteralPath $first.SettingsPath -Algorithm SHA256).Hash -ceq $settingsHash) 'BOM real recusado e configuração original restaurada'
 Write-Host "TFI_M8_INTEGRATION_OK casos=$count laboratório=$name"

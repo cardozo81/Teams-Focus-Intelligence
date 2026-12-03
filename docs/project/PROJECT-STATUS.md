@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## M8 — diagnóstico READ isolado (03/12/2026)
+
+Reteste Integration no SHA `38762f4316bad8ba9e075f73c44521c71fec23e5` interrompido em READ_TFI_MON_SETTINGS; corrigida comparação linguística de BOM no bootstrap, com testes positivos/negativos e portas explícitas. Reexecutar apenas Integration (12 casos previstos); Monitor preservado. [Guia](../engineering/TFI-M8-OPERACAO.md).
+
 ## M8 — Monitor aprovado / integração em correção focal
 
 Gate Monitor 15/15 no SHA `1d23acafb6df2ad35648a4b14e3901e7c21742cf`, árvore `05320e04097383a7f2e3ae59ec91aea284c3ccf7`. Integration interrompida com TFI_MON_SETTINGS_INVALID antes de caso aprovado. Correção localizada no bootstrap de configuração e suíte de integração; diagnóstico sanitizado por etapa. [Registro](../engineering/TFI-M8-OPERACAO.md). Reexecutar somente Integration. Codex não utilizado.

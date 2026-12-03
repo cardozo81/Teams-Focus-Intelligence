@@ -37,7 +37,8 @@ try {
     $stage='READ'
     try {
         $text=[Text.UTF8Encoding]::new($false,$true).GetString([IO.File]::ReadAllBytes([string]$settingsFile))
-        if ($text.StartsWith([string][char]0xfeff)) { throw 'TFI_MON_SETTINGS' }
+        # BOM é uma propriedade dos bytes/caracteres, não uma comparação linguística.
+        if ($text.Length -eq 0 -or $text[0] -eq [char]0xfeff) { throw 'TFI_MON_SETTINGS' }
         $stage='JSON'
         $raw=ConvertFrom-Json -InputObject $text -ErrorAction Stop
         $stage='FILE_SCHEMA'
@@ -62,16 +63,21 @@ try {
     }
     $session=New-TfiSyntheticPersistenceSession -Store $store -SourceConfiguration $source -InitialUtc $settings.FromUtc
     $durable=Get-TfiPersistenceState $store $instance
+    # Fixar CommandInfo no escopo de composição, como nas portas do C1.
+    $stateCommand=Get-Command 'TFI.Persistence\Get-TfiPersistenceState'
+    $diagnosticCommand=Get-Command 'TFI.Persistence\Get-TfiPersistenceDiagnostics'
+    $projectionCommand=Get-Command 'TFI.Persistence\Invoke-TfiPersistenceProjection'
+    $batchCommand=Get-Command 'TFI.PersistentPipeline\Invoke-TfiPersistentBatch'
     $readStatus={
-        $d=Get-TfiPersistenceState $store $instance
-        $capacity=(Get-TfiPersistenceDiagnostics $store).Capacity
+        $d=& $stateCommand $store $instance
+        $capacity=(& $diagnosticCommand $store).Capacity
         [pscustomobject]@{Critical=[long]$d.confirmed;Analytical=[long]$d.projected;Generation=[long]$d.generation
             AdmissionBlocked=[bool]$capacity.AdmissionBlocked;RecoveryBlocked=[bool]$capacity.RecoveryBlocked
             Availability=$d.availability}
     }.GetNewClosure()
-    $drain={ Invoke-TfiPersistenceProjection $store $instance -Limit $settings.BatchSize }.GetNewClosure()
+    $drain={ & $projectionCommand $store $instance -Limit $settings.BatchSize }.GetNewClosure()
     $collect={
-        Invoke-TfiPersistentBatch $session -ProcessedAtUtc ([datetimeoffset]::UtcNow) -BatchSize $settings.BatchSize -AcknowledgeSyntheticGap:$settings.AcknowledgeSyntheticGap
+        & $batchCommand $session -ProcessedAtUtc ([datetimeoffset]::UtcNow) -BatchSize $settings.BatchSize -AcknowledgeSyntheticGap:$settings.AcknowledgeSyntheticGap
     }.GetNewClosure()
     $reportScript=Join-Path $PSScriptRoot 'New-TfiSyntheticReport.ps1'
     $reportPath=Join-Path $store.Directory 'reports/report.html'
@@ -96,7 +102,9 @@ try {
                 $reportState=$report.State
             } catch {
                 $reportState='Failed'
-                Write-Host 'TFI_MON_REPORT_FAILED: versão anterior preservada quando existente.'
+                $code=$_.Exception.GetBaseException().Message
+                if ($code -cnotmatch '\A(?:TFI_DB|TFI_SQLITE|TFI_REPORT|TFI_INSIGHT)_[A-Z0-9_]+\z') { $code='INTERNAL' }
+                Write-Host ('TFI_MON_REPORT_FAILED_'+$code+': versão anterior preservada quando existente.')
             }
             $reportClock.Restart(); $reportDue=$false
         }

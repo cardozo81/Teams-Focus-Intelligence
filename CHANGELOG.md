@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Correção focal de BOM no bootstrap M8
+
+Diagnóstico READ isolou rejeição no teste de BOM; comparação direta do primeiro caractere, portas fixadas por CommandInfo e diagnóstico de relatório sanitizado. Teste de configuração válida e BOM real. Validação nativa pendente; Monitor preservado.
+
 ## 03/12/2026 — Correção focal do bootstrap M8
 
 Monitor 15/15 aprovado em Windows; Integration interrompida na configuração. Captura de argumentos antes da composição, diagnóstico sanitizado por etapa e asserção de fronteira inicial. Gate Integration pendente, sem reexecução Monitor. [Registro](docs/engineering/TFI-M8-OPERACAO.md).
