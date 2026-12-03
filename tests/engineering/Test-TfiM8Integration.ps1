@@ -1,0 +1,39 @@
+﻿#requires -Version 5.1
+[CmdletBinding()]
+param([ValidatePattern('\A[a-f0-9]{16}\z')][string]$Run=[guid]::NewGuid().ToString('N').Substring(0,16))
+Set-StrictMode -Version Latest
+$ErrorActionPreference='Stop'
+$root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+$name='m8-'+$Run
+$start=Join-Path $root 'Start-TFI.ps1'
+$count=0
+function Assert-Case([bool]$Condition,[string]$Label) {
+    if (-not $Condition) { throw ('TFI_M8_INTEGRATION '+$Label) }
+    $script:count++; Write-Host ('APROVADO: '+$Label)
+}
+$first=& $start -Name $name -FromUtc '2026-12-02T12:00:01Z' -MaxPolls 1
+Assert-Case ($first.Polls -eq 1 -and $first.Critical -gt 0 -and $first.Analytical -eq $first.Critical -and $first.Backlog -eq 0) 'primeira rodada com projeção'
+Assert-Case ($first.ReportState -cin @('Available','Partial') -and (Test-Path -LiteralPath $first.ReportPath -PathType Leaf)) 'HTML gerado pela composição C1'
+$settingsHash=(Get-FileHash -LiteralPath $first.SettingsPath -Algorithm SHA256).Hash
+$firstHash=(Get-FileHash -LiteralPath $first.ReportPath -Algorithm SHA256).Hash
+$second=& $start -Name $name -MaxPolls 1 -AcknowledgeSyntheticGap
+Assert-Case ($second.Critical -ge $first.Critical -and $second.Analytical -eq $second.Critical) 'retomada no mesmo laboratório'
+Assert-Case ((Get-FileHash -LiteralPath $second.SettingsPath -Algorithm SHA256).Hash -ceq $settingsHash) 'parâmetros locais preservados'
+$refused=$false
+try { $null=& $start -Name $name -FromUtc '2026-12-02T12:00:02Z' -MaxPolls 1 } catch {
+    $refused=$_.Exception.GetBaseException().Message -ceq 'TFI_MON_INITIAL_BOUNDARY_IMMUTABLE'
+}
+Assert-Case $refused 'mudança de início na mesma instância recusada'
+# Retomada completa do catálogo em rodadas limitadas, sem usuário/navegador.
+$final=& $start -Name $name -MaxPolls 20 -AcknowledgeSyntheticGap
+Assert-Case ($final.Completed -and $final.Backlog -eq 0 -and $final.Critical -eq $final.Analytical) 'catálogo finito concluído'
+Assert-Case ($final.Critical -eq 36) 'observação anterior ao limite excluída; 36 observações restantes'
+Assert-Case ($final.ReportState -ceq 'Available' -and (Get-FileHash -LiteralPath $final.ReportPath -Algorithm SHA256).Hash -cne $firstHash) 'HTML atualizado sem navegador'
+$again=& $start -Name $name -MaxPolls 1 -AcknowledgeSyntheticGap
+Assert-Case ($again.Completed -and $again.Critical -eq $final.Critical -and $again.Analytical -eq $final.Analytical) 'reinício após conclusão não duplica'
+$store=Open-TfiPersistence -Name $name -ReadOnly
+try {
+    $state=Get-TfiPersistenceState $store 'demo-01'
+    Assert-Case ($state.initial_utc -ceq '2026-12-02T12:00:01.0000000Z') 'limite inicial preservado na base'
+} finally { Close-TfiPersistence $store }
+Write-Host "TFI_M8_INTEGRATION_OK casos=$count laboratório=$name"

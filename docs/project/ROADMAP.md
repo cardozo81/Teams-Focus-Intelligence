@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## M8 — primeiro delta de operação
+
+Candidato inicial de M8A–C, geração periódica C1 e parâmetros próprios; gate seletivo Monitor/Integration pendente. [Guia](../engineering/TFI-M8-OPERACAO.md). Depois, completar M8D/E, incluindo refresh visual offline e filtros. Não antecipar M9.
+
 ## Decisão vigente — M8 autorizado (03/12/2026)
 
 C1 homologado com ressalvas no SHA `aec2e571d1e5c51460c85565141029f96e28076b`. Executar M8A–E: orquestração, monitoramento, retomada/contrapressão, atualização HTML e parametrização/validação seletiva. [Mandato C2/M8](../engineering/TFI-PILOT-001-C2.md). Codex reservado; implementação ChatGPT/GitHub, validação nativa humana. M9 integral e multicanal posteriores.

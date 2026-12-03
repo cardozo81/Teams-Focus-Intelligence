@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Candidato inicial M8
+
+Entrada Start-TFI, orquestração por portas, monitoramento sintético finito por polls, início inclusivo, retomada, contrapressão/backoff, parâmetros próprios e geração periódica C1. Gates nativos pendentes; refresh visual e demais pendências M8D/E explícitas. [Operação](docs/engineering/TFI-M8-OPERACAO.md).
+
 ## 03/12/2026 — Homologação C1 e autorização M8
 
 C1 homologado no perímetro sintético com ressalvas, SHA `aec2e571d1e5c51460c85565141029f96e28076b`. Autorizado M8, escritor exclusivo ChatGPT/GitHub, Codex reservado. Sem alteração executável ou novo teste neste registro. [Mandato](docs/engineering/TFI-PILOT-001-C2.md).

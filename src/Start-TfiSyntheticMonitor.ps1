@@ -1,0 +1,109 @@
+﻿#requires -Version 5.1
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][ValidatePattern('\Am8-[A-Za-z0-9][A-Za-z0-9_-]{0,59}\z')][string]$Name,
+    [string]$FromUtc,[switch]$AcknowledgeSyntheticGap,
+    [ValidateRange(0,10000)][int]$MaxPolls=0,[ValidateRange(32,1024)][int]$MaxDiskMiB=512
+)
+Set-StrictMode -Version Latest
+$ErrorActionPreference='Stop'
+if ($MaxPolls -eq 0 -and ([Console]::IsInputRedirected -or $Host.Name -ne 'ConsoleHost')) { throw 'TFI_MON_INTERACTIVE_REQUIRED' }
+. (Join-Path $PSScriptRoot 'PersistentSynthetic.ps1')
+Import-Module (Join-Path $PSScriptRoot 'modules/TFI.Monitoring/TFI.Monitoring.psd1') -ErrorAction Stop
+$store=Open-TfiPersistence -Name $Name -Create -MaxDiskMiB $MaxDiskMiB
+try {
+    $template=Join-Path (Split-Path $PSScriptRoot -Parent) 'config/monitor.synthetic.example.json'
+    $settingsFile=& (Get-Module TFI.Persistence) {
+        param($lab,$expected,$templatePath)
+        $directory=Get-TfiDbRoot $lab $false
+        if ($directory -ine $expected) { throw 'TFI_MON_ROOT' }
+        $path=Join-Path $directory 'monitor.json'
+        Assert-TfiDbFiles $path
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+            $bytes=[IO.File]::ReadAllBytes($templatePath)
+            $stream=[IO.File]::Open($path,'CreateNew','Write','None')
+            try { $stream.Write($bytes,0,$bytes.Length); $stream.Flush($true) } finally { $stream.Dispose() }
+        }
+        Assert-TfiDbFiles $path
+        $path
+    } $Name $store.Directory $template
+    $length=(Get-Item -LiteralPath $settingsFile -Force).Length
+    if ($length -le 0 -or $length -gt 16384) { throw 'TFI_MON_SETTINGS' }
+    try {
+        $text=[Text.UTF8Encoding]::new($false,$true).GetString([IO.File]::ReadAllBytes($settingsFile))
+        if ($text.StartsWith([string][char]0xfeff)) { throw 'TFI_MON_SETTINGS' }
+        $raw=ConvertFrom-Json -InputObject $text
+        $settings=ConvertTo-TfiMonitorSettings $raw
+        if ($PSBoundParameters.ContainsKey('FromUtc')) { $raw.FromUtc=$FromUtc }
+        if ($PSBoundParameters.ContainsKey('AcknowledgeSyntheticGap')) { $raw.AcknowledgeSyntheticGap=$AcknowledgeSyntheticGap.IsPresent }
+        $settings=ConvertTo-TfiMonitorSettings $raw
+    } catch { throw 'TFI_MON_SETTINGS_INVALID' }
+
+    $source=Read-TfiSyntheticFixture 'config/synthetic.example.json'
+    $instance=$source.InstanceId
+    $prior=Get-TfiPersistenceState $store $instance
+    if ($null -ne $prior -and $null -ne $settings.FromUtc -and $settings.FromUtc -cne $prior.initial_utc) {
+        throw 'TFI_MON_INITIAL_BOUNDARY_IMMUTABLE'
+    }
+    $session=New-TfiSyntheticPersistenceSession -Store $store -SourceConfiguration $source -InitialUtc $settings.FromUtc
+    $durable=Get-TfiPersistenceState $store $instance
+    $readStatus={
+        $d=Get-TfiPersistenceState $store $instance
+        $capacity=(Get-TfiPersistenceDiagnostics $store).Capacity
+        [pscustomobject]@{Critical=[long]$d.confirmed;Analytical=[long]$d.projected;Generation=[long]$d.generation
+            AdmissionBlocked=[bool]$capacity.AdmissionBlocked;RecoveryBlocked=[bool]$capacity.RecoveryBlocked
+            Availability=$d.availability}
+    }.GetNewClosure()
+    $drain={ Invoke-TfiPersistenceProjection $store $instance -Limit $settings.BatchSize }.GetNewClosure()
+    $collect={
+        Invoke-TfiPersistentBatch $session -ProcessedAtUtc ([datetimeoffset]::UtcNow) -BatchSize $settings.BatchSize -AcknowledgeSyntheticGap:$settings.AcknowledgeSyntheticGap
+    }.GetNewClosure()
+    $reportScript=Join-Path $PSScriptRoot 'New-TfiSyntheticReport.ps1'
+    $reportPath=Join-Path $store.Directory 'reports/report.html'
+    $reportClock=[Diagnostics.Stopwatch]::StartNew()
+    $reportDue=$true
+    $reportState='Pending'
+    $complete=$false; $failures=0; $polls=0; $stop=$false
+    Write-Host ('TFI | Teams sintético | IA desabilitada | instância '+$instance)
+    Write-Host ('Início por observação UTC: '+$(if ($durable.initial_utc) {$durable.initial_utc} else {'todo o catálogo sintético'}))
+    Write-Host ('Parâmetros: '+$settingsFile)
+    Write-Host ('Relatório: '+$reportPath)
+    Write-Host 'H dashboard (caminho) | R relatórios | C parâmetros | D dicionários (referência) | A ajuda | S sair'
+    if ($settings.AcknowledgeSyntheticGap) { Write-Host 'Atenção: reconhecimento de lacunas sintéticas autorizado nesta sessão.' }
+    $last=$null
+    while (-not $stop) {
+        $last=Invoke-TfiMonitorStep -ReadStatus $readStatus -Drain $drain -Collect $collect -Completed $complete -PreviousFailures $failures -PollSeconds $settings.PollSeconds -MaxBackoffSeconds $settings.MaxBackoffSeconds
+        $polls++; $complete=$last.Completed; $failures=$last.Failures
+        if ($reportDue -or $reportClock.Elapsed.TotalSeconds -ge $settings.ReportSeconds -or ($MaxPolls -gt 0 -and $polls -ge $MaxPolls)) {
+            try {
+                # Mesma composição C1; lease interno referenciado no mesmo processo e conexão de consulta somente leitura.
+                $report=& $reportScript -Name $Name -Instance $instance -MaxDiskMiB $MaxDiskMiB
+                $reportState=$report.State
+            } catch {
+                $reportState='Failed'
+                Write-Host 'TFI_MON_REPORT_FAILED: versão anterior preservada quando existente.'
+            }
+            $reportClock.Restart(); $reportDue=$false
+        }
+        Write-Host ("TFI_MON_POLL {0} estado={1} crítica={2} analítica={3} fila={4} relatório={5} próximo_s={6}" -f
+            $polls,$last.State,$last.Critical,$last.Analytical,$last.Backlog,$reportState,$last.DelaySeconds)
+        if ($MaxPolls -gt 0 -and $polls -ge $MaxPolls) { break }
+        $wait=[Diagnostics.Stopwatch]::StartNew()
+        while ($wait.Elapsed.TotalSeconds -lt $last.DelaySeconds -and -not $stop) {
+            if ($MaxPolls -eq 0 -and [Console]::KeyAvailable) {
+                $key=[Console]::ReadKey($true).Key
+                switch ($key) {
+                    'S' { $stop=$true }
+                    'H' { Write-Host $reportPath }
+                    'R' { Write-Host (Split-Path $reportPath -Parent) }
+                    'C' { Write-Host $settingsFile; Write-Host 'Editar com TFI encerrado; nova leitura na próxima sessão.' }
+                    'D' { Write-Host 'Dicionários versionados de referência: config/dictionaries. Personalização local de dicionários ainda não liberada.' }
+                    'A' { Write-Host 'Laboratório sintético finito; cursor persistido; S encerra sem interromper transação. H informa o caminho para abertura manual. Sem coleta real.' }
+                }
+            }
+            if (-not $stop) { Start-Sleep -Milliseconds 100 }
+        }
+    }
+    [pscustomobject]@{State=$last.State;Completed=$complete;Polls=$polls;Critical=$last.Critical;Analytical=$last.Analytical
+        Backlog=$last.Backlog;ReportState=$reportState;ReportPath=$reportPath;SettingsPath=$settingsFile}
+} finally { Close-TfiPersistence $store }

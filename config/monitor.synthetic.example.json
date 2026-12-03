@@ -1,0 +1,9 @@
+{
+  "Schema": "TFI.Monitor/1.0",
+  "FromUtc": null,
+  "PollSeconds": 2,
+  "MaxBackoffSeconds": 30,
+  "ReportSeconds": 15,
+  "BatchSize": 7,
+  "AcknowledgeSyntheticGap": false
+}

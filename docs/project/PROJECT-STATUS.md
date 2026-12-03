@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## Candidato inicial M8 — validação focal pendente
+
+M8A–C implementados em candidato, geração periódica do HTML e configuração operacional inicial incluídas. Sem Codex. [Guia e limites](../engineering/TFI-M8-OPERACAO.md). M8D/E ainda incompletos; validar apenas novo delta no Windows, não repetir C1. C1 permanece referência funcional homologada. M9 não autorizado.
+
 ## Decisão vigente — C1 homologado / M8 autorizado (03/12/2026)
 
 Responsável aprovou a homologação C1 no perímetro sintético, com ressalvas, SHA `aec2e571d1e5c51460c85565141029f96e28076b`, árvore `1757e8b67214095809f8dcaa42917298984518a8`. Publicação confirmada por fast-forward; 24/24 blobs, cadeia linear e 73 verificações acumuladas em árvores próprias. Aceite visual humano, comparação pareada integral, auditoria WCAG AA e eixo ordinal são ressalvas preservadas. [Parecer #15](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/15#issuecomment-7390245937). Transferência anterior encerrada; ChatGPT/GitHub escritor único autorizado para M8A–E. Codex reservado. [Mandato C2/M8](../engineering/TFI-PILOT-001-C2.md). M9 e coleta real não autorizados. Registros abaixo históricos.
