@@ -2,7 +2,7 @@
 
 ## Atividade corrente · M5-SEM-01
 
-Candidato de avaliação semântica focal publicado: 44 mensagens sintéticas independentes, dois perfis fixos, 88 observações pareadas previstas. Expectativas de produto propostas antes da execução, métricas por perfil e casos, sem alteração de motores/contratos, IA ou coleta real. Gate Windows pendente; não implica acurácia ou homologação B. [Método e critérios](../engineering/M5-SEM-01.md). C não autorizada.
+Medição humana concluída no SHA `1cb20fc6508bbd13ffbbe64610491a6cfae713a8`: 88/88 observações, exit 0, 46,486 s, workspace preservado. Ambos perfis: 16/44 categorias concordantes, 30/44 inconclusivas, 10/20 demandas reconhecidas. Alertas esperados reconhecidos: 4/14 Default e 5/14 Complementary; um falso alerta geral em ambos. Resultado técnico completo, utilidade insuficiente para homologação. M5-SEM-02 proposto para refinamento focal e avaliação comparativa sem repetir suítes históricas. [Método e critérios](../engineering/M5-SEM-01.md). C não autorizada.
 
 ## Atividade corrente · M5-PERF-04
 

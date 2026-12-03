@@ -1,8 +1,8 @@
 # Roadmap e marcos
 
-## M5-SEM-01 — próximo gate técnico
+## M5-SEM-01 — medição concluída; refinamento focal proposto
 
-Avaliação semântica focal implementada como candidato no mandato B, sem alterações de motores. Executar somente o novo avaliador, analisar divergências e utilidade antes do Gate B. Persistência continua proposta sob mandato próprio. [Método](../engineering/M5-SEM-01.md).
+Medição Windows concluída com 88 observações e exit 0. Semântica insuficiente para aceite de produto (recall de demanda 50%, alerta 28,57%/35,71%). Próxima recomendação M5-SEM-02: ampliar solicitações explícitas por perfil versionado, guardar contexto citado/metalinguístico, validar pares independentes e preservar prioridade/direção/foco; antes de homologar B. Não implementar IA operacional, C ou persistência nesta atualização. Persistência continua proposta sob mandato próprio. [Método](../engineering/M5-SEM-01.md).
 
 ## Sequência vigente em 03/12/2026
 

@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Medição humana M5-SEM-01 concluída
+
+88 observações em dois perfis, exit 0, 46.486 ms; recall de demanda 50%, de alerta 28,57% e 35,71%, um falso alerta por perfil. Parecer de utilidade insuficiente para homologação B; refinamento M5-SEM-02 proposto. Somente documentação. [Evidência](docs/engineering/M5-SEM-01.md).
+
 ## 03/12/2026 — Candidato M5-SEM-01
 
 Corpus sintético novo com 44 mensagens, dois perfis fixos e executor focal de avaliação de categorias, prioridade, atenção e abstenção. Sem alteração de motores ou contratos. Execução Windows e decisão B pendentes. [Método](docs/engineering/M5-SEM-01.md).

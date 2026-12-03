@@ -1,6 +1,6 @@
 # M5-SEM-01 · Avaliação semântica focal
 
-Estado: candidato para execução humana Windows; sem resultado medido, sem aprovação de utilidade. Base documental `1c8586f19b18caf01913f21e1844cbce3aa5de9f`, árvore `3fabf61d40d8978a35f829cfd010b93f967867aa`. Mandato B sintético, sem IA, sem coleta real, sem C.
+Estado: medição humana concluída; utilidade de produto insuficiente para homologação. Base documental `1c8586f19b18caf01913f21e1844cbce3aa5de9f`, árvore `3fabf61d40d8978a35f829cfd010b93f967867aa`. Mandato B sintético, sem IA, sem coleta real, sem C.
 
 ## Objetivo e método
 
@@ -30,3 +30,30 @@ Gate B e autorização C continuam pendentes. Nenhum PERF-05 ou persistência im
 ## Reteste focal — correção do preflight (03/12/2026)
 
 A primeira execução humana no SHA `29ccd69427a32f81d8c95d5b75d5b54d3100f477`, árvore `92e467d49a12c580686447ce1421fff297d896c6`, sincronizou por fast-forward e confirmou os blobs antes de iniciar o executor. Exit 1 na linha 30, em `Assert-Physical`: `PSIsContainer` não existe em um objeto ancestral retornado diretamente por .NET. Interrupção anterior à medição, sem resultados SEM_CASE/SEM_SUMMARY. Correção restrita à navegação de ancestrais com tipos `DirectoryInfo`/`FileInfo`, mantendo verificação de ReparsePoint e falha fechada para tipos inesperados. Nenhum motor, contrato, configuração ou expectativa do corpus alterado. Reteste somente do novo executor (Both, 44 casos por perfil), pois a avaliação ainda não ocorreu; demais evidências preservadas. Validação Windows da correção pendente.
+
+## Encerramento da medição humana · 03/12/2026
+
+SHA executado `1cb20fc6508bbd13ffbbe64610491a6cfae713a8`, árvore `304c09d39eb88bdf5835ddf5eb8c1432f80e5f37`. Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818 x64; fast-forward, identidade de 37 arquivos e parser focal de um arquivo; 88 SEM_CASE, dois SEM_SUMMARY, 46.486 ms, exit 0 e workspace preservado. Correção de preflight validada. SHA-256 do arquivo de console recebido: `7cefde5262ac6dac130087c1683964f19df19a7d59342bd574dc0547581211d1` (hash do anexo recebido, não arquivo versionado). Conferência independente dos 88 registros por ID/perfil reconciliou as quatro matrizes binárias, acertos de categoria e abstenções com os resumos. Corpus 44 mensagens distintas, não 88 independentes. Medição tecnicamente concluída; utilidade de alertas insuficiente para homologação de produto.
+
+| Indicador | Default | Complementary |
+|---|---:|---:|
+| Concordância de categoria | 16/44 (36,36%) | 16/44 (36,36%) |
+| Referências conclusivas corretas | 13/41 (31,71%) | 13/41 (31,71%) |
+| Abstenção | 30/44 (68,18%) | 30/44 (68,18%) |
+| Cobertura | 14/44 (31,82%) | 14/44 (31,82%) |
+| Demanda TP/FP/TN/FN (N=41) | 10/1/20/10 | 10/1/20/10 |
+| Demanda precisão / recall / F1 | 90,91% / 50% / 64,52% | 90,91% / 50% / 64,52% |
+| Alerta TP/FP/TN/FN (N=37) | 4/1/22/10 | 5/1/22/9 |
+| Alerta precisão / recall / F1 | 80% / 28,57% / 42,11% | 83,33% / 35,71% / 50% |
+| Alerta P1 TP/FP/TN/FN (N=37) | 1/0/33/3 | 2/0/33/2 |
+| Alerta P2 TP/FP/TN/FN (N=37) | 2/2/25/8 | 2/2/25/8 |
+| Prioridade exata | 11/23 | 12/23 |
+| Decisão exata | 12/23 | 13/23 |
+
+Configurações efetivas: Default `cfg-6fae402c12ea40cbcba5306812601e07e7938cd5154a3941c2bcf1eb38f136f0`; Complementary `cfg-38871389b3d64cdabf6762087da85a483e11cbbddf7bc0b0e78458167dd143f7`. Excluídos 3 casos de demanda e 7 de alerta por referência indeterminada; SEM-037 emite alerta nos dois perfis, sem referência de alerta, logo não é TP nem FP confirmado. P2 FP SEM-022 é rebaixamento de P1 com alerta emitido, não falso alerta geral. SEM-026 é o único falso positivo geral observado em ambos. Nenhum P1 FP entre casos rotulados; amostra de quatro P1 esperados não sustenta inferência de precisão populacional.
+
+Diagnóstico por ID: perdas de demanda SEM-010–017, 021 e 038; todas com DemandSignal=Unknown, não No comprovado. Perdas de alerta geral Default SEM-010–017, 020–021; Complementary SEM-010–017 e 021. P1 perdidos Default 020/021/022, Complementary 021/022. SEM-020 muda P2/Defer para P1/Alert com alias complementar; SEM-005/022/036/039 ganham somente evidência lexical, sem alterar categoria/prioridade/decisão. SEM-004 (boa noite) decorre da remoção explícita do termo na camada UserChannel, não falha de matching; manter personalização e tratar como diferença de política. SEM-026 contém demanda citada como exemplo; ENG-05 marca DemandTermMatched e DemandDetected, pois a guarda atual identifica negação, mas não contexto de citação. SEM-028 demonstra a guarda de negação funcionando. SEM-022 tem urgência lexical e, no complementar, sinal técnico; sem relevância alta comprovada, permanece P2 pela política v1. Não promover toda urgência a P1. Foco e direção preservados nos quatro casos específicos. Categorias fora das três saídas implementadas permanecem inconclusivas, não classificar automaticamente como ruído. Referências propostas pelo ChatGPT, não rotuladas por humano; não estimar acurácia real. Não alterar nem reexecutar a baseline por rotina.
+
+## Próximo refinamento proposto · M5-SEM-02
+
+Prioridade de valor: reduzir perda de demandas explícitas e falso alerta em citações, sem ampliar indiscriminadamente P1 ou transformar análise lexical em compreensão semântica. Propor candidato focal: (1) guarda conservadora de contexto citado/metalinguístico no ENG-05, preservando evidência DemandTermMatched e abstenção com limitação já contratada quando a intenção não puder ser estabelecida; avaliar pares com citação isolada, citação com pedido externo, aspas tipográficas, negação, texto misto e casos sem aspas, sem generalizar a supressão a toda mensagem com aspas. (2) perfil sintético candidato versionado, separado dos exemplos homologados, com famílias parametrizáveis de solicitação explícita e prazos; não adicionar frases completas do corpus como regra nem usar palavras isoladas genéricas (ex. urgente) como demanda. (3) comparar baseline congelada e conjunto adicional de variantes/negativos não usado na elaboração de padrões; expectativas fixadas antes da execução, avaliar perdas de demanda, alertas e categorias; casos já conhecidos são diagnóstico/regressão, não validação independente da melhoria. Manter responsabilidade Unknown, menção/alias sem identidade, direção e foco. Não tentar obter 100% de cobertura determinística; demandas implícitas, intenção de terceiros, tópicos sociais e relevância contextual são candidatos a ENG-11/12 sob autorização própria, com fallback e abstenção. Avaliar versão de método e compatibilidade de linhagem antes de mudar comportamento para o mesmo snapshot; não misturar histórico de versões. Se exigir alteração contratual, autorização específica. Não alterar corpus v1 ou perfil de referência. Testar somente novo comportamento, consumidores transitivamente impactados (classificação/atenção e integração de métricas/consolidação quando mudança semântica alterar contribuições), e controles existentes relevantes; sem repetir PERF-01–04. Metas propostas de aceite sintético, a confirmar pelo responsável: reduzir FN de demanda e alerta versus baseline, eliminar falso alerta SEM-026 sem perda dos acertos anteriores, não criar FP nos negativos independentes exercitados, preservar foco/direção e invariantes. Reportar diferenças por ID, denominadores e versão. Não usar metas como SLA ou como estimativa de operação real. Gate B segue pendente; C e persistência não iniciadas. Esta atualização é exclusivamente documental; não há novo candidato funcional nem testes a executar agora.
