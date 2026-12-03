@@ -1,5 +1,9 @@
 # Plano de testes e homologação
 
+## M8 — resultado dos gates e aceite restante
+
+Personalization 14/14 e Refresh 11/11 no SHA `e22eff71a1409beb7655d2e024267cd9e856df02`; Monitor 15/15 e Integration 14/14 preservados. Nenhum reteste automatizado por rotina. Aceite humano focal H/R/C/D/A/S, operação com navegador fechado e retomada do laboratório após S. Regressão integral M9 posterior, condicionada à autorização. [Evidências](TFI-M8-OPERACAO.md).
+
 ## M8E — seleção por impacto
 
 Personalization valida camadas locais e histórico por versão, falha fechada, recuperação entre commit/projeção, atalhos próprios e geração HTML. Refresh reexecutado por impacto na composição de inicialização, sem regressão integral de Integration ou Monitor; versões históricas preservadas. Aceite interativo de S e Explorer ainda humano; M9 não autorizado.

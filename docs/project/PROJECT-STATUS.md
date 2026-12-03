@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## M8 — gates técnicos aprovados; aceite humano pendente
+
+Personalization 14/14 e Refresh 11/11 no SHA `e22eff71a1409beb7655d2e024267cd9e856df02`, árvore `12c3de8ba059cc5d147a40cb3a91e0d527288bad`. Monitor 15/15 e Integration 14/14 preservados nas respectivas referências. 54 verificações distintas (65 resultados acumulados contando Refresh repetido). [Evidências e aceite](../engineering/TFI-M8-OPERACAO.md). Sem novo teste automatizado por rotina. M8 aguarda aceite interativo e homologação; M9 e coleta real ainda não autorizados.
+
 ## M8D validado / M8E em candidato
 
 Refresh 11/11 no SHA `211526c55f4dee1a8cb0aaa106213b352a438cf8` (36.026 ms, exit 0, workspace preservado); Monitor 15/15 e Integration 14/14 preservados. M8E implementa camadas pessoais próprias, validação antes da coleta, versão efetiva e atalhos de pastas validados. Gates Personalization e Refresh afetado pendentes; aceite humano posterior. [Guia](../engineering/TFI-M8-OPERACAO.md). Sem Codex.

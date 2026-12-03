@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Gates técnicos M8A–E aprovados
+
+Personalization 14/14 e Refresh 11/11 na referência `e22eff71a1409beb7655d2e024267cd9e856df02`; 54 verificações distintas M8, 65 aprovações acumuladas incluindo Refresh reexecutado. Aceite interativo e homologação humana pendentes. Registro exclusivamente documental, sem Codex.
+
 ## 03/12/2026 — M8D aprovado e candidato M8E
 
 Refresh 11/11 em Windows, 40 verificações M8 acumuladas em referências próprias. Dicionários pessoais locais validados pelo ENG-04, versão efetiva, atalhos explícitos e teste de recuperação. Gates seletivos pendentes. Sem Codex.

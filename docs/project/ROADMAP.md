@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## M8A–E — validação técnica concluída
+
+Gates Monitor, Integration, Refresh e Personalization aprovados em referências próprias. Próximo: aceite operacional humano, parecer de homologação sintética e decisão sobre M9 integral. [Guia](../engineering/TFI-M8-OPERACAO.md). Codex reservado.
+
 ## M8D aprovado / M8E em validação
 
 Refresh 11/11 comprovado; M8E candidato final de personalização/atalhos e recuperação. Gates seletivos Personalization e Refresh, seguidos de aceite humano. [Evidências](../engineering/TFI-M8-OPERACAO.md). M9 e coleta real permanecem bloqueados.
