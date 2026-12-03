@@ -8,6 +8,7 @@
 *.js text eol=lf
 *.csv text eol=lf
 *.sql text eol=lf
+/src/modules/TFI.Persistence/*.cs text eol=lf
 /tests/engineering/persistence/WindowsNativeBridge.cs text eol=lf
 /tests/engineering/persistence/EmbeddedLoader.cs text eol=lf
 /tests/engineering/persistence/Inspect-Embedded.py text eol=lf

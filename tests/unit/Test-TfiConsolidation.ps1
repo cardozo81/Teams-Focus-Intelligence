@@ -232,7 +232,7 @@ function Invoke-Integrated([int]$BatchSize) {
 try {
     $mod=Import-Module -Name (Join-Path $root $modules['TFI.Consolidation']) -PassThru
     Assert-Case 'Importação isolada' (@(Get-Module -Name @($modules.Keys | Where-Object { $_ -cne 'TFI.Consolidation' }) -All).Count -eq 0)
-    Assert-Case 'Versão e exportações explícitas' ($mod.Version -eq [version]'0.1.0' -and $mod.ExportedFunctions.Count -eq 2 -and $mod.ExportedFunctions.ContainsKey('Resolve-TfiConsolidationBatch') -and $mod.ExportedFunctions.ContainsKey('Get-TfiConsolidatedMetrics'))
+    Assert-Case 'Versão e exportações explícitas' ($mod.Version -eq [version]'0.1.0' -and $mod.ExportedFunctions.Count -eq 4 -and $mod.ExportedFunctions.ContainsKey('Resolve-TfiConsolidationBatch') -and $mod.ExportedFunctions.ContainsKey('Get-TfiConsolidatedMetrics') -and $mod.ExportedFunctions.ContainsKey('New-TfiConProjectionPlan') -and $mod.ExportedFunctions.ContainsKey('ConvertTo-TfiConsolidationProjection'))
     foreach ($name in @('TFI.Metrics','TFI.Attention','TFI.Classification','TFI.Contracts','TFI.Configuration','TFI.Normalization','TFI.Integrity','TFI.MessageAnalysis')) { Import-Module -Name (Join-Path $root $modules[$name]) }
     $app=Read-Fixture 'config/application.example.json'
     $profile=Read-Fixture 'config/channel-profiles/teams.synthetic.json'

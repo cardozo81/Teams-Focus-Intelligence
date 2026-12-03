@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## Candidato local · TFI-PERSIST-02
+
+O lote A–G integra a captura Teams sintética aos motores ENG-01 a ENG-09 e ao SQLite. A base Git da transferência é `a59e5ec1fbd098507775f11b0970a1204dcb39fb`. A última prova homologada continua em `a24eb2e73aa6435331a9e6cc7b638280cc6aad24`. A entrega fica na main local para revisão do código e decisão humana de homologação e publicação por fast-forward. O marco seguinte continua sujeito à autorização prevista no roadmap. [Operação e evidências de execução](../engineering/TFI-PERSIST-02-OPERACAO.md).
+
 ## Decisão vigente — TFI-PERSIST-01 homologado / TFI-PERSIST-02 autorizado
 
 Em 03/12/2026 o responsável aprovou a recomendação de homologar a prova sintética PERSIST-01 (SHA a24eb2e73aa6435331a9e6cc7b638280cc6aad24) e autorizar o lote integral A–G de PERSIST-02, com Codex local como escritor exclusivo após gate de transferência. ChatGPT permanece somente revisão durante o lote; sem push do candidato até revisão/decisão. [Mandato e prompt](../engineering/TFI-PERSIST-02.md). C, fontes reais, IA operacional e implantação corporativa continuam bloqueadas.

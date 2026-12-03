@@ -74,11 +74,13 @@ function Get-TfiSyntheticBatch {
             if ($id -isnot [string]) { return (New-TfiSyntheticFailure $code '$.Configuration.ScenarioIds') }
             $matches = @($catalog.Scenarios | Where-Object { $_.Id -ceq $id })
             if ($matches.Count -ne 1) { return (New-TfiSyntheticFailure $code '$.Configuration.ScenarioIds') }
-            $selected.Add($matches[0])
+            $span = 0
             foreach ($step in $matches[0].Steps) {
-                if ((Get-TfiSyntheticField $step 'Action' 'Event') -ceq 'Burst') { $perCycle += $c.BurstCount }
-                else { $perCycle++ }
+                if ((Get-TfiSyntheticField $step 'Action' 'Event') -ceq 'Burst') { $span += $c.BurstCount }
+                else { $span++ }
             }
+            $selected.Add([pscustomobject]@{Steps=$matches[0].Steps; Span=$span})
+            $perCycle += $span
         }
         $total = $perCycle * $c.Cycles
         if ($total -gt 10000) { return (New-TfiSyntheticFailure 'TFI_SYN_VOLUME' '$.Configuration') }
@@ -91,24 +93,42 @@ function Get-TfiSyntheticBatch {
             $offset = [int]$Matches[2]
             if ($offset -gt $total) { return (New-TfiSyntheticFailure 'TFI_SYN_CURSOR' '$.Cursor') }
         }
-        # A sequência é reconstruída por configuração, sem relógio real nem estado persistido.
+        # O cursor é interno à fonte: saltar ciclos e cenários completos sem reconstituir o prefixo.
         $sequence = [Collections.Generic.List[object]]::new()
-        $group = 0
+        $firstCycle = [int][Math]::Floor($offset / $perCycle)
+        $group = $firstCycle * $selected.Count
+        $position = $firstCycle * $perCycle
+        $limit = [Math]::Min($total,$offset+$BatchSize)
         $culture = [Globalization.CultureInfo]::InvariantCulture
         $format = "yyyy-MM-dd'T'HH:mm:ss'Z'"
-        for ($cycle = 0; $cycle -lt $c.Cycles; $cycle++) {
+        for ($cycle = $firstCycle; $cycle -lt $c.Cycles -and $position -lt $limit; $cycle++) {
             foreach ($scenario in $selected) {
+                if ($position -ge $limit) { break }
                 $group++
+                if ($position + $scenario.Span -le $offset) {
+                    $position += $scenario.Span
+                    continue
+                }
                 $last = $null
-                $groupTime = $start.AddSeconds($sequence.Count * $c.IntervalSeconds)
+                $groupTime = $start.AddSeconds($position * $c.IntervalSeconds)
                 foreach ($step in $scenario.Steps) {
+                    if ($position -ge $limit) { break }
                     $action = Get-TfiSyntheticField $step 'Action' 'Event'
-                    if ($action -ceq 'Outage') { $sequence.Add($null); continue }
-                    if ($action -ceq 'Repeat') { $sequence.Add($last); continue }
+                    if ($action -cin @('Outage','Repeat')) {
+                        if ($position -ge $offset) {
+                            if ($action -ceq 'Outage') { $sequence.Add($null) }
+                            else { $sequence.Add($last) }
+                        }
+                        $position++
+                        continue
+                    }
                     $count = 1
                     if ($action -ceq 'Burst') { $count = $c.BurstCount }
-                    for ($b = 0; $b -lt $count; $b++) {
-                        $n = $sequence.Count
+                    for ($b = 0; $b -lt $count -and $position -lt $limit; $b++) {
+                        $n = $position
+                        $position++
+                        # Só o último evento pode ser referenciado pelo próximo passo Repeat.
+                        if ($position -lt $offset -and $b -lt $count-1) { continue }
                         $observed = $start.AddSeconds($n * $c.IntervalSeconds)
                         if ($action -ceq 'Burst') { $observed = $groupTime }
                         $occurred = $observed.AddSeconds([int](Get-TfiSyntheticField $step 'OccurredDelta' 0) * $c.IntervalSeconds).UtcDateTime.ToString($format,$culture)
@@ -129,7 +149,7 @@ function Get-TfiSyntheticBatch {
                             TextStatus=(Get-TfiSyntheticField $step 'TextStatus' 'Known')
                             Text=(Get-TfiSyntheticField $step 'Text' $null)
                         }
-                        $sequence.Add($event)
+                        if ($n -ge $offset) { $sequence.Add($event) }
                         $last = $event
                     }
                 }
@@ -139,8 +159,8 @@ function Get-TfiSyntheticBatch {
         $availability = 'Available'
         $state = 'Available'
         $i = $offset
-        while ($i -lt $sequence.Count -and $events.Count -lt $BatchSize) {
-            $event = $sequence[$i]
+        while ($i -lt ($offset+$sequence.Count) -and $events.Count -lt $BatchSize) {
+            $event = $sequence[$i-$offset]
             if ($null -eq $event) {
                 if ($events.Count -eq 0) { $i++; $availability='Unavailable'; $state='Unavailable' }
                 break
@@ -151,7 +171,7 @@ function Get-TfiSyntheticBatch {
             $events.Add($event)
             $i++
         }
-        $complete = ($i -eq $sequence.Count)
+        $complete = ($i -eq $total)
         if ($complete -and $state -ceq 'Available') { $state = 'Completed' }
         $coverage = 'Known'
         if ($availability -ceq 'Unavailable') { $coverage='Unavailable' }

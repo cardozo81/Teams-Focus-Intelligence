@@ -480,4 +480,48 @@ function Get-TfiConsolidatedMetrics {
     param([AllowNull()][string]$StateJson=$null,[Parameter(Mandatory=$true)][string]$GeneratedAtUtc)
     Resolve-TfiConsolidationBatch -StateJson $StateJson -GeneratedAtUtc $GeneratedAtUtc
 }
-Export-ModuleMember -Function Resolve-TfiConsolidationBatch,Get-TfiConsolidatedMetrics
+function New-TfiConProjectionPlan($Catalog) {
+    if ($Catalog.CatalogVersion -cne '1.0' -or $Catalog.Definitions.Count -ne 76) { throw 'TFI_CON_VERSION' }
+    $contracts=Import-Module (Join-Path $PSScriptRoot '../TFI.Contracts/TFI.Contracts.psd1') -Scope Local -PassThru
+    $defs=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+    foreach ($definition in $Catalog.Definitions) { $defs.Add($definition.Id,$definition) }
+    $partition=@('CommunicationChannel','SourceMode','InstanceId','SourceAdapterId','SourceAdapterVersion','ClientSurface')
+    $window=@('PeriodStartUtc','PeriodEndUtc','BusinessTimeZone','TimeBasis')
+    $versions=@('PolicyVersion','ConfigurationVersion','ChannelProfileVersion')
+    return @{
+        Validator=$contracts.ExportedCommands['Test-TfiContract'];Defs=$defs;PartitionFields=$partition
+        LineageFields=$partition+$versions+@('EventId','EventRevision')+$window
+        GroupFields=$partition+$versions+$window+@('MetricId','MetricVersion','Unit')
+        DeliveryIds=@($Catalog.Definitions | Where-Object Scope -CEQ 'DeliveryHistory' | ForEach-Object Id)
+        StockIds=@($Catalog.Definitions | Where-Object { $_.Id -clike 'REV_*' -or $_.Scope -ceq 'Current' } | ForEach-Object Id)
+    }
+}
+
+function ConvertTo-TfiConsolidationProjection($Envelope,$Plan,$Integrity) {
+    $ErrorActionPreference='Stop'
+    # Reutiliza a validação do ENG-09 com um contexto descartável de um envelope.
+    # O saldo anterior e suas retrações pertencem à transação da porta durável.
+    $ctx=New-TfiConContext
+    $i=$Integrity.Decision
+    $prior=$Integrity.Previous
+    if ($null -ne $prior) {
+        $ctx.Heads.Add($i.EventId,[pscustomobject]@{Revision=$prior.EventRevision;Applied=$prior.Applied;Deleted=($prior.EventKind -ceq 'Deleted')})
+        if ($prior.Applied) {
+            $ctx.Stock.Add($i.EventId,[pscustomobject]@{Revision=$prior.EventRevision;Deleted=($prior.EventKind -ceq 'Deleted');Rows=@()})
+        }
+    }
+    if ($i.Decision -ceq 'Duplicate') {
+        $null=$ctx.SeenRevisions.Add((Get-TfiConKey $i @('EventId','EventRevision')))
+        if ($i.ReasonCode -ceq 'RepeatedDelivery') { $ctx.Ledger.Add($Envelope.DeliveryId,'VerifiedByIntegrity') }
+    }
+    $tx=@{Replays=0;Rejected=0;Accepted=0;Failure='TFI_CON_ENVELOPE'}
+    try { Add-TfiConEnvelope $ctx $Plan $tx $Envelope $false 1 $null }
+    catch { throw $tx.Failure }
+    $rows=@(foreach ($r in $Envelope.Contributions) {
+        [ordered]@{Id=$r.ContributionId;Metric=$r.MetricId;Version=$r.MetricVersion;Scope=$Plan.Defs[$r.MetricId].Scope
+            Unit=$r.Unit;Basis=$r.TimeBasis;Start=$r.PeriodStartUtc;End=$r.PeriodEndUtc;Zone=$r.BusinessTimeZone
+            Num=$r.MetricNumerator;Den=$r.MetricDenominator;Status=$r.ValueStatus;Method=$r.Method;Policy=$r.PolicyVersion;Profile=$r.ChannelProfileVersion}
+    })
+    return ,$rows
+}
+Export-ModuleMember -Function Resolve-TfiConsolidationBatch,Get-TfiConsolidatedMetrics,New-TfiConProjectionPlan,ConvertTo-TfiConsolidationProjection

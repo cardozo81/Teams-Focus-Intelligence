@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Candidato TFI-PERSIST-02
+
+Motor SQLite operacional restrito ao laboratório sintético. Inclui migrações verificadas, processamento ENG-01 a ENG-09, cursores e projeção recuperáveis, consultas paginadas, backup, restauração e testes focais. Candidato local sujeito a revisão e homologação. [Operação e evidências](docs/engineering/TFI-PERSIST-02-OPERACAO.md).
+
 ## 03/12/2026 — Homologação PERSIST-01 e mandato PERSIST-02
 
 Prova sintética homologada pelo responsável; lote operacional sintético A–G autorizado, com transferência exclusiva de escrita ao Codex local condicionada à sincronização. [Mandato](docs/engineering/TFI-PERSIST-02.md). Sem alteração funcional ou autorização de C.

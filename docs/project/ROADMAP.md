@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## TFI-PERSIST-02 · revisão do candidato sintético
+
+O lote disponível localmente cobre captura incremental, classificação, atenção, persistência, projeção, consultas e manutenção. A próxima atividade é revisar a árvore candidata e os gates por SHA antes da decisão de publicação. A regressão M9 continua prevista no marco correspondente. [Registro do candidato](../engineering/TFI-PERSIST-02-OPERACAO.md).
+
 ## Decisão de 03/12/2026 — integração operacional sintética autorizada
 
 TFI-PERSIST-01 homologado no perímetro demonstrado; PERSIST-02 A–G autorizado como lote sequencial com gates internos, antes de C. [Mandato](../engineering/TFI-PERSIST-02.md). Não repetir provas anteriores intactas. M6–M9 continuam condicionados à homologação operacional e autorização C.

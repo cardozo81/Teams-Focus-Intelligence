@@ -1,5 +1,9 @@
 # ADR-089 · Persistência transacional local do TFI
 
+## Candidato integrado TFI-PERSIST-02
+
+A implementação sintética usa `TFI.Persistence` e uma composição injetável dos nove motores. O diário usa cursores opacos e fila transacional, com atualização analítica incremental e transação de leitura por página. As migrações operacionais têm aplicativo, versão e checksum próprios. WindowsNative e Embedded compartilham a ponte derivada da prova. A troca exige novo processo, banco fechado e backup verificado. A prova original permanece identificada pelo SHA homologado. [Modelo, execução e evidências](../engineering/TFI-PERSIST-02-OPERACAO.md).
+
 ## Decisão vigente — homologação da prova e autorização de integração sintética
 
 Em 03/12/2026 o responsável aprovou a homologação PERSIST-01 e a implementação PERSIST-02 A–G. WindowsNative padrão, WAL preferencial, FULL, Embedded explícito; somente laboratório sintético, sem liberação corporativa ou adoção de dados reais. [Mandato](../engineering/TFI-PERSIST-02.md).

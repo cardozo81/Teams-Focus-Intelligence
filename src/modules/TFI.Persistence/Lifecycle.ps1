@@ -1,0 +1,173 @@
+﻿function Open-TfiPersistence {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$Name,[switch]$Create,
+        [ValidateSet('WindowsNative','Embedded')][string]$Provider='WindowsNative',
+        [ValidateSet('WAL','DELETE')][string]$Journal='WAL',
+        [string]$VerifiedBackup,[ValidateRange(50,2000)][int]$BusyMs=250,[ValidateRange(7,10000)][int]$MaxBacklog=500,
+        [ValidateRange(32,1024)][int]$MaxDiskMiB=128,[ValidateRange(1,100)][int]$MaxBatch=7)
+    $ErrorActionPreference='Stop'
+    $db=$null; $leased=$false; $previousProvider=$null
+    try {
+        Initialize-TfiProvider $Provider
+        $directory=Get-TfiDbRoot $Name $Create.IsPresent
+        Enter-TfiDbLease $directory
+        $leased=$true
+        $path=Join-Path $directory 'tfi.db'
+        Assert-TfiDbFiles $path
+        $exists=Test-Path -LiteralPath $path -PathType Leaf
+        if (-not $exists -and -not $Create) { throw 'TFI_DB_MISSING' }
+        if (-not $exists) {
+            $reservation=[IO.File]::Open($path,'CreateNew','Write','None')
+            $reservation.Dispose()
+        }
+        $migrations=@(Get-TfiMigrations)
+        $version=0
+        if ($exists) {
+            $probe=[Tfi.Persistence.Runtime.NativeConnection]::new($path,$false,$true)
+            try {
+                $null=Invoke-TfiSql $probe "PRAGMA busy_timeout=$BusyMs" @{} Scalar
+                $version=Get-TfiSchema $probe $migrations
+                if ($version -eq $migrations.Count) {
+                    $previousProvider=Invoke-TfiSql $probe 'SELECT provider FROM database_identity WHERE singleton=1' @{} Scalar
+                    if ($previousProvider -cnotin @('WindowsNative','Embedded')) { throw 'TFI_DB_SCHEMA_INCOMPATIBLE' }
+                    if ($previousProvider -cne $Provider) {
+                        Assert-TfiProviderSwitch $probe $VerifiedBackup $directory $migrations
+                    }
+                }
+            } finally { $probe.Dispose() }
+        }
+        $db=[Tfi.Persistence.Runtime.NativeConnection]::new($path,$false,$false)
+        $null=Invoke-TfiSql $db "PRAGMA busy_timeout=$BusyMs" @{} Scalar
+        if ((Invoke-TfiSql $db "PRAGMA journal_mode=$Journal" @{} Scalar) -ine $Journal) { throw 'TFI_DB_JOURNAL' }
+        Invoke-TfiSql $db 'PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON; PRAGMA trusted_schema=OFF; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-4096; PRAGMA wal_autocheckpoint=256;'
+        if ((Invoke-TfiSql $db 'PRAGMA synchronous' @{} Scalar) -ne 2 -or
+            (Invoke-TfiSql $db 'PRAGMA foreign_keys' @{} Scalar) -ne 1 -or
+            (Invoke-TfiSql $db 'PRAGMA busy_timeout' @{} Scalar) -ne $BusyMs -or
+            (Invoke-TfiSql $db 'PRAGMA trusted_schema' @{} Scalar) -ne 0) { throw 'TFI_DB_PRAGMA' }
+        $maxBytes=[long]$MaxDiskMiB*1MB
+        $pages=[long][Math]::Floor(($maxBytes/2)/(Invoke-TfiSql $db 'PRAGMA page_size' @{} Scalar))
+        if ((Invoke-TfiSql $db "PRAGMA max_page_count=$pages" @{} Scalar) -ne $pages) { throw 'TFI_DB_DISK_LIMIT' }
+        if ($version -lt $migrations.Count) {
+            if ($version -gt 0) {
+                $location=Get-TfiDbRoot ('pre-migration-'+[guid]::NewGuid().ToString('N')) $true
+                Copy-TfiSnapshot $db (Join-Path $location 'tfi.db')
+            }
+            $tx=Begin-TfiDbTransaction $db $true
+            try {
+                if ($version -gt 0 -and (Get-TfiSchema $db $migrations) -ne $version) { throw 'TFI_DB_SCHEMA_CHANGED' }
+                foreach ($entry in $migrations) {
+                    if ($entry.Version -le $version) { continue }
+                    Invoke-TfiSql $db $entry.Sql @{} Exec $tx
+                    Invoke-TfiSql $db 'INSERT INTO schema_migration VALUES(@version,@hash,@at)' @{version=$entry.Version;hash=$entry.Hash;at=(Get-TfiNow)} Exec $tx
+                    Invoke-TfiSql $db ('PRAGMA user_version='+$entry.Version) @{} Exec $tx
+                }
+                Invoke-TfiSql $db 'INSERT INTO database_identity VALUES(1,@identity,@provider)' @{
+                    identity=[guid]::NewGuid().ToString('N');provider=$Provider} Exec $tx
+                Assert-TfiIntegrity $db
+                $tx.Commit()
+            } finally { $tx.Dispose() }
+        }
+        if ($previousProvider -and $previousProvider -cne $Provider) {
+            Invoke-TfiSql $db 'UPDATE database_identity SET provider=@provider WHERE singleton=1' @{provider=$Provider}
+        }
+        Assert-TfiDbFiles $path
+        $result=[pscustomobject]@{Connection=$db;Path=$path;Directory=$directory
+            Journal=$Journal;BusyMs=$BusyMs;MaxBacklog=$MaxBacklog;MaxBytes=$maxBytes;MaxBatch=$MaxBatch;Closed=$false}
+        $db=$null; $leased=$false
+        return $result
+    } catch {
+        $code=$_.Exception.GetBaseException().Message
+        if ($code -cmatch '\ATFI_(DB|SQLITE)_[A-Z0-9_]+\z') { throw $code }
+        throw 'TFI_DB_OPEN'
+    } finally {
+        try { if ($null -ne $db) { $db.Dispose() } }
+        finally { if ($leased) { Exit-TfiDbLease $directory } }
+    }
+}
+function Close-TfiPersistence($Store) {
+    if (-not $Store.Closed) {
+        $Store.Connection.Dispose()
+        $Store.Closed=$true
+        Exit-TfiDbLease $Store.Directory
+    }
+}
+function Assert-TfiWritable($Store) {
+    if ($Store.Closed) { throw 'TFI_DB_CLOSED' }
+    # Reserva espaço para a próxima transação mesmo com um leitor retendo o WAL.
+    $bytes=0L
+    foreach ($suffix in @('','-wal','-shm','-journal')) {
+        $file=$Store.Path+$suffix
+        if ([IO.File]::Exists($file)) { $bytes += [IO.FileInfo]::new($file).Length }
+    }
+    if ($bytes -ge ($Store.MaxBytes/2) -or [IO.DriveInfo]::new([IO.Path]::GetPathRoot($Store.Path)).AvailableFreeSpace -lt 16MB) {
+        throw 'TFI_DB_DISK_PRESSURE'
+    }
+}
+function Backup-TfiPersistence($Store,[string]$Name) {
+    $ErrorActionPreference='Stop'
+    if ($Store.Closed) { throw 'TFI_DB_CLOSED' }
+    $location=Get-TfiDbRoot $Name $true
+    Enter-TfiDbLease $location
+    try { Copy-TfiSnapshot $Store.Connection (Join-Path $location 'tfi.db') }
+    finally { Exit-TfiDbLease $location }
+    return [pscustomobject]@{Name=$Name;Integrity='Verified';Kind='FullSnapshot'}
+}
+
+function Restore-TfiPersistence([string]$BackupName,[string]$Name,[ValidateSet('WindowsNative','Embedded')][string]$Provider='WindowsNative') {
+    $ErrorActionPreference='Stop'
+    Initialize-TfiProvider $Provider
+    $backup=Get-TfiDbRoot $BackupName $false
+    $location=Get-TfiDbRoot $Name $true
+    if ($backup -ieq $location -or $script:leases.ContainsKey($backup)) { throw 'TFI_DB_RESTORE_SOURCE_OPEN' }
+    Enter-TfiDbLease $backup
+    try {
+        Enter-TfiDbLease $location
+        try {
+            $source=Join-Path $backup 'tfi.db'
+            $destination=Join-Path $location 'tfi.db'
+            Assert-TfiDbFiles $source
+            $db=[Tfi.Persistence.Runtime.NativeConnection]::new($source,$false,$true)
+            try {
+                $version=Get-TfiSchema $db @(Get-TfiMigrations)
+                Assert-TfiIntegrity $db
+                Copy-TfiSnapshot $db $destination
+            } finally { $db.Dispose() }
+            if ($version -eq @(Get-TfiMigrations).Count) {
+                $restored=[Tfi.Persistence.Runtime.NativeConnection]::new($destination,$false,$false)
+                try {
+                    Invoke-TfiSql $restored 'UPDATE database_identity SET database_id=@identity,provider=@provider WHERE singleton=1' @{
+                        identity=[guid]::NewGuid().ToString('N');provider=$Provider}
+                    Assert-TfiIntegrity $restored
+                } finally { $restored.Dispose() }
+            }
+        } finally { Exit-TfiDbLease $location }
+    } finally { Exit-TfiDbLease $backup }
+    return [pscustomobject]@{Name=$Name;Integrity='Verified';Kind='RestoredSnapshot'}
+}
+
+function Get-TfiPersistenceDiagnostics($Store,[switch]$Checkpoint) {
+    $ErrorActionPreference='Stop'
+    if ($Store.Closed) { throw 'TFI_DB_CLOSED' }
+    $db=$Store.Connection
+    $checkpointResult=$null
+    if ($Checkpoint -and $Store.Journal -ceq 'WAL') { $checkpointResult=Invoke-TfiSql $db 'PRAGMA wal_checkpoint(PASSIVE)' @{} Row }
+    $wal=$Store.Path+'-wal'
+    [pscustomobject]@{Provider=$script:provider.Name;Version=$script:provider.Version;ProviderSha256=$script:provider.Sha256
+        Journal=(Invoke-TfiSql $db 'PRAGMA journal_mode' @{} Scalar);Schema=(Invoke-TfiSql $db 'PRAGMA user_version' @{} Scalar)
+        Synchronous=(Invoke-TfiSql $db 'PRAGMA synchronous' @{} Scalar);ForeignKeys=(Invoke-TfiSql $db 'PRAGMA foreign_keys' @{} Scalar)
+        BusyMs=$Store.BusyMs;DatabaseBytes=[IO.FileInfo]::new($Store.Path).Length
+        WalBytes=if ([IO.File]::Exists($wal)) { [IO.FileInfo]::new($wal).Length } else { 0L }
+        Checkpoint=$checkpointResult}
+}
+function Clear-TfiPersistenceTelemetry($Store,[Parameter(Mandatory)][datetimeoffset]$BeforeUtc,[ValidateRange(1,1000)][int]$Limit=100) {
+    $ErrorActionPreference='Stop'
+    Assert-TfiWritable $Store
+    $tx=Begin-TfiDbTransaction $Store.Connection $true
+    try {
+        Invoke-TfiSql $Store.Connection 'DELETE FROM telemetry WHERE id IN (SELECT id FROM telemetry WHERE at_utc < @before ORDER BY at_utc,id LIMIT @limit)' @{
+            before=(Get-TfiUtc $BeforeUtc);limit=$Limit} Exec $tx
+        $deleted=Invoke-TfiSql $Store.Connection 'SELECT changes()' @{} Scalar $tx
+        $tx.Commit()
+        return $deleted
+    } finally { $tx.Dispose() }
+}

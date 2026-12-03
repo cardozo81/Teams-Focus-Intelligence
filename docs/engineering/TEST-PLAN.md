@@ -2,7 +2,7 @@
 
 ## TFI-PERSIST-02 — estratégia de gates autorizada
 
-Seleção por impacto aplicável ao lote de escritor único Codex local: porta/schema, integração diferencial ENG-01–09, recuperação e limites, consultas/backup/interoperabilidade, benchmark focal; orquestrador com identidade, parser, marcadores e stop-on-failure. Preservar as provas PERSIST-01 e regressão M9. [Mandato e critérios](TFI-PERSIST-02.md). Não há execução PERSIST-02 registrada ainda.
+Seleção por impacto aplicável ao lote de escritor único Codex local: porta/schema, integração diferencial ENG-01–09, recuperação e limites, consultas/backup/interoperabilidade, benchmark focal; orquestrador com identidade, parser, marcadores e stop-on-failure. Preservar as provas PERSIST-01 e regressão M9. [Mandato e critérios](TFI-PERSIST-02.md). O orquestrador operacional e os resultados do candidato estão no [guia TFI-PERSIST-02](TFI-PERSIST-02-OPERACAO.md). O lote separa as verificações novas dos testes dos componentes afetados e das evidências homologadas anteriores.
 
 ## Gate focal M5-PERF-03
 
