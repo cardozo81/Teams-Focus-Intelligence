@@ -67,7 +67,7 @@ function Get-TfiConDependencyKey($Catalog,$Contracts,$Metrics) {
         # Inclui as definições efetivas das funções privadas e públicas do validador.
         $owner=$Contracts.ExportedCommands['Test-TfiContract'].ScriptBlock.Module
         $functions=@(& $owner {
-            foreach ($name in 'Test-TfiContract','Get-TfiValidationCatalog','Get-TfiContractCatalogText',
+            foreach ($name in 'Test-TfiContract','Test-TfiMetricBatch','Get-TfiValidationCatalog','Get-TfiContractCatalogText',
                 'Get-TfiMembers','Add-TfiError','Test-TfiNumber','ConvertTo-TfiUtc','Test-TfiNode','Test-TfiInvariants') {
                 (Get-Item -LiteralPath ("Function:"+$name) -ErrorAction Stop).Definition
             }
@@ -135,10 +135,10 @@ function Add-TfiConEnvelope($ctx,$plan,$tx,$m,[bool]$fromState,$MaxEnvelopes,$ti
     if ($timers) { $timers.Semantics.Start() }
     $first=$m.Contributions[0]
     $byMetric=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+    if ($timers) { $timers.Contract.Start() }
+    if (-not (& $validate -Contract MetricContribution -MetricRows $m.Contributions).IsValid) { throw 'CONTRACT' }
+    if ($timers) { $timers.Contract.Stop() }
     foreach ($r in $m.Contributions) {
-        if ($timers) { $timers.Contract.Start() }
-        if (-not (& $validate -Contract MetricContribution -Value $r).IsValid) { throw 'CONTRACT' }
-        if ($timers) { $timers.Contract.Stop() }
         if ($r.SourceMode -cne 'Synthetic' -or $r.CommunicationChannel -cne 'Teams' -or $r.ClientSurface -cne 'Synthetic' -or
             $r.PolicyVersion -cne 'poc-synthetic-01' -or $r.ConfigurationVersion -cnotmatch '\Acfg-[a-f0-9]{64}\z' -or
             $r.Method -cnotin @('RulesOnly','Inconclusive') -or -not $plan.defs.ContainsKey($r.MetricId)) { throw 'POLICY' }
@@ -261,6 +261,7 @@ function Add-TfiConEnvelope($ctx,$plan,$tx,$m,[bool]$fromState,$MaxEnvelopes,$ti
             foreach ($field in $plan.GroupFields) { $prototype[$field]=$r.$field }
             $ctx.Groups.Add($key,[pscustomobject]@{
                 Prototype=[pscustomobject]$prototype; Revision=0L; Population=0
+                ValidatedRevision=-1L; ValidatedAt=$null
                 Observed=0; Unknown=0; Unavailable=0; Numerator=0L; Denominator=0L
                 Methods=@{RulesOnly=0L; Inconclusive=0L}
             })
@@ -301,11 +302,13 @@ function Add-TfiConEnvelope($ctx,$plan,$tx,$m,[bool]$fromState,$MaxEnvelopes,$ti
     if ($timers) { $timers.Accumulators.Stop() }
 }
 
-function Get-TfiConRows($ctx,$GeneratedAtUtc,$validate,$timers) {
+function Get-TfiConRows($ctx,$GeneratedAtUtc,$validate,$timers,$tx) {
+    $pending=[Collections.Generic.List[object]]::new()
     $out=[Collections.Generic.List[object]]::new()
     $keys=[string[]]@($ctx.Groups.Keys)
     [array]::Sort($keys,[StringComparer]::Ordinal)
-    foreach ($key in $keys) {
+    for ($i=0;$i -lt $keys.Count;$i++) {
+        $key=$keys[$i]
         $g=$ctx.Groups[$key]; $r=$g.Prototype
         $num=$g.Numerator; $den=$g.Denominator
         $observed=$g.Observed; $unknown=$g.Unknown; $unavailable=$g.Unavailable
@@ -334,9 +337,19 @@ function Get-TfiConRows($ctx,$GeneratedAtUtc,$validate,$timers) {
             ClassificationMethodBreakdown=[pscustomobject]$methods;AiStatus='Disabled';AiQualityStatus='NotEvaluated';AiQualityEvaluationRef=$null
             Revision=$g.Revision;SharingScope='Personal';GeneratedAtUtc=$GeneratedAtUtc;LimitationCodes=$limits.ToArray()
         }
-        if ($timers) { $timers.OutputValidation.Start() }
-        if (-not (& $validate -Contract ConsolidatedMetric -Value $row).IsValid) { throw 'OUTPUT_CONTRACT' }
-        if ($timers) { $timers.OutputValidation.Stop() }
+        if ($g.ValidatedRevision -ne $g.Revision -or -not [string]::Equals($GeneratedAtUtc,$g.ValidatedAt,[StringComparison]::Ordinal)) {
+            $pending.Add($row)
+            # O contexto é exclusivo e será descartado se qualquer linha ou a confirmação falhar.
+            $g.ValidatedRevision=$g.Revision
+            $g.ValidatedAt=$GeneratedAtUtc
+        } else { $tx.ReusedOutput++ }
+        if ($pending.Count -eq 128 -or ($pending.Count -gt 0 -and $i -eq $keys.Count-1)) {
+            if ($timers) { $timers.OutputValidation.Start() }
+            if (-not (& $validate -Contract ConsolidatedMetric -MetricRows $pending.ToArray()).IsValid) { throw 'OUTPUT_CONTRACT' }
+            if ($timers) { $timers.OutputValidation.Stop() }
+            $tx.ValidatedOutput+=$pending.Count
+            $pending.Clear()
+        }
         $out.Add($row)
     }
     return ,$out.ToArray()
@@ -352,7 +365,7 @@ function Resolve-TfiConsolidationBatch {
         [ref]$Telemetry
     )
     $ErrorActionPreference='Stop'
-    $tx=@{Failure='TFI_CON_INPUT';Accepted=0;Replays=0;Rejected=0}
+    $tx=@{Failure='TFI_CON_INPUT';Accepted=0;Replays=0;Rejected=0;ReusedOutput=0;ValidatedOutput=0}
     $timers=$null
     $warm=$false
     $confirmedBytes=$null
@@ -422,7 +435,7 @@ function Resolve-TfiConsolidationBatch {
         foreach ($envelope in $MetricResults) { Add-TfiConEnvelope $ctx $plan $tx $envelope $false $MaxEnvelopes $timers }
         if ($timers) { $timers.Application.Stop(); $timers.Materialization.Start() }
         $tx.Failure='TFI_CON_OUTPUT'
-        $rows=Get-TfiConRows $ctx $GeneratedAtUtc $plan.Validator $timers
+        $rows=Get-TfiConRows $ctx $GeneratedAtUtc $plan.Validator $timers $tx
         if ($timers) { $timers.Materialization.Stop(); $timers.Serialization.Start() }
         $prefix='{"StateVersion":"1.0","CatalogVersion":"1.0","Envelopes":['
         $bytes=$prefix.Length+$ctx.Bytes+2
@@ -445,7 +458,7 @@ function Resolve-TfiConsolidationBatch {
             foreach ($watch in $timers.Values) { $watch.Stop() }
             $wall=[ordered]@{}
             foreach ($name in $timers.Keys) { $wall[$name]=$timers[$name].Elapsed.TotalMilliseconds }
-            $sample=[ordered]@{Warm=$warm;RebuiltEnvelopes=$rehydrated;StateBytes=$confirmedBytes
+            $sample=[ordered]@{Warm=$warm;RebuiltEnvelopes=$rehydrated;StateBytes=$confirmedBytes;ReusedOutputRows=$tx.ReusedOutput;ValidatedOutputRows=$tx.ValidatedOutput
                 WallMs=[pscustomobject]$wall;ProcessStatus='Unavailable';ProcessCpuMs=$null
                 WorkingSetBytes=$null;PeakWorkingSetBytes=$null}
             try {

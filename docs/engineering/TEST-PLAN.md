@@ -1,5 +1,9 @@
 # Plano de testes e homologação
 
+## Gate focal M5-PERF-03
+
+Revalidar Contracts 58, Consolidation 48 e Incremental 28 e executar os 17 casos novos. Medir a trajetória incremental em processo separado do gerador e selecionar patamar/cenário. Preservar 471 evidências históricas por análise de impacto e o gate integral M9. [Fronteiras e comandos do executor](M5-PERF-03.md).
+
 ## Seleção vigente para o candidato M5-PERF-02
 
 A mudança estrutural no ENG-09 exige os 48 casos de Consolidation, incluindo sua integração, e 28 casos diferenciais novos. A base PERF-01 aprovou Contracts 58/58. As outras 471 evidências pertencem aos seus SHAs históricos. O executor confere a ancestralidade, a identidade do oráculo e o delta das dependências transitivas antes de permitir essa seleção. Em divergência, reavaliar o impacto.

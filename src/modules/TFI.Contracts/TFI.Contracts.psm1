@@ -222,12 +222,86 @@ function Test-TfiInvariants {
     }
 }
 
+# Porta em lote restrita às duas populações do ENG-09. O catálogo, os planos e
+# as provas de strings são privados da chamada. O caminho escalar continua independente.
+function Test-TfiMetricBatch([string]$Contract,[object[]]$Rows) {
+    $errors=[Collections.Generic.List[object]]::new()
+    $index=-1
+    try {
+        if ($Contract -cnotin @('MetricContribution','ConsolidatedMetric') -or $Rows.Count -lt 1 -or $Rows.Count -gt 128) {
+            throw 'BATCH'
+        }
+        $catalog=Get-TfiValidationCatalog
+        $snapshot=$script:validationCatalogText
+        $definition=@($catalog.'$defs'.PSObject.Properties | Where-Object { $_.Name -ceq $Contract })
+        if ($definition.Count -ne 1) {
+            Add-TfiError $errors 'TFI_CONTRACT' '$' 'Contrato desconhecido.'
+            return [pscustomobject]@{IsValid=$false;Errors=$errors.ToArray();InvalidIndex=0}
+        }
+        $schema=$definition[0].Value
+        $columns=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+        $keys=@($schema.PSObject.Properties.Name)
+        $closed=$schema.type -is [string] -and $schema.type -ceq 'object' -and
+            'additionalProperties' -cin $keys -and $schema.additionalProperties -eq $false -and
+            'required' -cin $keys -and 'properties' -cin $keys -and 'const' -cnotin $keys -and 'enum' -cnotin $keys
+        if ($closed) {
+            foreach ($p in $schema.properties.PSObject.Properties) {
+                $columns.Add($p.Name,[pscustomobject]@{Schema=$p.Value;Path=('$.'+$p.Name)
+                    Textual=('string' -cin @($p.Value.type))
+                    Strings=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)})
+            }
+            # Só o caso de todos os campos obrigatórios tem percurso abreviado.
+            $required=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+            foreach ($name in $schema.required) { $null=$required.Add($name) }
+            $closed=$required.SetEquals($columns.Keys)
+        }
+        for ($index=0;$index -lt $Rows.Count;$index++) {
+            $row=$Rows[$index]
+            $ordinary=$closed -and $row -is [pscustomobject] -and $row -isnot [Collections.IDictionary]
+            if ($ordinary) {
+                $members=@($row.PSObject.Properties)
+                $ordinary=$members.Count -eq $columns.Count
+                foreach ($member in $members) {
+                    if (-not $ordinary) { break }
+                    if ($member.MemberType -ne 'NoteProperty' -or -not $columns.ContainsKey($member.Name)) {
+                        $ordinary=$false
+                        break
+                    }
+                    $column=$columns[$member.Name]
+                    $value=$member.Value
+                    $plainString=$column.Textual -and $value -is [string] -and $value.PSObject.Properties['Length'].MemberType -eq 'Property'
+                    if ($plainString -and $column.Strings.Contains($value)) { continue }
+                    Test-TfiNode $value $column.Schema $column.Path $errors 1
+                    if ($errors.Count) {
+                        # Reproduzir a ordem completa dos diagnósticos do validador escalar.
+                        $errors.Clear()
+                        $ordinary=$false
+                        break
+                    }
+                    if ($plainString) { $null=$column.Strings.Add($value) }
+                }
+            }
+            if (-not $ordinary) { Test-TfiNode $row $schema '$' $errors }
+            if ($errors.Count -eq 0) { Test-TfiInvariants $Contract $row $errors }
+            if ($errors.Count) { break }
+        }
+        if (-not [string]::Equals($snapshot,(Get-TfiContractCatalogText),[StringComparison]::Ordinal)) { throw 'CATALOG' }
+    } catch {
+        $errors.Clear()
+        Add-TfiError $errors 'TFI_VALIDATOR' '$' 'Não foi possível validar o lote com um catálogo íntegro.'
+    }
+    $invalid=if ($errors.Count) { $index } else { $null }
+    [pscustomobject]@{IsValid=($errors.Count -eq 0);Errors=$errors.ToArray();InvalidIndex=$invalid}
+}
+
 function Test-TfiContract {
-    [CmdletBinding()]
+    [CmdletBinding(DefaultParameterSetName='Single')]
     param(
-        [Parameter(Mandatory)][string]$Contract,
-        [Parameter(Mandatory)][AllowNull()][AllowEmptyCollection()]$Value
+        [Parameter(Mandatory,Position=0)][string]$Contract,
+        [Parameter(Mandatory,Position=1,ParameterSetName='Single')][AllowNull()][AllowEmptyCollection()]$Value,
+        [Parameter(Mandatory,ParameterSetName='Batch')][AllowEmptyCollection()][object[]]$MetricRows
     )
+    if ($PSCmdlet.ParameterSetName -eq 'Batch') { return (Test-TfiMetricBatch $Contract $MetricRows) }
     $errors = [System.Collections.Generic.List[object]]::new()
     try {
         $catalog = Get-TfiValidationCatalog

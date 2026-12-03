@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## Sequência vigente em 03/12/2026
+
+PERF-02 publicado e medido até 500 observações. PERF-03 aguarda validação seletiva e medição isolada. Em seguida, revisão independente e decisão humana sobre B com os limites de capacidade e o parecer semântico. Proposta de checkpoint e retenção depende de mandato próprio. [Critérios](../engineering/M5-PERF-03.md).
+
 ## Posição após a implementação local do PERF-02
 
 O próximo marco é a validação seletiva humana do ENG-09 incremental e a revisão independente das evidências. M6 depende de homologação B e autorização C. Em M7A, mapear as visões da baseline TFI-UX-BASELINE-001 a indicadores disponíveis, cobertura, estado e origem. M7B implementará a apresentação aprovada e M9 incluirá regressão integral e homologação visual.

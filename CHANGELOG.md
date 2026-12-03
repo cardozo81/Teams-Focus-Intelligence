@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Candidato M5-PERF-03
+
+Validação em lotes de métricas, reutilização de provas de saída por revisão e data, 17 casos diferenciais e benchmark operacional selecionável. Estado v1 e oráculo preservados. [Diagnóstico e gate humano](docs/engineering/M5-PERF-03.md).
+
 ## 03/12/2026 — Publicação de M5-PERF-02
 
 Publicado o SHA humano validado `5f0034cc7fecae55d63bd1746c38ad50d47a0ef8`. A execução completou os patamares até 500, com 76 casos no candidato e 98 comparações diferenciais nos dois benchmarks. Detalhes e limitações em [M5-PERF-02](docs/engineering/M5-PERF-02.md).

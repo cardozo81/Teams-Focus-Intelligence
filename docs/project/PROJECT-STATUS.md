@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## Atividade corrente · M5-PERF-03
+
+Candidato focal preparado sobre o encerramento documental do PERF-02. Revisão estática realizada. Aguardando Contracts 58, Consolidation 48, Incremental 28, 17 casos novos e medições humanas selecionadas. Revisão independente e homologação B pendentes. [Parecer e limites](../engineering/M5-PERF-03.md).
+
 ## Marco publicado · 03/12/2026
 
 PERF-02 publicado em `5f0034cc7fecae55d63bd1746c38ad50d47a0ef8`. A execução técnica humana está concluída. A revisão independente e a homologação B permanecem pendentes. A retomada autoriza o candidato focal PERF-03 e a avaliação de capacidade. [Resultados](../engineering/M5-PERF-02.md).

@@ -1,5 +1,9 @@
 # ENG-09 · Consolidation 0.1.0 — candidato M5
 
+## Candidato PERF-03
+
+Validar contribuições por envelope e saídas em blocos de até 128. A revisão de cada grupo e o instante de geração identificam a prova de saída dentro do contexto já validado. Apenas objetos recém-materializados são devolvidos. O estado serializado v1 conserva exclusivamente o cabeçalho e os envelopes. [Detalhes de integridade, capacidade e recuperação](../engineering/M5-PERF-03.md).
+
 ## Candidato local M5-PERF-02 · 02/12/2026
 
 A porta pública continua a receber o estado confirmado pelo chamador, o lote e a data de geração. O parâmetro opcional `-Telemetry ([ref]$amostra)` entrega medidas de engenharia fora do resultado v1. O manifesto conserva a versão 0.1.0 e as duas exportações verificadas pela suíte vigente. O SHA identifica a implementação.
