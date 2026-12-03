@@ -34,6 +34,7 @@ IDs novos de fundação, com prefixo TFI-RF ou TFI-RNF. Caso haja IDs histórico
 | TFI-RNF-007 | Diferenciar ausência, desconhecido, inconclusivo, parcial, expurgado e não aplicável de zero | ADR-071 / TST-06/07 |
 | TFI-RNF-008 | Rastreabilidade, versionamento, escopo e homologação por evidência | ADR-065/074 / TST-01 |
 | TFI-RNF-009 | Operação independente por usuário; gestão futura com RBAC e finalidade | ADR-073 / TST-12 |
+| TFI-RNF-010 | Minimizar dependências externas e instalação: SQLite WindowsNative preferencial por padrão, Embedded opcional explicitamente autorizado, sem ferramentas de engenharia no usuário final, downloads em operação, elevação ou contorno de políticas; porta comum e falhas explícitas sem perda de cursor | ADR-089 / TST-09/11; issue #13 (especificado, implementação e homologação pendentes) |
 
 Não inferir produtividade de volume, saudações ou exposição. Metas preliminares: cobertura controlada ≥95%; precisão de alertas ≥85%; detecção crítica ≥95%; redução potencial de triagem ≥40%; reconciliação 100%; zero duplicidade nos testes. São hipóteses, não resultados; segurança e integridade são critérios eliminatórios.
 

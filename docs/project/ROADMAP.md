@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## Diretriz de persistência em 03/12/2026
+
+No TFI-PERSIST-01 priorizar WindowsNative, com Embedded opcional autorizado, ambos sob porta comum e mesmos requisitos de integridade. Inventory e autenticação preliminar embarcada preservados. Validar primeiro capacidade e integração nativa, depois Core/Equivalence/Benchmark focais e opção embarcada; decidir adoção somente após evidência e autorização. Não antecipar TFI-PERSIST-02 ou C. [ADR-089](../architecture/ADR-089-PERSISTENCIA-LOCAL.md).
+
 ## Sequência autorizada em 03/12/2026
 
 B homologada no perímetro sintético validado, com ressalvas. TFI-PERSIST-01 autorizado ([#13](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/13)): prova isolada conforme ADR-089 antes de M6. Sem novos ciclos SEM/PERF por rotina. Adoção e TFI-PERSIST-02 condicionados a parecer e autorização; C (M6–M9) ainda bloqueada. Após persistência aprovada e autorização C: M6 Insights, M7A rastreabilidade UX, M7B Reporting, M8 monitoramento contínuo, M9 homologação monocanal; multicanal somente após M9. IA e agenda permanecem trilhas próprias.

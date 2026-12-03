@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Diretriz SQLite nativo preferencial e embarcado opcional
+
+Inventory aprovado, bloqueio CRLF/índice encerrado; autenticação preliminar do candidato embarcado e diagnóstico de winsqlite3.dll registrados. Responsável definiu prioridade WindowsNative e opção Embedded, sem dependências de engenharia para o usuário final. Requisito TFI-RNF-010 e ADR-089 atualizados. Delta exclusivamente documental; adaptação da prova e validação funcional pendentes. [Evidências](docs/engineering/TFI-PERSIST-01.md).
+
 ## 03/12/2026 — TFI-PERSIST-01: correção de EOL SQL
 
 Primeiro Inventory interrompido por divergência física do SQL (exit 1), após fast-forward aprovado. Fixado LF em `.gitattributes`, sem modificar SQL, executor ou motores. Hipótese CRLF sujeita à comprovação local; reteste apenas Inventory. [Registro](docs/engineering/TFI-PERSIST-01.md).

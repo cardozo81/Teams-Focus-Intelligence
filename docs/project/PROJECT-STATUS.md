@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## Decisão vigente · TFI-PERSIST-01 WindowsNative preferencial
+
+03/12/2026: Inventory aprovado no SHA `dd08822b8a8cccceeefa92bdd891e03bc185c362`, árvore `de91cfc1b00b5f4a30c82494ea5392871df6fc5b`, exit 0, workspace preservado. Pacotes embarcados autenticados preliminarmente e hashes DLL identificados; sem carregamento. winsqlite3.dll 3.53.4 (metadados de arquivo), assinatura Microsoft Windows Valid, FullLanguage, RemoteSigned. Responsável definiu modo nativo padrão e embarcado opcional, com mínima dependência externa e sem contorno de política. Próximo delta isolado: porta comum, backend WindowsNative e seleção explícita, preservar esquema e candidato embarcado, testes focais de capacidade/integridade/equivalência/desempenho. Não repetir Inventory/autenticação de bytes inalterados nem suítes homologadas. Core, Equivalence e Benchmark pendentes; adoção operacional, TFI-PERSIST-02 e C bloqueadas. [ADR-089](../architecture/ADR-089-PERSISTENCIA-LOCAL.md) · [Evidências](../engineering/TFI-PERSIST-01.md).
+
 ## TFI-PERSIST-01 · reteste focal de Inventory
 
 Primeira execução humana: fast-forward e identidade do executor aprovados; Inventory exit 1 por bytes físicos divergentes do SQL, antes do carregamento de dependências. LF explicitado para SQL em `.gitattributes`; blob do esquema e scripts preservados. Confirmar hipótese de CRLF local, retestar somente Inventory. Nenhuma evidência funcional nova; adoção e C bloqueadas. [Registro](../engineering/TFI-PERSIST-01.md).
