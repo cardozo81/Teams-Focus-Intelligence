@@ -2,10 +2,24 @@
 # Prova isolada. Não importar no fluxo operacional.
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
+$script:proofProvider='Embedded'
+$script:proofVersion='3.54.1'
+
+function Set-PersistProofProvider {
+    param([ValidateSet('WindowsNative','Embedded')][string]$Provider,[string]$EffectiveVersion)
+    if ($EffectiveVersion -notmatch '^3\.\d+\.\d+$') { throw 'Versão efetiva inválida.' }
+    $script:proofProvider=$Provider
+    $script:proofVersion=$EffectiveVersion
+}
 
 function Invoke-PersistSql {
     param($Connection,$Transaction,[string]$Sql,[hashtable]$Values=@{},
         [ValidateSet('Exec','Scalar','Row')][string]$Mode='Exec')
+    if ($Connection.GetType().FullName -ceq 'Tfi.Persistence.Proof.NativeConnection') {
+        $value=$Connection.Execute($Sql,$Values,$Mode,$Transaction)
+        if ($null -ne $value) { return $value }
+        return
+    }
     $command=$Connection.CreateCommand()
     try {
         $command.CommandText=$Sql
@@ -42,15 +56,20 @@ function Invoke-PersistSql {
 
 function Open-PersistLab {
     param([string]$Path,[switch]$Initialize,[ValidateSet('WAL','DELETE')][string]$Journal='WAL')
+    if ($script:proofProvider -ceq 'WindowsNative') {
+        if ($Initialize -and (Test-Path -LiteralPath $Path)) { throw 'Inicialização exige caminho novo.' }
+        $c=[Tfi.Persistence.Proof.NativeConnection]::new($Path,[bool]$Initialize)
+    } else {
     $builder=[System.Data.SQLite.SQLiteConnectionStringBuilder]::new()
     $builder.DataSource=$Path
     $builder.Pooling=$false
     $builder.DefaultTimeout=2
     if (-not $Initialize) { $builder.FailIfMissing=$true }
     $c=[System.Data.SQLite.SQLiteConnection]::new($builder.ConnectionString)
+    }
     try {
-        $c.Open()
-        if ((Invoke-PersistSql $c $null 'SELECT sqlite_version()' @{} Scalar) -cne '3.54.1') { throw 'Versão nativa diferente da fixada.' }
+        if ($script:proofProvider -ceq 'Embedded') { $c.Open() }
+        if ((Invoke-PersistSql $c $null 'SELECT sqlite_version()' @{} Scalar) -cne $script:proofVersion) { throw 'Versão nativa diferente da fixada.' }
         Invoke-PersistSql $c $null 'PRAGMA foreign_keys=ON'
         if ((Invoke-PersistSql $c $null 'PRAGMA foreign_keys' @{} Scalar) -ne 1) { throw 'FK não habilitada.' }
         Invoke-PersistSql $c $null 'PRAGMA busy_timeout=1000'
@@ -201,4 +220,4 @@ function Invoke-PersistProjection {
     } finally { $tx.Dispose() }
 }
 
-Export-ModuleMember -Function Invoke-PersistSql,Open-PersistLab,Add-PersistInstance,New-PersistInput,Add-PersistArrival,Invoke-PersistProjection
+Export-ModuleMember -Function Set-PersistProofProvider,Invoke-PersistSql,Open-PersistLab,Add-PersistInstance,New-PersistInput,Add-PersistArrival,Invoke-PersistProjection

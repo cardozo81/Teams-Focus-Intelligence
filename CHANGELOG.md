@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Candidato WindowsNative TFI-PERSIST-01
+
+Ponte P/Invoke própria para winsqlite3.dll, seleção explícita WindowsNative/Embedded e porta comum no laboratório sintético; seis verificações específicas da integração nativa no Core. Preservado esquema SQL e motores homologados. Compilação e Core Windows pendentes; nenhuma aprovação operacional. [Método](docs/engineering/TFI-PERSIST-01.md).
+
 ## 03/12/2026 — Diretriz SQLite nativo preferencial e embarcado opcional
 
 Inventory aprovado, bloqueio CRLF/índice encerrado; autenticação preliminar do candidato embarcado e diagnóstico de winsqlite3.dll registrados. Responsável definiu prioridade WindowsNative e opção Embedded, sem dependências de engenharia para o usuário final. Requisito TFI-RNF-010 e ADR-089 atualizados. Delta exclusivamente documental; adaptação da prova e validação funcional pendentes. [Evidências](docs/engineering/TFI-PERSIST-01.md).

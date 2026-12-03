@@ -4,6 +4,8 @@ param(
     [Parameter(Mandatory=$true)][string]$ExpectedCommit,
     [Parameter(Mandatory=$true)][string]$ExpectedTree,
     [ValidateSet('Inventory','Core','Equivalence','Benchmark')][string]$Stage='Inventory',
+    [ValidateSet('WindowsNative','Embedded')][string]$Provider='WindowsNative',
+    [string]$WindowsNativeSha256='',
     [string]$DependencyDirectory='C:\IA-PROJETOS\dependencies\TFI-PERSIST-01',
     [string]$ProviderSha256='',
     [string]$NativeSha256='',
@@ -42,6 +44,11 @@ function Assert-PhysicalGitFile([string]$Relative) {
     $blob=Git-Text @('rev-parse',($ExpectedCommit+':'+$Relative))
     $physical=Git-Text @('hash-object','--no-filters','--',$file)
     if ($physical -cne $blob) { throw ('Bytes físicos divergentes: '+$Relative) }
+    if ($Relative -match '\.cs$') {
+        $bytes=[IO.File]::ReadAllBytes($file)
+        if ($bytes.Length -ge 3 -and $bytes[0] -eq 239 -and $bytes[1] -eq 187 -and $bytes[2] -eq 191) { throw 'BOM inesperado no C#.' }
+        $null=[Text.UTF8Encoding]::new($false,$true).GetString($bytes)
+    }
     if ($Relative -match '\.(ps1|psm1|psd1)$') {
         $b=[IO.File]::ReadAllBytes($file)
         if ($b.Length -lt 3 -or $b[0] -ne 239 -or $b[1] -ne 187 -or $b[2] -ne 191) { throw ('BOM ausente: '+$Relative) }
@@ -60,6 +67,7 @@ if ((Git-Text @('remote','get-url','origin')) -cne 'https://github.com/cardozo81
 if ((Git-Text @('branch','--show-current')) -cne 'main' -or (Git-Text @('status','--porcelain=v1','--untracked-files=all'))) { throw 'Branch ou workspace incompatível.' }
 if ((Git-Text @('rev-parse','HEAD')) -cne $ExpectedCommit -or (Git-Text @('rev-parse','HEAD^{tree}')) -cne $ExpectedTree -or (Git-Text @('rev-parse','origin/main')) -cne $ExpectedCommit) { throw 'SHA, árvore ou origin/main divergente.' }
 $files=@('tests/engineering/Test-TfiPersistence01.ps1','tests/engineering/persistence/TFI.Persistence.Proof.psm1','tests/engineering/persistence/schema-v1.sql')
+if ($Provider -ceq 'WindowsNative') { $files+=@('tests/engineering/persistence/WindowsNativeBridge.cs') }
 if ($Stage -ceq 'Equivalence') {
     $files+=@((Git-Text @('ls-tree','-r','--name-only',$ExpectedCommit,'src/modules','src/adapters/input/TFI.Source.Synthetic','config','contracts','tests/fixtures/attention','tests/engineering/Perf02.Corpus.ps1')) -split "`n" | Where-Object { $_ })
 }
@@ -68,6 +76,39 @@ Write-Host ('AMBIENTE: Windows {0}; PS {1}; x64; SHA {2}; árvore {3}; arquivos 
 $release=(Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' -Name Release).Release
 Write-Host ('.NET Framework Release={0}; política efetiva={1}' -f $release,(Get-ExecutionPolicy))
 if ($release -lt 461308) { throw '.NET Framework 4.7.1 ou superior não demonstrado.' }
+$effectiveVersion=''
+if ($Provider -ceq 'WindowsNative') {
+    if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') { throw 'Integração nativa não autorizada neste LanguageMode; sem fallback.' }
+    $winDll=Join-Path ([Environment]::SystemDirectory) 'winsqlite3.dll'
+    Assert-LocalPath $winDll
+    $sig=Get-AuthenticodeSignature -LiteralPath $winDll
+    if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch '(?i)(^|,\s*)O=Microsoft Corporation(,|$)' -or $sig.SignerCertificate.Subject -notmatch '(?i)(^|,\s*)CN=Microsoft Windows(,|$)') { throw 'Identidade Microsoft Windows não confirmada.' }
+    $observed=(Get-FileHash -LiteralPath $winDll -Algorithm SHA256).Hash
+    Write-Host ('WINDOWS_NATIVE path={0}; arquivo={1}; SHA256={2}; assinatura={3}' -f $winDll,(Get-Item -LiteralPath $winDll).VersionInfo.FileVersion,$observed,$sig.Status)
+    if ($Stage -ceq 'Inventory') {
+        Write-Host 'INVENTORY_ONLY; WindowsNative; nenhum DLL carregado.'
+        if ((Git-Text @('status','--porcelain=v1','--untracked-files=all'))) { throw 'Workspace alterado.' }
+        return
+    }
+    if ($WindowsNativeSha256 -notmatch '^[A-Fa-f0-9]{64}$' -or $observed -ine $WindowsNativeSha256) { throw 'Identidade nativa desta estação difere do diagnóstico autorizado.' }
+    if (@((Get-Process -Id $PID).Modules | Where-Object { $_.ModuleName -in @('winsqlite3.dll','e_sqlite3.dll','sqlite3.dll','SQLite.Interop.dll') }).Count -ne 0) { throw 'SQLite já carregado; use processo limpo.' }
+    if ('Tfi.Persistence.Proof.NativeConnection' -as [type]) { throw 'Ponte já carregada; use processo limpo.' }
+    $source=[IO.File]::ReadAllText((Join-Path $PSScriptRoot 'persistence/WindowsNativeBridge.cs'),[Text.UTF8Encoding]::new($false,$true))
+    # Prova no ambiente de desenvolvimento: respeitar bloqueio do Add-Type/compilador.
+    Add-Type -TypeDefinition $source -Language CSharp -ErrorAction Stop
+    $number=[Tfi.Persistence.Proof.NativeConnection]::VersionNumber()
+    $modules=@((Get-Process -Id $PID).Modules | Where-Object { $_.ModuleName -ieq 'winsqlite3.dll' })
+    if ($modules.Count -ne 1 -or $modules[0].FileName -ine $winDll -or (Get-FileHash -LiteralPath $winDll -Algorithm SHA256).Hash -ine $observed) { throw 'Binário efetivamente carregado não corresponde ao Windows.' }
+    if ($number -lt 3051003 -or $number -ge 4000000) { throw 'Versão SQLite fora da faixa focal homologável (3.51.3 a 3.x).' }
+    $smoke=[Tfi.Persistence.Proof.NativeConnection]::new(':memory:',$true)
+    try {
+        $effectiveVersion=[string]$smoke.Execute('SELECT sqlite_version()',@{},'Scalar',$null)
+        if ($effectiveVersion -notmatch '^3\.\d+\.\d+$') { throw 'Versão SQLite efetiva inválida.' }
+        $v=[version]$effectiveVersion
+        if (($v.Major*1000000+$v.Minor*1000+$v.Build) -ne $number) { throw 'Versões efetivas divergentes.' }
+        Write-Host ('PROVEDOR WindowsNative; SQLite efetivo={0}; caminho confirmado.' -f $effectiveVersion)
+    } finally { $smoke.Dispose() }
+} else {
 $dep=[IO.Path]::GetFullPath($DependencyDirectory)
 if ($dep -ine 'C:\IA-PROJETOS\dependencies\TFI-PERSIST-01') { throw 'Diretório de dependências não previsto nesta prova.' }
 $managed=Join-Path $dep 'System.Data.SQLite.dll'
@@ -104,7 +145,10 @@ try {
     if ($version -cne '3.54.1' -or $modules.Count -ne 1 -or $modules[0].FileName -ine $native) { throw 'Binário nativo efetivamente carregado não corresponde ao candidato.' }
     Write-Host ('PROVEDOR assembly={0}; SQLite nativo={1}; caminho confirmado.' -f $assembly.GetName().Version,$version)
 } finally { $smoke.Dispose() }
+$effectiveVersion='3.54.1'
+}
 Import-Module (Join-Path $PSScriptRoot 'persistence/TFI.Persistence.Proof.psm1') -Scope Local -ErrorAction Stop
+Set-PersistProofProvider -Provider $Provider -EffectiveVersion $effectiveVersion
 # Raiz sintética exclusiva, autorizada apenas para este ensaio; nada em diretórios de clientes.
 $local=[IO.Path]::GetFullPath([Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData))
 Assert-LocalPath $local
@@ -159,6 +203,20 @@ try {
     $c=Open-PersistLab $db -Initialize -Journal $Journal
     Add-PersistInstance $c 'lab-a'
     if ($Stage -ceq 'Core') {
+        if ($Provider -ceq 'WindowsNative') {
+            $sample="Ação 'ç' 漢字 "+[char]0xD83D+[char]0xDE00+"; SELECT 1"
+            $row=Invoke-PersistSql $c $null 'SELECT @s AS txt,@n AS big,@x AS nullable,@e AS empty,@f AS real_value' @{s=$sample;n=[long]::MaxValue;x=$null;e='';f=0.25} Row
+            Check 'porta nativa: Unicode e texto parametrizado' ($row.txt -ceq $sample)
+            Check 'porta nativa: Int64 sem perda' ($row.big -is [long] -and $row.big -eq [long]::MaxValue)
+            Check 'porta nativa: NULL, vazio e REAL distintos' ($null -eq $row.nullable -and $row.empty -is [string] -and $row.empty.Length -eq 0 -and $row.real_value -eq 0.25)
+            $missing=$false
+            try { $null=Invoke-PersistSql $c $null 'SELECT @missing' @{} Scalar } catch { if ($_.Exception.Message -notmatch 'Parâmetro SQL ausente') { throw };$missing=$true }
+            Check 'porta nativa: parâmetro ausente bloqueado' $missing
+            $multiple=$false
+            try { $null=Invoke-PersistSql $c $null 'SELECT 1 AS v UNION ALL SELECT 2' @{} Row } catch { if ($_.Exception.Message -notmatch 'mais de uma linha') { throw };$multiple=$true }
+            Check 'porta nativa: consulta Row não trunca múltiplas linhas' $multiple
+            Check 'porta nativa: conexão utilizável após erro' ((Scalar 'SELECT 42') -eq 42)
+        }
         Add-PersistInstance $c 'lab-b'
         $p1=New-PersistInput lab-a 1 d1 Event 1 -Greeting 1 -Alert 1
         Check 'confirma chegada crítica' ((Add-PersistArrival $c $p1) -ceq 'Accepted')
@@ -344,7 +402,7 @@ try {
             Verify-Db
         } finally { $process.Dispose() }
     }
-    Write-Host ('PERSIST01_STAGE={0}; journal={1}; casos={2}; SEM_FALHAS; dados sintéticos retidos no laboratório.' -f $Stage,$Journal,$script:passed)
+    Write-Host ('PERSIST01_STAGE={0}; journal={1}; casos={2}; provider={3}; SQLite={4}; SEM_FALHAS; dados sintéticos retidos no laboratório.' -f $Stage,$Journal,$script:passed,$Provider,$effectiveVersion)
 } finally {
     if ($null -ne $c) { $c.Dispose() }
     if ((Git-Text @('status','--porcelain=v1','--untracked-files=all')) -or (Git-Text @('rev-parse','HEAD')) -cne $ExpectedCommit) { throw 'Workspace ou SHA alterado.' }
