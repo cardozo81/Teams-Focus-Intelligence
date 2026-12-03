@@ -85,6 +85,29 @@ if ($History -eq 0) {
     $replay=Resolve-TfiConsolidationBatch -StateJson $conState -MetricResults $batch.ToArray() -GeneratedAtUtc $when
     if ($replay.Error -or $replay.AcceptedCount -ne 0 -or $replay.ReplayCount -ne $BatchSize -or
         $replay.NextStateJson -cne $conState) { throw 'Replay de contribuições divergente.' }
+    # Transições focais fora dos quantis de chegadas ordinárias.
+    $fixtureAlt=New-Perf04Fixture 'demo-01' $true
+    $firstEvent=New-Perf04Event $fixture 'perf04-arrival-0-0'
+    $transitionSpecs=@(
+        [pscustomobject]@{Name='Replay';Fixture=$fixture;Event=$firstEvent;State='Duplicate';Warm=$true},
+        [pscustomobject]@{Name='Edit';Fixture=$fixture;Event=(New-Perf04Event $fixture 'perf04-arrival-0-0' 2 'Edited');State='Available';Warm=$true},
+        [pscustomobject]@{Name='Delete';Fixture=$fixture;Event=(New-Perf04Event $fixture 'perf04-arrival-0-0' 3 'Deleted');State='Deleted';Warm=$true},
+        [pscustomobject]@{Name='Configuration';Fixture=$fixtureAlt;Event=(New-Perf04Event $fixtureAlt 'perf04-other-configuration');State='Available';Warm=$false}
+    )
+    foreach ($spec in $transitionSpecs) {
+        $transition=New-Perf04Input $spec.Event $spec.Fixture $ledger
+        $argsMap=$transition.Arguments
+        $reference=Measure-Perf04Call { & $oracle @argsMap -StateJson $state }
+        $t=$null
+        $measured=Measure-Perf04Call { & $engine @argsMap -StateJson $state -Telemetry ([ref]$t) }
+        Assert-Perf04Equal $reference.Value $measured.Value
+        if ($measured.Value.State -cne $spec.State -or $t.Warm -ne $spec.Warm -or
+            ($spec.Warm -and $t.RecordsRebuilt -ne 0)) { throw ('Transição operacional divergente: '+$spec.Name) }
+        Write-Output ("TRANSIÇÃO tipo={0} oraculo_ms={1:F3} candidato_ms={2:F3} bytes={3} reconstruidos={4} contratos={5} cpu_ms={6:F3}" -f
+            $spec.Name,$reference.Ms,$measured.Ms,$t.StateBytes,$t.RecordsRebuilt,$t.ContractValidations,$measured.CpuMs)
+        $state=$measured.Value.NextStateJson
+        $ledger=$transition.Ledger
+    }
 }
 foreach ($key in ($stats.Keys | Sort-Object)) { if ($stats[$key].Count) { Write-Perf04Stats $key $stats[$key] } }
 foreach ($key in $phases.Keys) { Write-Perf04Stats ('Atenção.'+$key) $phases[$key].ToArray() }
