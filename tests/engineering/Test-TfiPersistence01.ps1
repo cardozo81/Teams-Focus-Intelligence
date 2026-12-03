@@ -216,6 +216,12 @@ try {
             try { $null=Invoke-PersistSql $c $null 'SELECT 1 AS v UNION ALL SELECT 2' @{} Row } catch { if ($_.Exception.Message -notmatch 'mais de uma linha') { throw };$multiple=$true }
             Check 'porta nativa: consulta Row não trunca múltiplas linhas' $multiple
             Check 'porta nativa: conexão utilizável após erro' ((Scalar 'SELECT 42') -eq 42)
+            $wrapped=Join-Path $lab 'wrapped-ação.sqlite'
+            $wrappedResult=Invoke-PersistSql $c $null 'SELECT @p AS path,@n AS number,@z AS nullable' @{p=$wrapped;n=[PSObject]::AsPSObject([long]::MaxValue);z=$null} Row
+            Check 'porta nativa: valores de cmdlet e PSObject preservam tipos CLR' ($wrappedResult.path -ceq $wrapped -and $wrappedResult.number -is [long] -and $wrappedResult.number -eq [long]::MaxValue -and $null -eq $wrappedResult.nullable)
+            $unsupported=$false
+            try { $null=Invoke-PersistSql $c $null 'SELECT @v' @{v=[datetime]::UtcNow} Scalar } catch { if ($_.Exception.Message -notmatch 'Tipo de parâmetro não suportado') { throw };$unsupported=$true }
+            Check 'porta nativa: tipo CLR não suportado continua bloqueado' $unsupported
         }
         Add-PersistInstance $c 'lab-b'
         $p1=New-PersistInput lab-a 1 d1 Event 1 -Greeting 1 -Alert 1

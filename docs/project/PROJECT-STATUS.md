@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## Core WindowsNative WAL — 34 casos aprovados, reteste focal pendente
+
+Execução humana no SHA 9fb0bcc6f57a1d14d6d9ee0117ad783905b33767: carga nativa 3.53.4, compilação, 34 casos aprovados, exit 1 após FK por parâmetro PSObject na fase de backup; 3757 ms, workspace preservado. Corrigida fronteira PowerShell/C# sem alteração de esquema, ponte ou motores. Dois casos focais novos; retestar exclusivamente Core WAL em laboratório novo devido ao binding compartilhado. [Registro](../engineering/TFI-PERSIST-01.md).
+
 ## Candidato de engenharia WindowsNative — Core pendente
 
 Ponte nativa própria e seleção de backend implementadas na prova isolada TFI-PERSIST-01; esquema e regras de domínio preservados. Primeiro gate humano Core WindowsNative WAL com seis verificações focais adicionais; compilação Add-Type e carregamento ainda não demonstrados. Nenhum uso de dependências embarcadas na prova nativa. Core DELETE, Equivalence, Benchmark, homologação Embedded e interoperabilidade permanecem pendentes. Sem regressão histórica ou adoção operacional. [Método](../engineering/TFI-PERSIST-01.md).

@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Correção focal de binding PSObject no Core nativo
+
+Core WAL humano: 34 casos aprovados, exit 1 na fase de backup por PSObject. Desembrulhar BaseObject na fronteira do binding sem coerção de valores, acrescentar dois controles focais. Ponte C#, SQL e motores preservados. Reteste Core WAL pendente. [Evidências](docs/engineering/TFI-PERSIST-01.md).
+
 ## 03/12/2026 — Candidato WindowsNative TFI-PERSIST-01
 
 Ponte P/Invoke própria para winsqlite3.dll, seleção explícita WindowsNative/Embedded e porta comum no laboratório sintético; seis verificações específicas da integração nativa no Core. Preservado esquema SQL e motores homologados. Compilação e Core Windows pendentes; nenhuma aprovação operacional. [Método](docs/engineering/TFI-PERSIST-01.md).

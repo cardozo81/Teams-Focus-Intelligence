@@ -16,7 +16,17 @@ function Invoke-PersistSql {
     param($Connection,$Transaction,[string]$Sql,[hashtable]$Values=@{},
         [ValidateSet('Exec','Scalar','Row')][string]$Mode='Exec')
     if ($Connection.GetType().FullName -ceq 'Tfi.Persistence.Proof.NativeConnection') {
-        $value=$Connection.Execute($Sql,$Values,$Mode,$Transaction)
+        # Hashtable pode reter PSObject criado por cmdlets (ex.: Join-Path).
+        # Desembrulhar somente a representação CLR, sem converter tipos ou valores.
+        $nativeValues=[Collections.Hashtable]::new($Values.Count,[StringComparer]::Ordinal)
+        foreach ($key in $Values.Keys) {
+            $item=$Values[$key]
+            $nativeValues.Add([string]$key,$null)
+            if ($null -ne $item) {
+                $nativeValues[[string]$key]=$item.PSObject.BaseObject
+            }
+        }
+        $value=$Connection.Execute($Sql,$nativeValues,$Mode,$Transaction)
         if ($null -ne $value) { return $value }
         return
     }
