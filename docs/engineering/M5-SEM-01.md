@@ -26,3 +26,7 @@ Exit 0 significa medição completa e invariantes de segurança atendidas, não 
 | Documentação | estado e critérios | histórico preservado | revisão estática |
 
 Gate B e autorização C continuam pendentes. Nenhum PERF-05 ou persistência implementados. Prova ADR-089 sob mandato próprio após decisão B e preferencialmente antes de M6.
+
+## Reteste focal — correção do preflight (03/12/2026)
+
+A primeira execução humana no SHA `29ccd69427a32f81d8c95d5b75d5b54d3100f477`, árvore `92e467d49a12c580686447ce1421fff297d896c6`, sincronizou por fast-forward e confirmou os blobs antes de iniciar o executor. Exit 1 na linha 30, em `Assert-Physical`: `PSIsContainer` não existe em um objeto ancestral retornado diretamente por .NET. Interrupção anterior à medição, sem resultados SEM_CASE/SEM_SUMMARY. Correção restrita à navegação de ancestrais com tipos `DirectoryInfo`/`FileInfo`, mantendo verificação de ReparsePoint e falha fechada para tipos inesperados. Nenhum motor, contrato, configuração ou expectativa do corpus alterado. Reteste somente do novo executor (Both, 44 casos por perfil), pois a avaliação ainda não ocorreu; demais evidências preservadas. Validação Windows da correção pendente.

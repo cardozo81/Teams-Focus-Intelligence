@@ -27,7 +27,10 @@ function Assert-Physical([string]$Path) {
     $item=Get-Item -LiteralPath $Path -Force
     while ($null -ne $item) {
         if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Caminho redirecionado.' }
-        $item=if ($item.PSIsContainer) { $item.Parent } else { $item.Directory }
+        # Get-Item acrescenta PSIsContainer; Parent/Directory podem devolver objetos .NET sem esse membro.
+        if ($item -is [IO.DirectoryInfo]) { $item=$item.Parent }
+        elseif ($item -is [IO.FileInfo]) { $item=$item.Directory }
+        else { throw 'Tipo de caminho físico inesperado.' }
     }
 }
 function Assert-Workspace {
