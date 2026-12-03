@@ -2,6 +2,10 @@
 
 **Estado:** candidato de engenharia, ainda não executado no Windows. Mandato [ADR-089](../architecture/ADR-089-PERSISTENCIA-LOCAL.md) e [issue #13](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/13). B homologada com ressalvas. Base funcional `7fa14618e6c9514b8fabe4e7fe173791041ad399`, árvore `e890600fca5278af03cd1479eb6dcf33255542d2`. Base do candidato `aba419a0861defdaea1fb75da985f4b0ecc7a5e1`, árvore `1679136c098f0417f9b0fa890b368e1a46bcfd25`. Comparação Git: dois commits exclusivamente documentais após a base funcional. Nenhuma alteração em motores, contratos, configurações ou fixtures homologados.
 
+## Reteste focal Inventory — identidade física do SQL
+
+Na primeira execução humana do candidato `05e6ce308b4bc1cd39c9b351fc585b0dee97601c`, o fast-forward e a identidade do executor foram aprovados. Inventory interrompeu com exit 1 na comparação física de `schema-v1.sql`, antes do inventário de dependências, carregamento de DLL ou criação do banco. O blob remoto `eee406e12d9a61eafc3b5641e0b6243060513b49` contém 114 LF, sem CR ou BOM. `.gitattributes` não fixava EOL para SQL; conversão de checkout para CRLF é hipótese causal a confirmar pelos bytes locais. Fixar `*.sql text eol=lf`, preservando integralmente o blob e a exigência de identidade física. Caso o checkout existente retenha CRLF, normalizar somente esse arquivo após comprovar que a transformação CRLF→LF reproduz exatamente o hash Git esperado e que o workspace está limpo. Divergência de conteúdo ou outra origem bloqueia o reteste. Não alterar configuração Git global, não repetir suítes históricas, não executar Core/Equivalence/Benchmark ainda. Reexecutar apenas Inventory e registrar o resultado. Nenhum teste funcional executado por esta correção.
+
 ## Decisão de provedor e dependências
 
 | Componente | Versão e origem | Licença, dependência e identidade |

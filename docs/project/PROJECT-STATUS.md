@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## TFI-PERSIST-01 · reteste focal de Inventory
+
+Primeira execução humana: fast-forward e identidade do executor aprovados; Inventory exit 1 por bytes físicos divergentes do SQL, antes do carregamento de dependências. LF explicitado para SQL em `.gitattributes`; blob do esquema e scripts preservados. Confirmar hipótese de CRLF local, retestar somente Inventory. Nenhuma evidência funcional nova; adoção e C bloqueadas. [Registro](../engineering/TFI-PERSIST-01.md).
+
 ## Atividade corrente · TFI-PERSIST-01 candidato de engenharia
 
 Código e esquema isolados para prova local SQLite; executor seletivo e inventário de dependências. [TFI-PERSIST-01](../engineering/TFI-PERSIST-01.md) · [issue #13](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/13). Metadados do provedor consultados; hashes dos DLLs e procedência ainda não comprovados. Inventory sem carregamento é a primeira etapa se dependências não autenticadas. Core, Equivalence e Benchmark não executados; adoção, TFI-PERSIST-02, C e uso real não autorizados. Motores/contratos da B inalterados.

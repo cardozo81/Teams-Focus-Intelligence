@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — TFI-PERSIST-01: correção de EOL SQL
+
+Primeiro Inventory interrompido por divergência física do SQL (exit 1), após fast-forward aprovado. Fixado LF em `.gitattributes`, sem modificar SQL, executor ou motores. Hipótese CRLF sujeita à comprovação local; reteste apenas Inventory. [Registro](docs/engineering/TFI-PERSIST-01.md).
+
 ## 03/12/2026 — Candidato TFI-PERSIST-01
 
 Prova isolada de SQLite, esquema transacional, executor focal Inventory/Core/Equivalence/Benchmark. Dependências externas sem binários no Git; hashes de DLL e autorização de carregamento pendentes, testes Windows não executados. B preservada; adoção e C bloqueadas. [Método e gate](docs/engineering/TFI-PERSIST-01.md).
