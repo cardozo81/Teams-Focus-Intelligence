@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## Decisão vigente · B homologada / TFI-PERSIST-01 autorizado
+
+Em 03/12/2026, o responsável solicitou prosseguir após a recomendação de homologação B com ressalvas e autorização da prova de persistência. B homologada exclusivamente no escopo sintético demonstrado no SEM-02; perfil continua opt-in. Próxima atividade: [TFI-PERSIST-01 — issue #13](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/13), prova ainda não implementada; [ADR-089](../architecture/ADR-089-PERSISTENCIA-LOCAL.md). Não repetir testes homologados. Adoção, TFI-PERSIST-02, C, IA e coleta real não autorizadas. [Mandato e ressalvas](../engineering/TFI-PILOT-001-B.md).
+
 ## Atividade corrente · M5-SEM-02
 
 Validação humana concluída no SHA `7fa14618e6c9514b8fabe4e7fe173791041ad399`: 68 observações, 31,458 s, exit 0, SEM02_GATE sem falhas, workspace preservado. Corpus conhecido: demanda 17/20, alerta 11/14, P1 3/4, nenhum FP geral nos casos rotulados, 23/44 categorias concordantes. Perfil candidato opt-in, integra dois resultados, mantém comportamento legado nos controles. Parecer favorável ao Gate B com ressalvas e sem novos testes agora. [Resultados e limites](../engineering/M5-SEM-02.md). B aguarda decisão humana; persistência sob autorização própria, C não autorizada.

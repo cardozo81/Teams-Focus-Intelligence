@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## Sequência autorizada em 03/12/2026
+
+B homologada no perímetro sintético validado, com ressalvas. TFI-PERSIST-01 autorizado ([#13](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/13)): prova isolada conforme ADR-089 antes de M6. Sem novos ciclos SEM/PERF por rotina. Adoção e TFI-PERSIST-02 condicionados a parecer e autorização; C (M6–M9) ainda bloqueada. Após persistência aprovada e autorização C: M6 Insights, M7A rastreabilidade UX, M7B Reporting, M8 monitoramento contínuo, M9 homologação monocanal; multicanal somente após M9. IA e agenda permanecem trilhas próprias.
+
 ## M5-SEM-02 — gate focal aprovado; decisão B pendente
 
 Medição Windows concluída: 68 observações, sem falhas no gate, exit 0. Ganho de recall de demanda 50%→85% e de alerta 35,71%→78,57% no corpus congelado, sem FP geral nos casos rotulados. [Parecer e limites](../engineering/M5-SEM-02.md). Recomenda-se encerrar refinamentos determinísticos e homologar B com ressalvas, sem novos testes agora; prova TFI-PERSIST-01 sob autorização própria após B, antes de M6. C não autorizada.

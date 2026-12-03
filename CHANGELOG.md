@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Homologação B e autorização TFI-PERSIST-01
+
+Anuência do responsável para avançar após SEM-02: B homologada no escopo sintético validado, com ressalvas; autorizada exclusivamente a prova de persistência local ([#13](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/13)). Adoção, TFI-PERSIST-02 e C não autorizadas. Registro documental, sem alteração de código ou novo teste. [Mandato](docs/engineering/TFI-PILOT-001-B.md).
+
 ## 03/12/2026 — Gate focal M5-SEM-02 concluído
 
 68 observações, 31.458 ms, exit 0, gate sem falhas; 17/20 demandas, 11/14 alertas, zero FP geral nos casos rotulados do corpus congelado. Parecer favorável à homologação B limitada, ainda pendente de decisão humana. Sem revalidação histórica ou alteração funcional. [Evidência](docs/engineering/M5-SEM-02.md).

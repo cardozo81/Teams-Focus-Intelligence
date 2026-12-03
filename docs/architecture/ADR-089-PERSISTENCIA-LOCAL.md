@@ -1,6 +1,6 @@
 # ADR-089 · Persistência transacional local do TFI
 
-**Estado:** proposta em 03/12/2026. SQLite é o primeiro candidato para uma prova de viabilidade sujeita a autorização. O PERF-04 entrega a decisão proposta e os critérios da prova.
+**Estado:** prova de viabilidade TFI-PERSIST-01 autorizada em 03/12/2026 após homologação B com ressalvas, [issue #13](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/13). SQLite é o primeiro candidato; adoção, migração operacional e TFI-PERSIST-02 não autorizadas. O PERF-04 entrega a decisão proposta e os critérios da prova.
 
 ## Contexto e requisitos
 
