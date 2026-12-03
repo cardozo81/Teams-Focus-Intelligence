@@ -1,5 +1,9 @@
 # Plano de testes e homologação
 
+## M9A — identidade documental e retomada
+
+O gate M9A mantém bytes físicos estritos para executáveis, fixtures, HTML e demais arquivos. Apenas três TXT da baseline sem eol explícito admitem equivalência comprovada CRLF→LF pelo hash do blob Git; UTF-8 estrito sem BOM. Se conteúdo divergir, falha fechada. Sem modificar arquivo local. Primeira tentativa interrompida antes das suítes; executar as 15 previstas após correção.
+
 ## M9 — gate 0 cumprido (03/12/2026)
 
 Aceite M8 confirmado e homologado no perímetro sintético. Executar Invoke-TfiM9A.ps1 com OperationalAcceptanceConfirmed, SHA/árvore exatos, 15 suítes e 645 casos previstos. Regressão integral planejada; em falha retomar somente pendências/afetados mediante análise de impacto. M9B–E condicionados aos gates anteriores. [Mandato](TFI-PILOT-001-C3.md).

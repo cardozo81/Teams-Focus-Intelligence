@@ -42,12 +42,40 @@ $null=Git @('merge-base','--is-ancestor','e22eff71a1409beb7655d2e024267cd9e856df
 $deps=@('Start-TFI.ps1','src','config','contracts','synthetic-data','tests','docs/design/baselines/TFI-UX-BASELINE-001','.gitattributes')
 $files=@(Git (@('ls-tree','-r',$ExpectedTree,'--')+$deps))
 $parser=0
+$documentEol=0
+# Somente os três TXT documentais da baseline não têm eol=lf em .gitattributes.
+# Não usar filtros Git nem gravar arquivos. Reconstituir exatamente o blob LF em memória.
+$baselineText=@(
+    'docs/design/baselines/TFI-UX-BASELINE-001/SHA256SUMS.txt',
+    'docs/design/baselines/TFI-UX-BASELINE-001/TFI-Diretriz-Multicanal.txt',
+    'docs/design/baselines/TFI-UX-BASELINE-001/TFI-Diretriz-UX-Reporting.txt'
+)
+function Get-TfiM9BlobHash([byte[]]$Bytes) {
+    $header=[Text.Encoding]::ASCII.GetBytes(('blob '+$Bytes.Length.ToString([Globalization.CultureInfo]::InvariantCulture)+[char]0))
+    $all=[byte[]]::new($header.Length+$Bytes.Length)
+    [Array]::Copy($header,0,$all,0,$header.Length)
+    [Array]::Copy($Bytes,0,$all,$header.Length,$Bytes.Length)
+    $sha=[Security.Cryptography.SHA1]::Create()
+    try { [BitConverter]::ToString($sha.ComputeHash($all)).Replace('-','').ToLowerInvariant() }
+    finally { $sha.Dispose() }
+}
 foreach ($entry in $files) {
     if ($entry -cnotmatch '^100(?:644|755) blob ([0-9a-f]{40})\t(.+)$') { throw 'TFI_M9_TREE_ENTRY' }
     $blob=$Matches[1]; $relative=$Matches[2]
     $path=Join-Path $root $relative
     Assert-Physical $path
-    if ((Git @('hash-object','--no-filters','--',$path)) -cne $blob) { throw ('TFI_M9_BYTES '+$relative) }
+    if ((Git @('hash-object','--no-filters','--',$path)) -cne $blob) {
+        if ($relative -cnotin $baselineText) { throw ('TFI_M9_BYTES '+$relative) }
+        $utf8=[Text.UTF8Encoding]::new($false,$true)
+        $raw=[IO.File]::ReadAllBytes($path)
+        $document=$utf8.GetString($raw)
+        if ($document.Length -eq 0 -or $document[0] -eq [char]0xfeff -or
+            $document -notmatch '\r\n' -or $document -match '(?<!\r)\n|\r(?!\n)') { throw ('TFI_M9_BYTES '+$relative) }
+        $canonical=$utf8.GetBytes($document.Replace("`r`n","`n"))
+        if ((Get-TfiM9BlobHash $canonical) -cne $blob) { throw ('TFI_M9_BYTES '+$relative) }
+        $documentEol++
+        Write-Host ('APROVADO: conteúdo documental idêntico; apenas CRLF de checkout: '+$relative)
+    }
     # A baseline imutável tem hash próprio; não impor convenções de texto sobre artefatos não textuais.
     if ($relative -match '\.(ps1|psm1|psd1|json|jsonl|js|css|html|sql|cs|py|md|txt|csv)$' -or $relative -ceq '.gitattributes') {
         $text=[Text.UTF8Encoding]::new($false,$true).GetString([IO.File]::ReadAllBytes($path))
@@ -63,6 +91,7 @@ foreach ($entry in $files) {
 }
 $baseline=Join-Path $root 'docs/design/baselines/TFI-UX-BASELINE-001/TFI_Prototipo_Interativo.html'
 if ((Get-FileHash -LiteralPath $baseline -Algorithm SHA256).Hash -ine 'af8344135b80ac3e64ecb7e954e64b0343c28bd2585bfb1add3c22901f421938') { throw 'TFI_M9_BASELINE' }
+Write-Host "TFI_M9_DOCUMENT_EOL_OK normalizados=$documentEol"
 $release=(Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' -Name Release).Release
 Write-Host ("GATE M9A Windows {0}; PS {1}; x64; .NET {2}; SHA {3}; árvore {4}; arquivos {5}; parser {6}" -f [Environment]::OSVersion.Version,$PSVersionTable.PSVersion,$release,$ExpectedCommit,$ExpectedTree,$files.Count,$parser)
 $plan=@(

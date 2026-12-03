@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Correção do gate de identidade M9A
+
+Gate interrompido no TXT documental da baseline antes das suítes. Equivalência CRLF restrita a três caminhos, com hash Git integral em memória; nenhum arquivo de baseline ou runtime alterado. Reteste pendente, sem Codex.
+
 ## 03/12/2026 — M8 homologado e M9 liberado
 
 Aceite humano restante confirmado; homologação M8 sintética na referência `e22eff71a1409beb7655d2e024267cd9e856df02`, 54 verificações distintas e 621 polls com retomada sem duplicação. M9A autorizado (645 casos previstos), sem Codex. Registro documental; nenhum executável alterado. [Mandato](docs/engineering/TFI-PILOT-001-C3.md).

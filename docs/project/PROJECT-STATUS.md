@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## M9A — gate de identidade em correção focal
+
+Execução interrompida antes das suítes por divergência física de SHA256SUMS.txt da baseline. Corrigido executor para aceitar exclusivamente CRLF de checkout nos três TXT documentais se hash Git canônico for idêntico; HTML e executáveis mantêm identidade física estrita. [Registro](../engineering/TFI-PILOT-001-C3.md). Nenhuma suíte executada; retomar M9A integral. M8 homologado preservado.
+
 ## Decisão vigente — M8 homologado / M9 autorizado (03/12/2026)
 
 Responsável confirmou explicitamente o funcionamento dos atalhos H/R/C/D/A e a continuidade do monitoramento após fechamento do navegador, e aprovou integralmente o aceite em 03/12/2026. Encerramento S e retomada já comprovados por 621 polls, 37/37, fila zero, relatório Available, StopReason Requested; reinício de um poll com mesmos totais, versão e caminhos, StopReason PollLimit. [Evidência operacional](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/16#issuecomment-7392852818). 54 verificações distintas dos gates M8, 65 aprovações acumuladas incluindo Refresh repetido, em referências próprias. Referência funcional homologada M8: `e22eff71a1409beb7655d2e024267cd9e856df02`, árvore `12c3de8ba059cc5d147a40cb3a91e0d527288bad`. Aceite humano informado, não uma execução independente do ChatGPT; o output interativo não exibia SHA local nem duração exata. Ressalvas C1 (comparação visual integral, auditoria WCAG AA, eixo temporal ordinal) e de capacidade/estabilidade sob carga permanecem. Não comprova coleta real ou operação corporativa.
