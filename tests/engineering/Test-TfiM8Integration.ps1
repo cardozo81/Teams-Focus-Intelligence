@@ -12,7 +12,9 @@ function Assert-Case([bool]$Condition,[string]$Label) {
     if (-not $Condition) { throw ('TFI_M8_INTEGRATION '+$Label) }
     $script:count++; Write-Host ('APROVADO: '+$Label)
 }
+$before=[datetime]::UtcNow
 $first=& $start -Name $name -FromUtc '2026-12-02T12:00:01Z' -MaxPolls 1
+$after=[datetime]::UtcNow
 Assert-Case ($first.Polls -eq 1 -and $first.Critical -gt 0 -and $first.Analytical -eq $first.Critical -and $first.Backlog -eq 0) 'primeira rodada com projeção'
 Assert-Case ($first.ReportState -cin @('Available','Partial') -and (Test-Path -LiteralPath $first.ReportPath -PathType Leaf)) 'HTML gerado pela composição C1'
 $settingsHash=(Get-FileHash -LiteralPath $first.SettingsPath -Algorithm SHA256).Hash
@@ -23,6 +25,10 @@ $read=Open-TfiPersistence -Name $name -ReadOnly
 try {
     $initial=Get-TfiPersistenceState $read 'demo-01'
     Assert-Case ($initial.initial_utc -ceq '2026-12-02T12:00:01.0000000Z') 'CLI chega à configuração efetiva antes da coleta'
+    $page=Get-TfiPersistenceIndicators -Store $read -Instance 'demo-01' -SnapshotSummary -PageSize 1
+    $stamp=[string]$page.Summary.LastProcessedUtc
+    $processed=[datetimeoffset]::ParseExact($stamp,"yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'",[Globalization.CultureInfo]::InvariantCulture,[Globalization.DateTimeStyles]::AssumeUniversal).UtcDateTime
+    Assert-Case ($stamp -cmatch '\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{7}Z\z' -and $processed -ge $before -and $processed -le $after) 'processamento persistido em UTC canônico no intervalo da execução'
 } finally { Close-TfiPersistence $read }
 $firstHash=(Get-FileHash -LiteralPath $first.ReportPath -Algorithm SHA256).Hash
 $second=& $start -Name $name -MaxPolls 1 -AcknowledgeSyntheticGap

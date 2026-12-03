@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Correção focal do instante de processamento M8
+
+Configuração superou falha READ. Substituído DateTimeOffset na chamada de normalização por ISO-8601 UTC canônico, com prova de instante persistido na janela da rodada. ENG-03 preservado. Integration pendente, 14 casos previstos; Monitor preservado.
+
 ## 03/12/2026 — Correção focal de BOM no bootstrap M8
 
 Diagnóstico READ isolou rejeição no teste de BOM; comparação direta do primeiro caractere, portas fixadas por CommandInfo e diagnóstico de relatório sanitizado. Teste de configuração válida e BOM real. Validação nativa pendente; Monitor preservado.

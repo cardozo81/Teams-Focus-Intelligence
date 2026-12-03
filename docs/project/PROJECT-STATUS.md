@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## M8 — configuração superada / correção temporal
+
+Reteste `56248302c85e301c42a04682c130682788805339`: bootstrap e limite inicial aceitos; primeira normalização interrompida por TFI_NRM_TIME. Corrigido formato do instante de processamento na composição M8 conforme contrato existente; teste de UTC persistido acrescentado. [Registro](../engineering/TFI-M8-OPERACAO.md). Apenas Integration (14 casos) pendente; Monitor 15/15 preservado.
+
 ## M8 — diagnóstico READ isolado (03/12/2026)
 
 Reteste Integration no SHA `38762f4316bad8ba9e075f73c44521c71fec23e5` interrompido em READ_TFI_MON_SETTINGS; corrigida comparação linguística de BOM no bootstrap, com testes positivos/negativos e portas explícitas. Reexecutar apenas Integration (13 casos previstos); Monitor preservado. [Guia](../engineering/TFI-M8-OPERACAO.md).

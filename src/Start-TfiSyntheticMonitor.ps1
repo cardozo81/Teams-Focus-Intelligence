@@ -77,7 +77,9 @@ try {
     }.GetNewClosure()
     $drain={ & $projectionCommand $store $instance -Limit $settings.BatchSize }.GetNewClosure()
     $collect={
-        & $batchCommand $session -ProcessedAtUtc ([datetimeoffset]::UtcNow) -BatchSize $settings.BatchSize -AcknowledgeSyntheticGap:$settings.AcknowledgeSyntheticGap
+        # O ENG-03 aceita DateTime UTC ou texto ISO-8601 com Z, não DateTimeOffset.
+        $processedUtc=[datetime]::UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'",[Globalization.CultureInfo]::InvariantCulture)
+        & $batchCommand $session -ProcessedAtUtc $processedUtc -BatchSize $settings.BatchSize -AcknowledgeSyntheticGap:$settings.AcknowledgeSyntheticGap
     }.GetNewClosure()
     $reportScript=Join-Path $PSScriptRoot 'New-TfiSyntheticReport.ps1'
     $reportPath=Join-Path $store.Directory 'reports/report.html'
