@@ -64,3 +64,7 @@ Próxima atividade recomendada dentro de B: avaliação semântica focalizada, i
 ## Posição após M5-SEM-01 (03/12/2026)
 
 Medição humana completa no SHA `1cb20fc6508bbd13ffbbe64610491a6cfae713a8`, árvore `304c09d39eb88bdf5835ddf5eb8c1432f80e5f37`, 88 observações, exit 0, 46.486 ms; sem homologação de utilidade. [Resultados, diagnóstico e próximo refinamento proposto](M5-SEM-01.md). Gate B pendente, C não autorizada. Preservar evidências anteriores.
+
+## Posição após M5-SEM-02 (03/12/2026)
+
+M5-SEM-02: 68 observações, gate focal sem falhas, 31.458 ms, exit 0, workspace preservado no SHA `7fa14618e6c9514b8fabe4e7fe173791041ad399`, árvore `e890600fca5278af03cd1479eb6dcf33255542d2`. 17/20 demandas, 11/14 alertas, nenhum FP geral nos casos rotulados do corpus conhecido. Dois controles legados preservados; integração de dois resultados. [Parecer e ressalvas](M5-SEM-02.md). Recomendação técnica favorável à homologação B no escopo sintético, sem novos ciclos SEM/PERF ou revalidações históricas agora. Homologação humana expressa ainda pendente; persistência sob autorização própria e C bloqueada. Não ativar o perfil candidato como padrão sem decisão de configuração.

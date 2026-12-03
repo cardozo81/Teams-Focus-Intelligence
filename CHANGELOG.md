@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Gate focal M5-SEM-02 concluído
+
+68 observações, 31.458 ms, exit 0, gate sem falhas; 17/20 demandas, 11/14 alertas, zero FP geral nos casos rotulados do corpus congelado. Parecer favorável à homologação B limitada, ainda pendente de decisão humana. Sem revalidação histórica ou alteração funcional. [Evidência](docs/engineering/M5-SEM-02.md).
+
 ## 03/12/2026 — Candidato M5-SEM-02
 
 Guarda lexical de citação opt-in por versão ProductDefault, perfil sintético de solicitações e avaliação focal de 68 observações com integração seletiva. Nenhuma alteração de contrato ou padrão homologado. [Método](docs/engineering/M5-SEM-02.md). Windows pendente.

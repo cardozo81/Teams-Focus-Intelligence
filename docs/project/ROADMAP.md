@@ -1,8 +1,8 @@
 # Roadmap e marcos
 
-## M5-SEM-02 — candidato publicado
+## M5-SEM-02 — gate focal aprovado; decisão B pendente
 
-Refinamento opt-in no mandato B; executar exclusivamente a avaliação focal (68 observações) e analisar saída. [Escopo e critérios](../engineering/M5-SEM-02.md). Preservar demais gates, persistência sob autorização própria.
+Medição Windows concluída: 68 observações, sem falhas no gate, exit 0. Ganho de recall de demanda 50%→85% e de alerta 35,71%→78,57% no corpus congelado, sem FP geral nos casos rotulados. [Parecer e limites](../engineering/M5-SEM-02.md). Recomenda-se encerrar refinamentos determinísticos e homologar B com ressalvas, sem novos testes agora; prova TFI-PERSIST-01 sob autorização própria após B, antes de M6. C não autorizada.
 
 ## M5-SEM-01 — medição concluída; refinamento focal proposto
 

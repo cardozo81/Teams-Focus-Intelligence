@@ -2,7 +2,7 @@
 
 ## Atividade corrente · M5-SEM-02
 
-Candidato opt-in de refinamento focal: perfil de solicitações, guarda de citações, 68 observações previstas (44 em um perfil candidato, 22 controles novos e dois legados), integração de dois resultados. Nenhuma alteração de contratos, ENG-06/07/08/09 ou baseline. [Método](../engineering/M5-SEM-02.md). Windows pendente; B pendente, C não autorizada.
+Validação humana concluída no SHA `7fa14618e6c9514b8fabe4e7fe173791041ad399`: 68 observações, 31,458 s, exit 0, SEM02_GATE sem falhas, workspace preservado. Corpus conhecido: demanda 17/20, alerta 11/14, P1 3/4, nenhum FP geral nos casos rotulados, 23/44 categorias concordantes. Perfil candidato opt-in, integra dois resultados, mantém comportamento legado nos controles. Parecer favorável ao Gate B com ressalvas e sem novos testes agora. [Resultados e limites](../engineering/M5-SEM-02.md). B aguarda decisão humana; persistência sob autorização própria, C não autorizada.
 
 ## Atividade anterior · M5-SEM-01
 
