@@ -8,27 +8,6 @@ $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 Import-Perf04Engines
 $oracle=Import-Perf04Oracle
 
-function Measure-Perf04Call([scriptblock]$Call) {
-    $process=[Diagnostics.Process]::GetCurrentProcess()
-    try {
-        $cpu=$process.TotalProcessorTime
-        $watch=[Diagnostics.Stopwatch]::StartNew()
-        $value=& $Call
-        $ms=$watch.Elapsed.TotalMilliseconds
-        $process.Refresh()
-        return [pscustomobject]@{Value=$value;Ms=$ms;CpuMs=($process.TotalProcessorTime-$cpu).TotalMilliseconds
-            ResidentBytes=$process.WorkingSet64;PeakBytes=$process.PeakWorkingSet64}
-    } finally { $process.Dispose() }
-}
-
-function Write-Perf04Stats([string]$Engine,[double[]]$Times) {
-    $ordered=@($Times | Sort-Object)
-    $p50=$ordered[[int][Math]::Ceiling($ordered.Count*0.50)-1]
-    $p95=$ordered[[int][Math]::Ceiling($ordered.Count*0.95)-1]
-    Write-Output ([string]::Format([Globalization.CultureInfo]::InvariantCulture,
-        'TEMPO componente={0} N={1} P50_ms={2:F3} P95_ms={3:F3} max_ms={4:F3}', $Engine,$ordered.Count,$p50,$p95,$ordered[-1]))
-}
-
 $fixture=New-Perf04Fixture
 $created=New-Perf04Input (New-Perf04Event $fixture 'perf04-seed') $fixture
 $createdArgs=$created.Arguments

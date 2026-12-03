@@ -1,5 +1,65 @@
 ﻿Set-StrictMode -Version Latest
 
+# Último estado emitido por esta instância do módulo. A composição continua dona do estado.
+$script:attentionCache=$null
+
+function Get-TfiAttentionDependencies($Module) {
+    try {
+        # Liga a prova ao validador carregado e ao conteúdo efetivo do registro.
+        return (& $Module {
+            $parts=@(Get-TfiContractCatalogText)
+            foreach ($name in 'Test-TfiContract','Get-TfiValidationCatalog','Get-TfiContractCatalogText',
+                'Get-TfiMembers','Add-TfiError','Test-TfiNumber','ConvertTo-TfiUtc','Test-TfiNode','Test-TfiInvariants') {
+                $parts+=(Get-Item -LiteralPath ("Function:"+$name) -ErrorAction Stop).Definition
+            }
+            [string]::Join([string][char]0,[string[]]$parts)
+        })
+    } catch { return $null }
+}
+
+function Get-TfiAttentionAlertKey($Row,[string]$Kind,[string]$Id,[string]$Priority) {
+    # A identidade e o episódio ocupam espaços distintos. O prefixo de tamanho
+    # evita colisões mesmo se um identificador contiver o separador.
+    $policy=[string]$Row.PolicyVersion
+    $cfg=[string]$Row.ConfigurationVersion
+    $profile=[string]$Row.ChannelProfileVersion
+    return "$($policy.Length):$policy$($cfg.Length):$cfg$($profile.Length):$profile$Kind$Priority$Id"
+}
+
+function Add-TfiAttentionIndex($Cache,$Row) {
+    # Somente valores escalares próprios entram nas cabeças. A saída é do chamador.
+    $Cache.Heads[$Row.EventId]=[pscustomobject]@{
+        EventRevision=$Row.EventRevision;ReasonCode=$Row.ReasonCode;PolicyVersion=$Row.PolicyVersion
+        ConfigurationVersion=$Row.ConfigurationVersion;ChannelProfileVersion=$Row.ChannelProfileVersion
+    }
+    if ($Row.Decision -ceq 'Alert') {
+        $null=$Cache.Alerts.Add((Get-TfiAttentionAlertKey $Row 'Event' $Row.EventId $Row.Priority))
+        if ($null -ne $Row.EpisodeId) {
+            $null=$Cache.Alerts.Add((Get-TfiAttentionAlertKey $Row 'Episode' $Row.EpisodeId $Row.Priority))
+        }
+    }
+    $Cache.Count++
+}
+
+function Test-TfiAttentionAlert($Cache,$Event,$Episode,[string]$Priority) {
+    foreach ($priorPriority in @('P1','P2')) {
+        if ($priorPriority -ceq 'P2' -and $Priority -ceq 'P1') { break }
+        if ($Cache.Alerts.Contains((Get-TfiAttentionAlertKey $Event 'Event' $Event.EventId $priorPriority)) -or
+            ($null -ne $Episode -and $Cache.Alerts.Contains((Get-TfiAttentionAlertKey $Event 'Episode' $Episode $priorPriority)))) { return $true }
+    }
+    return $false
+}
+
+function Set-TfiAttentionPhase($Sample,[string]$Phase,[ref]$Start) {
+    $now=[Diagnostics.Stopwatch]::GetTimestamp()
+    $Sample.PhaseMs[$Phase]+=1000.0*($now-$Start.Value)/[Diagnostics.Stopwatch]::Frequency
+    $Start.Value=$now
+}
+
+function Test-TfiAttentionDependencyStamp($Module,[string]$Expected) {
+    return [string]::Equals($Expected,(Get-TfiAttentionDependencies $Module),[StringComparison]::Ordinal)
+}
+
 function Test-TfiAttentionShape($Value,[string[]]$Fields) {
     if ($Value -isnot [pscustomobject]) { return $false }
     $members=@($Value.PSObject.Properties)
@@ -46,8 +106,16 @@ function Test-TfiAttentionRecordSemantics($Row) {
 }
 function Get-TfiAttentionDecision {
     [CmdletBinding()]
-    param($CanonicalEvent,$IntegrityRecord,$Classification,$SnapshotJson,$Context,$StateJson=$null,$MaxTrackedRevisions=10000)
+    param($CanonicalEvent,$IntegrityRecord,$Classification,$SnapshotJson,$Context,$StateJson=$null,$MaxTrackedRevisions=10000,[ref]$Telemetry)
     $ErrorActionPreference='Stop'
+    $sample=$null
+    if ($null -ne $Telemetry) {
+        $start=[Diagnostics.Stopwatch]::GetTimestamp()
+        $phaseStart=$start
+        $sample=[ordered]@{Warm=$false;RecordsRebuilt=0;HistoricalValidationsReused=0;ContractValidations=0;EarlierAlertReused=$false;StateBytes=0
+            PhaseMs=[ordered]@{InputValidation=0.0;SnapshotValidation=0.0;Dependencies=0.0;Deserialization=0.0;HistoryValidation=0.0
+                Indexes=0.0;RevisionAndIdentity=0.0;Decision=0.0;OutputContract=0.0;Serialization=0.0}}
+    }
     try {
         $e=$CanonicalEvent; $c=$Classification
         $partition=@('CommunicationChannel','SourceMode','InstanceId','SourceAdapterId','SourceAdapterVersion','ClientSurface')
@@ -57,11 +125,12 @@ function Get-TfiAttentionDecision {
         $intFields=$common+@('Decision','ReasonCode')
         $decisionFields=$common+@('EpisodeId','Priority','Decision','ReasonCode')
         $reasons=@('ExclusiveProtocol','SentCommunication','DirectionUnknown','ClassificationUncertain','UnsupportedPriority','DemandUrgent','DemandRecommended','FocusActive','FocusUnknown','LowPriority','RepeatedAttention','DeletedRevision')
-        Import-Module -Name (Join-Path $PSScriptRoot '../TFI.Contracts/TFI.Contracts.psd1') -Scope Local -ErrorAction Stop
-        if (-not (Test-TfiAttentionShape $e $eventFields) -or -not (TFI.Contracts\Test-TfiContract -Contract CanonicalEvent -Value $e).IsValid -or
+        $contractsModule=Import-Module -Name (Join-Path $PSScriptRoot '../TFI.Contracts/TFI.Contracts.psd1') -Scope Local -PassThru -ErrorAction Stop
+        $validate=$contractsModule.ExportedCommands['Test-TfiContract']
+        if (-not (Test-TfiAttentionShape $e $eventFields) -or -not (& $validate -Contract CanonicalEvent -Value $e).IsValid -or
             -not (Test-TfiAttentionShape $IntegrityRecord @('DeliveryId','Decision','Previous')) -or
             -not (Test-TfiAttentionShape $IntegrityRecord.Decision $intFields) -or
-            -not (TFI.Contracts\Test-TfiContract -Contract IntegrityDecision -Value $IntegrityRecord.Decision).IsValid) {
+            -not (& $validate -Contract IntegrityDecision -Value $IntegrityRecord.Decision).IsValid) {
             return (New-TfiAttentionError 'TFI_ATN_CONTRACT' '$.Input')
         }
         if ($e.CommunicationChannel -cne 'Teams' -or $e.SourceMode -cne 'Synthetic' -or $e.ClientSurface -cne 'Synthetic' -or $e.PolicyVersion -cne 'poc-synthetic-01') {
@@ -81,6 +150,7 @@ function Get-TfiAttentionDecision {
             ($null -ne $Context.EpisodeId -and ($Context.EpisodeId -isnot [string] -or $Context.EpisodeId -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}\z' -or $null -eq $e.ConversationId))) {
             return (New-TfiAttentionError 'TFI_ATN_CONTEXT' '$.Context')
         }
+        if ($sample) { $sample.ContractValidations+=2; Set-TfiAttentionPhase $sample 'InputValidation' ([ref]$phaseStart) }
         # Verificação do snapshot vinculado, sem reanalisar conteúdo ou recalcular classificação.
         if ($SnapshotJson -isnot [string] -or $SnapshotJson.Length -lt 1 -or $SnapshotJson.Length -gt 1048576 -or $e.ConfigurationVersion -cnotmatch '\Acfg-[a-f0-9]{64}\z') {
             return (New-TfiAttentionError 'TFI_ATN_SNAPSHOT' '$.Snapshot')
@@ -94,9 +164,9 @@ function Get-TfiAttentionDecision {
         else { $s=ConvertFrom-Json -InputObject $SnapshotJson }
         if (-not (Test-TfiAttentionShape $s @('SnapshotVersion','BaseConfigurationVersion','LayerVersions','EffectiveConfiguration','ApplicationConfiguration','ChannelProfile','SourceIdentity','DictionaryDigest','RuleDigest','Terms','Rules')) -or $s.SnapshotVersion -cne '1.0') { return (New-TfiAttentionError 'TFI_ATN_SNAPSHOT' '$.Snapshot') }
         $cfg=$s.EffectiveConfiguration; $app=$s.ApplicationConfiguration; $profile=$s.ChannelProfile
-        if (-not (TFI.Contracts\Test-TfiContract -Contract EffectiveConfiguration -Value $cfg).IsValid -or
-            -not (TFI.Contracts\Test-TfiContract -Contract ApplicationConfiguration -Value $app).IsValid -or
-            -not (TFI.Contracts\Test-TfiContract -Contract ChannelProfile -Value $profile).IsValid) { return (New-TfiAttentionError 'TFI_ATN_SNAPSHOT' '$.Snapshot') }
+        if (-not (& $validate -Contract EffectiveConfiguration -Value $cfg).IsValid -or
+            -not (& $validate -Contract ApplicationConfiguration -Value $app).IsValid -or
+            -not (& $validate -Contract ChannelProfile -Value $profile).IsValid) { return (New-TfiAttentionError 'TFI_ATN_SNAPSHOT' '$.Snapshot') }
         foreach ($name in @('CommunicationChannel','SourceMode','InstanceId','PolicyVersion','ConfigurationVersion','ChannelProfileVersion')) {
             if ($cfg.$name -cne $e.$name) { return (New-TfiAttentionError 'TFI_ATN_LINEAGE' '$.Snapshot') }
         }
@@ -116,16 +186,40 @@ function Get-TfiAttentionDecision {
             ($null -ne $cfg.EffectiveUntilUtc -and $at -ge (ConvertTo-TfiAttentionUtc $cfg.EffectiveUntilUtc))) {
             return (New-TfiAttentionError 'TFI_ATN_VIGENCY' '$.Input')
         }
-        $records=[Collections.Generic.List[object]]::new()
-        $heads=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
-        if ($null -ne $StateJson) {
+        if ($sample) { $sample.ContractValidations+=3; Set-TfiAttentionPhase $sample 'SnapshotValidation' ([ref]$phaseStart) }
+        $stamp=Get-TfiAttentionDependencies $contractsModule
+        $contextKey=ConvertTo-Json -InputObject @($partition | ForEach-Object { $e.$_ }) -Compress
+        $cache=$script:attentionCache
+        $warm=$null -ne $cache -and $null -ne $stamp -and [object]::ReferenceEquals($cache.ContractsModule,$contractsModule) -and
+            [string]::Equals($cache.DependencyStamp,$stamp,[StringComparison]::Ordinal) -and
+            [string]::Equals($cache.Partition,$contextKey,[StringComparison]::Ordinal) -and
+            [string]::Equals($cache.SnapshotJson,$SnapshotJson,[StringComparison]::Ordinal) -and
+            $StateJson -is [string] -and [string]::Equals($cache.StateJson,$StateJson,[StringComparison]::Ordinal)
+        if ($sample) { $sample.Warm=$warm; Set-TfiAttentionPhase $sample 'Dependencies' ([ref]$phaseStart) }
+        if (-not $warm) {
+            $cache=[pscustomobject]@{
+                ContractsModule=$contractsModule;DependencyStamp=$stamp;Partition=$contextKey;SnapshotJson=$SnapshotJson
+                Heads=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+                Alerts=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal);Count=0
+                StateJson=$null;Records=$null
+            }
+        }
+        $heads=$cache.Heads
+        $records=$cache.Records
+        if ($warm) {
+            if ($cache.Count -gt $MaxTrackedRevisions) { return (New-TfiAttentionError 'TFI_ATN_STATE' '$.State') }
+            if ($sample) { $sample.HistoricalValidationsReused=$cache.Count }
+        } elseif ($null -ne $StateJson) {
+            $records=[Collections.Generic.List[object]]::new()
             if ($StateJson -isnot [string] -or $StateJson.Length -lt 1 -or $StateJson.Length -gt 16777216) { return (New-TfiAttentionError 'TFI_ATN_STATE' '$.State') }
             if ((Get-Command ConvertFrom-Json).Parameters.ContainsKey('DateKind')) { $state=ConvertFrom-Json -InputObject $StateJson -DateKind String }
             else { $state=ConvertFrom-Json -InputObject $StateJson }
             if (-not (Test-TfiAttentionShape $state @('StateVersion','Records')) -or $state.StateVersion -cne '1.0' -or
                 $state.Records -isnot [array] -or $state.Records.Rank -ne 1 -or $state.Records.Count -gt $MaxTrackedRevisions) { return (New-TfiAttentionError 'TFI_ATN_STATE' '$.State') }
+            if ($sample) { Set-TfiAttentionPhase $sample 'Deserialization' ([ref]$phaseStart) }
             foreach ($r in $state.Records) {
-                if (-not (Test-TfiAttentionShape $r $decisionFields) -or -not (TFI.Contracts\Test-TfiContract -Contract AttentionDecision -Value $r).IsValid -or
+                if ($sample) { $sample.ContractValidations++ }
+                if (-not (Test-TfiAttentionShape $r $decisionFields) -or -not (& $validate -Contract AttentionDecision -Value $r).IsValid -or
                     $r.ReasonCode -cnotin $reasons -or $r.PolicyVersion -cne 'poc-synthetic-01' -or $r.ConfigurationVersion -cnotmatch '\Acfg-[a-f0-9]{64}\z' -or
                     ($null -ne $r.EpisodeId -and $r.EpisodeId -cnotmatch '\Aep-[a-f0-9]{64}\z') -or
                     -not (Test-TfiAttentionRecordSemantics $r)) {
@@ -139,9 +233,16 @@ function Get-TfiAttentionDecision {
                         return (New-TfiAttentionError 'TFI_ATN_STATE' '$.State')
                     }
                 } elseif ($r.EventRevision -ne 1) { return (New-TfiAttentionError 'TFI_ATN_STATE' '$.State') }
-                $heads[$r.EventId]=$r; $records.Add($r)
+                if ($sample) { Set-TfiAttentionPhase $sample 'HistoryValidation' ([ref]$phaseStart) }
+                Add-TfiAttentionIndex $cache $r
+                $records.Add($r)
+                if ($sample) { $sample.RecordsRebuilt++; Set-TfiAttentionPhase $sample 'Indexes' ([ref]$phaseStart) }
             }
         }
+        if ($sample) {
+            $sample.StateBytes=if ($null -eq $StateJson) { 0 } else { [Text.Encoding]::UTF8.GetByteCount($StateJson) }
+        }
+        $unchanged=$null
         if ($i.Decision -ceq 'Duplicate') {
             if ($null -ne $c) { return (New-TfiAttentionError 'TFI_ATN_CONTRACT' '$.Classification') }
             if ($i.ReasonCode -cnotin @('RepeatedDelivery','RepeatedRevision','StaleRevision')) { return (New-TfiAttentionError 'TFI_ATN_INTEGRITY' '$.Integrity') }
@@ -153,15 +254,29 @@ function Get-TfiAttentionDecision {
                     if ($prior.$name -cne $heads[$e.EventId].$name) { return (New-TfiAttentionError 'TFI_ATN_STATE' '$.State') }
                 }
             }
-            return [pscustomobject]@{State='Duplicate';Attention=$null;NextStateJson=$StateJson;Error=$null}
+            $unchanged=[pscustomobject]@{State='Duplicate';Attention=$null;NextStateJson=$StateJson;Error=$null}
         }
-        if ($i.Decision -cin @('Rejected','Inconclusive')) {
+        elseif ($i.Decision -cin @('Rejected','Inconclusive')) {
             if ($null -ne $c) { return (New-TfiAttentionError 'TFI_ATN_CONTRACT' '$.Classification') }
             if (($i.Decision -ceq 'Rejected' -and $i.ReasonCode -cnotin @('InvalidRevisionKind','DeliveryConflict','RevisionConflict','IdentityConflict','AfterDeletion')) -or
                 ($i.Decision -ceq 'Inconclusive' -and $i.ReasonCode -cnotin @('MissingBaseline','UnseenStaleRevision'))) {
                 return (New-TfiAttentionError 'TFI_ATN_INTEGRITY' '$.Integrity')
             }
-            return [pscustomobject]@{State=$i.Decision;Attention=$null;NextStateJson=$StateJson;Error=$null}
+            $unchanged=[pscustomobject]@{State=$i.Decision;Attention=$null;NextStateJson=$StateJson;Error=$null}
+        }
+        if ($null -ne $unchanged) {
+            if ($sample) { Set-TfiAttentionPhase $sample 'RevisionAndIdentity' ([ref]$phaseStart) }
+            if ($null -ne $stamp -and -not (Test-TfiAttentionDependencyStamp $contractsModule $stamp)) {
+                $script:attentionCache=$null
+                return (New-TfiAttentionError 'TFI_ATN_STATE' '$.State')
+            }
+            if (-not $warm -and $null -ne $StateJson -and $null -ne $stamp) {
+                $cache.StateJson=$StateJson
+                $cache.Records=$records
+                $script:attentionCache=$cache
+            }
+            if ($sample) { Set-TfiAttentionPhase $sample 'Dependencies' ([ref]$phaseStart) }
+            return $unchanged
         }
         if ($i.Decision -cnotin @('Accepted','Correction')) { return (New-TfiAttentionError 'TFI_ATN_INTEGRITY' '$.Integrity') }
         if ($i.Decision -ceq 'Accepted') {
@@ -183,7 +298,8 @@ function Get-TfiAttentionDecision {
                 if ($previous.$name -cne $heads[$e.EventId].$name) { return (New-TfiAttentionError 'TFI_ATN_STATE' '$.Integrity') }
             }
         }
-        if ($records.Count -ge $MaxTrackedRevisions) { return (New-TfiAttentionError 'TFI_ATN_LIMIT' '$.State') }
+        if ($cache.Count -ge $MaxTrackedRevisions) { return (New-TfiAttentionError 'TFI_ATN_LIMIT' '$.State') }
+        if ($sample) { Set-TfiAttentionPhase $sample 'RevisionAndIdentity' ([ref]$phaseStart) }
         $episode=$null
         if ($null -ne $Context.EpisodeId) {
             $parts=@($partition | ForEach-Object { $e.$_ })+@($e.ConversationId,$e.PolicyVersion,$e.ConfigurationVersion,$e.ChannelProfileVersion,$Context.EpisodeId)
@@ -194,7 +310,8 @@ function Get-TfiAttentionDecision {
             if ($null -ne $c) { return (New-TfiAttentionError 'TFI_ATN_CONTRACT' '$.Classification') }
             $decision='Suppress'; $reason='DeletedRevision'; $episode=$null
         } else {
-            if (-not (Test-TfiAttentionShape $c $clsFields) -or -not (TFI.Contracts\Test-TfiContract -Contract ClassificationResult -Value $c).IsValid) {
+            if ($sample) { $sample.ContractValidations++ }
+            if (-not (Test-TfiAttentionShape $c $clsFields) -or -not (& $validate -Contract ClassificationResult -Value $c).IsValid) {
                 return (New-TfiAttentionError 'TFI_ATN_CONTRACT' '$.Classification')
             }
             foreach ($name in $common) {
@@ -224,28 +341,55 @@ function Get-TfiAttentionDecision {
                     else { $decision='Defer'; $reason='FocusUnknown' }
                 } elseif ($priority -ceq 'P3') { $decision='Defer'; $reason='LowPriority' }
             }
-            if ($decision -ceq 'Alert') {
-                foreach ($r in $records) {
-                    $samePolicy=$r.PolicyVersion -ceq $e.PolicyVersion -and $r.ConfigurationVersion -ceq $e.ConfigurationVersion -and $r.ChannelProfileVersion -ceq $e.ChannelProfileVersion
-                    $sameEpisode=$null -ne $episode -and $r.EpisodeId -ceq $episode
-                    if ($samePolicy -and $r.Decision -ceq 'Alert' -and ($r.EventId -ceq $e.EventId -or $sameEpisode) -and
-                        ($r.Priority -ceq 'P1' -or $r.Priority -ceq $priority)) {
-                        $decision='Suppress'; $reason='RepeatedAttention'; break
-                    }
-                }
+            if ($decision -ceq 'Alert' -and (Test-TfiAttentionAlert $cache $e $episode $priority)) {
+                $decision='Suppress'; $reason='RepeatedAttention'
+                if ($sample) { $sample.EarlierAlertReused=$true }
             }
         }
+        if ($sample) { Set-TfiAttentionPhase $sample 'Decision' ([ref]$phaseStart); $sample.ContractValidations++ }
         $row=[ordered]@{}
         foreach ($name in $common) { $row[$name]=$e.$name }
         $row.ProcessedAtUtc=$at.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'",[Globalization.CultureInfo]::InvariantCulture)
         $row.EpisodeId=$episode; $row.Priority=$priority; $row.Decision=$decision; $row.ReasonCode=$reason
         $result=[pscustomobject]$row
-        if (-not (TFI.Contracts\Test-TfiContract -Contract AttentionDecision -Value $result).IsValid) { return (New-TfiAttentionError 'TFI_ATN_CONTRACT' '$.Attention') }
-        $records.Add($result)
-        $next=ConvertTo-Json -InputObject ([pscustomobject][ordered]@{StateVersion='1.0';Records=$records.ToArray()}) -Depth 8 -Compress
+        if (-not (& $validate -Contract AttentionDecision -Value $result).IsValid) { return (New-TfiAttentionError 'TFI_ATN_CONTRACT' '$.Attention') }
+        if ($sample) { Set-TfiAttentionPhase $sample 'OutputContract' ([ref]$phaseStart) }
+        if ($warm -and $null -eq $records) {
+            # O prefixo veio de nossa própria serialização v1 e é idêntico ao estado fornecido.
+            $fragment=ConvertTo-Json -InputObject $result -Depth 8 -Compress
+            $next=$StateJson.Substring(0,$StateJson.Length-2)+','+$fragment+']}'
+        } else {
+            # Na leitura fria, preservar a normalização integral feita pelo caminho anterior.
+            $confirmed=if ($null -eq $records) { ,@($result) } else { ,($records.ToArray()+@($result)) }
+            $next=ConvertTo-Json -InputObject ([pscustomobject][ordered]@{StateVersion='1.0';Records=$confirmed}) -Depth 8 -Compress
+        }
         if ($next.Length -gt 16777216) { return (New-TfiAttentionError 'TFI_ATN_LIMIT' '$.State') }
+        if ($sample) { Set-TfiAttentionPhase $sample 'Serialization' ([ref]$phaseStart) }
+        if ($null -ne $stamp) {
+            if (-not (Test-TfiAttentionDependencyStamp $contractsModule $stamp)) {
+                $script:attentionCache=$null
+                return (New-TfiAttentionError 'TFI_ATN_STATE' '$.State')
+            }
+            if ($sample) { Set-TfiAttentionPhase $sample 'Dependencies' ([ref]$phaseStart) }
+            # Desvincular antes de alterar índices compartilhados. Uma falha na publicação
+            # perde apenas a aceleração. O estado anterior continua com o chamador.
+            $script:attentionCache=$null
+            Add-TfiAttentionIndex $cache $result
+            $cache.StateJson=$next
+            $cache.Records=$null
+            $script:attentionCache=$cache
+            if ($sample) { Set-TfiAttentionPhase $sample 'Indexes' ([ref]$phaseStart) }
+        }
+        if ($sample) { $sample.StateBytes=[Text.Encoding]::UTF8.GetByteCount($next) }
         if ($e.EventKind -ceq 'Deleted') { return [pscustomobject]@{State='Deleted';Attention=$null;NextStateJson=$next;Error=$null} }
         return [pscustomobject]@{State='Available';Attention=$result;NextStateJson=$next;Error=$null}
     } catch { return (New-TfiAttentionError 'TFI_ATN_INTERNAL' '$') }
+    finally {
+        if ($sample) {
+            $sample.TotalMs=1000.0*([Diagnostics.Stopwatch]::GetTimestamp()-$start)/[Diagnostics.Stopwatch]::Frequency
+            $sample.PhaseMs=[pscustomobject]$sample.PhaseMs
+            $Telemetry.Value=[pscustomobject]$sample
+        }
+    }
 }
 Export-ModuleMember -Function Get-TfiAttentionDecision

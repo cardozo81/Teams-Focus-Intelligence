@@ -50,9 +50,11 @@ function New-Perf04Event($Fixture,[string]$Id,[int]$Revision=1,[string]$Kind='Cr
 }
 
 function New-Perf04Input($Event,$Fixture,$Ledger=$null,[string]$Episode='') {
+    $clock=[Diagnostics.Stopwatch]::StartNew()
     $int=Resolve-TfiIntegrityBatch -CanonicalEvents @($Event) -StateJson $Ledger
     if ($int.Error) { throw ('Integridade sintética: '+$int.Error.Code) }
-    $clock=[Diagnostics.Stopwatch]::StartNew()
+    $integrityMs=$clock.Elapsed.TotalMilliseconds
+    $clock.Restart()
     $analysis=Get-TfiMessageAnalysis $Event $int.Decisions[0] $Fixture.Snapshot
     $analysisMs=$clock.Elapsed.TotalMilliseconds
     if ($analysis.Error) { throw ('Análise sintética: '+$analysis.Error.Code) }
@@ -68,7 +70,7 @@ function New-Perf04Input($Event,$Fixture,$Ledger=$null,[string]$Episode='') {
     $context=[pscustomobject]@{FocusState='Inactive';EpisodeId=$null}
     if ($Episode) { $context.EpisodeId=$Episode }
     return [pscustomobject]@{Arguments=@{CanonicalEvent=$Event;IntegrityRecord=$int.Decisions[0];Classification=$classification;SnapshotJson=$Fixture.Snapshot;Context=$context}
-        Ledger=$int.NextStateJson;Analysis=$analysis.Analysis;AnalysisMs=$analysisMs;ClassificationMs=$classificationMs}
+        Ledger=$int.NextStateJson;IntegrityMs=$integrityMs;Analysis=$analysis.Analysis;AnalysisMs=$analysisMs;ClassificationMs=$classificationMs}
 }
 
 function Import-Perf04Oracle {
@@ -99,4 +101,26 @@ function Assert-Perf04Equal($Expected,$Actual) {
         $right=ConvertTo-Json -InputObject $Actual.$field -Depth 8 -Compress
         if (-not [string]::Equals($left,$right,[StringComparison]::Ordinal)) { throw ('Atenção divergente em '+$field) }
     }
+}
+
+
+function Measure-Perf04Call([scriptblock]$Call) {
+    $process=[Diagnostics.Process]::GetCurrentProcess()
+    try {
+        $cpu=$process.TotalProcessorTime
+        $watch=[Diagnostics.Stopwatch]::StartNew()
+        $value=& $Call
+        $ms=$watch.Elapsed.TotalMilliseconds
+        $process.Refresh()
+        return [pscustomobject]@{Value=$value;Ms=$ms;CpuMs=($process.TotalProcessorTime-$cpu).TotalMilliseconds
+            ResidentBytes=$process.WorkingSet64;PeakBytes=$process.PeakWorkingSet64}
+    } finally { $process.Dispose() }
+}
+
+function Write-Perf04Stats([string]$Engine,[double[]]$Times) {
+    $ordered=@($Times | Sort-Object)
+    $p50=$ordered[[int][Math]::Ceiling($ordered.Count*0.50)-1]
+    $p95=$ordered[[int][Math]::Ceiling($ordered.Count*0.95)-1]
+    Write-Output ([string]::Format([Globalization.CultureInfo]::InvariantCulture,
+        'TEMPO componente={0} N={1} P50_ms={2:F3} P95_ms={3:F3} max_ms={4:F3}', $Engine,$ordered.Count,$p50,$p95,$ordered[-1]))
 }
