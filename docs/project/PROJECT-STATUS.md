@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## WindowsNative — prova focal aprovada, Embedded pendente
+
+Referência funcional a79d594f776858db0fce96f95a92ae22f4621183, árvore ea0deab61a7e99efce4fed0a7e26bc3803deffdd. Core WAL 47/47, Equivalence WAL 11/11, Core DELETE 47/47, Benchmark WAL e DELETE 8/8 cada; 121 verificações em cinco etapas (não distintas), exit 0 e workspace preservado. SQLite efetivo 3.53.4 nativo. P95 crítica/projeção WAL a 1000: 6,388/4,675 ms; atraso máximo 59,725 ms; DELETE 9,527/7,200 ms e 641,508 ms. Alvos preliminares atendidos; WAL preferencial na prova, sem adoção operacional. Próximo gate: inspeção estática e preparação autorizada Embedded, validação alternativa/interoperabilidade e lacunas de recuperação abrupta. Não repetir etapas nativas intactas. TFI-PERSIST-02, C, uso real e IA bloqueados. [Evidências](../engineering/TFI-PERSIST-01.md).
+
 ## Core WindowsNative WAL — 34 casos aprovados, reteste focal pendente
 
 Execução humana no SHA 9fb0bcc6f57a1d14d6d9ee0117ad783905b33767: carga nativa 3.53.4, compilação, 34 casos aprovados, exit 1 após FK por parâmetro PSObject na fase de backup; 3757 ms, workspace preservado. Corrigida fronteira PowerShell/C# sem alteração de esquema, ponte ou motores. Dois casos focais novos; retestar exclusivamente Core WAL em laboratório novo devido ao binding compartilhado. [Registro](../engineering/TFI-PERSIST-01.md).

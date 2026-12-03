@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Resultado focal WindowsNative
+
+Cinco etapas aprovadas em Windows: Core WAL 47, Equivalence 11, Core DELETE 47, Benchmark WAL/DELETE 8 cada. Alvos de latência atendidos, WAL preferencial; evidências por SHA preservadas. Apenas documentação, Embedded e lacunas materiais pendentes; sem adoção ou regressão. [Resultados](docs/engineering/TFI-PERSIST-01.md).
+
 ## 03/12/2026 — Correção focal de binding PSObject no Core nativo
 
 Core WAL humano: 34 casos aprovados, exit 1 na fase de backup por PSObject. Desembrulhar BaseObject na fronteira do binding sem coerção de valores, acrescentar dois controles focais. Ponte C#, SQL e motores preservados. Reteste Core WAL pendente. [Evidências](docs/engineering/TFI-PERSIST-01.md).
