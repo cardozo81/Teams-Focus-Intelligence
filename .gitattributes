@@ -9,6 +9,8 @@
 *.csv text eol=lf
 *.sql text eol=lf
 /tests/engineering/persistence/WindowsNativeBridge.cs text eol=lf
+/tests/engineering/persistence/EmbeddedLoader.cs text eol=lf
+/tests/engineering/persistence/Inspect-Embedded.py text eol=lf
 *.ps1 text eol=lf
 *.psm1 text eol=lf
 *.psd1 text eol=lf

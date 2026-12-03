@@ -2,12 +2,13 @@
 # Prova isolada. Não importar no fluxo operacional.
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
-$script:proofProvider='Embedded'
-$script:proofVersion='3.54.1'
+$script:proofProvider=''
+$script:proofVersion=''
 
 function Set-PersistProofProvider {
     param([ValidateSet('WindowsNative','Embedded')][string]$Provider,[string]$EffectiveVersion)
     if ($EffectiveVersion -notmatch '^3\.\d+\.\d+$') { throw 'Versão efetiva inválida.' }
+    if ($script:proofProvider) { throw 'Provedor já selecionado nesta sessão de prova.' }
     $script:proofProvider=$Provider
     $script:proofVersion=$EffectiveVersion
 }
@@ -30,55 +31,15 @@ function Invoke-PersistSql {
         if ($null -ne $value) { return $value }
         return
     }
-    $command=$Connection.CreateCommand()
-    try {
-        $command.CommandText=$Sql
-        if ($null -ne $Transaction) { $command.Transaction=$Transaction }
-        foreach ($key in $Values.Keys) {
-            if ($Sql -cnotmatch ('@'+[regex]::Escape([string]$key)+'(?![A-Za-z0-9_])')) { continue }
-            $p=$command.CreateParameter()
-            $p.ParameterName='@'+$key
-            $p.Value=if ($null -eq $Values[$key]) { [DBNull]::Value } else { $Values[$key] }
-            $null=$command.Parameters.Add($p)
-        }
-        switch ($Mode) {
-            'Exec' { $null=$command.ExecuteNonQuery() }
-            'Scalar' {
-                $v=$command.ExecuteScalar()
-                if ($null -ne $v -and $v -ne [DBNull]::Value) { return $v }
-            }
-            'Row' {
-                $reader=$command.ExecuteReader()
-                try {
-                    if ($reader.Read()) {
-                        $row=@{}
-                        for ($i=0;$i -lt $reader.FieldCount;$i++) {
-                            $row[$reader.GetName($i)]=if ($reader.IsDBNull($i)) { $null } else { $reader.GetValue($i) }
-                        }
-                        if ($reader.Read()) { throw 'Consulta focal retornou mais de uma linha.' }
-                        return $row
-                    }
-                } finally { $reader.Dispose() }
-            }
-        }
-    } finally { $command.Dispose() }
+    throw 'Tipo de conexão fora da porta de prova.'
 }
 
 function Open-PersistLab {
     param([string]$Path,[switch]$Initialize,[ValidateSet('WAL','DELETE')][string]$Journal='WAL')
-    if ($script:proofProvider -ceq 'WindowsNative') {
-        if ($Initialize -and (Test-Path -LiteralPath $Path)) { throw 'Inicialização exige caminho novo.' }
-        $c=[Tfi.Persistence.Proof.NativeConnection]::new($Path,[bool]$Initialize)
-    } else {
-    $builder=[System.Data.SQLite.SQLiteConnectionStringBuilder]::new()
-    $builder.DataSource=$Path
-    $builder.Pooling=$false
-    $builder.DefaultTimeout=2
-    if (-not $Initialize) { $builder.FailIfMissing=$true }
-    $c=[System.Data.SQLite.SQLiteConnection]::new($builder.ConnectionString)
-    }
+    if ($script:proofProvider -notin @('WindowsNative','Embedded')) { throw 'Provedor não selecionado.' }
+    if ($Initialize -and (Test-Path -LiteralPath $Path)) { throw 'Inicialização exige caminho novo.' }
+    $c=[Tfi.Persistence.Proof.NativeConnection]::new($Path,[bool]$Initialize)
     try {
-        if ($script:proofProvider -ceq 'Embedded') { $c.Open() }
         if ((Invoke-PersistSql $c $null 'SELECT sqlite_version()' @{} Scalar) -cne $script:proofVersion) { throw 'Versão nativa diferente da fixada.' }
         Invoke-PersistSql $c $null 'PRAGMA foreign_keys=ON'
         if ((Invoke-PersistSql $c $null 'PRAGMA foreign_keys' @{} Scalar) -ne 1) { throw 'FK não habilitada.' }

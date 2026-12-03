@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## TFI-PERSIST-01 — lote de pendências implementado, validação humana pendente
+
+Candidato Embedded reduzido a sqlite3.dll 3.54.1 x64 oficial, reutilizando ponte nativa própria; sem System.Data.SQLite, NuGet ou Python no usuário final. Inspeção estática de imports/exports, preparação restrita, 5 gates Embedded e ciclo focal de encerramento sem Dispose, reabertura, replay, backups e troca ida/volta. Orquestrador sequencial de 13 etapas, stop-on-failure, sem novos downloads ou reexecução das cinco etapas WindowsNative aprovadas. Execução humana e parecer pendentes; nada em produção. [TFI-PERSIST-01](../engineering/TFI-PERSIST-01.md).
+
 ## WindowsNative — prova focal aprovada, Embedded pendente
 
 Referência funcional a79d594f776858db0fce96f95a92ae22f4621183, árvore ea0deab61a7e99efce4fed0a7e26bc3803deffdd. Core WAL 47/47, Equivalence WAL 11/11, Core DELETE 47/47, Benchmark WAL e DELETE 8/8 cada; 121 verificações em cinco etapas (não distintas), exit 0 e workspace preservado. SQLite efetivo 3.53.4 nativo. P95 crítica/projeção WAL a 1000: 6,388/4,675 ms; atraso máximo 59,725 ms; DELETE 9,527/7,200 ms e 641,508 ms. Alvos preliminares atendidos; WAL preferencial na prova, sem adoção operacional. Próximo gate: inspeção estática e preparação autorizada Embedded, validação alternativa/interoperabilidade e lacunas de recuperação abrupta. Não repetir etapas nativas intactas. TFI-PERSIST-02, C, uso real e IA bloqueados. [Evidências](../engineering/TFI-PERSIST-01.md).

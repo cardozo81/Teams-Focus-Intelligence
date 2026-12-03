@@ -3,12 +3,13 @@
 param(
     [Parameter(Mandatory=$true)][string]$ExpectedCommit,
     [Parameter(Mandatory=$true)][string]$ExpectedTree,
-    [ValidateSet('Inventory','Core','Equivalence','Benchmark')][string]$Stage='Inventory',
+    [ValidateSet('Inventory','Core','Equivalence','Benchmark','Lifecycle')][string]$Stage='Inventory',
     [ValidateSet('WindowsNative','Embedded')][string]$Provider='WindowsNative',
     [string]$WindowsNativeSha256='',
     [string]$DependencyDirectory='C:\IA-PROJETOS\dependencies\TFI-PERSIST-01',
-    [string]$ProviderSha256='',
     [string]$NativeSha256='',
+    [ValidateSet('Seed','CrashCritical','RecoverCritical','CrashProjection','RecoverProjection','EmbeddedRoundTrip','NativeVerify')][string]$LifecycleAction='Seed',
+    [string]$LifecycleId='',
     [ValidateSet('WAL','DELETE')][string]$Journal='WAL'
 )
 Set-StrictMode -Version Latest
@@ -67,7 +68,9 @@ if ((Git-Text @('remote','get-url','origin')) -cne 'https://github.com/cardozo81
 if ((Git-Text @('branch','--show-current')) -cne 'main' -or (Git-Text @('status','--porcelain=v1','--untracked-files=all'))) { throw 'Branch ou workspace incompatível.' }
 if ((Git-Text @('rev-parse','HEAD')) -cne $ExpectedCommit -or (Git-Text @('rev-parse','HEAD^{tree}')) -cne $ExpectedTree -or (Git-Text @('rev-parse','origin/main')) -cne $ExpectedCommit) { throw 'SHA, árvore ou origin/main divergente.' }
 $files=@('tests/engineering/Test-TfiPersistence01.ps1','tests/engineering/persistence/TFI.Persistence.Proof.psm1','tests/engineering/persistence/schema-v1.sql')
-if ($Provider -ceq 'WindowsNative') { $files+=@('tests/engineering/persistence/WindowsNativeBridge.cs') }
+$files+=@('tests/engineering/persistence/WindowsNativeBridge.cs')
+if ($Provider -ceq 'Embedded') { $files+=@('tests/engineering/persistence/EmbeddedLoader.cs') }
+if ($Stage -ceq 'Lifecycle') { $files+=@('tests/engineering/persistence/Invoke-PersistLifecycle.ps1') }
 if ($Stage -ceq 'Equivalence') {
     $files+=@((Git-Text @('ls-tree','-r','--name-only',$ExpectedCommit,'src/modules','src/adapters/input/TFI.Source.Synthetic','config','contracts','tests/fixtures/attention','tests/engineering/Perf02.Corpus.ps1')) -split "`n" | Where-Object { $_ })
 }
@@ -109,43 +112,50 @@ if ($Provider -ceq 'WindowsNative') {
         Write-Host ('PROVEDOR WindowsNative; SQLite efetivo={0}; caminho confirmado.' -f $effectiveVersion)
     } finally { $smoke.Dispose() }
 } else {
-$dep=[IO.Path]::GetFullPath($DependencyDirectory)
-if ($dep -ine 'C:\IA-PROJETOS\dependencies\TFI-PERSIST-01') { throw 'Diretório de dependências não previsto nesta prova.' }
-$managed=Join-Path $dep 'System.Data.SQLite.dll'
-$native=Join-Path $dep 'e_sqlite3.dll'
-$available=(Test-Path -LiteralPath $managed -PathType Leaf) -and (Test-Path -LiteralPath $native -PathType Leaf)
-if ($available) {
-    Assert-LocalPath $managed
-    Assert-LocalPath $native
-    $h1=(Get-FileHash -LiteralPath $managed -Algorithm SHA256).Hash
-    $h2=(Get-FileHash -LiteralPath $native -Algorithm SHA256).Hash
-    Write-Host ('INVENTÁRIO observado System.Data.SQLite.dll SHA256={0}; e_sqlite3.dll SHA256={1}' -f $h1,$h2)
-}
-if ($Stage -ceq 'Inventory') {
-    Write-Host ('INVENTORY_ONLY; arquivos presentes={0}; nenhum DLL carregado; hashes observados não comprovam procedência.' -f $available)
-    if ((Git-Text @('status','--porcelain=v1','--untracked-files=all'))) { throw 'Workspace alterado.' }
-    return
-}
-if (-not $available -or $ProviderSha256 -notmatch '^[A-Fa-f0-9]{64}$' -or $NativeSha256 -notmatch '^[A-Fa-f0-9]{64}$') { throw 'Dependências ou hashes aprovados externamente ausentes. Nenhum carregamento autorizado.' }
-if ($h1 -ine $ProviderSha256 -or $h2 -ine $NativeSha256) { throw 'Hash aprovado de dependência divergente.' }
-foreach ($dir in @($PSHOME,[Environment]::CurrentDirectory,(Get-Location).ProviderPath)) {
-    if ($dir -ine $dep -and (Test-Path -LiteralPath (Join-Path $dir 'e_sqlite3.dll'))) { throw 'Candidato nativo concorrente em caminho de busca.' }
-}
-if (@([AppDomain]::CurrentDomain.GetAssemblies() | Where-Object { $_.GetName().Name -eq 'System.Data.SQLite' }).Count -ne 0) { throw 'Provedor já carregado: use processo limpo.' }
-if (@((Get-Process -Id $PID).Modules | Where-Object { $_.ModuleName -in @('e_sqlite3.dll','sqlite3.dll','SQLite.Interop.dll') }).Count -ne 0) { throw 'SQLite nativo já carregado.' }
-# O carregamento só ocorre após verificação local de origem/hashes pelo responsável.
-$assembly=[Reflection.Assembly]::LoadFrom($managed)
-if ($assembly.Location -ine $managed -or $assembly.GetName().Name -cne 'System.Data.SQLite') { throw 'Identidade gerenciada incompatível.' }
-$smoke=[System.Data.SQLite.SQLiteConnection]::new('Data Source=:memory:;Pooling=False')
-try {
-    $smoke.Open()
-    $cmd=$smoke.CreateCommand()
-    try { $cmd.CommandText='SELECT sqlite_version()';$version=$cmd.ExecuteScalar() } finally { $cmd.Dispose() }
-    $modules=@((Get-Process -Id $PID).Modules | Where-Object { $_.ModuleName -ieq 'e_sqlite3.dll' })
-    if ($version -cne '3.54.1' -or $modules.Count -ne 1 -or $modules[0].FileName -ine $native) { throw 'Binário nativo efetivamente carregado não corresponde ao candidato.' }
-    Write-Host ('PROVEDOR assembly={0}; SQLite nativo={1}; caminho confirmado.' -f $assembly.GetName().Version,$version)
-} finally { $smoke.Dispose() }
-$effectiveVersion='3.54.1'
+    if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') { throw 'Integração embarcada não autorizada neste LanguageMode.' }
+    $dep=[IO.Path]::GetFullPath($DependencyDirectory)
+    if ($dep -ine 'C:\IA-PROJETOS\dependencies\TFI-PERSIST-01') { throw 'Diretório de dependências não previsto.' }
+    $native=Join-Path $dep 'sqlite3.dll'
+    $available=Test-Path -LiteralPath $native -PathType Leaf
+    if ($available) {
+        Assert-LocalPath $native
+        $observed=(Get-FileHash -LiteralPath $native -Algorithm SHA256).Hash
+        Write-Host ('EMBEDDED observado path={0}; SHA256={1}' -f $native,$observed)
+    }
+    if ($Stage -ceq 'Inventory') {
+        Write-Host ('INVENTORY_ONLY; Embedded; arquivo presente={0}; nenhum DLL carregado.' -f $available)
+        if ((Git-Text @('status','--porcelain=v1','--untracked-files=all'))) { throw 'Workspace alterado.' }
+        return
+    }
+    $approved='4b59d3cded9dc1608544160f3b4b10ac974c6ac0d6ffc23064e5f4c8dbd05aea'
+    if (-not $available -or $NativeSha256 -ine $approved -or $observed -ine $approved) { throw 'DLL embarcado ou hash aprovado ausente/divergente.' }
+    $acl=Get-Acl -LiteralPath $dep
+    $rules=@($acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
+    if (-not $acl.AreAccessRulesProtected -or $rules.Count -ne 1 -or $rules[0].IdentityReference -ne $identity.User -or $rules[0].AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow -or $acl.GetOwner([Security.Principal.SecurityIdentifier]) -ne $identity.User) { throw 'ACL exclusiva de dependência não confirmada.' }
+    $fileAcl=Get-Acl -LiteralPath $native
+    $fileRules=@($fileAcl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
+    if ($fileRules.Count -ne 1 -or $fileRules[0].IdentityReference -ne $identity.User -or $fileRules[0].AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow -or $fileAcl.GetOwner([Security.Principal.SecurityIdentifier]) -ne $identity.User) { throw 'ACL do DLL não confirmada.' }
+    if (@((Get-Process -Id $PID).Modules | Where-Object { $_.ModuleName -in @('winsqlite3.dll','e_sqlite3.dll','sqlite3.dll','SQLite.Interop.dll') }).Count -ne 0) { throw 'SQLite já carregado; use processo limpo.' }
+    if ('Tfi.Persistence.Proof.NativeConnection' -as [type]) { throw 'Ponte já carregada; use processo limpo.' }
+    $source=[IO.File]::ReadAllText((Join-Path $PSScriptRoot 'persistence/WindowsNativeBridge.cs'),[Text.UTF8Encoding]::new($false,$true))
+    $needle='private const string Dll = "winsqlite3.dll";'
+    if ([regex]::Matches($source,[regex]::Escape($needle)).Count -ne 1 -or $native -match '["\r\n]') { throw 'Ponte ou caminho inesperado.' }
+    $source=$source.Replace($needle,('private const string Dll = @"'+$native+'";'))
+    $loader=[IO.File]::ReadAllText((Join-Path $PSScriptRoot 'persistence/EmbeddedLoader.cs'),[Text.UTF8Encoding]::new($false,$true))
+    Add-Type -TypeDefinition ($source+"`n"+$loader) -Language CSharp -ErrorAction Stop
+    # Pré-carrega caminho absoluto; dependências somente de System32.
+    [Tfi.Persistence.Proof.EmbeddedLoader]::Load($native)
+    $modules=@((Get-Process -Id $PID).Modules | Where-Object { $_.ModuleName -ieq 'sqlite3.dll' })
+    if ($modules.Count -ne 1 -or $modules[0].FileName -ine $native -or (Get-FileHash -LiteralPath $native -Algorithm SHA256).Hash -ine $approved) { throw 'Identidade embarcada carregada divergente.' }
+    if ([Tfi.Persistence.Proof.NativeConnection]::VersionNumber() -ne 3054001) { throw 'Versão embarcada diferente da fixada.' }
+    $smoke=[Tfi.Persistence.Proof.NativeConnection]::new(':memory:',$true)
+    try {
+        $effectiveVersion=[string]$smoke.Execute('SELECT sqlite_version()',@{},'Scalar',$null)
+        if ($effectiveVersion -cne '3.54.1') { throw 'Versão SQL embarcada divergente.' }
+        $actual=@((Get-Process -Id $PID).Modules | Where-Object { $_.ModuleName -in @('winsqlite3.dll','e_sqlite3.dll','sqlite3.dll','SQLite.Interop.dll') })
+        if ($actual.Count -ne 1 -or $actual[0].FileName -ine $native) { throw 'Módulo efetivo embarcado não exclusivo.' }
+        Write-Host ('PROVEDOR Embedded; SQLite efetivo={0}; DLL único e caminho confirmado.' -f $effectiveVersion)
+    } finally { $smoke.Dispose() }
 }
 Import-Module (Join-Path $PSScriptRoot 'persistence/TFI.Persistence.Proof.psm1') -Scope Local -ErrorAction Stop
 Set-PersistProofProvider -Provider $Provider -EffectiveVersion $effectiveVersion
@@ -153,18 +163,46 @@ Set-PersistProofProvider -Provider $Provider -EffectiveVersion $effectiveVersion
 $local=[IO.Path]::GetFullPath([Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData))
 Assert-LocalPath $local
 if ($local.StartsWith($root+'\',[StringComparison]::OrdinalIgnoreCase)) { throw 'Raiz de ensaio no repositório.' }
-$lab=Join-Path $local ('TFI-Persist01-Lab-'+[guid]::NewGuid().ToString('N'))
-if (Test-Path -LiteralPath $lab) { throw 'Raiz de ensaio preexistente.' }
+$reuse=$false
+if ($Stage -ceq 'Lifecycle') {
+    if ($Journal -cne 'WAL' -or $LifecycleId -cnotmatch '^[0-9a-f]{32}$') { throw 'Identidade de ciclo sintético ou journal inválido.' }
+    if (($LifecycleAction -ceq 'EmbeddedRoundTrip' -and $Provider -cne 'Embedded') -or ($LifecycleAction -cne 'EmbeddedRoundTrip' -and $Provider -cne 'WindowsNative')) { throw 'Provedor incompatível com etapa de ciclo.' }
+    $lab=Join-Path $local ('TFI-Persist01-Lifecycle-'+$LifecycleId)
+    $reuse=$LifecycleAction -cne 'Seed'
+} else {
+    if ($LifecycleId) { throw 'Identidade de ciclo fora da etapa Lifecycle.' }
+    $lab=Join-Path $local ('TFI-Persist01-Lab-'+[guid]::NewGuid().ToString('N'))
+}
+if (-not $reuse -and (Test-Path -LiteralPath $lab)) { throw 'Raiz de ensaio preexistente.' }
+if ($reuse -and -not (Test-Path -LiteralPath $lab -PathType Container)) { throw 'Raiz de ciclo inexistente.' }
 $security=[Security.AccessControl.DirectorySecurity]::new()
 $security.SetAccessRuleProtection($true,$false)
 $security.SetOwner($identity.User)
 $rule=[Security.AccessControl.FileSystemAccessRule]::new($identity.User,[Security.AccessControl.FileSystemRights]::FullControl,([Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [Security.AccessControl.InheritanceFlags]::ObjectInherit),[Security.AccessControl.PropagationFlags]::None,[Security.AccessControl.AccessControlType]::Allow)
 $security.AddAccessRule($rule)
-$null=[IO.Directory]::CreateDirectory($lab,$security)
+if (-not $reuse) { $null=[IO.Directory]::CreateDirectory($lab,$security) }
 Assert-LocalPath $lab
 $acl=Get-Acl -LiteralPath $lab
 $rules=@($acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
 if (-not $acl.AreAccessRulesProtected -or $rules.Count -ne 1 -or $rules[0].IdentityReference -ne $identity.User -or $rules[0].AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow) { throw 'ACL exclusiva não confirmada.' }
+if ($acl.GetOwner([Security.Principal.SecurityIdentifier]) -ne $identity.User) { throw 'Proprietário do laboratório não confirmado.' }
+if ($Stage -ceq 'Lifecycle') {
+    $marker=Join-Path $lab 'synthetic-cycle.txt'
+    $markerText='TFI-PERSIST-01/SYNTHETIC/'+$ExpectedCommit+'/'+$LifecycleId
+    if (-not $reuse) {
+        [IO.File]::WriteAllText($marker,$markerText,[Text.UTF8Encoding]::new($false,$true))
+    } else {
+        Assert-LocalPath $marker
+        if ([IO.File]::ReadAllText($marker,[Text.UTF8Encoding]::new($false,$true)) -cne $markerText) { throw 'Marcador sintético incompatível.' }
+        foreach ($item in @(Get-ChildItem -LiteralPath $lab -Force)) {
+            if ($item.PSIsContainer -or $item.Name -cnotin @('synthetic-cycle.txt','proof.sqlite','proof.sqlite-wal','proof.sqlite-shm','proof.sqlite-journal','handoff.sqlite','handoff.sqlite-wal','handoff.sqlite-shm','handoff.sqlite-journal','handoff-return.sqlite','handoff-return.sqlite-wal','handoff-return.sqlite-shm','handoff-return.sqlite-journal')) { throw 'Artefato estranho no laboratório de ciclo.' }
+            Assert-LocalPath $item.FullName
+            $fileAcl=Get-Acl -LiteralPath $item.FullName
+            $fileRules=@($fileAcl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
+            if ($fileRules.Count -ne 1 -or $fileRules[0].IdentityReference -ne $identity.User -or $fileRules[0].AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow -or $fileAcl.GetOwner([Security.Principal.SecurityIdentifier]) -ne $identity.User) { throw 'ACL de artefato de ciclo incompatível.' }
+        }
+    }
+}
 Write-Host ('LAB sintético: '+$lab)
 $db=Join-Path $lab 'proof.sqlite'
 $c=$null
@@ -200,10 +238,16 @@ function Stats([string]$Name,[double[]]$Values) {
     Write-Host ([string]::Format([Globalization.CultureInfo]::InvariantCulture,'TEMPO {0} N={1} P95_ms={2:F3} max_ms={3:F3}',$Name,$sorted.Count,$sorted[$index],$sorted[-1]))
 }
 try {
+    if ($Stage -ceq 'Lifecycle') {
+        # Script focal usa as funções e variáveis de prova no mesmo escopo.
+        . (Join-Path $PSScriptRoot 'persistence/Invoke-PersistLifecycle.ps1')
+        Write-Host ('PERSIST01_STAGE=Lifecycle; action={0}; casos={1}; provider={2}; SQLite={3}; SEM_FALHAS' -f $LifecycleAction,$script:passed,$Provider,$effectiveVersion)
+        return
+    }
     $c=Open-PersistLab $db -Initialize -Journal $Journal
     Add-PersistInstance $c 'lab-a'
     if ($Stage -ceq 'Core') {
-        if ($Provider -ceq 'WindowsNative') {
+        if ($Provider -in @('WindowsNative','Embedded')) {
             $sample="Ação 'ç' 漢字 "+[char]0xD83D+[char]0xDE00+"; SELECT 1"
             $row=Invoke-PersistSql $c $null 'SELECT @s AS txt,@n AS big,@x AS nullable,@e AS empty,@f AS real_value' @{s=$sample;n=[long]::MaxValue;x=$null;e='';f=0.25} Row
             Check 'porta nativa: Unicode e texto parametrizado' ($row.txt -ceq $sample)

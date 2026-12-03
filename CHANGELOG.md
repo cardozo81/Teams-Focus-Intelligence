@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Lote focal de pendências TFI-PERSIST-01
+
+Candidato Embedded de DLL único com ponte compartilhada; inspeção estática, preparação autorizada e orquestração seletiva das pendências, incluindo saída de processos filhos sem Dispose, retomada e interoperabilidade de banco e backups. Esquema, ponte nativa e regras de domínio preservados. Validação Windows pendente; sem adoção operacional. [Método](docs/engineering/TFI-PERSIST-01.md).
+
 ## 03/12/2026 — Resultado focal WindowsNative
 
 Cinco etapas aprovadas em Windows: Core WAL 47, Equivalence 11, Core DELETE 47, Benchmark WAL/DELETE 8 cada. Alvos de latência atendidos, WAL preferencial; evidências por SHA preservadas. Apenas documentação, Embedded e lacunas materiais pendentes; sem adoção ou regressão. [Resultados](docs/engineering/TFI-PERSIST-01.md).
