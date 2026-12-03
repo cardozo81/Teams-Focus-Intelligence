@@ -229,6 +229,22 @@ function Get-TfiMessageAnalysis {
             if ($e.Text -isnot [string] -or $e.Text.Length -gt 16384) { return (New-TfiAnalysisError 'TFI_ANL_LIMIT' '$.Text') }
             $null=[Text.UTF8Encoding]::new($false,$true).GetByteCount($e.Text)
             $clock=[Diagnostics.Stopwatch]::StartNew()
+            # Opt-in por versão da camada de produto; snapshots legados não mudam.
+            $guard=$false
+            if ($null -ne $s.LayerVersions) {
+                $productLayer=$s.LayerVersions.PSObject.Properties['ProductDefault']
+                $guard=$null -ne $productLayer -and $productLayer.Value -ceq 'sem02-product-1.0'
+            }
+            $demandOutside=$false
+            $outsideGroups=@{}
+            $outsideText=$e.Text
+            $meta=$null
+            if ($guard) {
+                # Máscara com símbolo não removido pela normalização, sem unir palavras.
+                $quotes=New-TfiAnalysisRegex '\u0022[^\u0022]*(?:\u0022|\z)|\u201c[^\u201d]*(?:\u201d|\z)|\u00ab[^\u00bb]*(?:\u00bb|\z)|\u2018[^\u2019]*(?:\u2019|\z)|(?<![\p{L}\p{M}\p{N}_])\u0027[^\u0027]*(?:\u0027|\z)'
+                $outsideText=$quotes.Replace($e.Text,[string][char]0xFFFC)
+                $meta=New-TfiAnalysisRegex '(?<![\p{L}\p{M}\p{N}_])(?:expressão|expressao|termo|frase|palavras?|comando|instrução|instrucao|exemplo)\s*[:=]?\s*\z'
+            }
             $groups=@{}; $hits=@{}; $available=@{}
             $coverageWork=0
             foreach ($term in $terms) {
@@ -250,6 +266,19 @@ function Get-TfiMessageAnalysis {
                 }
                 if (-not $matched) { continue }
                 $hits[$term.Category]=$true
+                if ($guard -and $term.Category -ceq 'Demand' -and -not $demandOutside) {
+                    if (-not $outsideGroups.ContainsKey($key)) { $outsideGroups[$key]=ConvertTo-TfiAnalysisText $outsideText $term }
+                    $outside=$outsideGroups[$key]
+                    if ($term.Mode -cne 'Glob' -or [string]::Equals($outsideText,$e.Text,[StringComparison]::Ordinal)) {
+                        # No Glob, conferir posição do núcleo literal, não a área coberta pelo curinga.
+                        $outsideRx=if ($term.Mode -ceq 'Glob') { New-TfiAnalysisRegex (Get-TfiAnalysisPattern $term $core $true) } else { $rx }
+                        foreach ($m in $outsideRx.Matches($outside)) {
+                            if ($clock.ElapsedMilliseconds -gt 5000) { return (New-TfiAnalysisError 'TFI_ANL_LIMIT' '$.Matching') }
+                            if ($meta.IsMatch($outside.Substring(0,$m.Index).ToLowerInvariant())) { continue }
+                            $demandOutside=$true; break
+                        }
+                    }
+                }
                 if ($term.Category -cin @('Greeting','NeutralComplement')) {
                     $cover=New-TfiAnalysisRegex (Get-TfiAnalysisPattern $term $core $true)
                     foreach ($m in $cover.Matches($group.Text)) {
@@ -269,7 +298,7 @@ function Get-TfiMessageAnalysis {
             if ($hits.ContainsKey('PersonalAlias') -and $hits.ContainsKey('CollectiveAlias')) { $limits.Add('ReferenceAmbiguous') }
             if ($hits.ContainsKey('Demand')) {
                 $negation=New-TfiAnalysisRegex '(?<![\p{L}\p{M}\p{N}_])(?:não|nao|nunca|sem)(?![\p{L}\p{M}\p{N}_])'
-                if ($negation.IsMatch($e.Text.Normalize([Text.NormalizationForm]::FormC).ToLowerInvariant())) { $limits.Add('DemandContextAmbiguous') }
+                if (($guard -and -not $demandOutside) -or $negation.IsMatch($e.Text.Normalize([Text.NormalizationForm]::FormC).ToLowerInvariant())) { $limits.Add('DemandContextAmbiguous') }
                 else { $demand='Yes'; $evidence.Add('DemandDetected') }
             } else { $limits.Add('DemandAbsenceNotProven') }
             $neutral=$false

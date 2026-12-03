@@ -1,6 +1,10 @@
 # Estado do projeto e continuidade
 
-## Atividade corrente · M5-SEM-01
+## Atividade corrente · M5-SEM-02
+
+Candidato opt-in de refinamento focal: perfil de solicitações, guarda de citações, 68 observações previstas (44 em um perfil candidato, 22 controles novos e dois legados), integração de dois resultados. Nenhuma alteração de contratos, ENG-06/07/08/09 ou baseline. [Método](../engineering/M5-SEM-02.md). Windows pendente; B pendente, C não autorizada.
+
+## Atividade anterior · M5-SEM-01
 
 Medição humana concluída no SHA `1cb20fc6508bbd13ffbbe64610491a6cfae713a8`: 88/88 observações, exit 0, 46,486 s, workspace preservado. Ambos perfis: 16/44 categorias concordantes, 30/44 inconclusivas, 10/20 demandas reconhecidas. Alertas esperados reconhecidos: 4/14 Default e 5/14 Complementary; um falso alerta geral em ambos. Resultado técnico completo, utilidade insuficiente para homologação. M5-SEM-02 proposto para refinamento focal e avaliação comparativa sem repetir suítes históricas. [Método e critérios](../engineering/M5-SEM-01.md). C não autorizada.
 

@@ -30,3 +30,7 @@ Texto até 16.384 caracteres de unidade UTF-16, snapshot até 1.048.576, termos 
 Suíte focalizada com 62 casos previstos e composição com os motores homologados e simulador. Cenário padrão: 37 entregas, 35 análises, uma duplicata, uma exclusão e duas interrupções. Gate M1 exige também 323 casos originais no SHA candidato, total esperado 385. Execução local em 02/12/2026 aprovada: 62/62 e 385/385 no SHA `4069378313a2b3328d8e3e7789d11dd833380c0d`, PS5.1 Desktop, conforme saída fornecida pelo responsável. Não executada independentemente pelo ChatGPT. Sem medição explícita de timeout, teste exaustivo de 256 termos ou avaliação de qualidade semântica. Revisão humana: saudação exclusiva, saudação com demanda/urgência, alias abreviado, referência coletiva, indisponibilidade; verificar coexistência, desconhecidos e ausência de conteúdo no derivado. M2–M5 autorizados em 02/12/2026 com gates técnicos individuais.
 
 Rollback por revert controlado da atividade, preservando referência homologada e reexecutando gate aplicável. Não reescrever histórico.
+
+## Variante opt-in M5-SEM-02
+
+Somente snapshots com LayerVersions.ProductDefault=sem02-product-1.0 ativam a guarda de contexto citado/metalinguístico e o perfil candidato associado. Mantém códigos v1 e guarda de negação, não altera comportamento de snapshots anteriores. [Escopo, limites e testes focais](../engineering/M5-SEM-02.md). Validação humana pendente.
