@@ -97,3 +97,23 @@ Preservação seletiva: src dos motores ENG-01 a ENG-09, contratos, configuraç�
 - `tests/engineering/Test-TfiC1Browser.js`
 - `tests/engineering/Test-TfiC1Insights.ps1`
 - `tests/engineering/Test-TfiC1Reporting.ps1`
+
+## Correções focais após revisão independente
+
+Base local `a09dacaf69eaf359df6f85e828b841c10d6f1de3`, árvore `7b2d3624e317f0755ae64d96fe0507e0c6cd1195`. A main remota permaneceu em `cb5f9e6897c6023c631ba8606098daa77a185348`. [Revisão independente](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/15#issuecomment-7389866360).
+
+- C1-FIX-01. A contagem usa somente grupos conhecidos com linhas no recorte. Uma lista vazia deixou de ser convertida implicitamente em zero. Atividade com cobertura parcial mostra a parcela observada como limite inferior quando disponível. O universo cadastrado continua separado.
+- C1-FIX-02. A fila pendente tem precedência sobre a fronteira analítica vazia. O snapshot ainda termina como indisponível quando esgota as tentativas de leitura consistente.
+- Série diária. Dias não consecutivos ficam sem ligação e sem pontos imputados. O eixo usa posições ordinais dos dias materializados. A distância visual entre pontos não mede a duração do hiato. O gráfico foi preservado.
+
+O executor focal conferiu parser, bytes e codificação de 70 arquivos na árvore de teste `84ba53bf6ec230ede11e99ea35ffa534cfaa9653`. Windows PowerShell Desktop 5.1.26100.9818 x64, .NET Release 534296, Chrome local offline e corpus reutilizado em SQLite somente leitura com 37 observações. Exit 0 em 5.701 ms. Seis verificações em PowerShell cobriram o corpus, as quatro combinações de fronteira e a instabilidade. Nove verificações no navegador cobriram os estados de grupos, o hiato temporal, ausência de rede e erros da página. Nenhum delta executável foi introduzido depois do teste.
+
+Reprodução a partir da raiz Git com o laboratório sintético C1 indicado:
+
+```powershell
+.\tests\engineering\Invoke-TfiC1.ps1 -ExpectedCommit (git rev-parse HEAD) -ExpectedTree (git rev-parse 'HEAD^{tree}') -Stages Fix -Run 4153d9ec28654b2c
+```
+
+As 58 verificações da entrega original permanecem associadas às suas árvores. O delta altera somente a precedência de estado no Insights, a semântica de atividade de grupos e os caminhos focais dos executores. Baseline, contratos, persistência, dados sintéticos, série diária e componentes restantes preservam seus blobs. Permanecem nas suas referências anteriores M7A, PERSIST-01, PERSIST-02, PERF, SEM e os motores homologados. Os relatórios e capturas anteriores continuam em seus locais. A evidência nova está em `reports/evidence-be9b6f3f9359479db9699b36c0ed4666` do laboratório indicado, com HTML focal, resultado do navegador, diff e manifesto consolidado.
+
+Arquivos executáveis alterados: `src/modules/TFI.Insights/TFI.Insights.psm1`, `src/modules/TFI.Reporting/assets/views.js`, `tests/engineering/Invoke-TfiC1.ps1`, `tests/engineering/Test-TfiC1Reporting.ps1` e `tests/engineering/Test-TfiC1Browser.js`. Documentação: este guia, `CHANGELOG.md` e `docs/project/PROJECT-STATUS.md`. A reversão do código segue o procedimento de revert revisado. A próxima atividade é a revisão independente do delta.

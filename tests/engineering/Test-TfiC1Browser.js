@@ -7,7 +7,7 @@ const { pathToFileURL } = require('node:url');
 const assert = require('node:assert/strict');
 
 const [browser, directory, baseline, report, updated, empty, partial, offline, poison] = process.argv.slice(2);
-const stage = report ? 'M7B' : 'M7A';
+const stage = baseline === 'C1Fix' ? 'Fix' : (report ? 'M7B' : 'M7A');
 const checks = [];
 const external = new Set();
 const errors = [];
@@ -99,7 +99,10 @@ async function main() {
         await call('Log.enable');
         await call('Network.enable');
         await call('Network.emulateNetworkConditions', {offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0});
-        if (stage === 'M7A') {
+        if (stage === 'Fix') {
+            await navigate(report);
+            await validateFix({check, evaluate, navigate, updated});
+        } else if (stage === 'M7A') {
             for (const [width, height] of [[1366, 768], [1920, 1080]]) {
                 await screenshot('baseline-executiva', width, height, baseline, false);
                 await screenshot('baseline-grupos', width, height, baseline, true);
@@ -190,6 +193,35 @@ async function validateReport({check, evaluate, call, navigate, report, updated,
     await navigate(poison);
     await click('#nav [data-page=analysis]');
     check(await evaluate("!document.querySelector('img') && !document.documentElement.outerHTML.includes('TFI_EXCLUIR_CONTEUDO_TESTE')"), 'entrada maliciosa fica inerte e campo bruto excluído');
+}
+
+async function validateFix({check, evaluate, navigate, updated}) {
+    const status = () => evaluate("document.querySelector('[data-group-activity]').dataset.groupActivity");
+    const label = () => evaluate("document.querySelector('[data-group-activity] .value').textContent");
+    const click = selector => evaluate('document.querySelector('+JSON.stringify(selector)+').click(); true');
+    async function day(number) {
+        const date = '2026-12-'+String(number).padStart(2,'0');
+        await evaluate('for (const id of ["start","end"]) document.getElementById(id).value='+JSON.stringify(date)+
+            '; document.getElementById("end").dispatchEvent(new Event("change")); true');
+    }
+    await click('#nav [data-page=groups]');
+    check(await status() === 'Observed' && Number(await label()) > 0, 'grupo ativo observado no SQLite');
+    await day(3);
+    check(await status() === 'Unavailable' && await label() === 'Sem linhas no recorte', 'dia sem linhas não vira zero');
+    await click('#reset');
+    await evaluate("document.getElementById('direction').value='RECEIVED_COUNT'; document.getElementById('direction').dispatchEvent(new Event('change')); true");
+    check(await status() === 'Incompatible' && await label() === 'Recorte indisponível', 'recorte incompatível');
+    await navigate(updated);
+    const gap = await evaluate("({points:document.querySelectorAll('.chart circle').length,segments:document.querySelectorAll('.chart line[stroke-width]').length})");
+    check(gap.points === 5 && gap.segments === 2, 'dias descontínuos não são conectados nem preenchidos');
+    console.log('SÉRIE: eixo ordinal de dias materializados; a largura do hiato não representa dias corridos.');
+    await click('#nav [data-page=groups]');
+    await day(3);
+    check(await status() === 'Observed' && await label() === '0', 'zero de grupo materializado');
+    await day(6);
+    check(await status() === 'Unknown' && await label() === 'Desconhecido', 'informação desconhecida');
+    await day(7);
+    check(await status() === 'Partial' && await label() === 'Cobertura parcial', 'cobertura parcial sem contagem conhecida');
 }
 
 main().catch(error => {

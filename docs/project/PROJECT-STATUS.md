@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## C1 · correções focais para nova revisão
+
+C1-FIX-01 e C1-FIX-02 implementados e testados localmente. O candidato permanece na main local para revisão e decisão de publicação. [Evidências](../engineering/TFI-PILOT-001-C1-OPERACAO.md#correções-focais-após-revisão-independente).
+
 ## TFI-PILOT-001-C1 · candidato local
 
 M6, M7A e M7B concluíram seus gates técnicos seletivos no perímetro sintético. O relatório operacional fica disponível para revisão independente e aceite humano. PERSIST-02 permanece como referência funcional homologada no SHA de00b8e05acd380f387a5fb2c60b4c35b5a5fe75. [Validação e operação C1](../engineering/TFI-PILOT-001-C1-OPERACAO.md).

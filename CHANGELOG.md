@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Correções focais C1 após revisão independente
+
+O card de grupos separa zero observado, ausência de linhas, recorte incompatível, estado desconhecido e cobertura parcial. O ENG-10 sinaliza snapshot parcial enquanto houver fila, inclusive antes da primeira projeção. [Evidências](docs/engineering/TFI-PILOT-001-C1-OPERACAO.md#correções-focais-após-revisão-independente).
+
 ## 03/12/2026 — Candidato local TFI-PILOT-001-C1
 
 ENG-10 para consultas coerentes e ENG-13 para relatório HTML operacional em dez visões, com rastreabilidade da baseline, geração offline e origem SQLite sintética. [Operação e evidências](docs/engineering/TFI-PILOT-001-C1-OPERACAO.md).

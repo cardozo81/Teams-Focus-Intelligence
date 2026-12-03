@@ -136,7 +136,7 @@ function Get-TfiInsightsSnapshot {
             $times[$field]=$p.Summary.$field
         }
         return [pscustomobject]@{
-            Schema='TFI.Insights/1.0';State=if ($p.Analytical -eq 0) {'Empty'} elseif ($p.Backlog -gt 0) {'Partial'} else {'Available'}
+            Schema='TFI.Insights/1.0';State=if ($p.Backlog -gt 0) {'Partial'} elseif ($p.Analytical -eq 0) {'Empty'} else {'Available'}
             SnapshotUtc=[datetime]::UtcNow.ToString('o',[Globalization.CultureInfo]::InvariantCulture);DisplayZone='America/Sao_Paulo'
             Origin=[pscustomobject]@{Channel=(Assert-TfiInsightKey $p.Channel);Mode='Synthetic';Instance=$Instance
                 Adapter=(Assert-TfiInsightKey $p.Adapter);AdapterVersion=(Assert-TfiInsightKey $p.AdapterVersion)}

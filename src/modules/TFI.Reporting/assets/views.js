@@ -9,11 +9,43 @@ function classificationCards() {
         metricCard('Inconclusivas',root+'INCONCLUSIVE_COUNT','gray','Classificações com evidência limitada',total));
 }
 function getGroups() {
-    return groupIds.filter(id => !byId('group').value || byId('group').value === id).map(id => ({
-        id, volume:filtered(prefix()+'CLASSIFIED_COUNT',null,id),
+    const code = prefix()+'CLASSIFIED_COUNT';
+    const total = filtered(code);
+    if (total.status === 'Incompatible') return {items:[], status:'Incompatible'};
+    const group = byId('group').value;
+    const category = byId('cat').value;
+    const priority = byId('pri').value;
+    const classified = rangeRows(detail).filter(row => row.Metric === code && row.Group &&
+        (!group || row.Group === group) && (!category || row.Category === category) && (!priority || row.Priority === priority));
+    const availableIds = new Set(classified.map(row => row.Group));
+    const measured = Array.from(availableIds, id => ({
+        id, volume:filtered(code,null,id),
         demand:filtered(prefix()+'DEMAND_COUNT',null,id),
         priority:filtered(prefix()+'PRIORITY_P1_COUNT',null,id)
-    })).filter(item => item.volume.status === 'Observed' && item.volume.value > 0);
+    }));
+    const observed = measured.filter(item => item.volume.status === 'Observed');
+    const items = observed.filter(item => item.volume.value > 0);
+    if (measured.some(item => item.volume.status === 'Incompatible')) return {items:[], status:'Incompatible'};
+    const partial = model.State === 'Partial' || model.Quality.SourceCoverage === 'Partial' ||
+        classified.some(row => row.Completeness === 'Partial') ||
+        (observed.length > 0 && observed.length < measured.length);
+    if (partial) return {items, status:'Partial'};
+    if (measured.some(item => item.volume.status === 'Unknown') || (!measured.length && !group && total.status === 'Observed')) {
+        return {items, status:'Unknown'};
+    }
+    if (!observed.length) return {items, status:'Unavailable'};
+    return {items, status:'Observed'};
+}
+function groupActivityCard(activity) {
+    const labels = {Incompatible:'Recorte indisponível', Unknown:'Desconhecido',
+        Unavailable:'Sem linhas no recorte', Partial:'Cobertura parcial'};
+    let value = labels[activity.status];
+    if (activity.status === 'Observed') value = numeric(activity.items.length);
+    if (activity.status === 'Partial' && activity.items.length) value = '≥ '+numeric(activity.items.length);
+    const card = infoCard('Ativos no recorte',value,activity.status === 'Partial' ?
+        'Cobertura parcial dos grupos com classificações' : 'Grupos com classificações observadas','green');
+    card.dataset.groupActivity = activity.status;
+    return card;
 }
 function groupTable(groups, limit) {
     return table(['Grupo conhecido','Classificações','Demandas','Prioridade P1'],groups.slice(0,limit ?? groups.length).map(item => {
@@ -39,7 +71,7 @@ function executive() {
             panel('Composição das classificações','Categorias primárias exclusivas',ringChart())),
         section('Atenção e acompanhamento','Indicadores derivados'),
         container('div','grid wide',
-            panel('Grupos e canais em atividade','Grupos com identidade conhecida e atividade no recorte',groupTable(getGroups(),5),
+            panel('Grupos e canais em atividade','Grupos com identidade conhecida e atividade no recorte',groupTable(getGroups().items,5),
                 container('div','note',action('Explorar grupos e canais',() => navigate('groups',true)))),
             panel('Leituras sustentadas','ENG-10 · evidência determinística',
                 insight('Demandas classificadas',demand.status === 'Observed' && total.status === 'Observed' ?
@@ -116,9 +148,9 @@ function groupCharts(groups) {
     return [drawing,container('div',null,cumulative,legend([['Demandas',palette[0]],['Parcela acumulada',palette[1]]]),pareto)];
 }
 function groups() {
-    const items = getGroups();
+    const activity = getGroups();
+    const items = activity.items;
     const [scatter,pareto] = groupCharts(items);
-    const compatible = !byId('type').value && !byId('direction').value;
     const selection = items.find(item=>item.id===state.groupDetail);
     const box = element('div','detail info-group');
     box.id = 'groupdetail';
@@ -131,7 +163,7 @@ function groups() {
     } else box.textContent='Selecione um grupo para ver os indicadores agregados.';
     return container('div',null,
         container('div','grid kpis',infoCard('Grupos cadastrados','Indisponível','Universo completo desconhecido'),
-            infoCard('Ativos no recorte',compatible ? numeric(items.length) : 'Recorte indisponível','Grupos com classificações observadas','green'),
+            groupActivityCard(activity),
             infoCard('Preferência declarada','Indisponível','Acompanhamento humano'),infoCard('Sinal de relevância','Indisponível','Regra de acompanhamento'),
             infoCard('Recomendação por IA','Não avaliada','IA desabilitada')),
         container('div','grid half',panel('Matriz de volume × demanda','Indicadores conhecidos no mesmo recorte',scatter),

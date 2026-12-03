@@ -1,6 +1,6 @@
 ﻿#requires -Version 5.1
 param([Parameter(Mandatory)][ValidatePattern('\A[a-f0-9]{16}\z')][string]$Run,
-    [Parameter(Mandatory)][ValidateSet('M7A','M7B')][string]$Stage)
+    [Parameter(Mandatory)][ValidateSet('M7A','M7B','Fix')][string]$Stage)
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
@@ -28,6 +28,79 @@ if ($Stage -ceq 'M7A') {
     & $node.Source $browserTest $browser $directory $baseline
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     Write-Host ("EVIDÊNCIA {0} {1}" -f $Stage,$directory)
+    return
+}
+if ($Stage -ceq 'Fix') {
+    Import-Module (Join-Path $root 'src/modules/TFI.Reporting/TFI.Reporting.psd1')
+    function Check([bool]$Condition,[string]$Label) {
+        if (-not $Condition) { throw "TFI_C1_FIX $Label" }
+        Write-Host "OK $Label"
+    }
+    $store=Open-TfiPersistence -Name "$Run-c1" -ReadOnly
+    try {
+        $snapshot=Get-TfiSyntheticInsights $store 'demo-01'
+        Check ($snapshot.State -ceq 'Available' -and $snapshot.Summary.Observations -eq 37 -and
+            $snapshot.Frontier.Analytical -eq 37) 'identidade operacional do corpus reutilizado'
+        $page=Get-TfiPersistenceIndicators $store 'demo-01' -PageSize 500 -SnapshotSummary
+        $health=Get-TfiPersistenceDiagnostics $store
+        $catalog=Get-TfiMetricCatalog
+        $diag={ $health }.GetNewClosure()
+        foreach ($case in @(@(0,0,0,'Empty'),@(7,0,7,'Partial'),@(7,3,4,'Partial'),@(7,7,0,'Available'))) {
+            $read={
+                param($query)
+                $result=$page.PSObject.Copy()
+                $result.Critical=$case[0]; $result.Analytical=$case[1]; $result.Backlog=$case[2]
+                $result.Summary=$page.Summary.PSObject.Copy()
+                $result.Summary.Observations=$case[1]
+                $result.Rows=@(); $result.NextPage=$null
+                $result
+            }.GetNewClosure()
+            $model=Get-TfiInsightsSnapshot $read $diag $catalog 'demo-01'
+            Check ($model.State -ceq $case[3]) ('fronteiras '+($case -join '/'))
+        }
+        $unstable={
+            param($query)
+            $result=$page.PSObject.Copy()
+            $result.NextPage=$null
+            if ($query.Detail) { $result.Generation++ }
+            $result
+        }.GetNewClosure()
+        Check ((Get-TfiInsightsSnapshot $unstable $diag $catalog 'demo-01' -Attempts 2).State -ceq 'Unavailable') 'instabilidade continua indisponível'
+
+        $encoding=[Text.UTF8Encoding]::new($false,$true)
+        $report=Join-Path $directory 'report-focal.html'
+        [IO.File]::WriteAllText($report,(ConvertTo-TfiReportHtml $snapshot),$encoding)
+        $groupRow=$snapshot.Detail | Where-Object { $_.Group -and $_.Metric -ceq 'REV_CLASSIFIED_COUNT' -and $_.Value -gt 0 } | Select-Object -First 1
+        $totalRow=$snapshot.Rows | Where-Object Metric -CEQ 'REV_CLASSIFIED_COUNT' | Select-Object -First 1
+        $newRows=[Collections.Generic.List[object]]::new()
+        $newGroups=[Collections.Generic.List[object]]::new()
+        foreach ($day in @(3,6,7)) {
+            $dayText=('2026-12-{0:00}' -f $day)
+            $start=$dayText+'T03:00:00.0000000Z'
+            $end=('2026-12-{0:00}T03:00:00.0000000Z' -f ($day+1))
+            $aggregate=$totalRow.PSObject.Copy()
+            $aggregate.Day=$dayText; $aggregate.StartUtc=$start; $aggregate.EndUtc=$end
+            $newRows.Add($aggregate)
+            $group=$groupRow.PSObject.Copy()
+            $group.Day=$dayText; $group.StartUtc=$start; $group.EndUtc=$end
+            if ($day -eq 3) {
+                $group.Value=0L; $group.Numerator=0L
+            } else {
+                $group.Status='Unknown'; $group.Value=$null; $group.Numerator=$null
+                $group.Unknown=$group.Population; $group.Observed=0L
+                if ($day -eq 7) { $group.Completeness='Partial' }
+            }
+            $newGroups.Add($group)
+        }
+        $fixture=$snapshot.PSObject.Copy()
+        $fixture.Rows=$snapshot.Rows+$newRows.ToArray()
+        $fixture.Detail=$snapshot.Detail+$newGroups.ToArray()
+        $cases=Join-Path $directory 'estados-focais.html'
+        [IO.File]::WriteAllText($cases,(ConvertTo-TfiReportHtml $fixture),$encoding)
+    } finally { Close-TfiPersistence $store }
+    & $node.Source $browserTest $browser $directory C1Fix $report $cases
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    Write-Host ("EVIDÊNCIA Fix {0}" -f $directory)
     return
 }
 $entry=Join-Path $root 'src/New-TfiSyntheticReport.ps1'
