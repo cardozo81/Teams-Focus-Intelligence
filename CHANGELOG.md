@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — M9A: expectativa de versão da fundação
+
+Gate de identidade aprovado; 108 casos aprovados. Corrigida expectativa histórica Contracts 0.1.1 para 0.1.2 na suíte Foundation, mantendo as demais asserções. Sem alteração operacional. Restam 13 suítes/537 casos previstos, sem repetir as duas aprovadas.
+
 ## 03/12/2026 — Correção do gate de identidade M9A
 
 Gate interrompido no TXT documental da baseline antes das suítes. Equivalência CRLF restrita a três caminhos, com hash Git integral em memória; nenhum arquivo de baseline ou runtime alterado. Reteste pendente, sem Codex.

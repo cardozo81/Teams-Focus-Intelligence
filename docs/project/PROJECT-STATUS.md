@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## M9A — 108/645 casos aprovados; Foundation em correção
+
+Gate de identidade 133 arquivos/94 parsers aprovado no SHA `52d8071b3b59f46c0ec03541cd1ff4e891dc70b9`; Contracts 58/58 e Synthetic 50/50 preservados. Foundation interrompida em versão histórica do módulo Contracts (teste 0.1.1 versus manifesto homologado 0.1.2). Correção apenas na expectativa exata da suíte, preservando exports e 24 casos; demais motores e suítes intactos. Retomar 13 suítes, 537 casos previstos; [registro](../engineering/TFI-PILOT-001-C3.md).
+
 ## M9A — gate de identidade em correção focal
 
 Execução interrompida antes das suítes por divergência física de SHA256SUMS.txt da baseline. Corrigido executor para aceitar exclusivamente CRLF de checkout nos três TXT documentais se hash Git canônico for idêntico; HTML e executáveis mantêm identidade física estrita. [Registro](../engineering/TFI-PILOT-001-C3.md). Nenhuma suíte executada; retomar M9A integral. M8 homologado preservado.

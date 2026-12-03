@@ -124,7 +124,7 @@ try {
     $source = Import-Module -Name $sourcePath -PassThru -ErrorAction Stop
     Assert-Foundation 'Importação do adaptador não importa contratos antecipadamente' (@(Get-Module -Name TFI.Contracts -All).Count -eq 0)
     $contracts = Import-Module -Name $contractPath -PassThru -ErrorAction Stop
-    Assert-Foundation 'Versões e exports da fundação' ($source.Version -eq [version]'0.1.0' -and $contracts.Version -eq [version]'0.1.1' -and $source.ExportedFunctions.Count -eq 1 -and $source.ExportedFunctions.ContainsKey('Get-TfiSyntheticBatch') -and $contracts.ExportedFunctions.Count -eq 2 -and $contracts.ExportedFunctions.ContainsKey('Test-TfiContract') -and $contracts.ExportedFunctions.ContainsKey('Get-TfiContractCatalog'))
+    Assert-Foundation 'Versões e exports da fundação' ($source.Version -eq [version]'0.1.0' -and $contracts.Version -eq [version]'0.1.2' -and $source.ExportedFunctions.Count -eq 1 -and $source.ExportedFunctions.ContainsKey('Get-TfiSyntheticBatch') -and $contracts.ExportedFunctions.Count -eq 2 -and $contracts.ExportedFunctions.ContainsKey('Test-TfiContract') -and $contracts.ExportedFunctions.ContainsKey('Get-TfiContractCatalog'))
     $app = Read-FoundationJson 'config/application.example.json'
     $profile = Read-FoundationJson 'config/channel-profiles/teams.synthetic.json'
     $config = Read-FoundationJson 'config/synthetic.example.json'

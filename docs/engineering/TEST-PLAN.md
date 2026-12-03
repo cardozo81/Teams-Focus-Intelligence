@@ -1,5 +1,9 @@
 # Plano de testes e homologação
 
+## M9A — retomada seletiva após Foundation
+
+Contracts 58/58 e Synthetic 50/50 aprovados em `52d8071b3b59f46c0ec03541cd1ff4e891dc70b9`; Foundation interrompida por expectativa de versão desatualizada. Correção de teste apenas, sem alteração de contrato funcional ou manifestos. Preservar resultados das duas suítes por identidade e executar Foundation e as 12 seguintes (537 casos previstos). O marcador parcial do executor é esperado; consolidar evidências de ambas as referências, sem afirmar uma única execução integral.
+
 ## M9A — identidade documental e retomada
 
 O gate M9A mantém bytes físicos estritos para executáveis, fixtures, HTML e demais arquivos. Apenas três TXT da baseline sem eol explícito admitem equivalência comprovada CRLF→LF pelo hash do blob Git; UTF-8 estrito sem BOM. Se conteúdo divergir, falha fechada. Sem modificar arquivo local. Primeira tentativa interrompida antes das suítes; executar as 15 previstas após correção.
