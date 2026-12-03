@@ -2,7 +2,7 @@
 
 ## Atividade corrente · M5-PERF-04
 
-Autorizada em 03/12/2026. Base técnica validada `924a2248bd385ef2f225ea4f87ab91bd0e67622f`, árvore `9ac601c195ea9dcf27a48a086a87a618a9446e47`. Escopo sintético: perfil por motor, comparação focal de atenção, avaliação residual de consolidação e proposta de persistência. B pendente e C sem autorização. [Autorização e evidências na issue #11](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/11#issuecomment-7378862908).
+Candidato implementado, com validação seletiva em Desktop 5.1 x64 de 77/77 casos e quatro patamares operacionais com equivalência focal. Com 500 decisões prévias, P95 de atenção quente de 86,325 ms e caminho crítico de 255,432 ms. Consolidação unitária curta com P95 de 1,414 s. A referência funcional humana é o PERF-03, SHA `924a2248bd385ef2f225ea4f87ab91bd0e67622f`, árvore `9ac601c195ea9dcf27a48a086a87a618a9446e47`. Revisão independente e homologação B pendentes. C sem autorização. [Evidências, árvores e limites](../engineering/M5-PERF-04.md).
 
 ## Marco técnico · M5-PERF-03
 

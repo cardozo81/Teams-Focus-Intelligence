@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Candidato M5-PERF-04
+
+Histórico de atenção com validação incremental, índices de revisão e alertas, equivalência focal e medição em quatro patamares. 77 casos funcionais seletivos aprovados. Dados, limites, seleção e proposta de persistência no [relatório do PERF-04](docs/engineering/M5-PERF-04.md). Homologação B pendente.
+
 ## 03/12/2026 — Encerramento técnico M5-PERF-03
 
 151/151 casos aprovados, equivalência focal e recuperação confirmadas. Homologação B pendente. [Evidências e ressalvas operacionais](docs/engineering/M5-PERF-03.md).
