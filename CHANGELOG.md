@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Candidato M8D
+
+Atualização automática offline opt-in, preservação dos filtros e navegação, pausa/manual, idade do snapshot. Modo manual C1 preservado, sem alteração de CSP; gate Refresh pendente. Sem Codex.
+
 ## 03/12/2026 — Gate técnico M8A–C aprovado
 
 Integration 14/14, Monitor 15/15 preservado; retomada e fronteiras 36/36 reconciliadas, parâmetros e HTML operacional confirmados. Sem novo teste neste registro. [Evidências](docs/engineering/TFI-M8-OPERACAO.md).

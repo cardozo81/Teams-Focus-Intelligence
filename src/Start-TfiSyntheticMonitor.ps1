@@ -100,7 +100,7 @@ try {
         if ($reportDue -or $reportClock.Elapsed.TotalSeconds -ge $settings.ReportSeconds -or ($MaxPolls -gt 0 -and $polls -ge $MaxPolls)) {
             try {
                 # Mesma composição C1; lease interno referenciado no mesmo processo e conexão de consulta somente leitura.
-                $report=& $reportScript -Name $Name -Instance $instance -MaxDiskMiB $MaxDiskMiB
+                $report=& $reportScript -Name $Name -Instance $instance -MaxDiskMiB $MaxDiskMiB -RefreshSeconds $settings.ReportSeconds
                 $reportState=$report.State
             } catch {
                 $reportState='Failed'

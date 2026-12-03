@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## M8D — atualização visual offline em candidato
+
+Refresh opt-in no HTML operacional, recarga local, estado preservado no histórico, pausa/manual, idade explícita e CSP mantida. Novo gate Refresh usa duas chegadas reais do laboratório sintético no arquivo aberto. Sem servidor nem Codex. [Guia](../engineering/TFI-M8-OPERACAO.md). M8A–C validados nas referências anteriores; M8D aguardando gate, M8E pendente.
+
 ## M8A–C — gate técnico aprovado
 
 Integração 14/14 no SHA `d19da2bf834cd4c99c9768fc58628f74e67a6965`, árvore `ab48a7318e644f5cfabd0e12ff04c5f828580131`; Monitor 15/15 preservado na referência original. 36 observações confirmadas/projetadas, fila zero, retomada sem duplicação e HTML atualizado. [Evidências](../engineering/TFI-M8-OPERACAO.md). Próximos M8D/E; M8 integral ainda não homologado. Codex reservado.

@@ -3,7 +3,8 @@
 param([Parameter(Mandatory)][ValidatePattern('\A[A-Za-z0-9][A-Za-z0-9_-]{0,63}\z')][string]$Name,
     [ValidatePattern('\A[A-Za-z0-9_.:-]{1,128}\z')][string]$Instance='demo-01',
     [ValidateSet('WindowsNative','Embedded')][string]$Provider='WindowsNative',
-    [ValidateRange(32,1024)][int]$MaxDiskMiB=512)
+    [ValidateRange(32,1024)][int]$MaxDiskMiB=512,
+    [ValidateRange(0,600)][int]$RefreshSeconds=0)
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'ReportingSynthetic.ps1')
@@ -11,7 +12,7 @@ Import-Module (Join-Path $PSScriptRoot 'modules/TFI.Reporting/TFI.Reporting.psd1
 $store=Open-TfiPersistence -Name $Name -Provider $Provider -MaxDiskMiB $MaxDiskMiB -ReadOnly
 try {
     $snapshot=Get-TfiSyntheticInsights $store $Instance
-    $html=ConvertTo-TfiReportHtml $snapshot
+    $html=ConvertTo-TfiReportHtml $snapshot -RefreshSeconds $RefreshSeconds
     # Reutiliza exclusivamente o mecanismo de raiz e ACL do próprio laboratório.
     $path=& (Get-Module TFI.Persistence) {
         param($lab,$expected,$document)

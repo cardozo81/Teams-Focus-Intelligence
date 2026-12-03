@@ -7,7 +7,7 @@ const { pathToFileURL } = require('node:url');
 const assert = require('node:assert/strict');
 
 const [browser, directory, baseline, report, updated, empty, partial, offline, poison] = process.argv.slice(2);
-const stage = baseline === 'C1Fix' ? 'Fix' : (report ? 'M7B' : 'M7A');
+const stage = baseline === 'M8D' ? 'M8D' : baseline === 'C1Fix' ? 'Fix' : (report ? 'M7B' : 'M7A');
 const checks = [];
 const external = new Set();
 const errors = [];
@@ -99,7 +99,10 @@ async function main() {
         await call('Log.enable');
         await call('Network.enable');
         await call('Network.emulateNetworkConditions', {offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0});
-        if (stage === 'Fix') {
+        if (stage === 'M8D') {
+            await navigate(report);
+            await validateRefresh({check, evaluate, navigate, updated, empty, partial, offline});
+        } else if (stage === 'Fix') {
             await navigate(report);
             await validateFix({check, evaluate, navigate, updated});
         } else if (stage === 'M7A') {
@@ -230,3 +233,38 @@ main().catch(error => {
     if (processHandle.exitCode === null) processHandle.kill();
     process.exitCode = 1;
 });
+
+async function validateRefresh({check, evaluate, navigate, updated: powershell, empty: entry, partial: lab, offline: manualFile}) {
+    const { execFile } = require('node:child_process');
+    const { promisify } = require('node:util');
+    const run = promisify(execFile);
+    const click = selector => evaluate('document.querySelector('+JSON.stringify(selector)+').click(); true');
+    const getState = () => evaluate("({n:model.Frontier.Critical,page:state.page,basis:state.basis,start:byId('start').value,end:byId('end').value,group:byId('group').value,type:byId('type').value,collapsed:byId('shell').classList.contains('collapsed')})");
+    check(await evaluate("model.RefreshSeconds===5 && model.Frontier.Critical===7 && byId('tfi-refresh-status').textContent.includes('5 s')"), 'refresh habilitado apenas no relatório operacional');
+    await click('#tfi-refresh-pause');
+    await click('#nav [data-page=history]');
+    await click('[data-basis=stock]');
+    await evaluate("byId('group').selectedIndex=1; byId('group').dispatchEvent(new Event('change')); byId('type').value='GROUP_COUNT'; byId('type').dispatchEvent(new Event('change')); true");
+    await click('#collapse');
+    const prior = await getState();
+    check(prior.group.length>0 && prior.basis==='stock' && prior.collapsed && prior.start && prior.end, 'seleções antes da atualização');
+    await run(powershell,['-NoProfile','-NonInteractive','-File',entry,'-Name',lab,'-MaxPolls','1'],{timeout:120000,windowsHide:true,maxBuffer:1024*1024});
+    check((await getState()).n===7, 'pausa preserva a versão exibida enquanto TFI atualiza arquivo');
+    await click('#tfi-refresh-pause');
+    await waitFor(async () => {
+        try { return (await getState()).n===14; } catch (error) { return false; }
+    });
+    const next = await getState();
+    check(next.n===14, 'reload automático leu a nova geração persistida');
+    check(next.page===prior.page && next.basis===prior.basis && next.collapsed===prior.collapsed, 'navegação, base e sidebar preservadas');
+    check(next.start===prior.start && next.end===prior.end && next.group===prior.group && next.type===prior.type, 'período e filtros preservados');
+    await click('#tfi-refresh-pause');
+    await click('#tfi-refresh-now');
+    await waitFor(async () => {
+        try { return await evaluate("document.readyState==='complete' && history.state?.paused===true && byId('tfi-refresh-pause').getAttribute('aria-pressed')==='true'"); }
+        catch (error) { return false; }
+    });
+    check(await evaluate("byId('tfi-refresh-status').textContent.includes('pausada')"), 'refresh manual conserva pausa');
+    await navigate(manualFile);
+    check(await evaluate("!byId('tfi-refresh-now') && !Object.hasOwn(model,'RefreshSeconds')"), 'modo manual C1 permanece sem atualização automática');
+}

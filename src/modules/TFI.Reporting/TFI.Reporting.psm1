@@ -50,12 +50,20 @@ function Get-TfiReportCspHash([string]$Source) {
 }
 function ConvertTo-TfiReportHtml {
     [CmdletBinding()]
-    param([Parameter(Mandatory)]$Insights)
+    param([Parameter(Mandatory)]$Insights,[ValidateRange(0,600)][int]$RefreshSeconds=0)
     $ErrorActionPreference='Stop'
+    if ($RefreshSeconds -ne 0 -and $RefreshSeconds -lt 5) { throw 'TFI_REPORT_REFRESH_INTERVAL' }
     $model=New-TfiPresentationModel $Insights
+    if ($RefreshSeconds -gt 0) { $model | Add-Member -NotePropertyName RefreshSeconds -NotePropertyValue $RefreshSeconds }
     $json=ConvertTo-Json -InputObject $model -Depth 9 -Compress
     $json=$json.Replace('&','\u0026').Replace('<','\u003c').Replace('>','\u003e').Replace([string][char]0x2028,'\u2028').Replace([string][char]0x2029,'\u2029')
-    $js=(@(Get-TfiReportAsset 'components.js';Get-TfiReportAsset 'views.js';Get-TfiReportAsset 'navigation.js') -join [char]10)
+    $js=(@(
+        Get-TfiReportAsset 'components.js'
+        Get-TfiReportAsset 'views.js'
+        if ($RefreshSeconds -gt 0) { 'const tfiRefreshSaved = window.history.state;' }
+        Get-TfiReportAsset 'navigation.js'
+        if ($RefreshSeconds -gt 0) { Get-TfiReportAsset 'refresh.js' }
+    ) -join [char]10)
     $css=Get-TfiReportAsset 'report.css'
     if ($js -match '</script' -or $css -match '</style') { throw 'TFI_REPORT_TEMPLATE' }
     $template=Get-TfiReportAsset 'shell.html'

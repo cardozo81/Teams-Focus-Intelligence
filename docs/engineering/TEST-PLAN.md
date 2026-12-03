@@ -1,5 +1,9 @@
 # Plano de testes e homologação
 
+## M8D — gate focal Refresh
+
+Test-TfiM8Refresh.ps1 usa laboratório novo, duas rodadas de coleta sintética, HTML atômico aberto em navegador offline, pausa/retomada/reload, filtros e modo manual C1. Reutiliza infraestrutura CDP já validada, com ramo M8D isolado. Executar somente Refresh, com identidade física e parser; evidências anteriores em árvores próprias, M9 integral posterior.
+
 ## M8 — candidato inicial, seleção de testes
 
 Invoke-TfiM8.ps1 verifica SHA/árvore, bytes, parser, ambiente e executa Monitor e Integration em processos limpos. Cobertura: configuração, precedência da fila, capacidade, backoff, fim do catálogo, fronteira inicial e retomada, HTML periódico. Nenhum motor anterior alterado; preservar evidências. [Guia](TFI-M8-OPERACAO.md). Resultados nativos pendentes.
