@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — M8D aprovado e candidato M8E
+
+Refresh 11/11 em Windows, 40 verificações M8 acumuladas em referências próprias. Dicionários pessoais locais validados pelo ENG-04, versão efetiva, atalhos explícitos e teste de recuperação. Gates seletivos pendentes. Sem Codex.
+
 ## 03/12/2026 — Candidato M8D
 
 Atualização automática offline opt-in, preservação dos filtros e navegação, pausa/manual, idade do snapshot. Modo manual C1 preservado, sem alteração de CSP; gate Refresh pendente. Sem Codex.

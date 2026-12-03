@@ -14,6 +14,7 @@ $hasGapOverride=$PSBoundParameters.ContainsKey('AcknowledgeSyntheticGap')
 $requestedGap=[bool]$AcknowledgeSyntheticGap.IsPresent
 if ($MaxPolls -eq 0 -and ([Console]::IsInputRedirected -or $Host.Name -ne 'ConsoleHost')) { throw 'TFI_MON_INTERACTIVE_REQUIRED' }
 . (Join-Path $PSScriptRoot 'PersistentSynthetic.ps1')
+. (Join-Path $PSScriptRoot 'MonitorPersonalization.ps1')
 Import-Module (Join-Path $PSScriptRoot 'modules/TFI.Monitoring/TFI.Monitoring.psd1') -ErrorAction Stop
 $store=Open-TfiPersistence -Name $Name -Create -MaxDiskMiB $MaxDiskMiB
 try {
@@ -61,7 +62,11 @@ try {
     if ($null -ne $prior -and $null -ne $settings.FromUtc -and $settings.FromUtc -cne $prior.initial_utc) {
         throw 'TFI_MON_INITIAL_BOUNDARY_IMMUTABLE'
     }
-    $session=New-TfiSyntheticPersistenceSession -Store $store -SourceConfiguration $source -InitialUtc $settings.FromUtc
+    $dictionaries=Get-TfiMonitorDictionaries $store $Name (Split-Path $PSScriptRoot -Parent)
+    # Resolver as duas camadas em um único snapshot antes de coletar ou alterar cursor.
+    $asOf=[datetime]::UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'",[Globalization.CultureInfo]::InvariantCulture)
+    $session=New-TfiSyntheticPersistenceSession -Store $store -SourceConfiguration $source -InitialUtc $settings.FromUtc -UserGeneral $dictionaries.General -UserChannel $dictionaries.Teams -AsOfUtc $asOf
+    $configurationVersion=$session.Snapshot.EffectiveConfiguration.ConfigurationVersion
     $durable=Get-TfiPersistenceState $store $instance
     # Fixar CommandInfo no escopo de composição, como nas portas do C1.
     $stateCommand=Get-Command 'TFI.Persistence\Get-TfiPersistenceState'
@@ -90,8 +95,10 @@ try {
     Write-Host ('TFI | Teams sintético | IA desabilitada | instância '+$instance)
     Write-Host ('Início por observação UTC: '+$(if ($durable.initial_utc) {$durable.initial_utc} else {'todo o catálogo sintético'}))
     Write-Host ('Parâmetros: '+$settingsFile)
+    Write-Host ('Dicionários: '+$dictionaries.Directory)
+    Write-Host ('Configuração vigente: '+$configurationVersion)
     Write-Host ('Relatório: '+$reportPath)
-    Write-Host 'H dashboard (caminho) | R relatórios | C parâmetros | D dicionários (referência) | A ajuda | S sair'
+    Write-Host 'H localizar dashboard | R relatórios | C parâmetros | D dicionários | A ajuda/status | S sair'
     if ($settings.AcknowledgeSyntheticGap) { Write-Host 'Atenção: reconhecimento de lacunas sintéticas autorizado nesta sessão.' }
     $last=$null
     while (-not $stop) {
@@ -119,16 +126,22 @@ try {
                 $key=[Console]::ReadKey($true).Key
                 switch ($key) {
                     'S' { $stop=$true }
-                    'H' { Write-Host $reportPath }
-                    'R' { Write-Host (Split-Path $reportPath -Parent) }
-                    'C' { Write-Host $settingsFile; Write-Host 'Editar com TFI encerrado; nova leitura na próxima sessão.' }
-                    'D' { Write-Host 'Dicionários versionados de referência: config/dictionaries. Personalização local de dicionários ainda não liberada.' }
-                    'A' { Write-Host 'Laboratório sintético finito; cursor persistido; S encerra sem interromper transação. H informa o caminho para abertura manual. Sem coleta real.' }
+                    { $_ -in @('H','R','C','D') } {
+                        try { Open-TfiMonitorShortcut $store $Name ([string]$key) }
+                        catch { Write-Host 'TFI_MON_SHORTCUT_FAILED: alvo próprio indisponível ou validação de segurança recusada.' }
+                        if ($key -in @('C','D')) { Write-Host 'Editar somente com TFI encerrado; nova leitura e validação na próxima sessão.' }
+                    }
+                    'A' {
+                        Write-Host ('Configuração vigente: '+$configurationVersion)
+                        Write-Host ("Estado={0}; crítica={1}; analítica={2}; relatório={3}" -f $last.State,$last.Critical,$last.Analytical,$reportState)
+                        Write-Host 'Laboratório sintético finito; cursor persistido; S encerra sem interromper transação. H seleciona o HTML no Explorer. Sem coleta real.'
+                    }
                 }
             }
             if (-not $stop) { Start-Sleep -Milliseconds 100 }
         }
     }
     [pscustomobject]@{State=$last.State;Completed=$complete;Polls=$polls;Critical=$last.Critical;Analytical=$last.Analytical
-        Backlog=$last.Backlog;ReportState=$reportState;ReportPath=$reportPath;SettingsPath=$settingsFile}
+        Backlog=$last.Backlog;ReportState=$reportState;ReportPath=$reportPath;SettingsPath=$settingsFile
+        DictionaryPath=$dictionaries.Directory;ConfigurationVersion=$configurationVersion;StopReason=if ($stop) {'Requested'} else {'PollLimit'}}
 } finally { Close-TfiPersistence $store }

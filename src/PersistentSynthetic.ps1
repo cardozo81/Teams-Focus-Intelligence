@@ -8,7 +8,8 @@ function Read-TfiSyntheticFixture([string]$Relative) {
     ConvertFrom-Json -InputObject ([IO.File]::ReadAllText((Join-Path $script:tfiSyntheticRoot $Relative),[Text.UTF8Encoding]::new($false,$true)))
 }
 function New-TfiSyntheticPersistenceSession($Store,$SourceConfiguration=$null,[object[]]$AdditionalTerms=@(),
-    [string]$InitialCursor='',$InitialUtc=$null,[scriptblock]$SourceReader=$null) {
+    [string]$InitialCursor='',$InitialUtc=$null,[scriptblock]$SourceReader=$null,
+    $UserGeneral=$null,$UserChannel=$null,$AsOfUtc='2026-12-02T12:00:00Z') {
     if ($null -eq $SourceConfiguration) { $SourceConfiguration=Read-TfiSyntheticFixture 'config/synthetic.example.json' }
     $command=Get-Command 'TFI.Source.Synthetic\Get-TfiSyntheticBatch'
     $probe=& $command -Configuration $SourceConfiguration -BatchSize 1
@@ -22,7 +23,9 @@ function New-TfiSyntheticPersistenceSession($Store,$SourceConfiguration=$null,[o
             & $command -Configuration $SourceConfiguration -Cursor $Cursor -BatchSize $Size
         }.GetNewClosure()
     }
-    $general=Read-TfiSyntheticFixture 'config/dictionaries/personal.general.example.json'
+    # As chamadas históricas conservam as camadas e o relógio de laboratório originais.
+    $general=if ($null -eq $UserGeneral) { Read-TfiSyntheticFixture 'config/dictionaries/personal.general.example.json' } else { $UserGeneral.PSObject.Copy() }
+    $channel=if ($null -eq $UserChannel) { Read-TfiSyntheticFixture 'config/dictionaries/personal.teams.example.json' } else { $UserChannel }
     $general.Terms+=@($AdditionalTerms)
     $settings=@{
         ApplicationConfiguration=(Read-TfiSyntheticFixture 'config/application.example.json')
@@ -30,8 +33,8 @@ function New-TfiSyntheticPersistenceSession($Store,$SourceConfiguration=$null,[o
         ProductDefaults=(Read-TfiSyntheticFixture 'config/dictionaries/product.default.json')
         ChannelDefaults=(Read-TfiSyntheticFixture 'config/dictionaries/teams.default.json')
         UserGeneral=$general
-        UserChannel=(Read-TfiSyntheticFixture 'config/dictionaries/personal.teams.example.json')
-        AsOfUtc='2026-12-02T12:00:00Z'
+        UserChannel=$channel
+        AsOfUtc=$AsOfUtc
     }
     New-TfiPersistentSession -Store $Store -Configuration $settings -SourcePort $port -ReadBatch $SourceReader -InitialCursor $InitialCursor -InitialUtc $InitialUtc
 }

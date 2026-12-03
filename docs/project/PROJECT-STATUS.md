@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## M8D validado / M8E em candidato
+
+Refresh 11/11 no SHA `211526c55f4dee1a8cb0aaa106213b352a438cf8` (36.026 ms, exit 0, workspace preservado); Monitor 15/15 e Integration 14/14 preservados. M8E implementa camadas pessoais próprias, validação antes da coleta, versão efetiva e atalhos de pastas validados. Gates Personalization e Refresh afetado pendentes; aceite humano posterior. [Guia](../engineering/TFI-M8-OPERACAO.md). Sem Codex.
+
 ## M8D — atualização visual offline em candidato
 
 Refresh opt-in no HTML operacional, recarga local, estado preservado no histórico, pausa/manual, idade explícita e CSP mantida. Novo gate Refresh usa duas chegadas reais do laboratório sintético no arquivo aberto. Sem servidor nem Codex. [Guia](../engineering/TFI-M8-OPERACAO.md). M8A–C validados nas referências anteriores; M8D aguardando gate, M8E pendente.

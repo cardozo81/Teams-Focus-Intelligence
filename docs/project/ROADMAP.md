@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## M8D aprovado / M8E em validação
+
+Refresh 11/11 comprovado; M8E candidato final de personalização/atalhos e recuperação. Gates seletivos Personalization e Refresh, seguidos de aceite humano. [Evidências](../engineering/TFI-M8-OPERACAO.md). M9 e coleta real permanecem bloqueados.
+
 ## M8 — núcleo operacional validado
 
 Gate Monitor 15/15 e Integration 14/14, em referências próprias. Próximo M8D/E (refresh visual offline e configuração restante), M9 não autorizado. [Evidências](../engineering/TFI-M8-OPERACAO.md).

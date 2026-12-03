@@ -1,5 +1,9 @@
 # Plano de testes e homologação
 
+## M8E — seleção por impacto
+
+Personalization valida camadas locais e histórico por versão, falha fechada, recuperação entre commit/projeção, atalhos próprios e geração HTML. Refresh reexecutado por impacto na composição de inicialização, sem regressão integral de Integration ou Monitor; versões históricas preservadas. Aceite interativo de S e Explorer ainda humano; M9 não autorizado.
+
 ## M8D — gate focal Refresh
 
 Test-TfiM8Refresh.ps1 usa laboratório novo, duas rodadas de coleta sintética, HTML atômico aberto em navegador offline, pausa/retomada/reload, filtros e modo manual C1. Reutiliza infraestrutura CDP já validada, com ramo M8D isolado. Executar somente Refresh, com identidade física e parser; evidências anteriores em árvores próprias, M9 integral posterior.
