@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Gate técnico M8A–C aprovado
+
+Integration 14/14, Monitor 15/15 preservado; retomada e fronteiras 36/36 reconciliadas, parâmetros e HTML operacional confirmados. Sem novo teste neste registro. [Evidências](docs/engineering/TFI-M8-OPERACAO.md).
+
 ## 03/12/2026 — Correção focal do instante de processamento M8
 
 Configuração superou falha READ. Substituído DateTimeOffset na chamada de normalização por ISO-8601 UTC canônico, com prova de instante persistido na janela da rodada. ENG-03 preservado. Integration pendente, 14 casos previstos; Monitor preservado.

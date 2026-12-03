@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## M8A–C — gate técnico aprovado
+
+Integração 14/14 no SHA `d19da2bf834cd4c99c9768fc58628f74e67a6965`, árvore `ab48a7318e644f5cfabd0e12ff04c5f828580131`; Monitor 15/15 preservado na referência original. 36 observações confirmadas/projetadas, fila zero, retomada sem duplicação e HTML atualizado. [Evidências](../engineering/TFI-M8-OPERACAO.md). Próximos M8D/E; M8 integral ainda não homologado. Codex reservado.
+
 ## M8 — configuração superada / correção temporal
 
 Reteste `56248302c85e301c42a04682c130682788805339`: bootstrap e limite inicial aceitos; primeira normalização interrompida por TFI_NRM_TIME. Corrigido formato do instante de processamento na composição M8 conforme contrato existente; teste de UTC persistido acrescentado. [Registro](../engineering/TFI-M8-OPERACAO.md). Apenas Integration (14 casos) pendente; Monitor 15/15 preservado.

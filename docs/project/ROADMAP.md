@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## M8 — núcleo operacional validado
+
+Gate Monitor 15/15 e Integration 14/14, em referências próprias. Próximo M8D/E (refresh visual offline e configuração restante), M9 não autorizado. [Evidências](../engineering/TFI-M8-OPERACAO.md).
+
 ## M8 — primeiro delta de operação
 
 Candidato inicial de M8A–C, geração periódica C1 e parâmetros próprios; gate seletivo Monitor/Integration pendente. [Guia](../engineering/TFI-M8-OPERACAO.md). Depois, completar M8D/E, incluindo refresh visual offline e filtros. Não antecipar M9.
