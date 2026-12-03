@@ -1,5 +1,22 @@
 # M5-PERF-03 · candidato de engenharia e parecer para B
 
+## Encerramento técnico · 03/12/2026
+
+Referência executada: commit `924a2248bd385ef2f225ea4f87ab91bd0e67622f`, árvore `9ac601c195ea9dcf27a48a086a87a618a9446e47`. Evidência humana em Windows 10.0.26300.0, Windows PowerShell Desktop 5.1.26100.9818 x64. Identidade e codificação de 68 arquivos, parser nativo de 49. Contracts 58/58, Consolidation 48/48, Incremental 28/28, Perf03 17/17, total 151/151. Etapas com exit 0, workspace preservado e equivalência focal ao oráculo confirmada. [Registro da execução e autorização](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/11#issuecomment-7378862908).
+
+| Medida | Resultado |
+|---|---:|
+| Integração comparável PERF-01 / PERF-02 / PERF-03 | 693,792 s / 148,227 s / 124,016 s |
+| P95 consolidação em lotes de três (20 amostras) | 2,217 s |
+| P95 consolidação unitária próxima ao limite (31 amostras) | 3,193 s |
+| P95 análise, classificação e atenção combinadas (corpus de 90 / 550) | 0,835 s / 10,379 s |
+| Inicialização fria / recuperação | 491,069 s / 289,523 s |
+| Pico residente do processo medido, informado no mandato | aprox. 1,11 GiB |
+
+O prefixo de 511 observações confirmou 497 envelopes, com 33.554.197 bytes dos 33.554.432 disponíveis. A próxima entrada foi recusada com `TFI_CON_CAPACITY`, com 235 bytes de folga e recuperação íntegra do último prefixo. A medida combinada inclui três motores e exige perfilamento separado para atribuir causa.
+
+PERF-03 aprovado funcionalmente com ressalvas operacionais. Homologação B pendente e entrega C sem autorização. Última referência técnica validada indicada acima. As seções seguintes registram o diagnóstico e o protocolo definidos antes da execução.
+
 ## Decisão e referências
 
 PERF-02 publicado e execução técnica registrada no [encerramento](M5-PERF-02.md). O SHA `5f0034cc7fecae55d63bd1746c38ad50d47a0ef8` conserva a implementação medida. O commit documental `88b80d40978efbc8972a5f080f64fef8c7b93f56` é a base do PERF-03. O oráculo ENG-09 PERF-01 permanece no blob `25777133a7de561a9ef798e8b7c5e208bd86df86`.

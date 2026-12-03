@@ -1,8 +1,12 @@
 # Estado do projeto e continuidade
 
-## Atividade corrente · M5-PERF-03
+## Atividade corrente · M5-PERF-04
 
-Candidato focal preparado sobre o encerramento documental do PERF-02. Revisão estática realizada. Aguardando Contracts 58, Consolidation 48, Incremental 28, 17 casos novos e medições humanas selecionadas. Revisão independente e homologação B pendentes. [Parecer e limites](../engineering/M5-PERF-03.md).
+Autorizada em 03/12/2026. Base técnica validada `924a2248bd385ef2f225ea4f87ab91bd0e67622f`, árvore `9ac601c195ea9dcf27a48a086a87a618a9446e47`. Escopo sintético: perfil por motor, comparação focal de atenção, avaliação residual de consolidação e proposta de persistência. B pendente e C sem autorização. [Autorização e evidências na issue #11](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/11#issuecomment-7378862908).
+
+## Marco técnico · M5-PERF-03
+
+151/151 casos aprovados em Desktop 5.1 x64. Equivalência focal, recusa por capacidade e recuperação aprovadas. Ressalvas de latência, capacidade e memória. [Encerramento e medidas](../engineering/M5-PERF-03.md).
 
 ## Marco publicado · 03/12/2026
 

@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Encerramento técnico M5-PERF-03
+
+151/151 casos aprovados, equivalência focal e recuperação confirmadas. Homologação B pendente. [Evidências e ressalvas operacionais](docs/engineering/M5-PERF-03.md).
+
 ## 03/12/2026 — Candidato M5-PERF-03
 
 Validação em lotes de métricas, reutilização de provas de saída por revisão e data, 17 casos diferenciais e benchmark operacional selecionável. Estado v1 e oráculo preservados. [Diagnóstico e gate humano](docs/engineering/M5-PERF-03.md).
