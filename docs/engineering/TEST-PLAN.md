@@ -1,5 +1,9 @@
 # Plano de testes e homologação
 
+## M9 — gate 0 cumprido (03/12/2026)
+
+Aceite M8 confirmado e homologado no perímetro sintético. Executar Invoke-TfiM9A.ps1 com OperationalAcceptanceConfirmed, SHA/árvore exatos, 15 suítes e 645 casos previstos. Regressão integral planejada; em falha retomar somente pendências/afetados mediante análise de impacto. M9B–E condicionados aos gates anteriores. [Mandato](TFI-PILOT-001-C3.md).
+
 ## M9 — planejamento autorizado, execução condicionada
 
 Executor Invoke-TfiM9A.ps1: 15 suítes, 645 casos previstos; gate de identidade, bytes, parser e marcador individual, processos limpos, stop-on-failure. Não executar antes da confirmação operacional M8 restante. M9B–E conforme [mandato](TFI-PILOT-001-C3.md). Executores históricos SEM têm guardas de delta próprias: não invocar diretamente no candidato final.

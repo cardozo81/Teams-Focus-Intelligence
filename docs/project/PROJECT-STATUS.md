@@ -1,5 +1,11 @@
 # Estado do projeto e continuidade
 
+## Decisão vigente — M8 homologado / M9 autorizado (03/12/2026)
+
+Responsável confirmou explicitamente o funcionamento dos atalhos H/R/C/D/A e a continuidade do monitoramento após fechamento do navegador, e aprovou integralmente o aceite em 03/12/2026. Encerramento S e retomada já comprovados por 621 polls, 37/37, fila zero, relatório Available, StopReason Requested; reinício de um poll com mesmos totais, versão e caminhos, StopReason PollLimit. [Evidência operacional](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/16#issuecomment-7392852818). 54 verificações distintas dos gates M8, 65 aprovações acumuladas incluindo Refresh repetido, em referências próprias. Referência funcional homologada M8: `e22eff71a1409beb7655d2e024267cd9e856df02`, árvore `12c3de8ba059cc5d147a40cb3a91e0d527288bad`. Aceite humano informado, não uma execução independente do ChatGPT; o output interativo não exibia SHA local nem duração exata. Ressalvas C1 (comparação visual integral, auditoria WCAG AA, eixo temporal ordinal) e de capacidade/estabilidade sob carga permanecem. Não comprova coleta real ou operação corporativa.
+
+Gate 0 M9 cumprido. Encerrar #16; #17 acompanha M9A–E. Próximo gate M9A, 15 suítes e 645 casos previstos, executor já preparado. Sem novas funcionalidades, ChatGPT/GitHub escritor único, Codex reservado. [Mandato](../engineering/TFI-PILOT-001-C3.md). Coleta real, IA operacional, novos canais e paralelismo continuam não autorizados. Registros condicionais abaixo são históricos.
+
 ## M9 — autorização condicionada / preparação
 
 Responsável aprovou recomendação: concluir homologação M8 após confirmação humana restante e executar M9 sem novas funcionalidades, escritor único ChatGPT/GitHub. Referência funcional M8 `e22eff71a1409beb7655d2e024267cd9e856df02`; 621 polls, 37/37, fila zero, S e retomada comprovados. H/R/C/D/A e navegador fechado ainda não confirmados; M8 não formalmente encerrado. [Mandato M9](../engineering/TFI-PILOT-001-C3.md). M9A preparado, execução condicionada ao aceite; demais blocos a preparar. Codex reservado.

@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — M8 homologado e M9 liberado
+
+Aceite humano restante confirmado; homologação M8 sintética na referência `e22eff71a1409beb7655d2e024267cd9e856df02`, 54 verificações distintas e 621 polls com retomada sem duplicação. M9A autorizado (645 casos previstos), sem Codex. Registro documental; nenhum executável alterado. [Mandato](docs/engineering/TFI-PILOT-001-C3.md).
+
 ## 03/12/2026 — Preparação M9 autorizada, aceite M8 restante
 
 M8: 54 verificações distintas, 65 aprovações incluindo Refresh repetido; 621 polls, 37/37, encerramento solicitado e retomada sem duplicação. Responsável aprovou recomendação de homologação condicionada à confirmação H/R/C/D/A e navegador fechado. Preparado M9A (645 casos, 15 suítes), sem execução. [Mandato](docs/engineering/TFI-PILOT-001-C3.md). Sem Codex.

@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## M9 — execução liberada (03/12/2026)
+
+M8 homologado no perímetro sintético; confirmação dos atalhos, navegador fechado, encerramento e retomada registrada. M9A → M9B → M9C → M9D → M9E, sem novas funcionalidades. [Mandato](../engineering/TFI-PILOT-001-C3.md). Sem Codex; não repetir aceite M8. Coleta real permanece bloqueada.
+
 ## M9 — sequência aprovada com condição
 
 Confirmação operacional restante M8 → homologação M8 → M9A regressão de motores → M9B persistência/segurança → M9C desempenho → M9D indicadores/reporting/semântica/monitor → M9E aceite final. [Mandato](../engineering/TFI-PILOT-001-C3.md). Sem novas funcionalidades, sem Codex. Coleta real e multicanal permanecem bloqueados.

@@ -1,5 +1,11 @@
 # M8 — primeiro candidato de operação contínua (M8A–C e geração periódica)
 
+## Encerramento e homologação M8 (03/12/2026)
+
+Responsável confirmou explicitamente o funcionamento dos atalhos H/R/C/D/A e a continuidade do monitoramento após fechamento do navegador, e aprovou integralmente o aceite em 03/12/2026. Encerramento S e retomada já comprovados por 621 polls, 37/37, fila zero, relatório Available, StopReason Requested; reinício de um poll com mesmos totais, versão e caminhos, StopReason PollLimit. [Evidência operacional](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/16#issuecomment-7392852818). 54 verificações distintas dos gates M8, 65 aprovações acumuladas incluindo Refresh repetido, em referências próprias. Referência funcional homologada M8: `e22eff71a1409beb7655d2e024267cd9e856df02`, árvore `12c3de8ba059cc5d147a40cb3a91e0d527288bad`. Aceite humano informado, não uma execução independente do ChatGPT; o output interativo não exibia SHA local nem duração exata. Ressalvas C1 (comparação visual integral, auditoria WCAG AA, eixo temporal ordinal) e de capacidade/estabilidade sob carga permanecem. Não comprova coleta real ou operação corporativa.
+
+M8 concluído e M9 autorizado, [mandato](TFI-PILOT-001-C3.md). Não repetir aceite nem gates por rotina.
+
 ## Aceite operacional informado e decisão condicionada
 
 621 polls com Completed=True, 37/37, fila zero, ReportState=Available e StopReason=Requested; reinício em um poll preservou os totais, versão e caminhos, StopReason=PollLimit. [Registro](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/16#issuecomment-7392852818). Responsável aprovou recomendação de homologação após confirmação H/R/C/D/A e abertura/fechamento do navegador. Não inferir confirmação desses itens; não repetir os demais. M9 autorizado condicionalmente, [mandato](TFI-PILOT-001-C3.md).
