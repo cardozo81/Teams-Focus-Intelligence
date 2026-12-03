@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Publicação de M5-PERF-02
+
+Publicado o SHA humano validado `5f0034cc7fecae55d63bd1746c38ad50d47a0ef8`. A execução completou os patamares até 500, com 76 casos no candidato e 98 comparações diferenciais nos dois benchmarks. Detalhes e limitações em [M5-PERF-02](docs/engineering/M5-PERF-02.md).
+
 ## 2026-12-02 — M5-PERF-02 · candidato local
 
 ENG-09 mantém índices privados de entrega, revisão e estoque, atualiza os grupos atingidos e conserva o formato v1 de estado e de métricas. Inclui oráculo PERF-01 com identidade de blob, 28 casos diferenciais novos, telemetria opcional e ensaios pareados de desempenho e capacidade. A revisão desta entrega foi estática. Gate humano de 48 + 28 casos e benchmarks pendentes. [Especificação e critérios](docs/engineering/M5-PERF-02.md).

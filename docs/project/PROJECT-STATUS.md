@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## Marco publicado · 03/12/2026
+
+PERF-02 publicado em `5f0034cc7fecae55d63bd1746c38ad50d47a0ef8`. A execução técnica humana está concluída. A revisão independente e a homologação B permanecem pendentes. A retomada autoriza o candidato focal PERF-03 e a avaliação de capacidade. [Resultados](../engineering/M5-PERF-02.md).
+
 ## Atividade corrente · M5-PERF-02
 
 Em 02/12/2026, o responsável autorizou implementação local com escritor único em main e reservou a execução ao humano. Base `e09a7e4598251176b646e1bc637263943368dcad`. O candidato implementa consolidação incremental sintética, recuperação integral, comparação diferencial e instrumentação. Revisão estática realizada. Parser, 48 casos de Consolidation, 28 casos novos e medições aguardam Windows PowerShell 5.1 x64. A referência técnica aprovada continua em `083153dc969f9af30bcbf7d815dfc38cb9e18664`. Homologação humana B pendente, entrega C condicionada a autorização própria. [Gate e critérios](../engineering/M5-PERF-02.md).

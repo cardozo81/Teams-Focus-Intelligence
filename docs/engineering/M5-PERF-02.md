@@ -1,5 +1,22 @@
 # M5-PERF-02 — Consolidação incremental segura
 
+## Encerramento técnico do PERF-02 em 03/12/2026
+
+A main recebeu por fast-forward o SHA executado `5f0034cc7fecae55d63bd1746c38ad50d47a0ef8`, árvore `588329910f115e550e49fb96ca4f93e40dabe528`, pai `e09a7e4598251176b646e1bc637263943368dcad`. Delta de 12 arquivos. Blobs conferidos: executor `ceb4deeff9f9f95f2074ef2c833ae7e0f7b4beb3` e oráculo `25777133a7de561a9ef798e8b7c5e208bd86df86`. SHA-256 do HTML da baseline conferido contra o manifesto.
+
+Evidência humana em Windows 10.0.26300.0, Desktop 5.1.26100.9818 x64. Identidade de 65 arquivos, parser de 46, Consolidation 48/48, Incremental 28/28 e 62 comparações focais sem divergências. O responsável confirmou o término do estendido, com 36 comparações pareadas, 72 amostras, saída zero e workspace preservado, em aproximadamente 4h01min20s. As chamadas incrementais ordinárias medidas foram quentes, com zero envelopes reconstruídos. O inventário histórico soma 605 casos distintos em seus respectivos SHAs.
+
+| Patamar | P95 unitário (s) | P95 lote 3 (s) | P95 lote 7 (s) | Estado final (bytes) |
+|---:|---:|---:|---:|---:|
+| 37 | 1,843 | 12,123 | 25,544 | 2.426.241 |
+| 100 | 2,031 | 2,908 | 5,940 | 6.519.301 |
+| 250 | 2,235 | 3,938 | 7,285 | 16.385.889 |
+| 500 | 2,674 | 4,391 | 6,818 | 32.859.407 |
+
+Três repetições por célula sobre o mesmo prefixo. Aos 500, mediana unitária de 407,582 s no integral e 2,211 s no incremental. Análise até atenção no corpus de 500: mediana 1.619,8828 ms, P95 3.201,0045 ms e máximo 3.616,2416 ms. O pico de aproximadamente 2,49 GiB pertence ao processo compartilhado do ensaio. No focal com 37, o P95 unitário incremental foi 1,678 s e a soma das duas fases contratuais respondeu por 90,8% do tempo externo das 53 chamadas ordinárias. As diferenças entre execuções e a amostra de três por célula limitam extrapolações.
+
+Parecer técnico favorável à arquitetura incremental no escopo sintético. A meta preliminar de 2 s e a capacidade de uma jornada permanecem abertas. A publicação preserva a referência para revisão independente. Homologação B depende do responsável.
+
 ## Candidato para validação humana · 02/12/2026
 
 Base de implementação `e09a7e4598251176b646e1bc637263943368dcad`. Referência técnica aprovada `083153dc969f9af30bcbf7d815dfc38cb9e18664`. Blob do oráculo `25777133a7de561a9ef798e8b7c5e208bd86df86`. O candidato local foi preparado para revisão por SHA exato. A execução, o ganho de desempenho e o aceite humano permanecem pendentes.
