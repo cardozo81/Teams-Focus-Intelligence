@@ -1,5 +1,9 @@
 # ENG-13 · Diretrizes de relatórios interativos
 
+## Autorização de implementação C1 — 03/12/2026
+
+M6/M7A/M7B autorizados no perímetro sintético, com consumo da porta PERSIST-02, baseline obrigatória TFI-UX-BASELINE-001 (#10) e dez visões, conforme [Mandato C1](../engineering/TFI-PILOT-001-C1.md). M8/M9 e coleta real permanecem não autorizados. As diretrizes abaixo preservam o histórico; esta seção estabelece a decisão vigente.
+
 TFI-RF-018, ADR-084 e [issue #5](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/5). Especificação de produto; não constitui implementação, homologação ou autorização de início da entrega C.
 
 ## Objetivo e fronteiras

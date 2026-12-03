@@ -1,5 +1,9 @@
 # TFI-PERSIST-02 — mandato de implementação e prompt Codex
 
+## Encerramento do mandato — 03/12/2026
+
+Publicação confirmada e homologação sintética com ressalvas concedida pelo responsável: `de00b8e05acd380f387a5fb2c60b4c35b5a5fe75`, árvore `b93824e744df7e681168bf817b395fc856e61168`. Encerrada a autorização temporária de escrita deste lote. Novo mandato exclusivo: [C1](TFI-PILOT-001-C1.md), condicionado ao gate de transferência. O texto abaixo preserva o mandato histórico; suas restrições específicas de fase não substituem a nova decisão. Nenhum novo teste.
+
 ## Autorização e limites
 
 Em 03/12/2026 o responsável aprovou a recomendação de homologar TFI-PERSIST-01 no perímetro sintético e autorizar integralmente TFI-PERSIST-02 (A–G). A prova está validada no SHA a24eb2e73aa6435331a9e6cc7b638280cc6aad24, árvore 500df459724889cf6ec002fbbe0aa39939b94d2f; parecer 8fd3d828dc82e44743629bc9f57fef6360689352. B permanece homologada com ressalvas. Esta autorização não inclui C (M6–M9), coleta real, IA operacional, instalação corporativa, multicanal paralelo, Outlook ou agenda.

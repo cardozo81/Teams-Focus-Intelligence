@@ -1,5 +1,9 @@
 # Separação de ambientes e gate de integridade de origem
 
+## C1 — autorização de saída sintética (03/12/2026)
+
+Além das operações PERSIST-02 já autorizadas, C1 permite materializar exclusivamente HTML e evidências sintéticos em subdiretório próprio protegido e validado dentro da raiz de laboratório LocalApplicationData\\TFI-PERSIST-02, sem redirecionamentos, sem sobrescrever banco/backups/baseline e sem acesso a aplicativos reais. Usar navegador local já disponível, sem instalação, CDN, telemetria ou chamadas externas não autorizadas. Gate geral de origem permanece obrigatório. [Mandato C1](../engineering/TFI-PILOT-001-C1.md).
+
 ## Desenvolvimento local versus equipamento corporativo
 
 Desenvolvimento e testes sintéticos: máquina pessoal/local, workspace Git dedicado e confiável, sem dados corporativos. Sincronização Git explicitamente comandada pelo responsável, somente repositório oficial e avanço fast-forward; não usar reset, clean, execução remota avulsa ou alteração de política. A sincronização modifica apenas o workspace/repositório Git previsto, e o próprio Git/OS pode manter metadados auxiliares normais. Não executar código TFI em diretórios de clientes Microsoft.

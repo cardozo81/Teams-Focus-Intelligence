@@ -1,5 +1,9 @@
 # Catálogo de motores e serviços
 
+## Decisão vigente — C1 (03/12/2026)
+
+ENG-01–09 homologados no escopo sintético com ressalvas; PERSIST-02 homologado no SHA `de00b8e05acd380f387a5fb2c60b4c35b5a5fe75`. ENG-10 e ENG-13 autorizados para implementação sintética pela porta de consultas e baseline obrigatória, com M7A intermediário. [Mandato C1](../engineering/TFI-PILOT-001-C1.md). ENG-11/12 e operação contínua fora deste lote; IA desabilitada por padrão.
+
 Responsabilidades lógicas; ENG-01 mínimo implementado em TFI.Collection, validação local 35/35 aprovada, homologado para avanço; ENG-04/Policy mínimo implementado em TFI.Configuration, validação local 52/52 aprovada, homologado para avanço; ENG-02 mínimo implementado em TFI.Normalization, validação local 51/51 aprovada, homologado para avanço; ENG-03 mínimo implementado em TFI.Integrity, validação local 62/62 aprovada e homologação para avanço concedida. TFI.Source.Synthetic é adaptador de entrada separado. IDs estáveis ENG-01 a ENG-13. Todos recebem entradas explícitas, retornam objetos estruturados, expõem limitações e admitem substitutos sintéticos. Dependências comuns permitidas: contratos, políticas aplicáveis e portas injetadas, nunca adaptadores concretos.
 
 | ID / responsabilidade | Entrada → saída | Limite e teste futuro |

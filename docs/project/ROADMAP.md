@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## Decisão vigente — C1 autorizado (03/12/2026)
+
+PERSIST-02 homologado no escopo sintético demonstrado, com ressalvas, no SHA `de00b8e05acd380f387a5fb2c60b4c35b5a5fe75`. Sequência autorizada em lote único com gates internos: M6 ENG-10 pela porta de consultas persistida → M7A matriz TFI-UX-BASELINE-001 (#10) → M7B ENG-13 HTML operacional e testes. [Mandato C1](../engineering/TFI-PILOT-001-C1.md). M8 monitoramento contínuo, M9 regressão integral/homologação e MC-01/02/03 permanecem posteriores e dependem de autorização. Não reabrir PERSIST/PERF/SEM por rotina. Registros abaixo históricos.
+
 ## TFI-PERSIST-02 · revisão do candidato sintético
 
 O lote disponível localmente cobre captura incremental, classificação, atenção, persistência, projeção, consultas e manutenção. A próxima atividade é revisar a árvore candidata e os gates por SHA antes da decisão de publicação. A regressão M9 continua prevista no marco correspondente. [Registro do candidato](../engineering/TFI-PERSIST-02-OPERACAO.md).

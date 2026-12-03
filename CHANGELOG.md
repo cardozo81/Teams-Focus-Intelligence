@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Homologação PERSIST-02 e mandato C1
+
+Responsável aprovou a homologação sintética com ressalvas do SHA `de00b8e05acd380f387a5fb2c60b4c35b5a5fe75` e autorizou M6 + M7A + M7B com escritor único Codex após gate. Publicação funcional confirmada; transferência anterior encerrada. Nenhuma mudança executável ou novo teste. [Mandato](docs/engineering/TFI-PILOT-001-C1.md). M8/M9 e uso real aguardam autorização.
+
 ## 03/12/2026 — Correção focal de capacidade TFI-PERSIST-02
 
 Admissão sujeita a contrapressão própria, com margem para projetar trabalho confirmado. O padrão de 512 MiB acomoda o tamanho observado no benchmark sintético. A interface expõe orçamento, diagnóstico e drenagem explícita. [Validação e retomada](docs/engineering/TFI-PERSIST-02-OPERACAO.md#correção-focal-de-capacidade--03122026).

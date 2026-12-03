@@ -1,5 +1,9 @@
 # ADR-089 · Persistência transacional local do TFI
 
+## Decisão vigente — PERSIST-02 homologado (03/12/2026)
+
+Homologação humana exclusivamente sintética do SHA `de00b8e05acd380f387a5fb2c60b4c35b5a5fe75`, árvore `b93824e744df7e681168bf817b395fc856e61168`. A porta de consultas é a fonte para ENG-10/13; não criar persistência paralela. WindowsNative padrão, WAL preferencial, FULL, Embedded explícito; preservadas ressalvas do [guia operacional](../engineering/TFI-PERSIST-02-OPERACAO.md). C1 autorizado sem alterar esta arquitetura por rotina. Uso corporativo/real não autorizado.
+
 ## Candidato integrado TFI-PERSIST-02
 
 A implementação sintética usa `TFI.Persistence` e uma composição injetável dos nove motores. O diário usa cursores opacos e fila transacional, com atualização analítica incremental e transação de leitura por página. As migrações operacionais têm aplicativo, versão e checksum próprios. WindowsNative e Embedded compartilham a ponte derivada da prova. A troca exige novo processo, banco fechado e backup verificado. A prova original permanece identificada pelo SHA homologado. [Modelo, execução e evidências](../engineering/TFI-PERSIST-02-OPERACAO.md).

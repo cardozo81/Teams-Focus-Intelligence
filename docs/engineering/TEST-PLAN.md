@@ -1,5 +1,9 @@
 # Plano de testes e homologação
 
+## C1 — gates seletivos autorizados (03/12/2026)
+
+Gate 0 identidade e dependências; M6 reconciliação pela porta real, consistência de geração/páginas, versões, períodos, lacunas e denominadores; M7A hash e inventário/matriz de dez visões; M7B HTML real a partir da base, filtros, segurança/offline, Unicode, teclado, reflow e comparação visual 1366×768/1920×1080. Testar apenas novos casos e afetados direta/transitivamente, mais integração pertinente; preservar evidências por identidade, não somar como execução única. M9 permanece regressão integral planejada. Executor seletivo PS5.1 com identidade, parser/encoding, marcadores, exit codes e workspace preservado. [Mandato e critérios](TFI-PILOT-001-C1.md).
+
 ## TFI-PERSIST-02 — estratégia de gates autorizada
 
 Seleção por impacto aplicável ao lote de escritor único Codex local: porta/schema, integração diferencial ENG-01–09, recuperação e limites, consultas/backup/interoperabilidade, benchmark focal; orquestrador com identidade, parser, marcadores e stop-on-failure. Preservar as provas PERSIST-01 e regressão M9. [Mandato e critérios](TFI-PERSIST-02.md). O orquestrador operacional e os resultados do candidato estão no [guia TFI-PERSIST-02](TFI-PERSIST-02-OPERACAO.md). O lote separa as verificações novas dos testes dos componentes afetados e das evidências homologadas anteriores.

@@ -1,5 +1,9 @@
 # TFI-PERSIST-02 · Operação e validação sintéticas
 
+## Encerramento técnico e homologação — 03/12/2026
+
+Publicação confirmada no SHA `de00b8e05acd380f387a5fb2c60b4c35b5a5fe75`, árvore `b93824e744df7e681168bf817b395fc856e61168`; responsável homologou no perímetro sintético com as ressalvas deste guia e do [parecer #14](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/14#issuecomment-7388447868). Evidências históricas preservadas, sem reexecução. C1 autorizado para consumir a porta de consultas; não é autorização corporativa nem comprovação de jornada prolongada. [Próximo mandato](TFI-PILOT-001-C1.md).
+
 O fluxo usa a fonte sintética Teams, os motores ENG-01 a ENG-09 e uma base SQLite por laboratório. O mandato e o perímetro da revisão estão na [issue #14](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/14) e no [mandato versionado](TFI-PERSIST-02.md).
 
 ## Executar e retomar

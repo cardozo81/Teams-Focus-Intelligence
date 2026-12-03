@@ -1,5 +1,9 @@
 # Requisitos e rastreabilidade inicial
 
+## Aplicação vigente a C1 — 03/12/2026
+
+TFI-RF-008 e TFI-RF-018: implementar Insights e Reporting sintéticos consumindo a porta de consultas PERSIST-02, com geração/fronteira consistente e dez visões da baseline imutável TFI-UX-BASELINE-001 (#10), dados derivados reconciliados, filtros sustentados, lacunas explícitas e execução offline. Matriz de rastreabilidade em M7A. [Mandato C1](../engineering/TFI-PILOT-001-C1.md). Não ampliar escopo para coleta real, IA operacional, M8/M9 ou paralelismo.
+
 IDs novos de fundação, com prefixo TFI-RF ou TFI-RNF. Caso haja IDs históricos recuperados, manter mapeamento e não renumerar silenciosamente. Estado de todos: especificado; implementação/teste/homologação pendentes, salvo fundação documental. TST-* referencia o [plano de testes](../engineering/TEST-PLAN.md), não evidências executadas.
 
 | ID | Requisito funcional | Componente | Decisão / teste |
