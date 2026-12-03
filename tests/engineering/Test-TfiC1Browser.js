@@ -259,12 +259,21 @@ async function validateRefresh({check, evaluate, navigate, updated: powershell, 
     check(next.page===prior.page && next.basis===prior.basis && next.collapsed===prior.collapsed, 'navegação, base e sidebar preservadas');
     check(next.start===prior.start && next.end===prior.end && next.group===prior.group && next.type===prior.type, 'período e filtros preservados');
     await click('#tfi-refresh-pause');
+    const manualOrigin = await evaluate('performance.timeOrigin');
     await click('#tfi-refresh-now');
     await waitFor(async () => {
-        try { return await evaluate("document.readyState==='complete' && history.state?.paused===true && byId('tfi-refresh-pause').getAttribute('aria-pressed')==='true'"); }
+        try { return await evaluate("document.readyState==='complete' && performance.timeOrigin > "+manualOrigin+" && history.state?.paused===true && byId('tfi-refresh-pause').getAttribute('aria-pressed')==='true'"); }
         catch (error) { return false; }
     });
-    check(await evaluate("byId('tfi-refresh-status').textContent.includes('pausada')"), 'refresh manual conserva pausa');
+    check(await evaluate("byId('tfi-refresh-status').textContent.includes('pausada')"), 'refresh manual real conserva pausa');
+    // Caso negativo controlado: identificador sintético válido, ausente no snapshot.
+    const absentOrigin = await evaluate('performance.timeOrigin');
+    await evaluate("const saved=history.state; saved.filters.group='grupo-sintetico-ausente'; history.replaceState(saved,'','#history'); location.reload(); true");
+    await waitFor(async () => {
+        try { return await evaluate("document.readyState==='complete' && performance.timeOrigin > "+absentOrigin+" && byId('group').value==='grupo-sintetico-ausente'"); }
+        catch (error) { return false; }
+    });
+    check(await evaluate("byId('group').value==='grupo-sintetico-ausente' && byId('group').selectedOptions[0].disabled"), 'grupo ausente não amplia recorte para Todos');
     await navigate(manualFile);
     check(await evaluate("!byId('tfi-refresh-now') && !Object.hasOwn(model,'RefreshSeconds')"), 'modo manual C1 permanece sem atualização automática');
 }

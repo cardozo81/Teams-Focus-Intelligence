@@ -10,7 +10,7 @@
     let blocked = false;
     let timer;
     const controls = element('div');
-    const status = element('span','badge');
+    const status = element('p','small-note');
     status.id = 'tfi-refresh-status';
     status.setAttribute('role','status');
     const pause = action('Pausar atualização',() => {
@@ -21,7 +21,8 @@
     pause.id = 'tfi-refresh-pause';
     const now = action('Atualizar agora',() => refresh(true));
     now.id = 'tfi-refresh-now';
-    controls.append(status,element('br'),pause,now);
+    pause.type = now.type = 'button';
+    controls.append(status,pause,now);
     byId('asof').parentElement.append(controls);
 
     function capture() {
