@@ -62,3 +62,7 @@ Política de atenção v1 sem alteração de classificação, sem IA ou notifica
 ## ADR-088 · Contribuições de métricas e estoque candidato
 
 Catálogo v1 fechado; janela civil diária por ObservedAtUtc; contribuições de entrega, revisão histórica e estoque vigente separadas; IDs determinísticos, razão das somas, estados desconhecidos explícitos, decisão simulada não significa alerta emitido. Mesmo DeliveryId: replay sem novas contribuições; nova entrega da mesma revisão: contagem própria. Replace/Retract são instruções para consolidação futura, não estado operacional persistido. [Método](METRIC-CONTRIBUTIONS.md). Gate M4 pendente.
+
+## ADR-089 · Persistência transacional local
+
+Proposta do PERF-04. Avaliar SQLite primeiro, com compatibilidade .NET Framework, pacote x64 autorizado, confirmação de evento/cursor e projeções recuperáveis. Adoção e prova executável exigem mandato próprio. [Alternativas, dados e critérios](ADR-089-PERSISTENCIA-LOCAL.md).
