@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Confirmação humana e revisão focal PERF-04
+
+Differential 23/23 no SHA `f649393b0f6f9d145fd6a39b499bb8f59543c567`, exit 0, sem ampliar o total de 77 casos seletivos. Parecer estático focal favorável; avaliação semântica e homologação B pendentes. Registro exclusivamente documental, sem regressão funcional. [Evidências](docs/engineering/M5-PERF-04.md).
+
 ## 03/12/2026 — Candidato M5-PERF-04
 
 Histórico de atenção com validação incremental, índices de revisão e alertas, equivalência focal e medição em quatro patamares. 77 casos funcionais seletivos aprovados. Dados, limites, seleção e proposta de persistência no [relatório do PERF-04](docs/engineering/M5-PERF-04.md). Homologação B pendente.

@@ -2,7 +2,7 @@
 
 ## Sequência vigente em 03/12/2026
 
-PERF-03 aprovado funcionalmente, com ressalvas operacionais. PERF-04 candidato de atenção com testes seletivos e medição focal concluídos. Próximo gate: revisão independente e decisão humana B com os limites de capacidade, desempenho da consolidação e parecer semântico. A prova de persistência local depende de mandato próprio. Preservar os gates individuais e a regressão integral de M9. [Resultados e critérios](../engineering/M5-PERF-04.md).
+PERF-03 aprovado funcionalmente, com ressalvas operacionais. PERF-04 candidato de atenção com testes seletivos e medição focal concluídos. Revisão estática independente focal favorável e confirmação humana Differential no SHA publicado registradas. Próximo gate: avaliação semântica focal e decisão humana B com os limites de capacidade e desempenho da consolidação. Recomenda-se prova de persistência separadamente autorizada após B e antes de M6, sem alterar o roadmap autorizado nesta atualização. A prova de persistência local depende de mandato próprio. Preservar os gates individuais e a regressão integral de M9. [Resultados e critérios](../engineering/M5-PERF-04.md).
 
 ## Posição após a implementação local do PERF-02
 
