@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Candidato TFI-PERSIST-01
+
+Prova isolada de SQLite, esquema transacional, executor focal Inventory/Core/Equivalence/Benchmark. Dependências externas sem binários no Git; hashes de DLL e autorização de carregamento pendentes, testes Windows não executados. B preservada; adoção e C bloqueadas. [Método e gate](docs/engineering/TFI-PERSIST-01.md).
+
 ## 03/12/2026 — Homologação B e autorização TFI-PERSIST-01
 
 Anuência do responsável para avançar após SEM-02: B homologada no escopo sintético validado, com ressalvas; autorizada exclusivamente a prova de persistência local ([#13](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/13)). Adoção, TFI-PERSIST-02 e C não autorizadas. Registro documental, sem alteração de código ou novo teste. [Mandato](docs/engineering/TFI-PILOT-001-B.md).

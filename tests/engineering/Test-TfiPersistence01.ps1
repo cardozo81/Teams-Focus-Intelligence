@@ -1,0 +1,352 @@
+﻿#requires -Version 5.1
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory=$true)][string]$ExpectedCommit,
+    [Parameter(Mandatory=$true)][string]$ExpectedTree,
+    [ValidateSet('Inventory','Core','Equivalence','Benchmark')][string]$Stage='Inventory',
+    [string]$DependencyDirectory='C:\IA-PROJETOS\dependencies\TFI-PERSIST-01',
+    [string]$ProviderSha256='',
+    [string]$NativeSha256='',
+    [ValidateSet('WAL','DELETE')][string]$Journal='WAL'
+)
+Set-StrictMode -Version Latest
+$ErrorActionPreference='Stop'
+$root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+$expectedRoot='C:\IA-PROJETOS\github\Teams-Focus-Intelligence'
+$script:passed=0
+function Check([string]$Name,[bool]$Condition) {
+    if (-not $Condition) { throw ('FALHA: '+$Name) }
+    $script:passed++
+    Write-Host ('CASO {0} aprovado: {1}' -f $script:passed,$Name)
+}
+function Git-Text([string[]]$Arguments) {
+    $output=@(& git.exe -C $root @Arguments)
+    if ($LASTEXITCODE -ne 0) { throw ('Git recusou '+$Arguments[0]) }
+    return ($output -join "`n")
+}
+function Assert-LocalPath([string]$Path) {
+    $p=[IO.Path]::GetFullPath($Path)
+    $drive=[IO.DriveInfo]::new([IO.Path]::GetPathRoot($p))
+    if ($drive.DriveType -ne [IO.DriveType]::Fixed) { throw 'Caminho deve estar em disco local fixo.' }
+    $item=Get-Item -LiteralPath $p -Force
+    if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Caminho redirecionado.' }
+    $parent=if ($item -is [IO.FileInfo]) { $item.Directory } else { $item.Parent }
+    while ($null -ne $parent) {
+        if (-not $parent.Exists -or ($parent.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Ancestral redirecionado.' }
+        $parent=$parent.Parent
+    }
+}
+function Assert-PhysicalGitFile([string]$Relative) {
+    $file=Join-Path $root $Relative
+    Assert-LocalPath $file
+    $blob=Git-Text @('rev-parse',($ExpectedCommit+':'+$Relative))
+    $physical=Git-Text @('hash-object','--no-filters','--',$file)
+    if ($physical -cne $blob) { throw ('Bytes físicos divergentes: '+$Relative) }
+    if ($Relative -match '\.(ps1|psm1|psd1)$') {
+        $b=[IO.File]::ReadAllBytes($file)
+        if ($b.Length -lt 3 -or $b[0] -ne 239 -or $b[1] -ne 187 -or $b[2] -ne 191) { throw ('BOM ausente: '+$Relative) }
+        $null=[Text.UTF8Encoding]::new($false,$true).GetString($b)
+        $tokens=$null;$errors=$null
+        $null=[System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
+        if ($errors.Count -ne 0) { throw ('Parser: '+$Relative) }
+    }
+}
+$identity=[Security.Principal.WindowsIdentity]::GetCurrent()
+$principal=[Security.Principal.WindowsPrincipal]::new($identity)
+if ($PSVersionTable.PSEdition -cne 'Desktop' -or $PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1 -or -not [Environment]::Is64BitProcess -or $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Exige Windows PowerShell Desktop 5.1 x64 sem elevação.' }
+if ($root -ine $expectedRoot -or (Git-Text @('rev-parse','--show-toplevel')).Replace('/','\') -ine $expectedRoot) { throw 'Workspace incorreto.' }
+Assert-LocalPath $root
+if ((Git-Text @('remote','get-url','origin')) -cne 'https://github.com/cardozo81/Teams-Focus-Intelligence.git' -and (Git-Text @('remote','get-url','origin')) -cne 'https://github.com/cardozo81/Teams-Focus-Intelligence') { throw 'Origem inesperada.' }
+if ((Git-Text @('branch','--show-current')) -cne 'main' -or (Git-Text @('status','--porcelain=v1','--untracked-files=all'))) { throw 'Branch ou workspace incompatível.' }
+if ((Git-Text @('rev-parse','HEAD')) -cne $ExpectedCommit -or (Git-Text @('rev-parse','HEAD^{tree}')) -cne $ExpectedTree -or (Git-Text @('rev-parse','origin/main')) -cne $ExpectedCommit) { throw 'SHA, árvore ou origin/main divergente.' }
+$files=@('tests/engineering/Test-TfiPersistence01.ps1','tests/engineering/persistence/TFI.Persistence.Proof.psm1','tests/engineering/persistence/schema-v1.sql')
+if ($Stage -ceq 'Equivalence') {
+    $files+=@((Git-Text @('ls-tree','-r','--name-only',$ExpectedCommit,'src/modules','src/adapters/input/TFI.Source.Synthetic','config','contracts','tests/fixtures/attention','tests/engineering/Perf02.Corpus.ps1')) -split "`n" | Where-Object { $_ })
+}
+foreach ($file in $files) { Assert-PhysicalGitFile $file }
+Write-Host ('AMBIENTE: Windows {0}; PS {1}; x64; SHA {2}; árvore {3}; arquivos {4}' -f [Environment]::OSVersion.Version,$PSVersionTable.PSVersion,$ExpectedCommit,$ExpectedTree,$files.Count)
+$release=(Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' -Name Release).Release
+Write-Host ('.NET Framework Release={0}; política efetiva={1}' -f $release,(Get-ExecutionPolicy))
+if ($release -lt 461308) { throw '.NET Framework 4.7.1 ou superior não demonstrado.' }
+$dep=[IO.Path]::GetFullPath($DependencyDirectory)
+if ($dep -ine 'C:\IA-PROJETOS\dependencies\TFI-PERSIST-01') { throw 'Diretório de dependências não previsto nesta prova.' }
+$managed=Join-Path $dep 'System.Data.SQLite.dll'
+$native=Join-Path $dep 'e_sqlite3.dll'
+$available=(Test-Path -LiteralPath $managed -PathType Leaf) -and (Test-Path -LiteralPath $native -PathType Leaf)
+if ($available) {
+    Assert-LocalPath $managed
+    Assert-LocalPath $native
+    $h1=(Get-FileHash -LiteralPath $managed -Algorithm SHA256).Hash
+    $h2=(Get-FileHash -LiteralPath $native -Algorithm SHA256).Hash
+    Write-Host ('INVENTÁRIO observado System.Data.SQLite.dll SHA256={0}; e_sqlite3.dll SHA256={1}' -f $h1,$h2)
+}
+if ($Stage -ceq 'Inventory') {
+    Write-Host ('INVENTORY_ONLY; arquivos presentes={0}; nenhum DLL carregado; hashes observados não comprovam procedência.' -f $available)
+    if ((Git-Text @('status','--porcelain=v1','--untracked-files=all'))) { throw 'Workspace alterado.' }
+    return
+}
+if (-not $available -or $ProviderSha256 -notmatch '^[A-Fa-f0-9]{64}$' -or $NativeSha256 -notmatch '^[A-Fa-f0-9]{64}$') { throw 'Dependências ou hashes aprovados externamente ausentes. Nenhum carregamento autorizado.' }
+if ($h1 -ine $ProviderSha256 -or $h2 -ine $NativeSha256) { throw 'Hash aprovado de dependência divergente.' }
+foreach ($dir in @($PSHOME,[Environment]::CurrentDirectory,(Get-Location).ProviderPath)) {
+    if ($dir -ine $dep -and (Test-Path -LiteralPath (Join-Path $dir 'e_sqlite3.dll'))) { throw 'Candidato nativo concorrente em caminho de busca.' }
+}
+if (@([AppDomain]::CurrentDomain.GetAssemblies() | Where-Object { $_.GetName().Name -eq 'System.Data.SQLite' }).Count -ne 0) { throw 'Provedor já carregado: use processo limpo.' }
+if (@((Get-Process -Id $PID).Modules | Where-Object { $_.ModuleName -in @('e_sqlite3.dll','sqlite3.dll','SQLite.Interop.dll') }).Count -ne 0) { throw 'SQLite nativo já carregado.' }
+# O carregamento só ocorre após verificação local de origem/hashes pelo responsável.
+$assembly=[Reflection.Assembly]::LoadFrom($managed)
+if ($assembly.Location -ine $managed -or $assembly.GetName().Name -cne 'System.Data.SQLite') { throw 'Identidade gerenciada incompatível.' }
+$smoke=[System.Data.SQLite.SQLiteConnection]::new('Data Source=:memory:;Pooling=False')
+try {
+    $smoke.Open()
+    $cmd=$smoke.CreateCommand()
+    try { $cmd.CommandText='SELECT sqlite_version()';$version=$cmd.ExecuteScalar() } finally { $cmd.Dispose() }
+    $modules=@((Get-Process -Id $PID).Modules | Where-Object { $_.ModuleName -ieq 'e_sqlite3.dll' })
+    if ($version -cne '3.54.1' -or $modules.Count -ne 1 -or $modules[0].FileName -ine $native) { throw 'Binário nativo efetivamente carregado não corresponde ao candidato.' }
+    Write-Host ('PROVEDOR assembly={0}; SQLite nativo={1}; caminho confirmado.' -f $assembly.GetName().Version,$version)
+} finally { $smoke.Dispose() }
+Import-Module (Join-Path $PSScriptRoot 'persistence/TFI.Persistence.Proof.psm1') -Scope Local -ErrorAction Stop
+# Raiz sintética exclusiva, autorizada apenas para este ensaio; nada em diretórios de clientes.
+$local=[IO.Path]::GetFullPath([Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData))
+Assert-LocalPath $local
+if ($local.StartsWith($root+'\',[StringComparison]::OrdinalIgnoreCase)) { throw 'Raiz de ensaio no repositório.' }
+$lab=Join-Path $local ('TFI-Persist01-Lab-'+[guid]::NewGuid().ToString('N'))
+if (Test-Path -LiteralPath $lab) { throw 'Raiz de ensaio preexistente.' }
+$security=[Security.AccessControl.DirectorySecurity]::new()
+$security.SetAccessRuleProtection($true,$false)
+$security.SetOwner($identity.User)
+$rule=[Security.AccessControl.FileSystemAccessRule]::new($identity.User,[Security.AccessControl.FileSystemRights]::FullControl,([Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [Security.AccessControl.InheritanceFlags]::ObjectInherit),[Security.AccessControl.PropagationFlags]::None,[Security.AccessControl.AccessControlType]::Allow)
+$security.AddAccessRule($rule)
+$null=[IO.Directory]::CreateDirectory($lab,$security)
+Assert-LocalPath $lab
+$acl=Get-Acl -LiteralPath $lab
+$rules=@($acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]))
+if (-not $acl.AreAccessRulesProtected -or $rules.Count -ne 1 -or $rules[0].IdentityReference -ne $identity.User -or $rules[0].AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow) { throw 'ACL exclusiva não confirmada.' }
+Write-Host ('LAB sintético: '+$lab)
+$db=Join-Path $lab 'proof.sqlite'
+$c=$null
+function Scalar([string]$Sql,[hashtable]$P=@{}) { Invoke-PersistSql $c $null $Sql $P Scalar }
+function Expect-Abort([scriptblock]$Action,[string]$Code) {
+    $caught=$false
+    try { $null=& $Action } catch { if ($_.Exception.Message -cne $Code) { throw };$caught=$true }
+    if (-not $caught) { throw ('Falha esperada não ocorreu: '+$Code) }
+}
+function Drain([string]$Instance) { while (Invoke-PersistProjection $c $Instance) {} }
+function Verify-Db {
+    Check 'integridade SQLite' ((Scalar 'PRAGMA integrity_check') -ceq 'ok')
+    Check 'integridade referencial' ($null -eq (Invoke-PersistSql $c $null 'PRAGMA foreign_key_check' @{} Row))
+}
+function Check-Reconciliation {
+    $bad=Scalar @'
+SELECT count(*) FROM consolidated_metric m
+WHERE m.current_count<>(SELECT count(*) FROM metric_contribution s WHERE s.instance=m.instance AND s.group_id=m.group_id AND s.config_version=m.config_version AND s.period_utc=m.period_utc)
+OR m.observed<>(SELECT count(*) FROM metric_contribution s WHERE s.instance=m.instance AND s.group_id=m.group_id AND s.config_version=m.config_version AND s.period_utc=m.period_utc AND s.value_status='Observed')
+OR m.unknown_count<>(SELECT count(*) FROM metric_contribution s WHERE s.instance=m.instance AND s.group_id=m.group_id AND s.config_version=m.config_version AND s.period_utc=m.period_utc AND s.value_status='Unknown')
+OR m.unavailable<>(SELECT count(*) FROM metric_contribution s WHERE s.instance=m.instance AND s.group_id=m.group_id AND s.config_version=m.config_version AND s.period_utc=m.period_utc AND s.value_status='Unavailable')
+OR m.alerts<>coalesce((SELECT sum(s.alert) FROM metric_contribution s WHERE s.instance=m.instance AND s.group_id=m.group_id AND s.config_version=m.config_version AND s.period_utc=m.period_utc),0)
+OR m.greetings<>coalesce((SELECT sum(s.greeting) FROM metric_contribution s WHERE s.instance=m.instance AND s.group_id=m.group_id AND s.config_version=m.config_version AND s.period_utc=m.period_utc),0)
+OR m.deliveries<>(SELECT count(*) FROM delivery d JOIN projection_work w USING(instance,delivery_id) JOIN projection_cursor p USING(instance) WHERE w.new_delivery=1 AND w.seq<=p.projected_seq AND d.instance=m.instance AND d.group_id=m.group_id AND d.config_version=m.config_version AND d.period_utc=m.period_utc)
+'@
+    Check 'reconciliação independente estoque/entregas' ($bad -eq 0)
+    Check 'nenhum estoque sem acumulador' ((Scalar 'SELECT count(*) FROM metric_contribution s LEFT JOIN consolidated_metric m USING(instance,group_id,config_version,period_utc) WHERE m.instance IS NULL') -eq 0)
+    Check 'nenhuma entrega projetada sem acumulador' ((Scalar 'SELECT count(*) FROM delivery d JOIN projection_work w USING(instance,delivery_id) JOIN projection_cursor p USING(instance) LEFT JOIN consolidated_metric m ON m.instance=d.instance AND m.group_id=d.group_id AND m.config_version=d.config_version AND m.period_utc=d.period_utc WHERE w.new_delivery=1 AND w.seq<=p.projected_seq AND m.instance IS NULL') -eq 0)
+}
+function Stats([string]$Name,[double[]]$Values) {
+    $sorted=@($Values | Sort-Object)
+    $index=[int][Math]::Ceiling($sorted.Count*0.95)-1
+    Write-Host ([string]::Format([Globalization.CultureInfo]::InvariantCulture,'TEMPO {0} N={1} P95_ms={2:F3} max_ms={3:F3}',$Name,$sorted.Count,$sorted[$index],$sorted[-1]))
+}
+try {
+    $c=Open-PersistLab $db -Initialize -Journal $Journal
+    Add-PersistInstance $c 'lab-a'
+    if ($Stage -ceq 'Core') {
+        Add-PersistInstance $c 'lab-b'
+        $p1=New-PersistInput lab-a 1 d1 Event 1 -Greeting 1 -Alert 1
+        Check 'confirma chegada crítica' ((Add-PersistArrival $c $p1) -ceq 'Accepted')
+        Check 'cursor crítico independente da projeção' ((Scalar "SELECT confirmed_seq FROM channel_cursor WHERE instance='lab-a'") -eq 1 -and (Scalar "SELECT projected_seq FROM projection_cursor WHERE instance='lab-a'") -eq 0)
+        $p2=New-PersistInput lab-a 2 d2 Event 2 -Previous 1 -Group group-02 -Config cfg-02 -Period '2026-12-03T03:00:00Z' -Status Unknown
+        Expect-Abort { Add-PersistArrival $c $p2 -AbortBeforeCommit } 'TFI_PERSIST_ABORT_CRITICAL'
+        Check 'rollback crítico deixa cursor e revisão anteriores' ((Scalar 'SELECT count(*) FROM delivery') -eq 1 -and (Scalar "SELECT confirmed_seq FROM channel_cursor WHERE instance='lab-a'") -eq 1)
+        $c.Dispose();$c=Open-PersistLab $db
+        Check 'retomada preserva journal' ((Scalar 'PRAGMA journal_mode') -ieq $Journal)
+        Check 'reentrega após rollback' ((Add-PersistArrival $c $p2) -ceq 'Accepted')
+        Check 'replay de posição após commit' ((Add-PersistArrival $c $p2) -ceq 'Replay')
+        $p3=$p2.Clone();$p3.seq=3
+        Check 'replay em nova posição não reaplica entrega' ((Add-PersistArrival $c $p3) -ceq 'Replay')
+        Check 'projeção primeiro item' (Invoke-PersistProjection $c lab-a)
+        Expect-Abort { Invoke-PersistProjection $c lab-a -AbortBeforeCommit } 'TFI_PERSIST_ABORT_PROJECTION'
+        Check 'rollback analítico preserva saldo e cursor' ((Scalar 'SELECT sum(greetings) FROM consolidated_metric') -eq 1 -and (Scalar "SELECT projected_seq FROM projection_cursor WHERE instance='lab-a'") -eq 1)
+        $c.Dispose();$c=Open-PersistLab $db
+        Drain lab-a
+        Check 'retração de grupo/janela/configuração' ((Scalar "SELECT current_count FROM consolidated_metric WHERE group_id='group-01'") -eq 0 -and (Scalar "SELECT unknown_count FROM consolidated_metric WHERE group_id='group-02'") -eq 1)
+        Check 'desconhecido não se transforma em zero observado' ($null -eq (Scalar "SELECT greeting_rate FROM projection_snapshot WHERE group_id='group-02'"))
+        $p4=New-PersistInput lab-a 4 d4 Event 2 -Action None
+        Check 'nova entrega de revisão conhecida' ((Add-PersistArrival $c $p4) -ceq 'Accepted')
+        $p5=New-PersistInput lab-a 5 d5 Event 3 -Action Retract -Previous 2
+        Check 'tombstone' ((Add-PersistArrival $c $p5) -ceq 'Accepted')
+        $p6=New-PersistInput lab-a 6 d6 event 1 -Greeting 0
+        Check 'identidade ordinal distingue maiúsculas' ((Add-PersistArrival $c $p6) -ceq 'Accepted')
+        $p7=New-PersistInput lab-a 7 d7 another 1 -Status Unavailable
+        Check 'indisponível explícito' ((Add-PersistArrival $c $p7) -ceq 'Accepted')
+        $other=New-PersistInput lab-b 1 d1 Event 1 -Greeting 1
+        Check 'identidades iguais em instâncias distintas' ((Add-PersistArrival $c $other) -ceq 'Accepted')
+        $conflict=New-PersistInput lab-a 8 d1 Event 1 -Greeting 0
+        Expect-Abort { Add-PersistArrival $c $conflict } 'Entrega contraditória.'
+        Check 'conflito não avança cursor' ((Scalar "SELECT confirmed_seq FROM channel_cursor WHERE instance='lab-a'") -eq 7)
+        $gap=New-PersistInput lab-a 9 d9 gap 1
+        Expect-Abort { Add-PersistArrival $c $gap } 'Lacuna no cursor sintético.'
+        Drain lab-a;Drain lab-b
+        Check 'estoque vigente e tombstone' ((Scalar 'SELECT sum(current_count) FROM consolidated_metric') -eq 3 -and (Scalar 'SELECT count(*) FROM event_head WHERE tombstone=1') -eq 1)
+        Check 'zero, desconhecido e indisponível não misturados' ((Scalar "SELECT sum(observed) FROM consolidated_metric") -eq 2 -and (Scalar 'SELECT sum(unavailable) FROM consolidated_metric') -eq 1 -and (Scalar 'SELECT sum(unknown_count) FROM consolidated_metric') -eq 0)
+        Check 'outbox idempotente somente simulada' ((Scalar 'SELECT count(*) FROM attention_outbox') -eq 1)
+        Check 'entregas e replay' ((Scalar 'SELECT sum(deliveries) FROM consolidated_metric') -eq 7 -and (Scalar 'SELECT count(*) FROM projection_work') -eq 8)
+        Check 'projeção drenada' ((Scalar 'SELECT max(confirmed_seq-projected_seq) FROM channel_cursor JOIN projection_cursor USING(instance)') -eq 0)
+        Check-Reconciliation
+        Verify-Db
+        $fkRejected=$false
+        try { Invoke-PersistSql $c $null 'INSERT INTO event_head VALUES(@i,@e,1,0)' @{i='lab-a';e='missing-revision'} } catch { if ($_.Exception.Message -notmatch '(?i)foreign key') { throw };$fkRejected=$true }
+        Check 'FK rejeita cabeça sem revisão' ($fkRejected -and (Scalar "SELECT count(*) FROM event_head WHERE event_id='missing-revision'") -eq 0)
+        # Snapshot consistente pela operação nativa VACUUM INTO, nunca copiar o DB sem WAL.
+        $backup=Join-Path $lab 'backup.sqlite'
+        Invoke-PersistSql $c $null 'VACUUM INTO @file' @{file=$backup}
+        $restored=Open-PersistLab $backup
+        try {
+            Check 'backup/restauração consistente' ((Invoke-PersistSql $restored $null 'PRAGMA integrity_check' @{} Scalar) -ceq 'ok' -and (Invoke-PersistSql $restored $null 'SELECT sum(deliveries) FROM consolidated_metric' @{} Scalar) -eq 7)
+            $tx=$restored.BeginTransaction()
+            try {
+                Invoke-PersistSql $restored $tx 'ALTER TABLE channel_instance ADD COLUMN synthetic_note TEXT'
+                Invoke-PersistSql $restored $tx 'PRAGMA user_version=2'
+                $tx.Rollback()
+            } finally { $tx.Dispose() }
+            Check 'rollback de migração DDL e versão' ((Invoke-PersistSql $restored $null 'PRAGMA user_version' @{} Scalar) -eq 1 -and (Invoke-PersistSql $restored $null "SELECT count(*) FROM pragma_table_info('channel_instance') WHERE name='synthetic_note'" @{} Scalar) -eq 0)
+            $tx=$restored.BeginTransaction()
+            try {
+                Invoke-PersistSql $restored $tx 'ALTER TABLE channel_instance ADD COLUMN synthetic_note TEXT'
+                Invoke-PersistSql $restored $tx 'PRAGMA user_version=2'
+                $tx.Commit()
+            } finally { $tx.Dispose() }
+            Check 'migração sintética preserva estoque' ((Invoke-PersistSql $restored $null 'SELECT sum(current_count) FROM consolidated_metric' @{} Scalar) -eq 3)
+        } finally { $restored.Dispose() }
+        Expect-Abort { $unexpected=Open-PersistLab $backup;$unexpected.Dispose() } 'Versão de esquema incompatível.'
+        Check 'abertura incompatível bloqueada; base v1 intacta' ((Scalar 'PRAGMA user_version') -eq 1 -and (Scalar 'SELECT sum(current_count) FROM consolidated_metric') -eq 3)
+        Add-PersistInstance $c 'lab-contention'
+        $lock1=New-PersistInput lab-contention 1 d1 event 1
+        $null=Add-PersistArrival $c $lock1
+        Drain lab-contention
+        $reader=Open-PersistLab $db
+        try {
+            Invoke-PersistSql $reader $null 'PRAGMA query_only=ON'
+            Invoke-PersistSql $reader $null 'BEGIN DEFERRED'
+            try {
+                $readSql="SELECT confirmed_seq FROM channel_cursor WHERE instance='lab-contention'"
+                Check 'leitor estabelece snapshot' ((Invoke-PersistSql $reader $null $readSql @{} Scalar) -eq 1)
+                $lock2=New-PersistInput lab-contention 2 d2 event2 1
+                $watch=[Diagnostics.Stopwatch]::StartNew()
+                $busy=$false
+                try { $null=Add-PersistArrival $c $lock2 } catch {
+                    if ($_.Exception.Message -notmatch '(?i)locked|busy') { throw }
+                    $busy=$true
+                }
+                Write-Host ('CONTENCAO journal={0}; busy={1}; writer_ms={2:F3}' -f $Journal,$busy,$watch.Elapsed.TotalMilliseconds)
+                if ($Journal -ceq 'WAL') {
+                    Check 'WAL permite confirmação com leitor ativo' (-not $busy -and (Scalar $readSql) -eq 2)
+                    Check 'leitor WAL mantém snapshot antigo' ((Invoke-PersistSql $reader $null $readSql @{} Scalar) -eq 1)
+                } else {
+                    Check 'DELETE recusa confirmação sem avançar cursor' ($busy -and (Scalar $readSql) -eq 1)
+                }
+            } finally { Invoke-PersistSql $reader $null 'ROLLBACK' }
+        } finally { $reader.Dispose() }
+        if ($Journal -ceq 'DELETE') { Check 'retentativa após liberar leitor' ((Add-PersistArrival $c $lock2) -ceq 'Accepted') }
+        Drain lab-contention
+        Check 'cursor e projeção após contenção' ((Scalar "SELECT projected_seq FROM projection_cursor WHERE instance='lab-contention'") -eq 2)
+        Check-Reconciliation
+    }
+    if ($Stage -ceq 'Equivalence') {
+        . (Join-Path $root 'tests/engineering/Perf02.Corpus.ps1')
+        $corpus=New-PerfCorpus 37
+        Import-Module (Join-Path $root 'src/modules/TFI.Consolidation/TFI.Consolidation.psd1') -Scope Local
+        $expected=Resolve-TfiConsolidationBatch -MetricResults $corpus.Items -GeneratedAtUtc '2026-12-04T12:00:00Z'
+        if ($expected.State -cne 'Available') { throw 'Oráculo JSON não retornou estado disponível.' }
+        $map=[Collections.Generic.Dictionary[string,hashtable]]::new([StringComparer]::Ordinal)
+        $seq=0
+        foreach ($m in $corpus.Items) {
+            $seq++
+            if ($m.State -ceq 'Replay') {
+                if (-not $map.ContainsKey([string]$m.DeliveryId)) { throw 'Replay sem entrega de referência.' }
+                $p=$map[[string]$m.DeliveryId].Clone();$p.seq=$seq
+            } elseif ($m.State -ceq 'Available') {
+                $row=$m.Contributions[0]
+                $rate=@($m.Contributions | Where-Object MetricId -ceq 'CURRENT_EXCLUSIVE_GREETING_RATE')
+                $alerts=@($m.Contributions | Where-Object MetricId -ceq 'CURRENT_ATTENTION_ALERT_SIM_COUNT')
+                $status='Unknown';$greeting=$null;$alert=0
+                if ($rate.Count -eq 1 -and $rate[0].ValueStatus -ceq 'Observed') { $status='Observed';$greeting=[int]$rate[0].MetricNumerator }
+                if ($alerts.Count -eq 1 -and $alerts[0].ValueStatus -ceq 'Observed') { $alert=[int]$alerts[0].MetricValue }
+                $period=[DateTimeOffset]::Parse([string]$row.PeriodStartUtc,[Globalization.CultureInfo]::InvariantCulture).UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'",[Globalization.CultureInfo]::InvariantCulture)
+                $p=New-PersistInput -Instance lab-a -Seq $seq -Delivery $m.DeliveryId -Event $row.EventId -Revision $row.EventRevision -Action $m.StockAction -Previous $m.PreviousRevision -Config $row.ConfigurationVersion -Period $period -Status $status -Greeting $greeting -Alert $alert
+                $map.Add([string]$m.DeliveryId,$p.Clone())
+            } else { throw ('Estado de envelope fora do recorte: '+$m.State) }
+            $null=Add-PersistArrival $c $p
+            $null=Invoke-PersistProjection $c lab-a
+        }
+        Check 'equivalência focal: entregas admitidas' ((Scalar 'SELECT count(*) FROM delivery') -eq $expected.AcceptedCount)
+        Check 'equivalência focal: replay' ((Scalar 'SELECT count(*) FROM projection_work WHERE new_delivery=0') -eq $expected.ReplayCount)
+        Check 'equivalência focal: revisões distintas' ((Scalar 'SELECT count(*) FROM event_revision') -eq $expected.DistinctRevisionCount)
+        Check 'equivalência focal: identidades lógicas' ((Scalar 'SELECT count(*) FROM logical_event') -eq $expected.LogicalIdentityCount)
+        Check 'equivalência focal: estoque vigente' ((Scalar 'SELECT sum(current_count) FROM consolidated_metric') -eq $expected.CurrentMessageCount)
+        $ratio=@($expected.Metrics | Where-Object MetricId -ceq 'CURRENT_EXCLUSIVE_GREETING_RATE')
+        Check 'equivalência focal: numerador e denominador da saudação vigente' ((Scalar 'SELECT sum(greetings) FROM consolidated_metric') -eq ($ratio | Measure-Object MetricNumerator -Sum).Sum -and (Scalar 'SELECT sum(observed) FROM consolidated_metric') -eq ($ratio | Measure-Object MetricDenominator -Sum).Sum)
+        Check-Reconciliation
+        Verify-Db
+    }
+    if ($Stage -ceq 'Benchmark') {
+        $critical=[Collections.Generic.List[double]]::new()
+        $projection=[Collections.Generic.List[double]]::new()
+        $queries=[Collections.Generic.List[double]]::new()
+        $delays=[Collections.Generic.List[double]]::new()
+        $arrivalTime=[double[]]::new(1001)
+        $maxPending=0
+        $process=[Diagnostics.Process]::GetCurrentProcess()
+        try {
+            $initialCpu=$process.TotalProcessorTime
+            $wall=[Diagnostics.Stopwatch]::StartNew()
+            $drained=0
+            for ($i=1;$i -le 1000;$i++) {
+                $p=New-PersistInput lab-a $i ('d'+$i) ('event-'+$i) 1 -Greeting ($i%2)
+                $watch=[Diagnostics.Stopwatch]::StartNew()
+                $null=Add-PersistArrival $c $p
+                $critical.Add($watch.Elapsed.TotalMilliseconds)
+                $arrivalTime[$i]=$wall.Elapsed.TotalMilliseconds
+                $maxPending=[Math]::Max($maxPending,$i-$drained)
+                # Chegadas individuais; a cada três, drenar a pequena rajada em sequência.
+                if ($i%3 -eq 0 -or $i -in @(100,500,1000)) {
+                    while ($drained -lt $i) {
+                        $watch.Restart()
+                        if (-not (Invoke-PersistProjection $c lab-a)) { throw 'Trabalho esperado ausente.' }
+                        $projection.Add($watch.Elapsed.TotalMilliseconds);$drained++
+                        $delays.Add($wall.Elapsed.TotalMilliseconds-$arrivalTime[$drained])
+                    }
+                }
+                if ($i -in @(100,500,1000)) {
+                    $watch.Restart()
+                    $current=Scalar 'SELECT sum(current_count) FROM projection_snapshot'
+                    $queries.Add($watch.Elapsed.TotalMilliseconds)
+                    Check ('estoque no patamar '+$i) ($current -eq $i)
+                    $process.Refresh()
+                    $walBytes=if (Test-Path -LiteralPath ($db+'-wal')) { (Get-Item -LiteralPath ($db+'-wal')).Length } else { 0 }
+                    Write-Host ('PATAMAR N={0} DB_bytes={1} WAL_bytes={2} CPU_ms={3:F1} RAM_bytes={4} wall_ms={5:F1} pendentes={6}' -f $i,(Get-Item -LiteralPath $db).Length,$walBytes,($process.TotalProcessorTime-$initialCpu).TotalMilliseconds,$process.WorkingSet64,$wall.Elapsed.TotalMilliseconds,(Scalar 'SELECT max(pending_observations) FROM projection_snapshot'))
+                    Stats 'crítica acumulada' ($critical.ToArray())
+                    Stats 'projeção acumulada' ($projection.ToArray())
+                    Stats 'atraso chegada-projeção acumulado' ($delays.ToArray())
+                    Write-Host ('MAX_PENDENTES='+$maxPending)
+                }
+            }
+            Stats 'consulta por patamar (N pequeno)' ($queries.ToArray())
+            Check-Reconciliation
+            Verify-Db
+        } finally { $process.Dispose() }
+    }
+    Write-Host ('PERSIST01_STAGE={0}; journal={1}; casos={2}; SEM_FALHAS; dados sintéticos retidos no laboratório.' -f $Stage,$Journal,$script:passed)
+} finally {
+    if ($null -ne $c) { $c.Dispose() }
+    if ((Git-Text @('status','--porcelain=v1','--untracked-files=all')) -or (Git-Text @('rev-parse','HEAD')) -cne $ExpectedCommit) { throw 'Workspace ou SHA alterado.' }
+    Write-Host 'WORKSPACE PRESERVADO'
+}

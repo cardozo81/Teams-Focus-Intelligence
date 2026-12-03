@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## Atividade corrente · TFI-PERSIST-01 candidato de engenharia
+
+Código e esquema isolados para prova local SQLite; executor seletivo e inventário de dependências. [TFI-PERSIST-01](../engineering/TFI-PERSIST-01.md) · [issue #13](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/13). Metadados do provedor consultados; hashes dos DLLs e procedência ainda não comprovados. Inventory sem carregamento é a primeira etapa se dependências não autenticadas. Core, Equivalence e Benchmark não executados; adoção, TFI-PERSIST-02, C e uso real não autorizados. Motores/contratos da B inalterados.
+
 ## Decisão vigente · B homologada / TFI-PERSIST-01 autorizado
 
 Em 03/12/2026, o responsável solicitou prosseguir após a recomendação de homologação B com ressalvas e autorização da prova de persistência. B homologada exclusivamente no escopo sintético demonstrado no SEM-02; perfil continua opt-in. Próxima atividade: [TFI-PERSIST-01 — issue #13](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/13), prova ainda não implementada; [ADR-089](../architecture/ADR-089-PERSISTENCIA-LOCAL.md). Não repetir testes homologados. Adoção, TFI-PERSIST-02, C, IA e coleta real não autorizadas. [Mandato e ressalvas](../engineering/TFI-PILOT-001-B.md).
