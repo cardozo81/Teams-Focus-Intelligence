@@ -1,5 +1,9 @@
 # ADR-089 · Persistência transacional local do TFI
 
+## Resultado da prova e decisão pendente
+
+TFI-PERSIST-01 concluiu 13/13 etapas do lote final em Windows no SHA a24eb2e73aa6435331a9e6cc7b638280cc6aad24, 241 asserções registradas, exit 0; preservadas 121 verificações nativas de SHA anterior. Equivalência focal, recuperação controlada e interoperabilidade dos dois provedores aprovadas. Parecer técnico GO para homologação da prova e autorização subsequente de TFI-PERSIST-02, sem adoção automática. WindowsNative padrão, WAL preferencial, Embedded opção explícita. Limitações e evidências em [TFI-PERSIST-01](../engineering/TFI-PERSIST-01.md). Homologação humana e autorização de integração pendentes.
+
 **Estado:** prova de viabilidade TFI-PERSIST-01 autorizada em 03/12/2026 após homologação B com ressalvas, [issue #13](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/13). SQLite é o motor candidato, com preferência WindowsNative e opção Embedded definidas pelo responsável em 03/12/2026; adoção, migração operacional e TFI-PERSIST-02 não autorizadas. O PERF-04 entrega a decisão proposta e os critérios da prova.
 
 ## Contexto e requisitos
@@ -13,7 +17,7 @@ O responsável determinou priorizar o SQLite nativo do Windows e oferecer a opç
 | Modo proposto de configuração | Comportamento |
 |---|---|
 | `WindowsNative` (padrão) | Usar exclusivamente winsqlite3.dll de System32, com identidade Microsoft válida, caminho efetivamente carregado, arquitetura, versão real, capacidades e política verificadas. Sem dependência SQLite externa. |
-| `Embedded` (opção explícita) | Usar o motor distribuído em raiz própria autorizada, com identidade congelada, sem instalação ou rede; somente se homologado e autorizado. Candidato reduzido: SQLite 3.54.1 x64 e ponte própria compartilhada; equivalência pendente. O candidato histórico ADO.NET permanece registrado, sem execução. |
+| `Embedded` (opção explícita) | Usar o motor distribuído em raiz própria autorizada, com identidade congelada, sem instalação ou rede; somente se homologado e autorizado. Candidato reduzido: SQLite 3.54.1 x64 e ponte própria compartilhada; equivalência focal aprovada no laboratório sintético. O candidato histórico ADO.NET permanece registrado, sem execução. |
 
 Nomes acima são proposta de interface, não configuração operacional já implementada. Ambos devem oferecer uma única porta de persistência, esquema e migrações comuns, transações, parametrização, semântica de NULL/Int64/Unicode, limites, backup, cursores e relatórios equivalentes. O modo é resolvido no início e permanece fixo na sessão; registrar modo, versão efetiva, origem e motivo de indisponibilidade sem conteúdo de mensagens. Não fazer fallback silencioso em falhas de segurança, integridade, política ou durante uma transação; se o nativo não atender ao gate, informar impedimento e permitir escolha explícita de Embedded apenas se a política permitir. Troca de modo somente com banco fechado, backup validado, compatibilidade e integridade confirmadas, sem perda ou duplicação; nenhuma migração por troca de fornecedor presumida. Se ambos forem inviáveis, bloquear a persistência sem avançar cursor e sem mascarar falhas. Não criar um terceiro modo JSON operacional por contingência.
 

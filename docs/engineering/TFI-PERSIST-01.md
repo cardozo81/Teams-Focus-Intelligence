@@ -1,8 +1,62 @@
 # TFI-PERSIST-01 · Candidato de prova transacional local
 
-**Estado:** candidato de engenharia; Inventory aprovado em Windows, autenticação preliminar embarcada aprovada, prova focal WindowsNative aprovada; candidato Embedded reduzido e ciclo de recuperação/interoperabilidade implementados, validação humana pendente. Mandato [ADR-089](../architecture/ADR-089-PERSISTENCIA-LOCAL.md) e [issue #13](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/13). B homologada com ressalvas. Base funcional `7fa14618e6c9514b8fabe4e7fe173791041ad399`, árvore `e890600fca5278af03cd1479eb6dcf33255542d2`. Base do candidato `aba419a0861defdaea1fb75da985f4b0ecc7a5e1`, árvore `1679136c098f0417f9b0fa890b368e1a46bcfd25`. Comparação Git: dois commits exclusivamente documentais após a base funcional. Nenhuma alteração em motores, contratos, configurações ou fixtures homologados.
+**Estado:** prova de viabilidade sintética tecnicamente aprovada; homologação do responsável e autorização de TFI-PERSIST-02 pendentes. Mandato [ADR-089](../architecture/ADR-089-PERSISTENCIA-LOCAL.md) e [issue #13](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/13). B homologada com ressalvas. Base funcional `7fa14618e6c9514b8fabe4e7fe173791041ad399`, árvore `e890600fca5278af03cd1479eb6dcf33255542d2`. Base do candidato `aba419a0861defdaea1fb75da985f4b0ecc7a5e1`, árvore `1679136c098f0417f9b0fa890b368e1a46bcfd25`. Comparação Git: dois commits exclusivamente documentais após a base funcional. Nenhuma alteração em motores, contratos, configurações ou fixtures homologados.
 
-## Lote candidato de pendências — Embedded reduzido e ciclo de recuperação/interoperabilidade
+## Parecer técnico conclusivo — 03/12/2026 — gate sintético aprovado
+
+Evidência de console fornecida pelo responsável, não execução independente pelo conector. SHA funcional `a24eb2e73aa6435331a9e6cc7b638280cc6aad24`, árvore `500df459724889cf6ec002fbbe0aa39939b94d2f`. Fast-forward, identidade física do orquestrador e parser aprovados. Windows 10.0.26300.0, Desktop 5.1.26100.9818 x64, .NET Release 534296, RemoteSigned. Marcador final PERSIST01_PENDING_BATCH_OK, exit 0, workspace preservado; tempo total 151,637 s.
+
+| Etapa | Verificações funcionais registradas | Exit esperado/observado | Tempo ms |
+|---|---:|---:|---:|
+| Seed | 10 | 0 | 5593 |
+| CrashCritical | 11 | 91 | 6325 |
+| RecoverCritical | 21 | 0 | 4190 |
+| CrashProjection | 11 | 92 | 6223 |
+| RecoverProjection | 22 | 0 | 5014 |
+| PrepareEmbedded | Inspeção e preparação | 0 | 2690 |
+| CoreWAL Embedded | 47 | 0 | 6977 |
+| CoreDELETE Embedded | 47 | 0 | 6967 |
+| Equivalence Embedded | 11 | 0 | 62975 |
+| BenchmarkWAL Embedded | 8 | 0 | 13882 |
+| BenchmarkDELETE Embedded | 8 | 0 | 19312 |
+| EmbeddedRoundTrip | 23 | 0 | 4257 |
+| NativeVerify | 22 | 0 | 4222 |
+
+13/13 etapas aprovadas; 241 asserções registradas (120 no ciclo e 121 nos cinco gates Embedded). PrepareEmbedded é gate separado e não é contado como asserção funcional. Exits 91/92 acompanhados dos marcadores corretos. Preservadas 121 verificações WindowsNative de cinco etapas no SHA a79d594f776858db0fce96f95a92ae22f4621183, não reexecutadas. Não somar verificações repetidas como requisitos distintos nem como uma regressão em um único SHA.
+
+### Dependências e integridade
+
+WindowsNative: SQLite efetivo 3.53.4, System32, assinatura Valid e SHA-256 A9148FBBBB59E40E0BE60B6F0F85D286AC55A4558A8A3B1E4CCDCAC41BFACFAB. Embedded: SQLite efetivo 3.54.1 x64, DLL único, caminho confirmado, SHA-256 4b59d3cded9dc1608544160f3b4b10ac974c6ac0d6ffc23064e5f4c8dbd05aea. Inspeção estática: import normal kernel32.dll, nenhum delay import, 21 APIs exigidas presentes; EMBEDDED_STATIC_OK e EMBEDDED_PREPARED=1. Preparação controlada sem instalação; System.Data.SQLite, NuGet e Python não são dependências do runtime pretendido (Python auxiliar de inspeção na engenharia). Sem afirmação de aprovação institucional ou de disponibilidade universal.
+
+Core Embedded nos dois journals: rollback crítico e analítico, identidade ordinal e por instância, replays, tombstone, cobertura desconhecida/indisponível, outbox simulada, backup/restauração, migração/rollback sintéticos, integridade e contenção aprovados. Equivalence: 37 observações, 11/11 controles focais, não equivalência do catálogo operacional completo. Encerramentos controlados sem Dispose, reabertura, reentrega, dreno sem duplicação, backups pré-troca e interoperabilidade WindowsNative → Embedded → WindowsNative aprovados no mesmo ciclo. A nova chegada no Embedded e o replay no nativo foram reconhecidos; nenhuma projeção pendente ao final.
+
+### Comparação de desempenho
+
+| Medida a 1000 observações | Native WAL | Embedded WAL | Native DELETE | Embedded DELETE |
+|---|---:|---:|---:|---:|
+| P95 crítica (ms) | 6,388 | 6,694 | 9,527 | 9,196 |
+| P95 projeção (ms) | 4,675 | 4,878 | 7,200 | 6,991 |
+| P95 atraso (ms) | 15,782 | 16,844 | 24,746 | 23,790 |
+| Máximo atraso (ms) | 59,725 | 60,276 | 641,508 | 605,282 |
+| Wall (ms) | 9373,0 | 9853,8 | 15333,8 | 15275,0 |
+| Consulta focal máx. (ms; N=3) | 2,743 | 2,765 | 2,886 | 2,941 |
+| Banco (bytes) | 593920 | 593920 | 614400 | 614400 |
+| WAL (bytes) | 4190072 | 4190072 | 0 | 0 |
+| RAM pontual (bytes) | 108908544 | 109539328 | 108236800 | 109096960 |
+
+Todos os alvos preliminares atendidos em ambos os provedores. Máximo de três pendentes e zero nos patamares. WAL Embedded estabilizou nos patamares 500/1000, assim como Native. Core Embedded WAL permitiu commit com leitor ativo (busy=False; 84,508 ms), DELETE bloqueou conforme esperado (busy=True; 1204,732 ms), preservando cursor e permitindo retentativa. WAL reduz wall no Embedded em cerca de 35,5% frente a DELETE. Diferenças entre provedores pequenas neste ensaio único, sem inferência de superioridade estatística. P95 de consulta não robusto com três amostras; RAM pontual não representa pico. Não extrapolar para jornada prolongada ou eventos simultâneos.
+
+### Decisão recomendada e lacunas
+
+**Parecer GO para homologação da prova de viabilidade sintética e autorização subsequente de TFI-PERSIST-02**, com WindowsNative padrão, WAL preferencial e synchronous=FULL; Embedded opcional explícito, sem fallback silencioso, mantendo a ponte compartilhada. Não há novo reteste impeditivo dentro do perímetro de PERSIST-01. A homologação do responsável e autorização expressa de PERSIST-02 permanecem pendentes; C, dados reais e IA operacional continuam bloqueados.
+
+- Integração operacional: catálogo completo, contratos/cursores, idempotência ponta a ponta e retomada; validação de migrações, coexistência/migração JSON, retenção/expurgo, limites/backpressure, consultas e snapshots prolongados, checkpoints WAL, backup/restauração, falhas de negócio em pontos pertinentes. Não presumir que o hash da DLL nativa seja universal.
+- Antes da implantação corporativa: política efetiva, versão e capacidades, assinatura/procedência e avisos/licenças de distribuição Embedded; aprovação institucional, proteção da raiz e eventual ponte própria pré-compilada e assinada se Add-Type for bloqueado. Não contornar controles; se nenhuma alternativa autorizada funcionar, bloquear a persistência.
+- Limites da prova: saída controlada do próprio processo sem Dispose não equivale a queda elétrica, perda física, kill externo ou teste em todas as instruções; não garante spill antes da saída. Backup VACUUM INTO é consistente no cenário, não incremental; incremental é evolução condicionada a necessidade demonstrada. Recuperação e desempenho de jornada real permanecem gates posteriores, não impedimento para integração sintética.
+
+Não publicar logs brutos, caminhos pessoais, bancos ou binários. Este encerramento é documental; não altera código, fixtures ou contratos. Não solicitar repetição das 13 etapas ou das cinco anteriores sem impacto demonstrado. Preservar regressão final M9.
+
+## Histórico — lote candidato de pendências — Embedded reduzido e ciclo de recuperação/interoperabilidade
 
 Base funcional WindowsNative aprovada: `a79d594f776858db0fce96f95a92ae22f4621183`, árvore `ea0deab61a7e99efce4fed0a7e26bc3803deffdd`. Base documental do delta: `cfc309851093d180226baa95361262a304a961a8`, árvore `3710a840f66f23db607773f98a38026c4f304db2`. Decisão de engenharia dentro do ADR-089: reduzir Embedded a um único SQLite oficial `sqlite3.dll` 3.54.1 x64, mantendo a ponte própria comprovada no nativo. O pacote System.Data.SQLite autenticado anteriormente não será extraído ou carregado. O SHA-256 do DLL embarcado permanece `4b59d3cded9dc1608544160f3b4b10ac974c6ac0d6ffc23064e5f4c8dbd05aea`; SHA3-256 do ZIP conferido novamente na publicação oficial. O carregador próprio pré-carrega o caminho absoluto com LOAD_LIBRARY_SEARCH_SYSTEM32 antes das chamadas SQLite e valida a identidade efetiva. Preservar marca de origem; não alterar políticas, PATH, instalar, usar rede, elevar ou desbloquear. A licença do núcleo é domínio público segundo https://sqlite.org/copyright.html; revisão institucional dos avisos do binário e da autorização de distribuição permanece obrigatória. O diagnóstico estático exige imports Windows permitidos e disponíveis, delay imports, arquitetura AMD64, ausência de CLR, 21 exports concretos da ponte e os hashes oficiais/observados. Sem acesso ao ZIP local pelo conector; resultados da inspeção são pendentes de execução humana. O Python já disponível é usado somente na engenharia.
 

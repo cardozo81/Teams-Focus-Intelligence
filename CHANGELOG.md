@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Parecer conclusivo TFI-PERSIST-01
+
+Gate integrado 13/13 aprovado em Windows no SHA a24eb2e73aa6435331a9e6cc7b638280cc6aad24: 241 asserções registradas, inspeção Embedded e interoperabilidade ida/volta, exit 0, workspace preservado. Evidências nativas anteriores preservadas. Parecer favorável à homologação sintética e autorização posterior de PERSIST-02; adoção operacional, C e uso real não autorizados. [Parecer](docs/engineering/TFI-PERSIST-01.md).
+
 ## 03/12/2026 — Lote focal de pendências TFI-PERSIST-01
 
 Candidato Embedded de DLL único com ponte compartilhada; inspeção estática, preparação autorizada e orquestração seletiva das pendências, incluindo saída de processos filhos sem Dispose, retomada e interoperabilidade de banco e backups. Esquema, ponte nativa e regras de domínio preservados. Validação Windows pendente; sem adoção operacional. [Método](docs/engineering/TFI-PERSIST-01.md).
