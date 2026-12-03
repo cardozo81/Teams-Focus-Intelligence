@@ -1,6 +1,6 @@
 ﻿#requires -Version 5.1
 [CmdletBinding()]
-param([ValidateSet('Schema','Vertical','Complement','Recovery','Interop','Benchmark')][string]$Stage,
+param([ValidateSet('Schema','Vertical','Complement','Recovery','Capacity','Interop','Benchmark')][string]$Stage,
     [ValidatePattern('\A[a-f0-9]{16}\z')][string]$Run,
     [ValidateSet('WindowsNative','Embedded')][string]$Provider='WindowsNative',
     [ValidateSet('NativeWrite','EmbeddedWrite','NativeRead')][string]$Step='NativeWrite')
@@ -321,11 +321,84 @@ function Test-Complement {
     } finally { Close-TfiPersistence $store }
 }
 
+function Test-Capacity {
+    $name="$Run-capacity"
+    $store=Open-TfiPersistence -Name $name -Create -MaxDiskMiB 32
+    try {
+        $session=New-TfiSyntheticPersistenceSession $store
+        $null=Invoke-LabBatch $session 1
+        $frontier=Get-TfiPersistenceState $store $id
+        Sql $store 'CREATE TABLE capacity_fixture(payload BLOB); INSERT INTO capacity_fixture VALUES(zeroblob(8388608));' Exec
+        $diag=Get-TfiPersistenceDiagnostics $store
+        Check ($diag.Capacity.AdmissionBlocked -and -not $diag.Capacity.RecoveryBlocked -and
+            $diag.Capacity.PendingObservations -eq 1 -and $diag.Capacity.ProjectionReserveBytes -eq 256KB) 'pressão com reserva analítica disponível'
+        Expect { Invoke-LabBatch $session } 'TFI_DB_DISK_PRESSURE'
+        $blocked=Get-TfiPersistenceState $store $id
+        Check ($blocked.cursor -ceq $frontier.cursor -and $blocked.generation -eq $frontier.generation -and
+            $blocked.confirmed -eq 1 -and $blocked.projected -eq 0 -and
+            (Sql $store 'SELECT count(*) FROM projection_work') -eq 1) 'recusa conserva cursor, geração e fila'
+        $recovered=Invoke-TfiPersistenceProjection $store $id
+        Check ($recovered.Processed -eq 1 -and $recovered.Projected -eq 1 -and $recovered.Backlog -eq 0) 'drenagem usa margem reservada'
+        Check ((Clear-TfiPersistenceTelemetry $store -BeforeUtc '2026-12-03T00:00:00Z') -eq 0) 'manutenção recebe a margem de recuperação'
+        Assert-Integrity $store
+    } finally { Close-TfiPersistence $store }
+
+    $name="$Run-full"
+    $store=Open-TfiPersistence -Name $name -Create -MaxDiskMiB 32
+    try {
+        $session=New-TfiSyntheticPersistenceSession $store
+        $null=Invoke-LabBatch $session 7
+        $frontier=Get-TfiPersistenceState $store $id
+        # Simula esgotamento real de alocação do SQLite no laboratório, sem preencher o volume.
+        $pages=Sql $store 'PRAGMA page_count'
+        $null=Sql $store "PRAGMA max_page_count=$pages"
+        Expect { Invoke-TfiPersistenceProjection $store $id } 'TFI_SQLITE_13'
+        $blocked=Get-TfiPersistenceState $store $id
+        Check ($blocked.cursor -ceq $frontier.cursor -and $blocked.confirmed -eq 7 -and $blocked.projected -eq 0 -and
+            (Sql $store 'SELECT count(*) FROM projection_work') -eq 7 -and
+            (Sql $store 'SELECT count(*) FROM contribution') -eq 0) 'SQLite cheio preserva cursor, fila e acumuladores'
+    } finally { Close-TfiPersistence $store }
+
+    $script=Join-Path $root 'src/Invoke-TfiPersistentSynthetic.ps1'
+    $exe=Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell/v1.0/powershell.exe'
+    $out=& $exe -NoProfile -NonInteractive -File $script -Name $name -DrainOnly -MaxDiskMiB 96
+    if ($LASTEXITCODE -ne 0) { throw 'TFI_GATE_CAPACITY_CLI' }
+    $report=ConvertFrom-Json -InputObject ($out -join [Environment]::NewLine)
+    Check ($report.Source -ceq 'Drained' -and $report.Critical -eq 7 -and $report.Analytical -eq 7 -and $report.Backlog -eq 0 -and
+        $report.Capacity.ConfiguredBytes -eq 96MB -and $report.Capacity.DatabaseLimitBytes -eq 32MB) 'retomada explícita e diagnóstico via CLI'
+    $store=Open-TfiPersistence -Name $name -MaxDiskMiB 96
+    try {
+        $state=Get-TfiPersistenceState $store $id
+        Check ($state.cursor -ceq $frontier.cursor -and (Invoke-TfiPersistenceProjection $store $id).Processed -eq 0 -and
+            (Sql $store 'SELECT count(*) FROM contribution') -eq (Sql $store 'SELECT count(DISTINCT contribution) FROM contribution')) 'retomada idempotente sem alterar cursor'
+        Assert-Integrity $store
+    } finally { Close-TfiPersistence $store }
+
+    $store=Open-TfiPersistence -Name "$Run-default" -Create
+    try {
+        $session=New-TfiSyntheticPersistenceSession $store
+        # Reproduz o tamanho do pico anterior, sem repetir o benchmark de 1.000 mensagens.
+        Sql $store 'CREATE TABLE capacity_fixture(payload BLOB); INSERT INTO capacity_fixture VALUES(zeroblob(73150464));' Exec
+    } finally { Close-TfiPersistence $store }
+    $store=Open-TfiPersistence -Name "$Run-default"
+    try {
+        $session=New-TfiSyntheticPersistenceSession $store
+        $diag=Get-TfiPersistenceDiagnostics $store
+        Check ($diag.Capacity.ConfiguredBytes -eq 512MB -and $diag.Capacity.AdmissionLimitBytes -eq 128MB -and
+            $diag.Capacity.LogicalDatabaseBytes -ge 73150464 -and -not $diag.Capacity.AdmissionBlocked) 'configuração padrão admite o tamanho do benchmark anterior'
+        $null=Invoke-LabBatch $session 1
+        $projection=Invoke-TfiPersistenceProjection $store $id
+        Check ($projection.Processed -eq 1 -and $projection.Projected -eq 1) 'confirma e projeta uma chegada acima do teto antigo'
+        Assert-Integrity $store
+    } finally { Close-TfiPersistence $store }
+}
+
 switch ($Stage) {
     'Schema' { Test-Schema }
     'Vertical' { Test-Vertical }
     'Complement' { Test-Complement }
     'Recovery' { Test-Recovery }
+    'Capacity' { Test-Capacity }
     'Interop' { Test-Interop }
     'Benchmark' { . (Join-Path $PSScriptRoot 'Persist02.Benchmark.ps1'); Test-Benchmark }
 }

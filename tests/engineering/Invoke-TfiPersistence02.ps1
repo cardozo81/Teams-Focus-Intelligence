@@ -3,7 +3,7 @@
 param(
     [Parameter(Mandatory)][ValidatePattern('\A[0-9a-f]{40}\z')][string]$ExpectedCommit,
     [Parameter(Mandatory)][ValidatePattern('\A[0-9a-f]{40}\z')][string]$ExpectedTree,
-    [ValidateSet('Schema','Vertical','Complement','Recovery','Interop','Benchmark','Affected')][string[]]$Stages=@('Schema','Vertical','Complement','Recovery','Interop','Benchmark','Affected'),
+    [ValidateSet('Schema','Vertical','Complement','Recovery','Capacity','Interop','Benchmark','Affected')][string[]]$Stages=@('Schema','Vertical','Complement','Recovery','Capacity','Interop','Benchmark','Affected'),
     [switch]$IndexCandidate
 )
 Set-StrictMode -Version Latest
@@ -21,7 +21,7 @@ function Assert-Workspace {
         (Git @('rev-parse','HEAD')) -cne $ExpectedCommit -or
         (Git @('remote','get-url','origin')) -cne 'https://github.com/cardozo81/Teams-Focus-Intelligence.git') { throw 'TFI_GATE_WORKSPACE' }
     if ($IndexCandidate) {
-        if ($ExpectedCommit -cne $base -or (Git @('write-tree')) -cne $ExpectedTree -or
+        if ($ExpectedCommit -cnotin @($base,'91deae29eacc6a52bf9cb4525f97c6a555c39a6d') -or (Git @('write-tree')) -cne $ExpectedTree -or
             @(Git @('diff','--name-only')).Count -ne 0 -or @(Git @('ls-files','--others','--exclude-standard')).Count -ne 0) { throw 'TFI_GATE_INDEX' }
     } elseif ((Git @('rev-parse','HEAD^{tree}')) -cne $ExpectedTree -or
         @(Git @('status','--porcelain=v1','--untracked-files=all')).Count -ne 0) { throw 'TFI_GATE_WORKSPACE' }

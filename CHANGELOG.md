@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Correção focal de capacidade TFI-PERSIST-02
+
+Admissão sujeita a contrapressão própria, com margem para projetar trabalho confirmado. O padrão de 512 MiB acomoda o tamanho observado no benchmark sintético. A interface expõe orçamento, diagnóstico e drenagem explícita. [Validação e retomada](docs/engineering/TFI-PERSIST-02-OPERACAO.md#correção-focal-de-capacidade--03122026).
+
 ## 03/12/2026 — Candidato TFI-PERSIST-02
 
 Motor SQLite operacional restrito ao laboratório sintético. Inclui migrações verificadas, processamento ENG-01 a ENG-09, cursores e projeção recuperáveis, consultas paginadas, backup, restauração e testes focais. Candidato local sujeito a revisão e homologação. [Operação e evidências](docs/engineering/TFI-PERSIST-02-OPERACAO.md).

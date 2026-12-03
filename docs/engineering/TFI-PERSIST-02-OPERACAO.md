@@ -55,15 +55,33 @@ WindowsNative é o padrão e exige o DLL Microsoft de System32, AMD64, assinatur
 
 O padrão é WAL, FULL, FK e espera de 250 ms. DELETE é opção explícita. O limite padrão por lote é 7, o backlog é limitado e o banco reserva folga para WAL e para a próxima transação. O checkpoint PASSIVE informa frames ainda retidos e permite repetir depois de liberar o leitor. O backup integral usa `VACUUM INTO` e valida integridade e referências. A restauração grava outra raiz e mantém a origem. A retenção disponível expurga somente telemetria anterior à data fornecida, em lotes de até 1.000 linhas. Revisões, contribuições, tombstones e identificadores de deduplicação permanecem sob a política de retenção conservadora, pois o horizonte seguro de replay depende da fonte.
 
+### Capacidade e retomada
+
+`MaxDiskMiB` aceita 32 a 1.024 MiB e tem padrão de 512 MiB, tanto na porta quanto no comando sintético. O SQLite recebe um teto de páginas de um terço do orçamento, arredondado para baixo. A admissão usa um quarto do orçamento para o tamanho lógico do banco e para a soma observada de banco, WAL, SHM e journal. No padrão, são 128 MiB para admissão e 178.954.240 bytes de teto SQLite com páginas de 4 KiB. O padrão comportou o tamanho de 73.150.464 bytes observado no ensaio anterior.
+
+A admissão verifica também a fila de todas as instâncias do banco. A estimativa é de 256 KiB por observação pendente, incluindo o lote candidato, e 16 MiB adicionais livres no volume. A margem é uma estimativa conservadora de trabalho, sem pré-alocar espaço. A verificação ocorre dentro da transação crítica e é repetida antes do commit. Uma recusa conserva cursor, geração e fila.
+
+Projeção, criação de instância e expurgo de telemetria usam a margem de recuperação, sujeita ao teto físico. O orçamento deixa espaço para crescimento do arquivo principal, journal e SHM. A conexão desativa a escrita antecipada de páginas sujas para limitar a geração de journal dentro da transação. Esta decisão admite maior uso transitório de memória, dentro do limite de páginas. A durabilidade continua em FULL. O orçamento se aplica ao conjunto de arquivos da base aberta. Backups ocupam raízes separadas e requerem espaço próprio.
+
+`Get-TfiPersistenceDiagnostics` e o JSON do comando mostram `Capacity` com orçamento, limites, uso lógico e físico, espaço livre, fila, margem estimada e os estados `AdmissionBlocked` e `RecoveryBlocked`. `TFI_DB_DISK_PRESSURE` indica recusa de admissão. `TFI_DB_DISK_RECOVERY_BLOCKED` indica margem insuficiente para uma escrita de recuperação. `TFI_SQLITE_13` indica que o próprio SQLite atingiu um limite de alocação durante a operação. A fila previamente confirmada permanece disponível para nova tentativa.
+
+Em caso de pressão, libere leitores autorizados, avalie o checkpoint e confirme o espaço livre. Fechar as conexões do laboratório permite ao SQLite encerrar o WAL. Preserve juntos os arquivos da base e use a raiz autorizada. Com capacidade suficiente, execute a drenagem sem ler novas chegadas. Informe um orçamento maior somente quando autorizado e compatível com o volume.
+
+```powershell
+powershell.exe -NoProfile -File .\src\Invoke-TfiPersistentSynthetic.ps1 -Name revisao-02 -DrainOnly -MaxDiskMiB 512
+```
+
+Confirme a fila vazia e a igualdade das fronteiras no JSON antes de reiniciar a admissão. Se o SQLite ou a margem continuarem bloqueando a escrita, mantenha o laboratório fechado até adequar a capacidade.
+
 ## Reprodução seletiva
 
 ```powershell
 $sha = git rev-parse HEAD
 $tree = git rev-parse 'HEAD^{tree}'
-.\tests\engineering\Invoke-TfiPersistence02.ps1 -ExpectedCommit $sha -ExpectedTree $tree -Stages Schema,Recovery,Interop,Affected,Vertical,Complement,Benchmark
+.\tests\engineering\Invoke-TfiPersistence02.ps1 -ExpectedCommit $sha -ExpectedTree $tree -Stages Capacity,Schema,Recovery,Interop,Complement
 ```
 
-Para retestar uma parte, use os nomes de `-Stages` correspondentes. O orquestrador verifica a identidade física, UTF-8, parser e ambiente, executa as etapas em processos novos e para na primeira falha. `-IndexCandidate` foi reservado à validação antes do commit com árvore do índice e HEAD na base autorizada. Os bancos e backups de teste são mantidos fora do Git para inspeção. Os testes de falha simulam interrupções nos limites do commit e reabertura. Queda de energia e execução corporativa exigem evidências próprias.
+Para retestar uma parte, use os nomes de `-Stages` correspondentes. O orquestrador verifica a identidade física, UTF-8, parser e ambiente, executa as etapas em processos novos e para na primeira falha. `-IndexCandidate` foi reservado à validação antes do commit com árvore do índice e HEAD em uma das bases autorizadas. Os bancos e backups de teste são mantidos fora do Git para inspeção. Os testes de falha simulam interrupções nos limites do commit e reabertura. Queda de energia e execução corporativa exigem evidências próprias.
 
 A reversão operacional usa um snapshot verificado em outra raiz. Uma eventual reversão do código publicado segue o fluxo de revert revisado. A regressão M9 permanece no marco previsto. A revisão humana e a decisão de publicação precedem qualquer avanço do projeto.
 
@@ -141,3 +159,23 @@ As interrupções de negócio usam exceções controladas antes ou depois dos co
 - `tests/engineering/Persist02.Benchmark.ps1`
 - `tests/engineering/Test-TfiPersistence02.ps1`
 - `tests/unit/Test-TfiConsolidation.ps1`
+
+## Correção focal de capacidade · 03/12/2026
+
+A revisão independente tomou como base o commit `91deae29eacc6a52bf9cb4525f97c6a555c39a6d`, árvore `dfa0608e7859e9526398bfc946757aa2dcf5f1c7`, descendente da main remota `a59e5ec1fbd098507775f11b0970a1204dcb39fb`. A execução seletiva usou a árvore `36a3b9d80ddc0a0ab5dc874f151629756de50d59` com HEAD na base da revisão. O gate verificou bytes físicos e codificação de 61 arquivos, parser dos scripts e ambiente. A árvore entregue acrescenta apenas documentação à árvore testada.
+
+| Etapa | Resultado no Windows PowerShell Desktop 5.1 x64 |
+|---|---|
+| Capacity | 17 verificações. Em 32 MiB, a admissão foi recusada com o cursor e a fila preservados, e uma projeção pendente drenou na margem. Um teste de alocação retornou `SQLITE_FULL` com sete itens ainda pendentes e zero contribuições. A reabertura com 96 MiB drenou sete itens, manteve o cursor e passou na checagem referencial e no dreno idempotente. |
+| Schema | 16 verificações, incluindo WAL, DELETE, FULL e integridade. |
+| Recovery | 24 verificações de atomicidade, retomada, contenção, checkpoint e retenção. |
+| Interop | 17 verificações entre WindowsNative 3.53.4 e Embedded 3.54.1 com backup e restauração. |
+| Complement | 10 verificações da integração sintética, lacuna, retomada e intenção simulada. |
+
+Todas as etapas saíram com código 0 e workspace preservado no Windows 10.0.26300.0, PowerShell 5.1.26100.9818, .NET Release 534296, RemoteSigned e FullLanguage, sem elevação. O teste do padrão criou uma base sintética acima dos 73.150.464 bytes do benchmark anterior e confirmou e projetou uma nova chegada após a reabertura. O ensaio de insuficiência atingiu de fato o limite de páginas do SQLite, em vez de preencher o volume da máquina.
+
+Das 714 verificações anteriores, 67 foram reexecutadas por impacto. As 487 verificações diferenciais e as 160 do benchmark mantêm suas referências anteriores. As consultas, regras e materialização preservam sua lógica. A alteração atinge a admissão, o dreno e a medição de latência, razão pela qual as medidas históricas de desempenho seguem vinculadas à sua árvore de execução. A nova prova de capacidade cobre o tamanho observado sem repetir o benchmark completo. As 126 verificações de componentes afetados permanecem reutilizáveis: fonte, ENG-09, suítes dependentes, contratos, configuração e fixtures correspondem fisicamente à árvore registrada de Affected. PERSIST-01, PERF, SEM e a regressão prevista de M9 permanecem nas suas próprias referências e condições.
+
+O delta de execução abrange `src/Invoke-TfiPersistentSynthetic.ps1`, `src/modules/TFI.Persistence/Journal.ps1`, `Lifecycle.ps1`, `Projection.ps1`, `tests/engineering/Invoke-TfiPersistence02.ps1` e `tests/engineering/Test-TfiPersistence02.ps1`. A documentação abrange este guia, `CHANGELOG.md` e `docs/project/PROJECT-STATUS.md`.
+
+A retomada preferencial usa o banco preservado com capacidade adequada. Se a revisão requerer reversão do código, use um revert revisado da correção e abasteça a porta anterior com capacidade compatível com o tamanho da base. A correção preserva o schema. A próxima atividade é a revisão humana do candidato e a decisão de publicação.

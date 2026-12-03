@@ -3,7 +3,7 @@
     param($Store,[string]$Instance,[ValidateRange(1,100)][int]$Limit=7,
         [ValidateSet('None','BeforeCommit','AfterCommit')][string]$Fault='None')
     $ErrorActionPreference='Stop'
-    Assert-TfiWritable $Store
+    if ($Store.Closed) { throw 'TFI_DB_CLOSED' }
     $db=$Store.Connection
     $elapsed=[Diagnostics.Stopwatch]::StartNew()
     $tx=Begin-TfiDbTransaction $db $true
@@ -13,6 +13,11 @@
         if ($null -eq $state) { throw 'TFI_DB_PARTITION' }
         $work=Invoke-TfiSql $db 'SELECT * FROM projection_work WHERE instance=@instance ORDER BY seq LIMIT @limit' $p Rows $tx
         $frontier=[long]$state.projected
+        if ($work.Count -eq 0) {
+            if ($frontier -ne $state.confirmed) { throw 'TFI_DB_PROJECTION_CHAIN' }
+            return [pscustomobject]@{Processed=0;Projected=$frontier;Backlog=0;Milliseconds=$elapsed.Elapsed.TotalMilliseconds;MaxDelayMs=0.0}
+        }
+        Assert-TfiCapacity $Store
         $delay=0.0
         foreach ($item in $work) {
             if ($item.seq -ne $frontier+1 -or $item.seq -gt $state.confirmed) { throw 'TFI_DB_PROJECTION_CHAIN' }
@@ -55,7 +60,6 @@ UPDATE contribution SET active=0 WHERE instance=@instance AND event=@event AND r
             $frontier=$item.seq
             $delay=[Math]::Max($delay,([datetimeoffset]::UtcNow-[datetimeoffset]::Parse($item.committed_utc)).TotalMilliseconds)
         }
-        if ($work.Count -eq 0 -and $frontier -ne $state.confirmed) { throw 'TFI_DB_PROJECTION_CHAIN' }
         Invoke-TfiSql $db 'UPDATE channel_instance SET projected=@seq WHERE instance=@instance' @{instance=$Instance;seq=$frontier} Exec $tx
         if ($Fault -ceq 'BeforeCommit') { throw 'TFI_DB_PROJECTION_BEFORE_COMMIT' }
         $tx.Commit()

@@ -11,7 +11,14 @@ function Initialize-TfiPersistenceInstance($Store,$SourceIdentity,[string]$Initi
     if ($SourceIdentity.InstanceId -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}\z' -or
         $SourceIdentity.CommunicationChannel -cne 'Teams' -or $SourceIdentity.SourceMode -cne 'Synthetic' -or
         $SourceIdentity.ClientSurface -cne 'Synthetic') { throw 'TFI_DB_PARTITION' }
-    Assert-TfiWritable $Store
+    if ($Store.Closed) { throw 'TFI_DB_CLOSED' }
+    $existing=Get-TfiPersistenceState $Store $SourceIdentity.InstanceId
+    if ($null -ne $existing) {
+        if ($existing.adapter -cne $SourceIdentity.SourceAdapterId -or
+            $existing.adapter_version -cne $SourceIdentity.SourceAdapterVersion) { throw 'TFI_DB_PARTITION' }
+        return $existing
+    }
+    Assert-TfiCapacity $Store
     Assert-TfiDbCursor $InitialCursor
     $db=$Store.Connection
     $p=@{instance=$SourceIdentity.InstanceId;adapter=$SourceIdentity.SourceAdapterId
@@ -87,7 +94,7 @@ function Save-TfiPersistenceBatch {
         [ValidateSet('Known','Partial','Unknown','Unavailable')][string]$Coverage,
         [ValidateSet('None','BeforeCommit','AfterCommit')][string]$Fault='None')
     $ErrorActionPreference='Stop'
-    Assert-TfiWritable $Store
+    if ($Store.Closed) { throw 'TFI_DB_CLOSED' }
     Assert-TfiDbCursor $NextCursor
     if ($SourceState -cin @('Unavailable','GapAcknowledged') -and $Changes.Count -ne 0) { throw 'TFI_DB_BATCH_STATE' }
     if ($Changes.Count -gt $Store.MaxBatch -or ($Changes.Count -gt 0 -and $Expected.cursor -ceq $NextCursor)) { throw 'TFI_DB_BATCH_LIMIT' }
@@ -102,6 +109,9 @@ function Save-TfiPersistenceBatch {
         if ($NextCursor -cne $current.cursor -and
             ($NextCursor -ceq $current.initial_cursor -or (Invoke-TfiSql $db 'SELECT 1 FROM cursor_transition WHERE instance=@instance AND next_cursor=@cursor' @{
                 instance=$id.instance;cursor=$NextCursor} Scalar $tx))) { throw 'TFI_DB_CURSOR_CYCLE' }
+        $pending=Invoke-TfiSql $db 'SELECT coalesce(sum(confirmed-projected),0) FROM channel_instance' @{} Scalar $tx
+        $pending+=$Changes.Count
+        Assert-TfiCapacity $Store -Admission -Pending $pending
         $now=Get-TfiNow
         if ($Changes.Count -gt 0) {
             $cfg=$Snapshot.EffectiveConfiguration
@@ -160,6 +170,7 @@ WHERE instance=@instance
         if ($SourceState -cin @('Unavailable','GapAcknowledged') -and $generation -ne $current.generation) {
             Invoke-TfiSql $db "INSERT INTO telemetry(instance,stage,status,at_utc) VALUES(@instance,'Collect',@state,@at)" $data Exec $tx
         }
+        Assert-TfiCapacity $Store -Admission -Pending $pending
         if ($Fault -ceq 'BeforeCommit') { throw 'TFI_DB_CRITICAL_BEFORE_COMMIT' }
         $tx.Commit()
         if ($Fault -ceq 'AfterCommit') { throw 'TFI_DB_CRITICAL_AFTER_COMMIT' }

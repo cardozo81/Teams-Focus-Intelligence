@@ -4,7 +4,7 @@
         [ValidateSet('WindowsNative','Embedded')][string]$Provider='WindowsNative',
         [ValidateSet('WAL','DELETE')][string]$Journal='WAL',
         [string]$VerifiedBackup,[ValidateRange(50,2000)][int]$BusyMs=250,[ValidateRange(7,10000)][int]$MaxBacklog=500,
-        [ValidateRange(32,1024)][int]$MaxDiskMiB=128,[ValidateRange(1,100)][int]$MaxBatch=7)
+        [ValidateRange(32,1024)][int]$MaxDiskMiB=512,[ValidateRange(1,100)][int]$MaxBatch=7)
     $ErrorActionPreference='Stop'
     $db=$null; $leased=$false; $previousProvider=$null
     try {
@@ -39,14 +39,21 @@
         $db=[Tfi.Persistence.Runtime.NativeConnection]::new($path,$false,$false)
         $null=Invoke-TfiSql $db "PRAGMA busy_timeout=$BusyMs" @{} Scalar
         if ((Invoke-TfiSql $db "PRAGMA journal_mode=$Journal" @{} Scalar) -ine $Journal) { throw 'TFI_DB_JOURNAL' }
-        Invoke-TfiSql $db 'PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON; PRAGMA trusted_schema=OFF; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-4096; PRAGMA wal_autocheckpoint=256;'
+        Invoke-TfiSql $db 'PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON; PRAGMA trusted_schema=OFF; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-4096; PRAGMA cache_spill=OFF; PRAGMA wal_autocheckpoint=256;'
         if ((Invoke-TfiSql $db 'PRAGMA synchronous' @{} Scalar) -ne 2 -or
             (Invoke-TfiSql $db 'PRAGMA foreign_keys' @{} Scalar) -ne 1 -or
             (Invoke-TfiSql $db 'PRAGMA busy_timeout' @{} Scalar) -ne $BusyMs -or
-            (Invoke-TfiSql $db 'PRAGMA trusted_schema' @{} Scalar) -ne 0) { throw 'TFI_DB_PRAGMA' }
+            (Invoke-TfiSql $db 'PRAGMA trusted_schema' @{} Scalar) -ne 0 -or
+            (Invoke-TfiSql $db 'PRAGMA cache_spill' @{} Scalar) -ne 0) { throw 'TFI_DB_PRAGMA' }
         $maxBytes=[long]$MaxDiskMiB*1MB
-        $pages=[long][Math]::Floor(($maxBytes/2)/(Invoke-TfiSql $db 'PRAGMA page_size' @{} Scalar))
+        $pageSize=Invoke-TfiSql $db 'PRAGMA page_size' @{} Scalar
+        $pages=[long][Math]::Floor($maxBytes/(3*$pageSize))
+        $store=[pscustomobject]@{Connection=$db;Path=$path;Directory=$directory;Journal=$Journal;BusyMs=$BusyMs
+            MaxBacklog=$MaxBacklog;MaxBytes=$maxBytes;MaxBatch=$MaxBatch;PageSize=$pageSize;Closed=$false}
         if ((Invoke-TfiSql $db "PRAGMA max_page_count=$pages" @{} Scalar) -ne $pages) { throw 'TFI_DB_DISK_LIMIT' }
+        if ($version -lt $migrations.Count -or ($previousProvider -and $previousProvider -cne $Provider)) {
+            Assert-TfiCapacity $store
+        }
         if ($version -lt $migrations.Count) {
             if ($version -gt 0) {
                 $location=Get-TfiDbRoot ('pre-migration-'+[guid]::NewGuid().ToString('N')) $true
@@ -71,10 +78,8 @@
             Invoke-TfiSql $db 'UPDATE database_identity SET provider=@provider WHERE singleton=1' @{provider=$Provider}
         }
         Assert-TfiDbFiles $path
-        $result=[pscustomobject]@{Connection=$db;Path=$path;Directory=$directory
-            Journal=$Journal;BusyMs=$BusyMs;MaxBacklog=$MaxBacklog;MaxBytes=$maxBytes;MaxBatch=$MaxBatch;Closed=$false}
         $db=$null; $leased=$false
-        return $result
+        return $store
     } catch {
         $code=$_.Exception.GetBaseException().Message
         if ($code -cmatch '\ATFI_(DB|SQLITE)_[A-Z0-9_]+\z') { throw $code }
@@ -91,18 +96,42 @@ function Close-TfiPersistence($Store) {
         Exit-TfiDbLease $Store.Directory
     }
 }
-function Assert-TfiWritable($Store) {
-    if ($Store.Closed) { throw 'TFI_DB_CLOSED' }
-    # Reserva espaço para a próxima transação mesmo com um leitor retendo o WAL.
-    $bytes=0L
+function Get-TfiCapacity($Store,[long]$Pending=0) {
+    $files=@{}
     foreach ($suffix in @('','-wal','-shm','-journal')) {
-        $file=$Store.Path+$suffix
-        if ([IO.File]::Exists($file)) { $bytes += [IO.FileInfo]::new($file).Length }
+        $file=[IO.FileInfo]::new($Store.Path+$suffix)
+        $files[$suffix]=if ($file.Exists) { $file.Length } else { 0L }
     }
-    if ($bytes -ge ($Store.MaxBytes/2) -or [IO.DriveInfo]::new([IO.Path]::GetPathRoot($Store.Path)).AvailableFreeSpace -lt 16MB) {
-        throw 'TFI_DB_DISK_PRESSURE'
-    }
+    $used=$files['']+$files['-wal']+$files['-shm']+$files['-journal']
+    $free=[IO.DriveInfo]::new([IO.Path]::GetPathRoot($Store.Path)).AvailableFreeSpace
+    $pageCount=Invoke-TfiSql $Store.Connection 'PRAGMA page_count' @{} Scalar
+    $pageLimit=Invoke-TfiSql $Store.Connection 'PRAGMA max_page_count' @{} Scalar
+    $databaseLimit=$pageLimit*$Store.PageSize
+    $logicalBytes=$pageCount*$Store.PageSize
+    # Sem cache spill, cada página suja entra uma vez no commit WAL. Reservar
+    # todas as páginas possíveis também cobre o journal de rollback e o checkpoint.
+    $journalGrowth=$pageLimit*($Store.PageSize+24)+1MB
+    $sharedGrowth=[long][Math]::Ceiling(($files['-wal']+$journalGrowth)/$Store.PageSize)*8+64KB
+    $writeBudget=[Math]::Max(0L,$databaseLimit-$files[''])+$journalGrowth+$sharedGrowth
+    $admissionLimit=$Store.MaxBytes -shr 2
+    $pendingReserve=$Pending*256KB
+    $recoveryBlocked=$used+$writeBudget -gt $Store.MaxBytes -or $free -lt $writeBudget
+    $admissionBlocked=$recoveryBlocked -or $used -ge $admissionLimit -or
+        $logicalBytes -ge $admissionLimit -or $logicalBytes+$pendingReserve -gt $databaseLimit -or
+        $free -lt $writeBudget+$pendingReserve+16MB
+    [pscustomobject]@{ConfiguredBytes=$Store.MaxBytes;DatabaseLimitBytes=$databaseLimit;AdmissionLimitBytes=$admissionLimit
+        DatabaseBytes=$files[''];LogicalDatabaseBytes=$logicalBytes;WalBytes=$files['-wal'];ShmBytes=$files['-shm']
+        RollbackJournalBytes=$files['-journal'];TotalBytes=$used;FreeVolumeBytes=$free
+        PendingObservations=$Pending;ProjectionReserveBytes=$pendingReserve;WriteBudgetBytes=$writeBudget
+        AdmissionBlocked=$admissionBlocked;RecoveryBlocked=$recoveryBlocked}
 }
+function Assert-TfiCapacity($Store,[switch]$Admission,[long]$Pending=0) {
+    if ($Store.Closed) { throw 'TFI_DB_CLOSED' }
+    $capacity=Get-TfiCapacity $Store $Pending
+    if ($capacity.RecoveryBlocked) { throw 'TFI_DB_DISK_RECOVERY_BLOCKED' }
+    if ($Admission -and $capacity.AdmissionBlocked) { throw 'TFI_DB_DISK_PRESSURE' }
+}
+
 function Backup-TfiPersistence($Store,[string]$Name) {
     $ErrorActionPreference='Stop'
     if ($Store.Closed) { throw 'TFI_DB_CLOSED' }
@@ -151,17 +180,18 @@ function Get-TfiPersistenceDiagnostics($Store,[switch]$Checkpoint) {
     $db=$Store.Connection
     $checkpointResult=$null
     if ($Checkpoint -and $Store.Journal -ceq 'WAL') { $checkpointResult=Invoke-TfiSql $db 'PRAGMA wal_checkpoint(PASSIVE)' @{} Row }
-    $wal=$Store.Path+'-wal'
+    $pending=Invoke-TfiSql $db 'SELECT coalesce(sum(confirmed-projected),0) FROM channel_instance' @{} Scalar
+    $capacity=Get-TfiCapacity $Store $pending
     [pscustomobject]@{Provider=$script:provider.Name;Version=$script:provider.Version;ProviderSha256=$script:provider.Sha256
         Journal=(Invoke-TfiSql $db 'PRAGMA journal_mode' @{} Scalar);Schema=(Invoke-TfiSql $db 'PRAGMA user_version' @{} Scalar)
         Synchronous=(Invoke-TfiSql $db 'PRAGMA synchronous' @{} Scalar);ForeignKeys=(Invoke-TfiSql $db 'PRAGMA foreign_keys' @{} Scalar)
-        BusyMs=$Store.BusyMs;DatabaseBytes=[IO.FileInfo]::new($Store.Path).Length
-        WalBytes=if ([IO.File]::Exists($wal)) { [IO.FileInfo]::new($wal).Length } else { 0L }
+        BusyMs=$Store.BusyMs;DatabaseBytes=$capacity.DatabaseBytes
+        WalBytes=$capacity.WalBytes;Capacity=$capacity
         Checkpoint=$checkpointResult}
 }
 function Clear-TfiPersistenceTelemetry($Store,[Parameter(Mandatory)][datetimeoffset]$BeforeUtc,[ValidateRange(1,1000)][int]$Limit=100) {
     $ErrorActionPreference='Stop'
-    Assert-TfiWritable $Store
+    Assert-TfiCapacity $Store
     $tx=Begin-TfiDbTransaction $Store.Connection $true
     try {
         Invoke-TfiSql $Store.Connection 'DELETE FROM telemetry WHERE id IN (SELECT id FROM telemetry WHERE at_utc < @before ORDER BY at_utc,id LIMIT @limit)' @{

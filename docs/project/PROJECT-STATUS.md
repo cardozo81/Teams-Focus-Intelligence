@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## Candidato local · correção focal de capacidade TFI-PERSIST-02
+
+A correção posterior à revisão independente amplia a margem de projeção do candidato e verifica contrapressão, insuficiência e retomada com preservação do cursor. A prova homologada permanece em `a24eb2e73aa6435331a9e6cc7b638280cc6aad24`. O candidato permanece na main local para revisão e decisão de publicação. [Limites e evidências](../engineering/TFI-PERSIST-02-OPERACAO.md).
+
 ## Candidato local · TFI-PERSIST-02
 
 O lote A–G integra a captura Teams sintética aos motores ENG-01 a ENG-09 e ao SQLite. A base Git da transferência é `a59e5ec1fbd098507775f11b0970a1204dcb39fb`. A última prova homologada continua em `a24eb2e73aa6435331a9e6cc7b638280cc6aad24`. A entrega fica na main local para revisão do código e decisão humana de homologação e publicação por fast-forward. O marco seguinte continua sujeito à autorização prevista no roadmap. [Operação e evidências de execução](../engineering/TFI-PERSIST-02-OPERACAO.md).
