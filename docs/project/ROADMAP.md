@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## M5-SEM-01 — próximo gate técnico
+
+Avaliação semântica focal implementada como candidato no mandato B, sem alterações de motores. Executar somente o novo avaliador, analisar divergências e utilidade antes do Gate B. Persistência continua proposta sob mandato próprio. [Método](../engineering/M5-SEM-01.md).
+
 ## Sequência vigente em 03/12/2026
 
 PERF-03 aprovado funcionalmente, com ressalvas operacionais. PERF-04 candidato de atenção com testes seletivos e medição focal concluídos. Revisão estática independente focal favorável e confirmação humana Differential no SHA publicado registradas. Próximo gate: avaliação semântica focal e decisão humana B com os limites de capacidade e desempenho da consolidação. Recomenda-se prova de persistência separadamente autorizada após B e antes de M6, sem alterar o roadmap autorizado nesta atualização. A prova de persistência local depende de mandato próprio. Preservar os gates individuais e a regressão integral de M9. [Resultados e critérios](../engineering/M5-PERF-04.md).

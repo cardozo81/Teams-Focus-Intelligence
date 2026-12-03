@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Candidato M5-SEM-01
+
+Corpus sintético novo com 44 mensagens, dois perfis fixos e executor focal de avaliação de categorias, prioridade, atenção e abstenção. Sem alteração de motores ou contratos. Execução Windows e decisão B pendentes. [Método](docs/engineering/M5-SEM-01.md).
+
 ## 03/12/2026 — Confirmação humana e revisão focal PERF-04
 
 Differential 23/23 no SHA `f649393b0f6f9d145fd6a39b499bb8f59543c567`, exit 0, sem ampliar o total de 77 casos seletivos. Parecer estático focal favorável; avaliação semântica e homologação B pendentes. Registro exclusivamente documental, sem regressão funcional. [Evidências](docs/engineering/M5-PERF-04.md).

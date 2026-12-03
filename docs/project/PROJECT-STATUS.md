@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## Atividade corrente · M5-SEM-01
+
+Candidato de avaliação semântica focal publicado: 44 mensagens sintéticas independentes, dois perfis fixos, 88 observações pareadas previstas. Expectativas de produto propostas antes da execução, métricas por perfil e casos, sem alteração de motores/contratos, IA ou coleta real. Gate Windows pendente; não implica acurácia ou homologação B. [Método e critérios](../engineering/M5-SEM-01.md). C não autorizada.
+
 ## Atividade corrente · M5-PERF-04
 
 Candidato implementado, com validação seletiva em Desktop 5.1 x64 de 77/77 casos e quatro patamares operacionais com equivalência focal. Com 500 decisões prévias, P95 de atenção quente de 86,325 ms e caminho crítico de 255,432 ms. Consolidação unitária curta com P95 de 1,414 s. A referência funcional humana é o PERF-03, SHA `924a2248bd385ef2f225ea4f87ab91bd0e67622f`, árvore `9ac601c195ea9dcf27a48a086a87a618a9446e47`. Revisão estática independente focal favorável; homologação B pendente, C sem autorização. [Evidências, árvores e limites](../engineering/M5-PERF-04.md).
