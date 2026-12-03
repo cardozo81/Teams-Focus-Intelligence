@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Preparação M9 autorizada, aceite M8 restante
+
+M8: 54 verificações distintas, 65 aprovações incluindo Refresh repetido; 621 polls, 37/37, encerramento solicitado e retomada sem duplicação. Responsável aprovou recomendação de homologação condicionada à confirmação H/R/C/D/A e navegador fechado. Preparado M9A (645 casos, 15 suítes), sem execução. [Mandato](docs/engineering/TFI-PILOT-001-C3.md). Sem Codex.
+
 ## 03/12/2026 — Gates técnicos M8A–E aprovados
 
 Personalization 14/14 e Refresh 11/11 na referência `e22eff71a1409beb7655d2e024267cd9e856df02`; 54 verificações distintas M8, 65 aprovações acumuladas incluindo Refresh reexecutado. Aceite interativo e homologação humana pendentes. Registro exclusivamente documental, sem Codex.

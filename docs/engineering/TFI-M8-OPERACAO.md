@@ -1,5 +1,9 @@
 # M8 — primeiro candidato de operação contínua (M8A–C e geração periódica)
 
+## Aceite operacional informado e decisão condicionada
+
+621 polls com Completed=True, 37/37, fila zero, ReportState=Available e StopReason=Requested; reinício em um poll preservou os totais, versão e caminhos, StopReason=PollLimit. [Registro](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/16#issuecomment-7392852818). Responsável aprovou recomendação de homologação após confirmação H/R/C/D/A e abertura/fechamento do navegador. Não inferir confirmação desses itens; não repetir os demais. M9 autorizado condicionalmente, [mandato](TFI-PILOT-001-C3.md).
+
 ## Gates técnicos M8A–E aprovados — 03/12/2026
 
 Execução humana no SHA `e22eff71a1409beb7655d2e024267cd9e856df02`, árvore `12c3de8ba059cc5d147a40cb3a91e0d527288bad`: Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818 x64, .NET 534296, 78 arquivos conferidos. Personalization 14/14, exit 0, 39.068 ms; Refresh 11/11, exit 0, 35.954 ms; ambos com workspace preservado e marcador TFI_M8_GATES_OK. Preservados Monitor 15/15 no SHA 1d23acafb6df2ad35648a4b14e3901e7c21742cf e Integration 14/14 no SHA d19da2bf834cd4c99c9768fc58628f74e67a6965. São 54 verificações distintas dos gates M8, 65 resultados aprovados acumulados incluindo a reexecução Refresh do SHA 211526c55f4dee1a8cb0aaa106213b352a438cf8; não constituem regressão integral de uma única árvore.

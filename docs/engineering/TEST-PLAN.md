@@ -1,5 +1,9 @@
 # Plano de testes e homologação
 
+## M9 — planejamento autorizado, execução condicionada
+
+Executor Invoke-TfiM9A.ps1: 15 suítes, 645 casos previstos; gate de identidade, bytes, parser e marcador individual, processos limpos, stop-on-failure. Não executar antes da confirmação operacional M8 restante. M9B–E conforme [mandato](TFI-PILOT-001-C3.md). Executores históricos SEM têm guardas de delta próprias: não invocar diretamente no candidato final.
+
 ## M8 — resultado dos gates e aceite restante
 
 Personalization 14/14 e Refresh 11/11 no SHA `e22eff71a1409beb7655d2e024267cd9e856df02`; Monitor 15/15 e Integration 14/14 preservados. Nenhum reteste automatizado por rotina. Aceite humano focal H/R/C/D/A/S, operação com navegador fechado e retomada do laboratório após S. Regressão integral M9 posterior, condicionada à autorização. [Evidências](TFI-M8-OPERACAO.md).

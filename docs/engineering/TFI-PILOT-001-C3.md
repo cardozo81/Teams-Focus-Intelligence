@@ -1,0 +1,39 @@
+# TFI-PILOT-001-C3 — M9: homologação integrada do piloto sintético
+
+## Decisão
+
+Responsável aprovou a recomendação de homologar M8 após confirmação operacional restante e autorizar M9 em lote consolidado, ChatGPT/GitHub escritor único, Codex reservado, sem novas funcionalidades. Referência funcional M8 `e22eff71a1409beb7655d2e024267cd9e856df02`, árvore 12c3de8ba059cc5d147a40cb3a91e0d527288bad; 54 verificações distintas, 65 aprovações incluindo Refresh repetido. Aceite informado: 621 polls, 37/37, fila zero, relatório Available, StopReason Requested; retomada por um poll com mesmos totais, versão e caminhos, StopReason PollLimit. [Evidência #16](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/16#issuecomment-7392852818). O output não confirma H/R/C/D/A nem abertura/fechamento do navegador. Homologação M8 e execução M9 condicionadas à confirmação explícita desses comportamentos, sem repetir se já observados. Última referência formalmente homologada permanece C1 até essa condição. Preparação do M9 autorizada; não confundir aprovação da recomendação com evidência do teste humano.
+
+## Blocos e gates
+
+| Bloco | Escopo |
+|---|---|
+| M9A | Regressão de contratos, fonte, fundação, ENG-01–09 e suítes diferenciais: 15 suítes, 645 casos previstos na árvore fixa. Executor Invoke-TfiM9A.ps1 em processos isolados, identidade física, encoding/parser, marcadores e stop-on-failure. |
+| M9B | PERSIST-02 Schema, Vertical, Complement, Recovery, Capacity, Interop; evidências PERSIST-01 da prova de tecnologia preservadas, não reinstalar DLL; confirmar disponibilidade e autorização existente antes de interop. Falhas injetadas, segurança de raiz/links, integridade, backup/restore e atomicidade. |
+| M9C | Benchmark persistente já existente, medições da operação (CPU, memória, disco/WAL, latência, fila), execução ociosa e carga sintética representativa. Distinguir volume de mensagens de número de testes. Não tratar 621 polls de catálogo finito como carga prolongada. Definir protocolo e critérios antes de medir; preservar benchmarks históricos como comparação, não repetir todas as explorações PERF. |
+| M9D | C1 M6/M7A/M7B/Fix, reconciliação, HTML, segurança/offline, UI e M8 Monitor/Integration/Refresh/Personalization. SEM-01/02: executores históricos restringem delta ao marco original e não rodam diretamente na árvore final. Preparar adaptação separada com identidade fixa, mesmas fixtures/rótulos e critérios, sem alterar expectativas ou relaxar guardas originais. Registrar utilidade/abstenção/limitações sem confundir medição com homologação. |
+| M9E | Manifesto final, comparação de evidências, aceite visual/operacional humano, riscos e parecer. Sem coleta real, IA operacional, novos canais, paralelismo ou implantação. |
+
+Ordem sequencial: confirmar M8 → M9A → M9B → M9C → M9D → M9E. Preparar os executores restantes conforme dependências revisadas, sem novos motores. O gate integral final deve cobrir as suítes funcionais previstas em TFI-PILOT-001, sem repetir invólucros históricos que apenas reexecutam as mesmas suítes. Se houver correção, revisar impacto e preservar resultados comprovadamente válidos; não somar evidências como uma regressão de árvore única se o executável mudou. Falha material bloqueia avanço. Nenhum teste Windows foi executado pelo ChatGPT.
+
+## M9A — inventário
+
+- Contracts: 58 — `tests/contracts/Test-TfiContracts.ps1`
+- Synthetic: 50 — `tests/synthetic/Test-TfiSynthetic.ps1`
+- Foundation: 24 — `tests/integration/Test-TfiFoundation.ps1`
+- Collection: 35 — `tests/unit/Test-TfiCollection.ps1`
+- Configuration: 52 — `tests/unit/Test-TfiConfiguration.ps1`
+- Normalization: 51 — `tests/unit/Test-TfiNormalization.ps1`
+- Integrity: 62 — `tests/unit/Test-TfiIntegrity.ps1`
+- MessageAnalysis: 62 — `tests/unit/Test-TfiMessageAnalysis.ps1`
+- Classification: 51 — `tests/unit/Test-TfiClassification.ps1`
+- Attention: 43 — `tests/unit/Test-TfiAttention.ps1`
+- Metrics: 41 — `tests/unit/Test-TfiMetrics.ps1`
+- Consolidation: 48 — `tests/unit/Test-TfiConsolidation.ps1`
+- Incremental: 28 — `tests/unit/Test-TfiConsolidationIncremental.ps1`
+- AttentionIncremental: 23 — `tests/unit/Test-TfiAttentionIncremental.ps1`
+- Perf03: 17 — `tests/unit/Test-TfiPerf03.ps1`
+
+Total previsto 645 casos em 15 processos; não é volume de eventos simultâneos. Execução inicial integral uma vez; em falha, usar -Suites somente para pendências/afetados na referência conferida. Marcador TFI_M9A_PARCIAL_OK não equivale à aprovação integral. O switch OperationalAcceptanceConfirmed representa declaração humana verdadeira, não teste automático. Não utilizar se o aceite não ocorreu. Não iniciar M9B antes da revisão dos resultados M9A.
+
+Seguir AGENTS.md, EXECUTION-ENVIRONMENTS, TFI-PILOT-001, TEST-PLAN, ADR-089, #3 #9 #10 #12 #15 #16. Ambiente pessoal Windows PS5.1 x64, RemoteSigned sem elevação, sem acesso a clientes, sem rede operacional, raiz própria autorizada. Não criar branches, PRs, force-push, alterar políticas ou apagar laboratórios. Rollback por revert revisado; manter evidências e configurações locais.

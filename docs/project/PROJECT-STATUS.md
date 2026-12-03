@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## M9 — autorização condicionada / preparação
+
+Responsável aprovou recomendação: concluir homologação M8 após confirmação humana restante e executar M9 sem novas funcionalidades, escritor único ChatGPT/GitHub. Referência funcional M8 `e22eff71a1409beb7655d2e024267cd9e856df02`; 621 polls, 37/37, fila zero, S e retomada comprovados. H/R/C/D/A e navegador fechado ainda não confirmados; M8 não formalmente encerrado. [Mandato M9](../engineering/TFI-PILOT-001-C3.md). M9A preparado, execução condicionada ao aceite; demais blocos a preparar. Codex reservado.
+
 ## M8 — gates técnicos aprovados; aceite humano pendente
 
 Personalization 14/14 e Refresh 11/11 no SHA `e22eff71a1409beb7655d2e024267cd9e856df02`, árvore `12c3de8ba059cc5d147a40cb3a91e0d527288bad`. Monitor 15/15 e Integration 14/14 preservados nas respectivas referências. 54 verificações distintas (65 resultados acumulados contando Refresh repetido). [Evidências e aceite](../engineering/TFI-M8-OPERACAO.md). Sem novo teste automatizado por rotina. M8 aguarda aceite interativo e homologação; M9 e coleta real ainda não autorizados.

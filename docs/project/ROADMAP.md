@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## M9 — sequência aprovada com condição
+
+Confirmação operacional restante M8 → homologação M8 → M9A regressão de motores → M9B persistência/segurança → M9C desempenho → M9D indicadores/reporting/semântica/monitor → M9E aceite final. [Mandato](../engineering/TFI-PILOT-001-C3.md). Sem novas funcionalidades, sem Codex. Coleta real e multicanal permanecem bloqueados.
+
 ## M8A–E — validação técnica concluída
 
 Gates Monitor, Integration, Refresh e Personalization aprovados em referências próprias. Próximo: aceite operacional humano, parecer de homologação sintética e decisão sobre M9 integral. [Guia](../engineering/TFI-M8-OPERACAO.md). Codex reservado.
