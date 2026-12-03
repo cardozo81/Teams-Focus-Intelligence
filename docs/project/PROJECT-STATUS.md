@@ -1,6 +1,10 @@
 # Estado do projeto e continuidade
 
-## TFI-PERSIST-01 — gate sintético concluído; homologação humana pendente
+## Decisão vigente — TFI-PERSIST-01 homologado / TFI-PERSIST-02 autorizado
+
+Em 03/12/2026 o responsável aprovou a recomendação de homologar a prova sintética PERSIST-01 (SHA a24eb2e73aa6435331a9e6cc7b638280cc6aad24) e autorizar o lote integral A–G de PERSIST-02, com Codex local como escritor exclusivo após gate de transferência. ChatGPT permanece somente revisão durante o lote; sem push do candidato até revisão/decisão. [Mandato e prompt](../engineering/TFI-PERSIST-02.md). C, fontes reais, IA operacional e implantação corporativa continuam bloqueadas.
+
+## Histórico — TFI-PERSIST-01: gate sintético concluído
 
 Execução humana em 03/12/2026 no SHA a24eb2e73aa6435331a9e6cc7b638280cc6aad24, árvore 500df459724889cf6ec002fbbe0aa39939b94d2f: 13/13 etapas aprovadas, 241 asserções registradas (120 ciclo, 121 gates Embedded), inspeção e preparação do DLL único, exit 0, 151,637 s, workspace preservado. Exits 91/92 intencionais com marcadores confirmados. WindowsNative 3.53.4 e Embedded 3.54.1 efetivos, equivalência focal, contenção, recuperação e interoperabilidade ida/volta aprovadas. Metas preliminares atendidas; WindowsNative + WAL preferencial, Embedded alternativa explícita. Evidências anteriores (121 verificações nativas em SHA distinto) preservadas, não reexecutadas. Parecer favorável à homologação sintética e à autorização de TFI-PERSIST-02, sem novos testes PERSIST-01 por rotina. Decisão humana pendente; C, coleta real e IA operacional bloqueadas. [Parecer, medidas e limites](../engineering/TFI-PERSIST-01.md).
 

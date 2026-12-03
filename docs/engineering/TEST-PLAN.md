@@ -1,5 +1,9 @@
 # Plano de testes e homologação
 
+## TFI-PERSIST-02 — estratégia de gates autorizada
+
+Seleção por impacto aplicável ao lote de escritor único Codex local: porta/schema, integração diferencial ENG-01–09, recuperação e limites, consultas/backup/interoperabilidade, benchmark focal; orquestrador com identidade, parser, marcadores e stop-on-failure. Preservar as provas PERSIST-01 e regressão M9. [Mandato e critérios](TFI-PERSIST-02.md). Não há execução PERSIST-02 registrada ainda.
+
 ## Gate focal M5-PERF-03
 
 Revalidar Contracts 58, Consolidation 48 e Incremental 28 e executar os 17 casos novos. Medir a trajetória incremental em processo separado do gerador e selecionar patamar/cenário. Preservar 471 evidências históricas por análise de impacto e o gate integral M9. [Fronteiras e comandos do executor](M5-PERF-03.md).

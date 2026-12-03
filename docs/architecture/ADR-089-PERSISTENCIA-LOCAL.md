@@ -1,10 +1,14 @@
 # ADR-089 · Persistência transacional local do TFI
 
+## Decisão vigente — homologação da prova e autorização de integração sintética
+
+Em 03/12/2026 o responsável aprovou a homologação PERSIST-01 e a implementação PERSIST-02 A–G. WindowsNative padrão, WAL preferencial, FULL, Embedded explícito; somente laboratório sintético, sem liberação corporativa ou adoção de dados reais. [Mandato](../engineering/TFI-PERSIST-02.md).
+
 ## Resultado da prova e decisão pendente
 
-TFI-PERSIST-01 concluiu 13/13 etapas do lote final em Windows no SHA a24eb2e73aa6435331a9e6cc7b638280cc6aad24, 241 asserções registradas, exit 0; preservadas 121 verificações nativas de SHA anterior. Equivalência focal, recuperação controlada e interoperabilidade dos dois provedores aprovadas. Parecer técnico GO para homologação da prova e autorização subsequente de TFI-PERSIST-02, sem adoção automática. WindowsNative padrão, WAL preferencial, Embedded opção explícita. Limitações e evidências em [TFI-PERSIST-01](../engineering/TFI-PERSIST-01.md). Homologação humana e autorização de integração pendentes.
+TFI-PERSIST-01 concluiu 13/13 etapas do lote final em Windows no SHA a24eb2e73aa6435331a9e6cc7b638280cc6aad24, 241 asserções registradas, exit 0; preservadas 121 verificações nativas de SHA anterior. Equivalência focal, recuperação controlada e interoperabilidade dos dois provedores aprovadas. Parecer técnico GO para homologação da prova e autorização subsequente de TFI-PERSIST-02, sem adoção automática. WindowsNative padrão, WAL preferencial, Embedded opção explícita. Limitações e evidências em [TFI-PERSIST-01](../engineering/TFI-PERSIST-01.md). Homologação humana e autorização de integração concedidas em 03/12/2026; ver decisão vigente acima.
 
-**Estado:** prova de viabilidade TFI-PERSIST-01 autorizada em 03/12/2026 após homologação B com ressalvas, [issue #13](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/13). SQLite é o motor candidato, com preferência WindowsNative e opção Embedded definidas pelo responsável em 03/12/2026; adoção, migração operacional e TFI-PERSIST-02 não autorizadas. O PERF-04 entrega a decisão proposta e os critérios da prova.
+**Estado:** prova de viabilidade TFI-PERSIST-01 autorizada em 03/12/2026 após homologação B com ressalvas, [issue #13](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/13). SQLite é o motor candidato, com preferência WindowsNative e opção Embedded definidas pelo responsável em 03/12/2026; adoção corporativa e migração real não autorizadas; PERSIST-02 sintético autorizado em decisão posterior. O PERF-04 entrega a decisão proposta e os critérios da prova.
 
 ## Contexto e requisitos
 

@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## Decisão de 03/12/2026 — integração operacional sintética autorizada
+
+TFI-PERSIST-01 homologado no perímetro demonstrado; PERSIST-02 A–G autorizado como lote sequencial com gates internos, antes de C. [Mandato](../engineering/TFI-PERSIST-02.md). Não repetir provas anteriores intactas. M6–M9 continuam condicionados à homologação operacional e autorização C.
+
 ## Diretriz de persistência em 03/12/2026
 
 No TFI-PERSIST-01 priorizar WindowsNative, com Embedded opcional autorizado, ambos sob porta comum e mesmos requisitos de integridade. Inventory e autenticação preliminar embarcada preservados. Validar primeiro capacidade e integração nativa, depois Core/Equivalence/Benchmark focais e opção embarcada; decidir adoção somente após evidência e autorização. Não antecipar TFI-PERSIST-02 ou C. [ADR-089](../architecture/ADR-089-PERSISTENCIA-LOCAL.md).

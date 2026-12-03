@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Homologação PERSIST-01 e mandato PERSIST-02
+
+Prova sintética homologada pelo responsável; lote operacional sintético A–G autorizado, com transferência exclusiva de escrita ao Codex local condicionada à sincronização. [Mandato](docs/engineering/TFI-PERSIST-02.md). Sem alteração funcional ou autorização de C.
+
 ## 03/12/2026 — Parecer conclusivo TFI-PERSIST-01
 
 Gate integrado 13/13 aprovado em Windows no SHA a24eb2e73aa6435331a9e6cc7b638280cc6aad24: 241 asserções registradas, inspeção Embedded e interoperabilidade ida/volta, exit 0, workspace preservado. Evidências nativas anteriores preservadas. Parecer favorável à homologação sintética e autorização posterior de PERSIST-02; adoção operacional, C e uso real não autorizados. [Parecer](docs/engineering/TFI-PERSIST-01.md).

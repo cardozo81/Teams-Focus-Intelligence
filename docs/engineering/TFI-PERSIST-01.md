@@ -1,6 +1,10 @@
 # TFI-PERSIST-01 · Candidato de prova transacional local
 
-**Estado:** prova de viabilidade sintética tecnicamente aprovada; homologação do responsável e autorização de TFI-PERSIST-02 pendentes. Mandato [ADR-089](../architecture/ADR-089-PERSISTENCIA-LOCAL.md) e [issue #13](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/13). B homologada com ressalvas. Base funcional `7fa14618e6c9514b8fabe4e7fe173791041ad399`, árvore `e890600fca5278af03cd1479eb6dcf33255542d2`. Base do candidato `aba419a0861defdaea1fb75da985f4b0ecc7a5e1`, árvore `1679136c098f0417f9b0fa890b368e1a46bcfd25`. Comparação Git: dois commits exclusivamente documentais após a base funcional. Nenhuma alteração em motores, contratos, configurações ou fixtures homologados.
+## Homologação do responsável — 03/12/2026
+
+A recomendação de homologar TFI-PERSIST-01 no perímetro sintético e autorizar TFI-PERSIST-02 foi expressamente aprovada. Preservar evidências; nenhum novo teste da prova por rotina. [Mandato subsequente](TFI-PERSIST-02.md). C e uso real permanecem bloqueados.
+
+**Estado:** prova de viabilidade sintética tecnicamente aprovada; homologada pelo responsável em 03/12/2026; TFI-PERSIST-02 sintético autorizado. Mandato [ADR-089](../architecture/ADR-089-PERSISTENCIA-LOCAL.md) e [issue #13](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/13). B homologada com ressalvas. Base funcional `7fa14618e6c9514b8fabe4e7fe173791041ad399`, árvore `e890600fca5278af03cd1479eb6dcf33255542d2`. Base do candidato `aba419a0861defdaea1fb75da985f4b0ecc7a5e1`, árvore `1679136c098f0417f9b0fa890b368e1a46bcfd25`. Comparação Git: dois commits exclusivamente documentais após a base funcional. Nenhuma alteração em motores, contratos, configurações ou fixtures homologados.
 
 ## Parecer técnico conclusivo — 03/12/2026 — gate sintético aprovado
 
