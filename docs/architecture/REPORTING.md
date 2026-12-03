@@ -1,5 +1,9 @@
 # ENG-13 · Diretrizes de relatórios interativos
 
+## Candidato operacional C1
+
+ENG-10 reúne páginas da mesma geração e fornece o modelo versionado. ENG-13 usa os componentes rastreados da baseline e consome esse modelo, com geração HTML local a partir da porta SQLite somente leitura. [Modelo e operação](../engineering/TFI-PILOT-001-C1-OPERACAO.md) · [Matriz](../design/baselines/TFI-UX-BASELINE-001/TRACEABILITY-MATRIX.md).
+
 ## Autorização de implementação C1 — 03/12/2026
 
 M6/M7A/M7B autorizados no perímetro sintético, com consumo da porta PERSIST-02, baseline obrigatória TFI-UX-BASELINE-001 (#10) e dez visões, conforme [Mandato C1](../engineering/TFI-PILOT-001-C1.md). M8/M9 e coleta real permanecem não autorizados. As diretrizes abaixo preservam o histórico; esta seção estabelece a decisão vigente.

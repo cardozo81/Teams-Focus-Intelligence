@@ -1,0 +1,65 @@
+﻿Set-StrictMode -Version Latest
+
+function Select-TfiReportFields($Object,[string[]]$Fields) {
+    $copy=[ordered]@{}
+    foreach ($name in $Fields) {
+        $value=$Object.$name
+        if ($null -ne $value -and $value -isnot [bool] -and $value -isnot [long] -and $value -isnot [int] -and
+            ($value -isnot [double] -or [double]::IsNaN($value) -or [double]::IsInfinity($value)) -and
+            ($value -isnot [string] -or $value.Length -gt 4096)) { throw 'TFI_REPORT_FIELD' }
+        $copy[$name]=$value
+    }
+    [pscustomobject]$copy
+}
+
+function New-TfiPresentationModel($Insights) {
+    if ($Insights.Schema -cne 'TFI.Insights/1.0' -or $Insights.State -cnotin @('Available','Empty','Partial','Unavailable')) {
+        throw 'TFI_REPORT_CONTRACT'
+    }
+    if ($Insights.State -ceq 'Unavailable') {
+        return [pscustomobject]@{Schema='TFI.Reporting/1.0';State='Unavailable'}
+    }
+    if ($Insights.Origin.Mode -cne 'Synthetic') { throw 'TFI_REPORT_SCOPE' }
+    $header=Select-TfiReportFields $Insights @('State','SnapshotUtc','CatalogVersion')
+    $fields=@('Metric','MetricVersion','Scope','Unit','Basis','StartUtc','EndUtc','Day','Zone','Configuration','Policy','Profile','Catalog',
+        'Status','Completeness','Value','Numerator','Denominator','Population','Observed','Unknown','Unavailable','Revision',
+        'RulesOnly','Inconclusive','Category','Priority','Group','Method')
+    [pscustomobject]@{
+        Schema='TFI.Reporting/1.0';State=$header.State;SnapshotUtc=$header.SnapshotUtc;CatalogVersion=$header.CatalogVersion
+        Origin=(Select-TfiReportFields $Insights.Origin @('Channel','Mode','Adapter','AdapterVersion','Instance'))
+        Frontier=(Select-TfiReportFields $Insights.Frontier @('Generation','Critical','Analytical','Backlog','DelayMs'))
+        Summary=(Select-TfiReportFields $Insights.Summary @('Observations','Deliveries','Identities','Revisions','SimulatedIntents'))
+        Quality=(Select-TfiReportFields $Insights.Quality @('Availability','SourceCoverage','Coverage','AcknowledgedGaps','Ai','AiQuality','ComparisonAllowed'))
+        Diagnostics=(Select-TfiReportFields $Insights.Diagnostics @('Provider','Version','Journal','Schema','DatabaseBytes','WalBytes','AdmissionBlocked','RecoveryBlocked'))
+        Times=(Select-TfiReportFields $Insights.Times @('LastKnownOccurredUtc','LastObservedUtc','LastProcessedUtc','LastTransitionUtc'))
+        Catalog=@(foreach ($record in $Insights.Catalog) {
+            Select-TfiReportFields $record @('Metric','Version','Unit','Scope','Method','Label','Population','Basis')
+        })
+        Rows=@(foreach ($record in $Insights.Rows) { Select-TfiReportFields $record $fields })
+        Detail=@(foreach ($record in $Insights.Detail) { Select-TfiReportFields $record $fields })
+    }
+}
+
+function Get-TfiReportAsset([string]$Name) {
+    [IO.File]::ReadAllText((Join-Path $PSScriptRoot "assets/$Name"),[Text.UTF8Encoding]::new($false,$true)).Replace(([string][char]13+[char]10),[string][char]10)
+}
+function Get-TfiReportCspHash([string]$Source) {
+    $algorithm=[Security.Cryptography.SHA256]::Create()
+    try { [Convert]::ToBase64String($algorithm.ComputeHash([Text.Encoding]::UTF8.GetBytes($Source))) }
+    finally { $algorithm.Dispose() }
+}
+function ConvertTo-TfiReportHtml {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)]$Insights)
+    $ErrorActionPreference='Stop'
+    $model=New-TfiPresentationModel $Insights
+    $json=ConvertTo-Json -InputObject $model -Depth 9 -Compress
+    $json=$json.Replace('&','\u0026').Replace('<','\u003c').Replace('>','\u003e').Replace([string][char]0x2028,'\u2028').Replace([string][char]0x2029,'\u2029')
+    $js=(@(Get-TfiReportAsset 'components.js';Get-TfiReportAsset 'views.js';Get-TfiReportAsset 'navigation.js') -join [char]10)
+    $css=Get-TfiReportAsset 'report.css'
+    if ($js -match '</script' -or $css -match '</style') { throw 'TFI_REPORT_TEMPLATE' }
+    $template=Get-TfiReportAsset 'shell.html'
+    $template.Replace('{{SCRIPT_HASH}}',(Get-TfiReportCspHash $js)).Replace('{{STYLE_HASH}}',(Get-TfiReportCspHash $css)).
+        Replace('{{STYLE}}',$css).Replace('{{SCRIPT}}',$js).Replace('{{MODEL}}',$json)
+}
+Export-ModuleMember -Function ConvertTo-TfiReportHtml

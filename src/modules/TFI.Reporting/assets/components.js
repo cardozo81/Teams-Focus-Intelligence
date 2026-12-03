@@ -1,0 +1,310 @@
+'use strict';
+
+const model = JSON.parse(document.getElementById('model').textContent);
+const byId = id => document.getElementById(id);
+const fieldNames = {type: 'Subtipo Teams', group: 'Grupo', direction: 'Direção', cat: 'Categoria', pri: 'Prioridade'};
+const categories = [
+    ['OperationalDemand', 'Demanda operacional', 'DEMAND_COUNT', '#466a9b'],
+    ['ExclusiveGreeting', 'Saudação exclusiva', 'GREETING_COUNT', '#397d70'],
+    ['Inconclusive', 'Inconclusiva', 'INCONCLUSIVE_COUNT', '#8894a4']
+];
+const priorities = ['P0', 'P1', 'P2', 'P3', 'P4', 'PX'];
+const types = [['DIRECT_COUNT', 'Direta'], ['GROUP_COUNT', 'Grupo'], ['CHANNEL_COUNT', 'Canal'], ['CONVERSATION_UNKNOWN_COUNT', 'Desconhecido']];
+const directions = [['RECEIVED_COUNT', 'Recebida'], ['SENT_COUNT', 'Enviada'], ['DIRECTION_UNKNOWN_COUNT', 'Desconhecida']];
+const attention = [['ALERT', 'Alertar'], ['DEFER', 'Adiar'], ['SUPPRESS', 'Suprimir'], ['INCONCLUSIVE', 'Inconclusiva']];
+const palette = ['#466a9b', '#397d70', '#7866a4', '#a36b24', '#ac4e51', '#8894a4'];
+const number = new Intl.NumberFormat('pt-BR');
+const percent = new Intl.NumberFormat('pt-BR', {style: 'percent', maximumFractionDigits: 1});
+const clock = new Intl.DateTimeFormat('pt-BR', {timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit',
+    year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'});
+const rows = model.Rows ?? [];
+const detail = model.Detail ?? [];
+const catalog = new Map((model.Catalog ?? []).map(item => [item.Metric, item]));
+const days = Array.from(new Set(rows.map(row => row.Day))).sort();
+const groupIds = Array.from(new Set(detail.map(row => row.Group).filter(Boolean))).sort();
+const state = {page: 'exec', basis: 'history', preset: '', checked: new Set(), groupDetail: null};
+const statuses = {Unknown: 'Desconhecido', Unavailable: 'Indisponível', NotApplicable: 'Não aplicável', Incompatible: 'Recorte indisponível'};
+const bodyStatus = {Available:'Disponível', Unknown:'Desconhecida', Unavailable:'Indisponível', Known:'Conhecida na fonte', Partial:'Parcial'};
+
+function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+}
+function container(tag, className, ...children) {
+    const node = element(tag, className);
+    for (const item of children) if (item !== null && item !== undefined) node.append(item);
+    return node;
+}
+function action(label, callback, className) {
+    const button = element('button', className, label);
+    button.type = 'button';
+    button.addEventListener('click', callback);
+    return button;
+}
+function badge(label, tone) { return element('span', 'badge' + (tone ? ' ' + tone : ''), label); }
+function note(text) { return element('p', 'note', text); }
+function section(title, caption) { return container('div', 'section', element('h2', null, title), element('span', null, caption)); }
+function panel(title, description, ...children) {
+    const head = container('div', 'charthead', container('div', null, element('h2', null, title), element('p', null, description)));
+    return container('section', 'card', head, ...children);
+}
+function statusList(items) {
+    const node = element('div', 'statuslist');
+    for (const [label, value] of items) node.append(container('div', null, element('span', null, label), container('b', null, value)));
+    return node;
+}
+function insight(title, content, icon) {
+    return container('div', 'insight', element('div', 'tag', icon),
+        container('div', null, element('strong', null, title), element('p', null, content)));
+}
+function unavailable(reason) { return element('div', 'empty', reason || 'Nenhuma linha materializada no recorte.'); }
+function date(day) { return day ? day.slice(8, 10) + '/' + day.slice(5, 7) + '/' + day.slice(0, 4) : '—'; }
+function stamp(utc) { return utc ? clock.format(new Date(utc)).replace(', ', ' ') : 'Desconhecido'; }
+function numeric(value) { return value === null || value === undefined ? '—' : number.format(value); }
+function groupLabel(id) { return id.length > 24 ? 'Grupo · ' + id.slice(-13) : id; }
+
+function periodValid() {
+    const low = byId('start').value;
+    const high = byId('end').value;
+    return Boolean(low && high && low <= high);
+}
+function rangeRows(source) {
+    return source.filter(row => periodValid() && row.Day >= byId('start').value && row.Day <= byId('end').value);
+}
+function versionKey(row) {
+    return [row.Metric, row.MetricVersion, row.Scope, row.Unit, row.Basis, row.Zone,
+        row.Configuration, row.Policy, row.Profile, row.Catalog].join('|');
+}
+function measure(records) {
+    const first = records[0];
+    if (!first) return {status:'Unavailable', value:null};
+    if (records.some(row => versionKey(row) !== versionKey(first))) return {status:'Incompatible', value:null};
+    for (const status of ['Unknown', 'Unavailable']) {
+        if (records.some(row => row.Status === status)) return {status, value:null};
+    }
+    const sum = field => records.reduce((total, row) => total + (row[field] ?? 0), 0);
+    const numerator = sum('Numerator');
+    const denominator = sum('Denominator');
+    if (first.Unit === 'Ratio' && denominator === 0) return {status:'NotApplicable', value:null};
+    return {status:'Observed', value:first.Unit === 'Ratio' ? numerator / denominator : numerator,
+        count:sum('Population'), numerator, denominator:first.Unit === 'Ratio' ? denominator : null};
+}
+function filtered(code, day, selectedGroup) {
+    const type = byId('type').value;
+    const direction = byId('direction').value;
+    const category = byId('cat').value;
+    const priority = byId('pri').value;
+    const group = selectedGroup ?? byId('group').value;
+    const joints = Boolean(category || priority || group);
+    if ((type && direction) || ((type || direction) && joints)) return {status:'Incompatible', value:null};
+    if (type || direction) {
+        const allowedCode = (state.basis === 'stock' ? 'CURRENT_' : '') + (type || direction);
+        if (code !== allowedCode) return {status:'Incompatible', value:null};
+    }
+    const selected = rangeRows(joints ? detail : rows).filter(row => row.Metric === code && (!day || row.Day === day) &&
+        (!category || row.Category === category) && (!priority || row.Priority === priority) &&
+        (!group || row.Group === group));
+    return measure(selected);
+}
+function visibleDays() { return days.filter(day => periodValid() && day >= byId('start').value && day <= byId('end').value); }
+function prefix() { return state.basis === 'stock' ? 'CURRENT_' : 'REV_'; }
+function shown(value, isRatio) {
+    return value.status === 'Observed' ? (isRatio ? percent.format(value.value) : numeric(value.value)) : statuses[value.status];
+}
+function metricCard(label, code, tone, description, population) {
+    const value = filtered(code);
+    const ratio = catalog.get(code)?.Unit === 'Ratio';
+    const text = shown(value, ratio);
+    const card = container('div', 'card kpi', element('div', 'label', label),
+        element('div', 'value' + (value.status !== 'Observed' ? ' unavailable' : ''), text),
+        element('div', 'sub', description || catalog.get(code)?.Label || ''),
+        element('div', 'metric', value.status !== 'Observed' ? 'Confira o recorte e a disponibilidade' :
+            ratio ? numeric(value.numerator) + ' / ' + numeric(value.denominator) :
+                population?.status === 'Observed' ? numeric(value.value) + ' de ' + numeric(population.value) :
+                    numeric(value.count) + ' na população do indicador'));
+    card.dataset.metric = code;
+    card.dataset.status = value.status;
+    card.dataset.tone = tone;
+    if (value.status === 'Observed') card.dataset.value = String(value.value);
+    return card;
+}
+function infoCard(label, text, description, tone = 'gray') {
+    const card = container('div', 'card kpi', element('div', 'label', label),
+        element('div', 'value' + (String(text).length > 11 ? ' unavailable' : ''), text), element('div', 'sub', description));
+    card.dataset.tone = tone;
+    return card;
+}
+function table(headers, records) {
+    const head = element('tr');
+    const body = element('tbody');
+    let current = -1;
+    let descending = false;
+    function display(items) {
+        body.replaceChildren();
+        if (!items.length) {
+            const cell = element('td', null, 'Nenhum registro no recorte.');
+            cell.colSpan = headers.length;
+            body.append(container('tr', null, cell));
+            return;
+        }
+        for (const record of items) {
+            const tr = element('tr');
+            for (const cell of record) {
+                const td = element('td');
+                if (cell?.node instanceof Node) td.append(cell.node);
+                else td.textContent = cell === null || cell === undefined ? '—' : cell;
+                tr.append(td);
+            }
+            body.append(tr);
+        }
+    }
+    function compare(a, b, index) {
+        const left = a[index]?.sort ?? a[index] ?? '';
+        const right = b[index]?.sort ?? b[index] ?? '';
+        return (typeof left === 'number' && typeof right === 'number' ? left - right :
+            String(left).localeCompare(String(right), 'pt-BR', {numeric:true})) * (descending ? -1 : 1);
+    }
+    headers.forEach((label, index) => {
+        const th = element('th');
+        th.scope = 'col';
+        th.append(action(label, () => {
+            descending = current === index && !descending;
+            current = index;
+            for (const other of head.children) other.removeAttribute('aria-sort');
+            th.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
+            display([...records].sort((a,b) => compare(a,b,index)));
+        }));
+        head.append(th);
+    });
+    display(records);
+    const wrapped = container('div', 'tablewrap', container('table', null, container('thead', null, head), body));
+    wrapped.tabIndex = 0;
+    wrapped.setAttribute('role', 'region');
+    wrapped.setAttribute('aria-label', 'Tabela ordenável');
+    return wrapped;
+}
+function tableValue(value, ratio = false) { return {node: element('span', null, shown(value, ratio)), sort: value.value ?? ''}; }
+function selectFilter(field, value) {
+    const pick = byId(field);
+    pick.value = pick.value === value ? '' : value;
+    state.groupDetail = null;
+    render();
+    pick.focus();
+}
+function selectDay(day) {
+    byId('start').value = day;
+    byId('end').value = day;
+    state.preset = '';
+    render();
+    byId('start').focus();
+}
+function svg(tag, attributes) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key,value);
+    return node;
+}
+function svgText(text, attributes) {
+    const node = svg('text', attributes);
+    node.textContent = text;
+    return node;
+}
+function chartPoint(attributes, label, onChoose) {
+    const dot = svg('circle', {...attributes, tabindex:0, role:'button', 'aria-label':label});
+    const tooltip = svg('title', {});
+    tooltip.textContent = label;
+    dot.append(tooltip);
+    dot.addEventListener('click', onChoose);
+    dot.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onChoose(); }
+    });
+    return dot;
+}
+function legend(labels) {
+    return container('div', 'legend', ...labels.map(([label,color]) => {
+        const marker = element('i','key');
+        marker.style.backgroundColor = color;
+        return container('span', null, marker, label);
+    }));
+}
+function seriesChart() {
+    const selected = visibleDays();
+    const indicators = [[prefix()+'CLASSIFIED_COUNT', 'Classificações'], [prefix()+'DEMAND_COUNT', 'Demandas operacionais']];
+    const series = indicators.map(([code]) => selected.map(day => filtered(code,day).value));
+    const available = series.flat().filter(value => value !== null);
+    if (!available.length) return unavailable('A série está indisponível no recorte.');
+    const scope = rangeRows(rows).filter(row => row.Metric === indicators[0][0]);
+    if (new Set(scope.map(versionKey)).size > 1) return unavailable('Versões e métodos precisam ser compatíveis para formar a série.');
+    const maximum = Math.max(4, Math.ceil(Math.max(...available) / 4) * 4);
+    const drawing = svg('svg', {class:'chart',viewBox:'0 0 690 205',role:'group','aria-label':'Evolução diária'});
+    const x = i => 45 + 620 * (selected.length === 1 ? 0.5 : i/(selected.length-1));
+    const y = v => 18 + 146 * (1-v/maximum);
+    for (const step of [0,1,2,3,4]) {
+        const value = maximum*step/4;
+        drawing.append(svg('line',{x1:45,x2:678,y1:y(value),y2:y(value),stroke:'#e4e9ee'}),
+            svgText(numeric(value),{x:38,y:y(value)+4,'text-anchor':'end'}));
+    }
+    series.forEach((values,k) => values.forEach((value,i) => {
+        if (value === null) return;
+        if (i > 0 && values[i-1] !== null && addDay(selected[i-1],1) === selected[i]) {
+            drawing.append(svg('line',{x1:x(i-1),x2:x(i),y1:y(values[i-1]),y2:y(value),stroke:palette[k],'stroke-width':2.6}));
+        }
+        drawing.append(chartPoint({cx:x(i),cy:y(value),r:4,fill:palette[k]},
+            date(selected[i])+' · '+indicators[k][1]+': '+numeric(value), () => selectDay(selected[i])));
+    }));
+    selected.forEach((day,i) => {
+        if (i % Math.max(1,Math.ceil(selected.length/7)) === 0 || i === selected.length-1) {
+            drawing.append(svgText(date(day).slice(0,5),{x:x(i),y:195,'text-anchor':'middle'}));
+        }
+    });
+    return container('div',null,drawing,legend(indicators.map((entry,i) => [entry[1],palette[i]])),
+        note('Dias sem medição ficam sem ponto. Selecione um ponto para abrir o dia.'));
+}
+function ringChart() {
+    const total = filtered(prefix()+'CLASSIFIED_COUNT');
+    if (total.status !== 'Observed' || total.value <= 0) return unavailable('Composição sem denominador observado.');
+    let offset = 0;
+    const values = categories.map(item => filtered(prefix()+item[2]).value);
+    if (values.some(v => v === null) || values.reduce((a,b) => a+b,0) !== total.value) return unavailable('Composição incompatível com o total do recorte.');
+    const ring = container('div','ring',container('div','ringtext',numeric(total.value),element('small',null,'classificações')));
+    const stops = values.map((v,i) => {
+        const begin = offset;
+        offset += v/total.value*100;
+        return categories[i][3]+' '+begin+'% '+offset+'%';
+    });
+    ring.style.backgroundImage = 'conic-gradient('+stops.join(',')+')';
+    ring.setAttribute('role','img');
+    ring.setAttribute('aria-label','Composição das '+numeric(total.value)+' classificações');
+    const links = categories.map(([key,label,,color], i) => {
+        const link = action('', () => selectFilter('cat',key));
+        const marker = element('i');
+        marker.style.backgroundColor = color;
+        link.append(container('span',null,marker,label),element('b',null,percent.format(values[i]/total.value)));
+        link.title = numeric(values[i])+' de '+numeric(total.value);
+        return link;
+    });
+    return container('div',null,container('div','ringlayout',ring,container('div','ringlegend',...links)),
+        note('Cada percentual usa o total de classificações no recorte. Selecione uma categoria na legenda.'));
+}
+function bars(items, field) {
+    const maximum = Math.max(1,...items.map(i => i[1].value ?? 0));
+    return container('div',null,...items.map(([label,result,key], index) => {
+        const fill = element('div','barfill');
+        fill.style.width = (result.value ?? 0) * 100 / maximum+'%';
+        fill.style.backgroundColor = palette[index % palette.length];
+        const track=container('div','bartrack',fill);
+        track.title=shown(result);
+        return container('div','barrow',action(label,() => selectFilter(field,key)),track,element('b',null,shown(result)));
+    }));
+}
+function addDay(day, count) {
+    const instant = new Date(day+'T00:00:00Z');
+    instant.setUTCDate(instant.getUTCDate()+count);
+    return instant.toISOString().slice(0,10);
+}
+function snapshotDay() {
+    const parts = clock.formatToParts(new Date(model.SnapshotUtc));
+    const part = type => parts.find(p => p.type === type).value;
+    return [part('year'),part('month'),part('day')].join('-');
+}

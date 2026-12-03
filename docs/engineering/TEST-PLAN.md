@@ -1,5 +1,9 @@
 # Plano de testes e homologação
 
+## Gate seletivo C1
+
+O executor Invoke-TfiC1 valida identidade física, ambiente, parser, processos separados e workspace. M6 recorre ao SQLite e ao corpus congelado. M7A/M7B usam navegador local offline com capturas nos dois tamanhos. [Comandos, evidências e limites](TFI-PILOT-001-C1-OPERACAO.md).
+
 ## C1 — gates seletivos autorizados (03/12/2026)
 
 Gate 0 identidade e dependências; M6 reconciliação pela porta real, consistência de geração/páginas, versões, períodos, lacunas e denominadores; M7A hash e inventário/matriz de dez visões; M7B HTML real a partir da base, filtros, segurança/offline, Unicode, teclado, reflow e comparação visual 1366×768/1920×1080. Testar apenas novos casos e afetados direta/transitivamente, mais integração pertinente; preservar evidências por identidade, não somar como execução única. M9 permanece regressão integral planejada. Executor seletivo PS5.1 com identidade, parser/encoding, marcadores, exit codes e workspace preservado. [Mandato e critérios](TFI-PILOT-001-C1.md).

@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## TFI-PILOT-001-C1 · candidato local
+
+M6, M7A e M7B concluíram seus gates técnicos seletivos no perímetro sintético. O relatório operacional fica disponível para revisão independente e aceite humano. PERSIST-02 permanece como referência funcional homologada no SHA de00b8e05acd380f387a5fb2c60b4c35b5a5fe75. [Validação e operação C1](../engineering/TFI-PILOT-001-C1-OPERACAO.md).
+
 ## Decisão vigente — PERSIST-02 homologado / C1 autorizado (03/12/2026)
 
 Responsável acatou a recomendação: PERSIST-02 homologado exclusivamente no perímetro sintético com ressalvas, SHA `de00b8e05acd380f387a5fb2c60b4c35b5a5fe75`, árvore `b93824e744df7e681168bf817b395fc856e61168`. Publicação confirmada no GitHub: dois commits descendentes da base a59e5ec1fbd098507775f11b0970a1204dcb39fb, 30 caminhos, sem divergência. [Parecer #14](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/14#issuecomment-7388447868). Evidências de Windows do executor: 857 verificações acumuladas em árvores distintas; correção focal 84 (17 novas, 67 reexecutadas). Benchmark anterior preservado na árvore histórica; sem novo teste. Ressalvas: retenção/replay, jornada prolongada, banco/WAL, memória cache_spill OFF, energia/esgotamento real, Embedded, políticas corporativas, Add-Type e coleta real. Encerrada a transferência anterior. Autorizado exclusivamente C1 (M6 Insights, M7A rastreabilidade, M7B Reporting operacional sintético), Codex local após gate, candidato sem push, sem escrita concorrente. [Mandato C1](../engineering/TFI-PILOT-001-C1.md). M8/M9 aguardam decisão posterior, assim como coleta real, IA operacional, novos canais e paralelismo. Os registros abaixo são históricos e não substituem esta decisão.

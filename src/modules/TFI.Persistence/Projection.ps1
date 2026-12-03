@@ -116,7 +116,7 @@ function Get-TfiPersistenceIndicators {
     [CmdletBinding()]
     param($Store,[string]$Instance,[string]$Metric,[string]$Group,[string]$Category,[string]$Priority,
         [string]$Scope,[string]$Configuration,[string]$Method,[datetimeoffset]$From,[datetimeoffset]$Until,
-        [switch]$Detail,[ValidateRange(1,500)][int]$PageSize=100,$PageToken)
+        [switch]$Detail,[switch]$SnapshotSummary,[ValidateRange(1,500)][int]$PageSize=100,$PageToken)
     $ErrorActionPreference='Stop'
     if ($Store.Closed) { throw 'TFI_DB_CLOSED' }
     $p=@{instance=$Instance;metric=$null;group=$null;category=$null;priority=$null;scope=$null;configuration=$null
@@ -160,6 +160,23 @@ FROM accumulator a WHERE instance=@instance AND detail=@detail
  AND (@from IS NULL OR last_utc>@from) AND (@until IS NULL OR first_utc<@until)
 ORDER BY first_utc,metric,bucket LIMIT @limit
 '@ $p Rows $tx
+        $summary=$null
+        if ($SnapshotSummary -and $null -eq $PageToken) {
+            $p.projected=$frontier.projected
+            $summary=[pscustomobject](Invoke-TfiSql $db @"
+SELECT
+ (SELECT count(*) FROM observation WHERE instance=@instance AND seq<=@projected) AS Observations,
+ (SELECT count(*) FROM delivery WHERE instance=@instance AND seq<=@projected) AS Deliveries,
+ (SELECT count(*) FROM revision WHERE instance=@instance AND seq<=@projected) AS Revisions,
+ (SELECT count(DISTINCT event) FROM revision WHERE instance=@instance AND seq<=@projected) AS Identities,
+ (SELECT count(*) FROM simulated_alert a JOIN revision r USING(instance,event,revision)
+  WHERE r.instance=@instance AND r.seq<=@projected) AS SimulatedIntents,
+ (SELECT max(observed_utc) FROM observation WHERE instance=@instance AND seq<=@projected) AS LastObservedUtc,
+ (SELECT max(processed_utc) FROM observation WHERE instance=@instance AND seq<=@projected) AS LastProcessedUtc,
+ (SELECT max(occurred_utc) FROM revision WHERE instance=@instance AND seq<=@projected) AS LastKnownOccurredUtc,
+ (SELECT max(at_utc) FROM cursor_transition WHERE instance=@instance) AS LastTransitionUtc
+"@ $p Row $tx)
+        }
         $pending=Invoke-TfiSql $db 'SELECT committed_utc FROM projection_work WHERE instance=@instance ORDER BY seq LIMIT 1' $p Scalar $tx
         $gaps=Invoke-TfiSql $db "SELECT count(*) FROM cursor_transition WHERE instance=@instance AND source_state='GapAcknowledged'" $p Scalar $tx
         $next=$null
@@ -171,6 +188,7 @@ ORDER BY first_utc,metric,bucket LIMIT @limit
         }
         $tx.Commit()
         [pscustomobject]@{Channel=$frontier.channel;Instance=$Instance;Adapter=$frontier.adapter;AdapterVersion=$frontier.adapter_version
+            DatabaseId=$frontier.database_id;Generation=$frontier.generation;Summary=$summary
             Critical=$frontier.confirmed;Analytical=$frontier.projected;Backlog=$frontier.confirmed-$frontier.projected
             SourceAvailability=$frontier.availability;SourceCoverage=$frontier.coverage;AcknowledgedGaps=$gaps;CoverageStatus='Unknown';CoverageRate=$null
             AiStatus='Disabled';AiQualityStatus='NotEvaluated';OldestPendingUtc=$pending

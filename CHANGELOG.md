@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Candidato local TFI-PILOT-001-C1
+
+ENG-10 para consultas coerentes e ENG-13 para relatório HTML operacional em dez visões, com rastreabilidade da baseline, geração offline e origem SQLite sintética. [Operação e evidências](docs/engineering/TFI-PILOT-001-C1-OPERACAO.md).
+
 ## 03/12/2026 — Homologação PERSIST-02 e mandato C1
 
 Responsável aprovou a homologação sintética com ressalvas do SHA `de00b8e05acd380f387a5fb2c60b4c35b5a5fe75` e autorizou M6 + M7A + M7B com escritor único Codex após gate. Publicação funcional confirmada; transferência anterior encerrada. Nenhuma mudança executável ou novo teste. [Mandato](docs/engineering/TFI-PILOT-001-C1.md). M8/M9 e uso real aguardam autorização.

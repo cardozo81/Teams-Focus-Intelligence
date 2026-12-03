@@ -1,0 +1,28 @@
+# TFI-UX-BASELINE-001 · Rastreabilidade C1
+
+A baseline conceitual de [#10](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/10) tem 268.305 bytes, SHA-256 af8344135b80ac3e64ecb7e954e64b0343c28bd2585bfb1add3c22901f421938 e blob Git 13e9e9d49a7471438a576bf955bfc63c21998c88. HTML, diretivas e manifesto permanecem no diretório original. A transferência C1 preservou seus blobs em relação à referência funcional. Os três TXT estavam em CRLF no checkout, com conteúdo normalizado idêntico ao Git. O HTML foi conferido pelo hash físico.
+
+## Visões e interações
+
+| Requisito e visão | Baseline e pergunta | Porta, método e limite | Gate e evidência |
+|---|---|---|---|
+| RF-008/018 · Executiva | Barra de contexto, cinco cards, série diária, composição, grupos e leituras sustentadas. Quanto se observou e qual a composição? | ENG-09 por ENG-10. Histórico de revisões classificadas. Percentuais sobre classificações observadas, inclusive inconclusivas. Série só inclui dias materializados. | M6 corpus e M7B cards, composição e clique no dia. |
+| RF-007/018 · Análise detalhada | Barras de prioridade, direção, subtipo, anel e tabela. Qual a distribuição de cada população? | Prioridade, categoria e grupo nas linhas detalhadas. Direção e tipo têm marginais próprias no catálogo. Cruzamento categoria × direção/subtipo indisponível. | M7B recorte por categoria e prioridade, marginais e combinação indisponível. |
+| RF-018 e #8 · Grupos e canais | Cards, matriz, Pareto e inventário com drill-down. Quais grupos conhecidos concentram atividade e demanda? | Identificadores de grupo internos conhecidos no recorte. Volume e demanda do mesmo método e universo. Preferência, recomendação e inventário completo fora da porta atual. | M6 grupos e caso P2. M7B recorte, drill-down e legenda sem inferência de relevância. |
+| RF-006/008 · Atenção e alertas | Cards de decisão, matriz por prioridade e série diária. Quais decisões foram simuladas? | Catálogo registra alerta, adiamento, supressão e inconclusiva. Prioridade tem recorte detalhado. Intenções persistidas são contadas separadamente em nível de instância. | M6 complemento P2. M7B prioridades, totais e rótulo de simulação. |
+| RF-008/018 · Histórico e períodos | Alternância de base, tendência, comparação e relatório diário. O que permanece vigente? | Histórico de revisões e estoque vigente materializado são bases próprias. A data do estoque é a da revisão vigente. Comparação anterior fica indisponível com cobertura independente desconhecida. | M6 edição/exclusão e denominador. M7B alternância, seleção do dia e limite da comparação. |
+| RF-001/017 · Operação | Origem, configuração, pipeline e relógios. Quais fronteiras foram confirmadas? | Diagnóstico PERSIST-02, capa do snapshot e janelas analíticas. Horários de ocorrência conhecida, observação, processamento e geração têm rótulos próprios. | M6 paginação e fronteira mutável. M7B atualização manual e geração consistente. |
+| RF-003/011 e RNF-002 · Qualidade e governança | Cards de reconciliação e controles. Que universo foi confirmado e quais lacunas persistem? | Contagens independentes de observações, entregas, identidades e revisões por fronteira analítica. Lacunas de fonte preservadas. Replay de transporte e duplicata de revisão têm unidades distintas. Sem identidade aritmética simplificada de estoque. | M6 contagens congeladas, replay e lacunas. M7B escopo global e reconciliação. |
+| RF-009/015 · IA e confiabilidade | Cards de estado, catálogo e governança. Há avaliação de IA? | Estado Disabled e NotEvaluated vindo da porta. Catálogo de tarefas permanece documental. Modelo, custo, confiança e qualidade ficam indisponíveis. | M6 estados. M7B navegação e operação offline. |
+| RF-012 e #9/#12 · Evoluções previstas | Cartões de futuras origens, agenda, alertas e gestão. O que depende de autorização futura? | Seções informativas. Outras origens desabilitadas na barra de canais. | M7B navegação e ausência de chamadas externas. |
+| RF-018 e #10 · Validação e aceite | Área técnica, checklist manual e limpeza. Quais critérios foram examinados? | Marcações só na memória da página. Decisão de aceite pertence ao responsável. | M7A inventário e M7B teclado, marcação/limpeza e capturas. |
+
+## Camadas e limites
+
+- DOM reutilizado por estrutura e nomenclatura da shell. A folha de estilos conceitual fornece os tokens e grids. Complementos atendem foco, contraste e reflow, mantendo sidebar escura, marca, paleta e proporções.
+- O script conceitual contém fixture, fórmulas ilustrativas, limiares, nomes e interpolação HTML. A camada operacional reutiliza seus padrões de interação e geometria visual. Gráficos, cards, filtros, presets e tabelas usam o modelo versionado do ENG-10 e DOM com nós de texto.
+- Reset volta ao período disponível. Hoje, Ontem, 7/30 dias, Semana e Mês usam o dia civil da geração do snapshot em São Paulo. Dias sem linhas permanecem lacunas, com limites UTC preservados. Filtros afetam apresentação.
+- O seletor de grupo contém apenas grupos internos conhecidos. Tipo e direção podem recortar seus indicadores marginais quando usados isoladamente. Outros indicadores ou cruzamentos sem base sustentada exibem indisponibilidade. Filtros de categoria, prioridade e grupo são coordenados sobre a mesma linha detalhada.
+- O conteúdo mantém as dez visões e a área técnica de aceite. Mudanças textuais substituem fixture e rótulos de protótipo por estados operacionais e limitações verificadas. A comparação humana de layout e comportamento permanece parte do aceite, com capturas técnicas nos dois tamanhos do mandato.
+
+As verificações automatizadas são reproduzíveis via executor C1. O guia operacional C1 registra os resultados, tamanhos, local dos artefatos e limitações da evidência.

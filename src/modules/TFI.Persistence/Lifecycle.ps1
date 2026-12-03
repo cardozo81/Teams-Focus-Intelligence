@@ -1,11 +1,12 @@
 ﻿function Open-TfiPersistence {
     [CmdletBinding()]
-    param([Parameter(Mandatory)][string]$Name,[switch]$Create,
+    param([Parameter(Mandatory)][string]$Name,[switch]$Create,[switch]$ReadOnly,
         [ValidateSet('WindowsNative','Embedded')][string]$Provider='WindowsNative',
         [ValidateSet('WAL','DELETE')][string]$Journal='WAL',
         [string]$VerifiedBackup,[ValidateRange(50,2000)][int]$BusyMs=250,[ValidateRange(7,10000)][int]$MaxBacklog=500,
         [ValidateRange(32,1024)][int]$MaxDiskMiB=512,[ValidateRange(1,100)][int]$MaxBatch=7)
     $ErrorActionPreference='Stop'
+    if ($ReadOnly -and ($Create -or $VerifiedBackup)) { throw 'TFI_DB_READONLY_OPTIONS' }
     $db=$null; $leased=$false; $previousProvider=$null
     try {
         Initialize-TfiProvider $Provider
@@ -31,10 +32,23 @@
                     $previousProvider=Invoke-TfiSql $probe 'SELECT provider FROM database_identity WHERE singleton=1' @{} Scalar
                     if ($previousProvider -cnotin @('WindowsNative','Embedded')) { throw 'TFI_DB_SCHEMA_INCOMPATIBLE' }
                     if ($previousProvider -cne $Provider) {
+                        if ($ReadOnly) { throw 'TFI_DB_READONLY_PROVIDER' }
                         Assert-TfiProviderSwitch $probe $VerifiedBackup $directory $migrations
                     }
                 }
-            } finally { $probe.Dispose() }
+                if ($ReadOnly) {
+                    if ($version -ne $migrations.Count) { throw 'TFI_DB_READONLY_SCHEMA' }
+                    Invoke-TfiSql $probe 'PRAGMA query_only=ON; PRAGMA trusted_schema=OFF; PRAGMA foreign_keys=ON;'
+                    if ((Invoke-TfiSql $probe 'PRAGMA query_only' @{} Scalar) -ne 1) { throw 'TFI_DB_PRAGMA' }
+                    $store=[pscustomobject]@{Connection=$probe;Path=$path;Directory=$directory;ReadOnly=$true;Closed=$false
+                        Journal=(Invoke-TfiSql $probe 'PRAGMA journal_mode' @{} Scalar);BusyMs=$BusyMs
+                        MaxBacklog=$MaxBacklog;MaxBytes=[long]$MaxDiskMiB*1MB;MaxBatch=$MaxBatch
+                        PageSize=(Invoke-TfiSql $probe 'PRAGMA page_size' @{} Scalar)}
+                    $probe=$null
+                    $leased=$false
+                    return $store
+                }
+            } finally { if ($null -ne $probe) { $probe.Dispose() } }
         }
         $db=[Tfi.Persistence.Runtime.NativeConnection]::new($path,$false,$false)
         $null=Invoke-TfiSql $db "PRAGMA busy_timeout=$BusyMs" @{} Scalar
@@ -48,7 +62,7 @@
         $maxBytes=[long]$MaxDiskMiB*1MB
         $pageSize=Invoke-TfiSql $db 'PRAGMA page_size' @{} Scalar
         $pages=[long][Math]::Floor($maxBytes/(3*$pageSize))
-        $store=[pscustomobject]@{Connection=$db;Path=$path;Directory=$directory;Journal=$Journal;BusyMs=$BusyMs
+        $store=[pscustomobject]@{Connection=$db;Path=$path;Directory=$directory;ReadOnly=$false;Journal=$Journal;BusyMs=$BusyMs
             MaxBacklog=$MaxBacklog;MaxBytes=$maxBytes;MaxBatch=$MaxBatch;PageSize=$pageSize;Closed=$false}
         if ((Invoke-TfiSql $db "PRAGMA max_page_count=$pages" @{} Scalar) -ne $pages) { throw 'TFI_DB_DISK_LIMIT' }
         if ($version -lt $migrations.Count -or ($previousProvider -and $previousProvider -cne $Provider)) {
@@ -105,7 +119,11 @@ function Get-TfiCapacity($Store,[long]$Pending=0) {
     $used=$files['']+$files['-wal']+$files['-shm']+$files['-journal']
     $free=[IO.DriveInfo]::new([IO.Path]::GetPathRoot($Store.Path)).AvailableFreeSpace
     $pageCount=Invoke-TfiSql $Store.Connection 'PRAGMA page_count' @{} Scalar
-    $pageLimit=Invoke-TfiSql $Store.Connection 'PRAGMA max_page_count' @{} Scalar
+    $pageLimit=if ($Store.ReadOnly) {
+        [long][Math]::Floor($Store.MaxBytes/(3*$Store.PageSize))
+    } else {
+        Invoke-TfiSql $Store.Connection 'PRAGMA max_page_count' @{} Scalar
+    }
     $databaseLimit=$pageLimit*$Store.PageSize
     $logicalBytes=$pageCount*$Store.PageSize
     # Sem cache spill, cada página suja entra uma vez no commit WAL. Reservar

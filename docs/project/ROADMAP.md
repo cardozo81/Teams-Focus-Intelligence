@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## C1 · revisão do candidato local
+
+Insights e Reporting operacional disponíveis para avaliação sintética. Próxima atividade é a revisão independente e decisão de publicação. M8 e regressão M9 permanecem condicionados a autorização posterior. [Evidências](../engineering/TFI-PILOT-001-C1-OPERACAO.md).
+
 ## Decisão vigente — C1 autorizado (03/12/2026)
 
 PERSIST-02 homologado no escopo sintético demonstrado, com ressalvas, no SHA `de00b8e05acd380f387a5fb2c60b4c35b5a5fe75`. Sequência autorizada em lote único com gates internos: M6 ENG-10 pela porta de consultas persistida → M7A matriz TFI-UX-BASELINE-001 (#10) → M7B ENG-13 HTML operacional e testes. [Mandato C1](../engineering/TFI-PILOT-001-C1.md). M8 monitoramento contínuo, M9 regressão integral/homologação e MC-01/02/03 permanecem posteriores e dependem de autorização. Não reabrir PERSIST/PERF/SEM por rotina. Registros abaixo históricos.
