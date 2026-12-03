@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## Decisão vigente — M8 autorizado (03/12/2026)
+
+C1 homologado com ressalvas no SHA `aec2e571d1e5c51460c85565141029f96e28076b`. Executar M8A–E: orquestração, monitoramento, retomada/contrapressão, atualização HTML e parametrização/validação seletiva. [Mandato C2/M8](../engineering/TFI-PILOT-001-C2.md). Codex reservado; implementação ChatGPT/GitHub, validação nativa humana. M9 integral e multicanal posteriores.
+
 ## C1 · revisão do candidato local
 
 Insights e Reporting operacional disponíveis para avaliação sintética. Próxima atividade é a revisão independente e decisão de publicação. M8 e regressão M9 permanecem condicionados a autorização posterior. [Evidências](../engineering/TFI-PILOT-001-C1-OPERACAO.md).

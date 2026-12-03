@@ -1,5 +1,9 @@
 # Requisitos e rastreabilidade inicial
 
+## M8 — aplicação operacional (03/12/2026)
+
+TFI-RF-017 e requisitos de monitoramento: entrada única, parâmetros próprios, início inclusivo por observação, cursor persistido, novos lotes, retomada, indisponibilidade, atualização do HTML independente do navegador e filtros preservados. Perímetro sintético, conforme [Mandato C2/M8](../engineering/TFI-PILOT-001-C2.md). M9 e coleta real permanecem bloqueados.
+
 ## Aplicação vigente a C1 — 03/12/2026
 
 TFI-RF-008 e TFI-RF-018: implementar Insights e Reporting sintéticos consumindo a porta de consultas PERSIST-02, com geração/fronteira consistente e dez visões da baseline imutável TFI-UX-BASELINE-001 (#10), dados derivados reconciliados, filtros sustentados, lacunas explícitas e execução offline. Matriz de rastreabilidade em M7A. [Mandato C1](../engineering/TFI-PILOT-001-C1.md). Não ampliar escopo para coleta real, IA operacional, M8/M9 ou paralelismo.

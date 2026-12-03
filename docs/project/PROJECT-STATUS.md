@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## Decisão vigente — C1 homologado / M8 autorizado (03/12/2026)
+
+Responsável aprovou a homologação C1 no perímetro sintético, com ressalvas, SHA `aec2e571d1e5c51460c85565141029f96e28076b`, árvore `1757e8b67214095809f8dcaa42917298984518a8`. Publicação confirmada por fast-forward; 24/24 blobs, cadeia linear e 73 verificações acumuladas em árvores próprias. Aceite visual humano, comparação pareada integral, auditoria WCAG AA e eixo ordinal são ressalvas preservadas. [Parecer #15](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/15#issuecomment-7390245937). Transferência anterior encerrada; ChatGPT/GitHub escritor único autorizado para M8A–E. Codex reservado. [Mandato C2/M8](../engineering/TFI-PILOT-001-C2.md). M9 e coleta real não autorizados. Registros abaixo históricos.
+
 ## C1 · correções focais para nova revisão
 
 C1-FIX-01 e C1-FIX-02 implementados e testados localmente. O candidato permanece na main local para revisão e decisão de publicação. [Evidências](../engineering/TFI-PILOT-001-C1-OPERACAO.md#correções-focais-após-revisão-independente).

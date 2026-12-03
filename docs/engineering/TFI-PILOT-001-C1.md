@@ -1,5 +1,9 @@
 # TFI-PILOT-001-C1 — Mandato de Insights e Reporting operacional sintético
 
+## Encerramento em 03/12/2026
+
+C1 publicado e homologado com ressalvas no perímetro sintético: `aec2e571d1e5c51460c85565141029f96e28076b`, árvore `1757e8b67214095809f8dcaa42917298984518a8`. Mandato histórico encerrado; M8 autorizado pelo [mandato C2](TFI-PILOT-001-C2.md), escritor único ChatGPT/GitHub. M9 não autorizado.
+
 ## Decisão e transferência
 
 Em 03/12/2026 o responsável acatou as recomendações de homologar TFI-PERSIST-02 no perímetro sintético, com ressalvas, encerrar #14 e autorizar M6 + M7A + M7B, em lote sequencial. Referência funcional homologada: `de00b8e05acd380f387a5fb2c60b4c35b5a5fe75`, árvore `b93824e744df7e681168bf817b395fc856e61168`. [Parecer independente](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/14#issuecomment-7388447868) e [guia de operação](TFI-PERSIST-02-OPERACAO.md). A publicação já ocorreu; não repetir. A entrega B permanece homologada com ressalvas. M8/M9 exigem decisão posterior; não autorizar coleta real, Outlook, agenda, IA operacional, paralelismo, instalação corporativa ou infraestrutura central.

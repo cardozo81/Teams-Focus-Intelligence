@@ -1,5 +1,9 @@
 # Plano de testes e homologação
 
+## M8 — gates autorizados (03/12/2026)
+
+Validar composição, início inclusivo e retomada, fila antes de coleta, backoff, contrapressão, encerramento, falha e atualização local, configuração própria e filtros preservados. Seleção por impacto e integração; sem repetição automática C1/PERSIST/SEM/PERF. M9 integral mantido. [Mandato](TFI-PILOT-001-C2.md).
+
 ## Gate seletivo C1
 
 O executor Invoke-TfiC1 valida identidade física, ambiente, parser, processos separados e workspace. M6 recorre ao SQLite e ao corpus congelado. M7A/M7B usam navegador local offline com capturas nos dois tamanhos. [Comandos, evidências e limites](TFI-PILOT-001-C1-OPERACAO.md).

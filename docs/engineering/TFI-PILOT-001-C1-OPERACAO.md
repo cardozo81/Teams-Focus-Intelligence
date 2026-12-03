@@ -1,5 +1,9 @@
 # TFI-PILOT-001-C1 · Insights e Reporting operacional sintético
 
+## Encerramento em 03/12/2026
+
+C1 publicado e homologado pelo responsável com ressalvas no SHA `aec2e571d1e5c51460c85565141029f96e28076b`, árvore `1757e8b67214095809f8dcaa42917298984518a8`. 73 verificações acumuladas, não regressão única; sem reexecução. [Parecer](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/15#issuecomment-7390245937). Aceite visual humano, comparação pareada integral e WCAG AA pendentes; eixo ordinal documentado. Próximo mandato [C2/M8](TFI-PILOT-001-C2.md).
+
 Candidato local de M6, M7A e M7B. A base documental é `cb5f9e6897c6023c631ba8606098daa77a185348`, árvore `242988ef7ebc2754071c467bfccb8b972906aa8b`. A referência funcional homologada é `de00b8e05acd380f387a5fb2c60b4c35b5a5fe75`, árvore `b93824e744df7e681168bf817b395fc856e61168`. [Mandato](TFI-PILOT-001-C1.md) · [Rastreabilidade visual](../design/baselines/TFI-UX-BASELINE-001/TRACEABILITY-MATRIX.md).
 
 ## Gerar e abrir

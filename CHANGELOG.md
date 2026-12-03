@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Homologação C1 e autorização M8
+
+C1 homologado no perímetro sintético com ressalvas, SHA `aec2e571d1e5c51460c85565141029f96e28076b`. Autorizado M8, escritor exclusivo ChatGPT/GitHub, Codex reservado. Sem alteração executável ou novo teste neste registro. [Mandato](docs/engineering/TFI-PILOT-001-C2.md).
+
 ## 03/12/2026 — Correções focais C1 após revisão independente
 
 O card de grupos separa zero observado, ausência de linhas, recorte incompatível, estado desconhecido e cobertura parcial. O ENG-10 sinaliza snapshot parcial enquanto houver fila, inclusive antes da primeira projeção. [Evidências](docs/engineering/TFI-PILOT-001-C1-OPERACAO.md#correções-focais-após-revisão-independente).

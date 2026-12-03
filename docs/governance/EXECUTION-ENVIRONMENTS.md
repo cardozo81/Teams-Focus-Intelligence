@@ -1,5 +1,9 @@
 # Separação de ambientes e gate de integridade de origem
 
+## M8 — operação sintética autorizada (03/12/2026)
+
+Monitoramento apenas por adaptador sintético, em raiz própria já autorizada LocalApplicationData\\TFI-PERSIST-02, com subdiretórios protegidos para parâmetros, relatórios e evidências. Sem sondar clientes ou iniciar aplicações por associação sem ato explícito e validação. Nenhuma abertura de rede. [Mandato C2/M8](../engineering/TFI-PILOT-001-C2.md).
+
 ## C1 — autorização de saída sintética (03/12/2026)
 
 Além das operações PERSIST-02 já autorizadas, C1 permite materializar exclusivamente HTML e evidências sintéticos em subdiretório próprio protegido e validado dentro da raiz de laboratório LocalApplicationData\\TFI-PERSIST-02, sem redirecionamentos, sem sobrescrever banco/backups/baseline e sem acesso a aplicativos reais. Usar navegador local já disponível, sem instalação, CDN, telemetria ou chamadas externas não autorizadas. Gate geral de origem permanece obrigatório. [Mandato C1](../engineering/TFI-PILOT-001-C1.md).
