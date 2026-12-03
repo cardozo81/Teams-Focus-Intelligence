@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — Correção focal do bootstrap M8
+
+Monitor 15/15 aprovado em Windows; Integration interrompida na configuração. Captura de argumentos antes da composição, diagnóstico sanitizado por etapa e asserção de fronteira inicial. Gate Integration pendente, sem reexecução Monitor. [Registro](docs/engineering/TFI-M8-OPERACAO.md).
+
 ## 03/12/2026 — Candidato inicial M8
 
 Entrada Start-TFI, orquestração por portas, monitoramento sintético finito por polls, início inclusivo, retomada, contrapressão/backoff, parâmetros próprios e geração periódica C1. Gates nativos pendentes; refresh visual e demais pendências M8D/E explícitas. [Operação](docs/engineering/TFI-M8-OPERACAO.md).

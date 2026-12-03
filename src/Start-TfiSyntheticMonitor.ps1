@@ -7,6 +7,11 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
+# Capturar os argumentos antes de executar scripts no mesmo escopo.
+$hasFromUtc=$PSBoundParameters.ContainsKey('FromUtc')
+$requestedFromUtc=$FromUtc
+$hasGapOverride=$PSBoundParameters.ContainsKey('AcknowledgeSyntheticGap')
+$requestedGap=[bool]$AcknowledgeSyntheticGap.IsPresent
 if ($MaxPolls -eq 0 -and ([Console]::IsInputRedirected -or $Host.Name -ne 'ConsoleHost')) { throw 'TFI_MON_INTERACTIVE_REQUIRED' }
 . (Join-Path $PSScriptRoot 'PersistentSynthetic.ps1')
 Import-Module (Join-Path $PSScriptRoot 'modules/TFI.Monitoring/TFI.Monitoring.psd1') -ErrorAction Stop
@@ -29,15 +34,25 @@ try {
     } $Name $store.Directory $template
     $length=(Get-Item -LiteralPath $settingsFile -Force).Length
     if ($length -le 0 -or $length -gt 16384) { throw 'TFI_MON_SETTINGS' }
+    $stage='READ'
     try {
-        $text=[Text.UTF8Encoding]::new($false,$true).GetString([IO.File]::ReadAllBytes($settingsFile))
+        $text=[Text.UTF8Encoding]::new($false,$true).GetString([IO.File]::ReadAllBytes([string]$settingsFile))
         if ($text.StartsWith([string][char]0xfeff)) { throw 'TFI_MON_SETTINGS' }
-        $raw=ConvertFrom-Json -InputObject $text
-        $settings=ConvertTo-TfiMonitorSettings $raw
-        if ($PSBoundParameters.ContainsKey('FromUtc')) { $raw.FromUtc=$FromUtc }
-        if ($PSBoundParameters.ContainsKey('AcknowledgeSyntheticGap')) { $raw.AcknowledgeSyntheticGap=$AcknowledgeSyntheticGap.IsPresent }
-        $settings=ConvertTo-TfiMonitorSettings $raw
-    } catch { throw 'TFI_MON_SETTINGS_INVALID' }
+        $stage='JSON'
+        $raw=ConvertFrom-Json -InputObject $text -ErrorAction Stop
+        $stage='FILE_SCHEMA'
+        $null=ConvertTo-TfiMonitorSettings -Value $raw
+        $stage='CLI_OVERRIDE'
+        if ($hasFromUtc) { $raw.FromUtc=$requestedFromUtc }
+        if ($hasGapOverride) { $raw.AcknowledgeSyntheticGap=$requestedGap }
+        $stage='EFFECTIVE_SCHEMA'
+        $settings=ConvertTo-TfiMonitorSettings -Value $raw
+    } catch {
+        # Não expor conteúdo do arquivo, argumentos pessoais ou caminhos na falha.
+        $code=$_.Exception.GetBaseException().Message
+        if ($code -cnotin @('TFI_MON_SETTINGS','TFI_MON_FROM_UTC')) { $code='INTERNAL' }
+        throw ('TFI_MON_SETTINGS_INVALID_'+$stage+'_'+$code)
+    }
 
     $source=Read-TfiSyntheticFixture 'config/synthetic.example.json'
     $instance=$source.InstanceId

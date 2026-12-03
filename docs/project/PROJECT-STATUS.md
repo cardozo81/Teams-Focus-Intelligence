@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## M8 — Monitor aprovado / integração em correção focal
+
+Gate Monitor 15/15 no SHA `1d23acafb6df2ad35648a4b14e3901e7c21742cf`, árvore `05320e04097383a7f2e3ae59ec91aea284c3ccf7`. Integration interrompida com TFI_MON_SETTINGS_INVALID antes de caso aprovado. Correção localizada no bootstrap de configuração e suíte de integração; diagnóstico sanitizado por etapa. [Registro](../engineering/TFI-M8-OPERACAO.md). Reexecutar somente Integration. Codex não utilizado.
+
 ## Candidato inicial M8 — validação focal pendente
 
 M8A–C implementados em candidato, geração periódica do HTML e configuração operacional inicial incluídas. Sem Codex. [Guia e limites](../engineering/TFI-M8-OPERACAO.md). M8D/E ainda incompletos; validar apenas novo delta no Windows, não repetir C1. C1 permanece referência funcional homologada. M9 não autorizado.

@@ -6,6 +6,7 @@ $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $name='m8-'+$Run
 $start=Join-Path $root 'Start-TFI.ps1'
+Import-Module (Join-Path $root 'src/modules/TFI.Persistence/TFI.Persistence.psd1') -ErrorAction Stop
 $count=0
 function Assert-Case([bool]$Condition,[string]$Label) {
     if (-not $Condition) { throw ('TFI_M8_INTEGRATION '+$Label) }
@@ -15,6 +16,11 @@ $first=& $start -Name $name -FromUtc '2026-12-02T12:00:01Z' -MaxPolls 1
 Assert-Case ($first.Polls -eq 1 -and $first.Critical -gt 0 -and $first.Analytical -eq $first.Critical -and $first.Backlog -eq 0) 'primeira rodada com projeção'
 Assert-Case ($first.ReportState -cin @('Available','Partial') -and (Test-Path -LiteralPath $first.ReportPath -PathType Leaf)) 'HTML gerado pela composição C1'
 $settingsHash=(Get-FileHash -LiteralPath $first.SettingsPath -Algorithm SHA256).Hash
+$read=Open-TfiPersistence -Name $name -ReadOnly
+try {
+    $initial=Get-TfiPersistenceState $read 'demo-01'
+    Assert-Case ($initial.initial_utc -ceq '2026-12-02T12:00:01.0000000Z') 'CLI chega à configuração efetiva antes da coleta'
+} finally { Close-TfiPersistence $read }
 $firstHash=(Get-FileHash -LiteralPath $first.ReportPath -Algorithm SHA256).Hash
 $second=& $start -Name $name -MaxPolls 1 -AcknowledgeSyntheticGap
 Assert-Case ($second.Critical -ge $first.Critical -and $second.Analytical -eq $second.Critical) 'retomada no mesmo laboratório'
