@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## #2 — SEM-03H1A: contrato e corpus fixados (04/12/2026)
+
+Preparação não executável da mesma onda H1A–D: contrato versão-perfil, prova estrita, desenho de linhagem do envelope convencional e persistência, corpus sintético de 44 contrastes fixado antes de alterar os motores. [Contrato e critérios](../engineering/TFI-SEM-03H1-CONTRATO.md). H1B–D pendentes. Sem novo gate humano, nenhuma alteração de runtime, catálogo, registry, migrations, perfil padrão ou pacote. Último executável validado permanece 2d24015ecc01353911a07c7d9433c67f1abacad2. #2 aberta. REAL-02 NO-GO.
+
 ## #2 — autorização do lote SEM-03H1 (04/12/2026)
 
 O responsável aprovou as recomendações e determinou continuidade com o lote integrado: “recomendações aprovadas. siga com lote. prepare prompt apra dar continudade em novo chat”. Autorizados H1A–D, incluindo três novas categorias primárias (ExclusiveThanks, ExclusiveFarewell, SimpleAcknowledgment), prova integral de exclusividade com vetos, nova versão comportamental, política de atenção P4/None/Suppress somente quando elegível, composição por perfil opt-in, indicadores primários e HTML coerentes. Manter responsabilidade Unknown, precedência de demanda comprovada, abstenção em ambiguidade, versões históricas, catálogo métrico atual se dimensão Category for suficiente, sem alterar migrations aplicadas. Não promover automaticamente SEM03 ou H1 a padrão. Sem H2, IA, paralelismo, novos canais, Codex, coleta real ou pacote corporativo. REAL-02 NO-GO.

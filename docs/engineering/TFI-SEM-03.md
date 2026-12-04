@@ -1,5 +1,9 @@
 # TFI-SEM-03 · Onda #2 — diagnóstico operacional e avaliação pareada
 
+## #2 — SEM-03H1A: contrato e corpus fixados (04/12/2026)
+
+Preparação não executável da mesma onda H1A–D: contrato versão-perfil, prova estrita, desenho de linhagem do envelope convencional e persistência, corpus sintético de 44 contrastes fixado antes de alterar os motores. [Contrato e critérios](TFI-SEM-03H1-CONTRATO.md). H1B–D pendentes. Sem novo gate humano, nenhuma alteração de runtime, catálogo, registry, migrations, perfil padrão ou pacote. Último executável validado permanece 2d24015ecc01353911a07c7d9433c67f1abacad2. #2 aberta. REAL-02 NO-GO.
+
 ## SEM-03A — diagnóstico estático concluído (04/12/2026)
 
 Após encerramento de #10 por aceite com ressalvas, o responsável autorizou a frente #2. Base eb9c2960bb0f4c22300ba78fd6d78453ac8d367f, árvore 6bd34c2d1a5a23642099902f7924b1000b2f0102.
