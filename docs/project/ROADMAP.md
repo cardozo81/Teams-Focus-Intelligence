@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## M9A aprovado / próximo M9B
+
+645/645 em 15 suítes, duas árvores com runtime idêntico; 108 preservados e 537 aprovados. M9B usa executor PERSIST-02, sem Affected ou Benchmark; Interop depende de pacote aprovado existente. [Mandato](../engineering/TFI-PILOT-001-C3.md).
+
 ## M9 — execução liberada (03/12/2026)
 
 M8 homologado no perímetro sintético; confirmação dos atalhos, navegador fechado, encerramento e retomada registrada. M9A → M9B → M9C → M9D → M9E, sem novas funcionalidades. [Mandato](../engineering/TFI-PILOT-001-C3.md). Sem Codex; não repetir aceite M8. Coleta real permanece bloqueada.

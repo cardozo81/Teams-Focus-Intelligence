@@ -1,5 +1,11 @@
 # Plano de testes e homologação
 
+## M9A concluído / seleção M9B
+
+M9B autorizado com executor existente Invoke-TfiPersistence02.ps1, sem novo código. Selecionar Schema (16), Vertical (487), Complement (10), Recovery (24), Capacity (17): 554 verificações previstas, e Interop (17) apenas se o pacote Embedded já autorizado estiver disponível e íntegro na raiz C:\IA-PROJETOS\dependencies\TFI-PERSIST-01 (hash congelado no runtime 4b59d3cded9dc1608544160f3b4b10ac974c6ac0d6ffc23064e5f4c8dbd05aea). Total 571 se Interop executado. Não instalar, reparar ou baixar dependência; se indisponível, registrar bloqueio Interop e não declarar M9B integral. O próprio provedor confere ACL, caminho, hash, arquitetura e identidade carregada. Processos isolados e laboratórios inéditos, sem apagar base. Affected já coberto em M9A; Benchmark reservado M9C. Exigir saída CASOS por etapa/passo, exit 0, workspace preservado; em falha retomar somente pendentes/afetados. Não repetir prova histórica PERSIST-01. Próxima etapa M9C após revisão M9B. Nenhuma execução Windows pelo ChatGPT, sem Codex.
+
+M9A 645/645 preservado em duas referências, 15 suítes. [Evidências](TFI-PILOT-001-C3.md).
+
 ## M9A — retomada seletiva após Foundation
 
 Contracts 58/58 e Synthetic 50/50 aprovados em `52d8071b3b59f46c0ec03541cd1ff4e891dc70b9`; Foundation interrompida por expectativa de versão desatualizada. Correção de teste apenas, sem alteração de contrato funcional ou manifestos. Preservar resultados das duas suítes por identidade e executar Foundation e as 12 seguintes (537 casos previstos). O marcador parcial do executor é esperado; consolidar evidências de ambas as referências, sem afirmar uma única execução integral.

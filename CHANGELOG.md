@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — M9A aprovado
+
+15 suítes, 645/645 em duas execuções; runtime preservado. M9B liberado com executor existente, 554 verificações + 17 de Interop se dependência disponível. Sem Codex, sem novo código.
+
 ## 03/12/2026 — M9A: expectativa de versão da fundação
 
 Gate de identidade aprovado; 108 casos aprovados. Corrigida expectativa histórica Contracts 0.1.1 para 0.1.2 na suíte Foundation, mantendo as demais asserções. Sem alteração operacional. Restam 13 suítes/537 casos previstos, sem repetir as duas aprovadas.
