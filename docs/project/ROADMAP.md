@@ -1,5 +1,11 @@
 # Roadmap e marcos
 
+## M9C aprovado / M9D candidato — 04/12/2026
+
+M9C aprovado pela evidência Windows fornecida pelo responsável no SHA a1409138b12f69ee1277c017099c08dd2a2332bd, árvore be62c0eb555c57f4e4009a1964e7bd6c9690903b. 135 arquivos conferidos, 96 parsers, três TXT documentais equivalentes LF/CRLF; workspace preservado. Benchmark 160/160, 49.430 ms: P95 crítica 58,12/68,91/61,40 ms, analítica 143,50/133,10/132,95 ms, consulta 41,34/4,23/4,31 ms, composição 1.512,25/1.469,62/1.488,65 ms (100/500/1.000 observações); atraso máximo 179,67/178,11/200,90 ms e backlog máximo 7. Limites aprovados. Operation 120 polls, 113 Completed, 312.303 ms, ociosidade 243.218,83 ms, CPU ociosa 4,23% de um núcleo, CPU total 68.156,25 ms, pico RAM 334.204.928 bytes, variação das medianas privadas 15.261.696 bytes, medianas 232.583.168/247.844.864 bytes, DB máximo 3.489.792 bytes, WAL máximo 2.941.712 bytes, SQLite total máximo 6.464.272 bytes, 16 versões HTML ociosas, crítica/analítica 37/37 e backlog máximo/final zero. Marcadores Benchmark/Operation exit=0, TFI_M9C_OPERATION_OK polls=120 e TFI_M9C_EXECUTION_OK etapas=Benchmark,Operation. Total acumulado M9A/B/C 1.376 verificações em referências próprias, 120 polls separados; não é execução única. GO M9D. Não comprova coleta real, jornada multihora, custo do navegador ou estabilidade sob chegadas contínuas; composição descritiva, não SLA. Nenhuma execução Windows pelo ChatGPT.
+
+M9D candidato exclusivamente de engenharia: 10 etapas sequenciais, 127 verificações funcionais previstas (73 C1 + 54 M8) e 156 avaliações semânticas (88 SEM-01 + 68 SEM-02), contabilizadas separadamente; não equivalem a 156 acertos. Gate físico/encoding/parser de M9C, delta fechado desde a referência M9C, executores históricos preservados e corpos de avaliação semântica idênticos. C1 reutiliza laboratório M6; retomada focal por -Stages e -Run. [Protocolo M9D](../engineering/TFI-M9D.md). Sem alteração de runtime, sem Codex, M9E condicionado aos resultados e decisão humana.
+
 ## M9B concluído / M9C preparado
 
 571/571, seis etapas, interoperabilidade dos dois provedores aprovada. M9C: benchmark 100/500/1000 e 120 polls instrumentados em laboratório próprio; [critérios](../engineering/TFI-PILOT-001-C3.md). M9A/B preservados.

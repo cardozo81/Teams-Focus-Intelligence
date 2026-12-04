@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## M9C aprovado / M9D candidato — 04/12/2026
+
+M9C: 160/160 e 120 polls separados, critérios aprovados. M9A/B/C: 1.376 verificações acumuladas. M9D candidato de engenharia: 127 verificações funcionais e 156 avaliações semânticas previstas, sem alterar runtime. [Protocolo](docs/engineering/TFI-M9D.md). Sem Codex.
+
 ## 03/12/2026 — M9B aprovado / candidato M9C
 
 571 verificações aprovadas, interoperabilidade 3/7/7; benchmark existente e novo ensaio focal de recursos operacionais (120 polls), sem alteração de runtime. M9C pendente. Sem Codex.
