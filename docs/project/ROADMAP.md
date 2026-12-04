@@ -1,5 +1,11 @@
 # Roadmap e marcos
 
+## #2 — autorização do lote SEM-03H1 (04/12/2026)
+
+O responsável aprovou as recomendações e determinou continuidade com o lote integrado: “recomendações aprovadas. siga com lote. prepare prompt apra dar continudade em novo chat”. Autorizados H1A–D, incluindo três novas categorias primárias (ExclusiveThanks, ExclusiveFarewell, SimpleAcknowledgment), prova integral de exclusividade com vetos, nova versão comportamental, política de atenção P4/None/Suppress somente quando elegível, composição por perfil opt-in, indicadores primários e HTML coerentes. Manter responsabilidade Unknown, precedência de demanda comprovada, abstenção em ambiguidade, versões históricas, catálogo métrico atual se dimensão Category for suficiente, sem alterar migrations aplicadas. Não promover automaticamente SEM03 ou H1 a padrão. Sem H2, IA, paralelismo, novos canais, Codex, coleta real ou pacote corporativo. REAL-02 NO-GO.
+
+Última referência executável tecnicamente validada para esta frente: 2d24015ecc01353911a07c7d9433c67f1abacad2, árvore 9a3c0b1020a5854f6b78b69405ef1b347e49faf9. Diagnóstico documental: e12e250e1268d69dcdf511756c12a59da5eb5d4f. Implementar em um lote vertical com um gate humano focal após revisão de dependências e testes que se possam realizar com segurança; não reexecutar SEM-03B/C, D/E ou G sem impacto demonstrado. O aceite de escopo não é homologação antecipada do novo candidato. Esta atualização registra a autorização e o handoff, não altera código nem exige novo teste.
+
 ## #2 — SEM-03G aprovado tecnicamente / H1 proposto (04/12/2026)
 
 Gate humano 2d24015ecc01353911a07c7d9433c67f1abacad2: 80 observações completas + 1 sessão integrada (1/1, fila zero), 73 arquivos, parser focal 4, 43.716 ms, exit 0, workspace preservado. Recontagem: corpus conhecido demanda 14/16, alertas 11/13, 0 FP; novos contrastes 22/22 saídas previstas, demanda 11/11, alertas 9/9, 0 FP, 10 abstenções esperadas. Não extrapolar corpus dirigido. SEM03 opt-in tecnicamente validado; default inalterado. SEM-03H diagnóstico entregue: registry já prevê 17 categorias, implementação emite três; proposta H1 protocolos exclusivos e cadeia vertical versionada, sujeita a decisão de produto. [Mapa e aceite](../engineering/TFI-SEM-03H-COMPATIBILIDADE.md). Sem delta executável, sem novo teste, sem Codex/ZIP/coleta real. #2 aberta e exclusiva.
