@@ -10,8 +10,8 @@ if (-not $PreparacaoLocal) { throw 'TFI_SINT_SOMENTE_MAQUINA_PESSOAL' }
 if ($PSVersionTable.PSEdition -cne 'Desktop' -or $PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1 -or -not [Environment]::Is64BitProcess -or $ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') { throw 'TFI_SINT_RUNTIME' }
 $principal=[Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
 if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'TFI_SINT_ELEVACAO' }
-$source='76a13d11383662c552c3ffa8c410fb48487c9377'
-$tree='4cf015fd924bb981cb07b70968bc9faae48c7c97'
+$source='6a7c6c01a10695094d0a0bd3b4f415b906f10812'
+$tree='3db309518c351908c04776a8fe89ea35858f5ae4'
 $repo=Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $git=(Get-Command git.exe -CommandType Application -ErrorAction Stop).Source
 function Invoke-GitChecked([string[]]$Arguments) {
@@ -42,7 +42,7 @@ foreach ($line in $entries) {
     if ($p -cin @('src/Invoke-TfiPersistentSynthetic.ps1','src/modules/TFI.Attention/TFI.Attention.Perf03.psm1','src/modules/TFI.Consolidation/TFI.Consolidation.Perf01.psm1','config/dictionaries/product.sem02.synthetic.json')) { continue }
     $expected.Add($p,$sha)
 }
-if ($expected.Count -ne 62) { throw 'TFI_SINT_TREE_COUNT' }
+if ($expected.Count -ne 63) { throw 'TFI_SINT_TREE_COUNT' }
 $work=Join-Path $out ('TFI-SINT-MONTAGEM-'+[guid]::NewGuid().ToString('N'))
 $null=New-Item -ItemType Directory -Path $work
 $stage=Join-Path $work 'pacote'
@@ -63,7 +63,7 @@ foreach ($name in @('Executar-Demo-TFI.ps1','LEIA-ME-SINTETICO.md')) {
 $items=@(Get-ChildItem -LiteralPath $stage -Force -Recurse)
 if (@($items | Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint }).Count -ne 0) { throw 'TFI_SINT_CAMINHO' }
 $files=@($items | Where-Object { -not $_.PSIsContainer } | Sort-Object FullName)
-if ($files.Count -ne 64) { throw 'TFI_SINT_COUNT' }
+if ($files.Count -ne 65) { throw 'TFI_SINT_COUNT' }
 $utf8=[Text.UTF8Encoding]::new($false,$true)
 $manifestEntries=@(foreach ($f in $files) {
     [ordered]@{Path=$f.FullName.Substring($stage.Length+1).Replace('\','/');SHA256=(Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash}
@@ -71,7 +71,7 @@ $manifestEntries=@(foreach ($f in $files) {
 $manifest=[ordered]@{Schema='TFI-SINT-PORTATIL-1';SourceCommit=$source;SourceTree=$tree;AssemblyCommit=$head;Files=$manifestEntries}
 [IO.File]::WriteAllText((Join-Path $stage 'MANIFESTO-SINTETICO.json'),($manifest | ConvertTo-Json -Depth 5),$utf8)
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$zip=Join-Path $work 'TFI-SINT-PORTATIL-76a13d1.zip'
+$zip=Join-Path $work 'TFI-SINT-PORTATIL-6a7c6c0.zip'
 [IO.Compression.ZipFile]::CreateFromDirectory($stage,$zip,[IO.Compression.CompressionLevel]::Optimal,$false)
 $z=[IO.Compression.ZipFile]::OpenRead($zip)
 $sha256=[Security.Cryptography.SHA256]::Create()
@@ -91,7 +91,7 @@ try {
     if ($map.Count -ne 0) { throw 'TFI_SINT_ZIP_COUNT' }
 } finally { $z.Dispose();$sha256.Dispose() }
 if ((Invoke-GitChecked @('rev-parse','HEAD')) -cne $head -or @(Invoke-GitChecked @('status','--porcelain')).Count -ne 0) { throw 'TFI_SINT_WORKSPACE' }
-Write-Host ('TFI_SINT_MONTADO arquivos=65 sha256='+(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash)
+Write-Host ('TFI_SINT_MONTADO arquivos=66 sha256='+(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash)
 Write-Host ('ZIP LOCAL: '+$zip)
 Write-Host ('PASTA MONTADA: '+$stage)
 Write-Host 'Candidato nao homologado. Validar a extracao final na maquina pessoal antes de transferir; somente com autorizacao especifica da TI.'

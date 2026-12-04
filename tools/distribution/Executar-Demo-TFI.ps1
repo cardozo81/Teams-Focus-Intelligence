@@ -31,10 +31,10 @@ while ($pending.Count -gt 0) {
         }
     }
 }
-if ($actual.Count -ne 65 -or -not $actual.ContainsKey('MANIFESTO-SINTETICO.json')) { throw 'TFI_SINT_MANIFESTO' }
+if ($actual.Count -ne 66 -or -not $actual.ContainsKey('MANIFESTO-SINTETICO.json')) { throw 'TFI_SINT_MANIFESTO' }
 $utf8=[Text.UTF8Encoding]::new($false,$true)
 $m=ConvertFrom-Json -InputObject ([IO.File]::ReadAllText($actual['MANIFESTO-SINTETICO.json'],$utf8))
-if ($m.Schema -cne 'TFI-SINT-PORTATIL-1' -or $m.SourceCommit -cne '76a13d11383662c552c3ffa8c410fb48487c9377' -or $m.SourceTree -cne '4cf015fd924bb981cb07b70968bc9faae48c7c97' -or @($m.Files).Count -ne 64) { throw 'TFI_SINT_MANIFESTO' }
+if ($m.Schema -cne 'TFI-SINT-PORTATIL-1' -or $m.SourceCommit -cne '6a7c6c01a10695094d0a0bd3b4f415b906f10812' -or $m.SourceTree -cne '3db309518c351908c04776a8fe89ea35858f5ae4' -or @($m.Files).Count -ne 65) { throw 'TFI_SINT_MANIFESTO' }
 $actual.Remove('MANIFESTO-SINTETICO.json')
 $parserCount=0
 foreach ($entry in $m.Files) {
@@ -52,10 +52,10 @@ foreach ($entry in $m.Files) {
     }
     $actual.Remove([string]$entry.Path)
 }
-if ($actual.Count -ne 0) { throw 'TFI_SINT_MANIFESTO' }
+if ($actual.Count -ne 0 -or $parserCount -ne 44) { throw 'TFI_SINT_MANIFESTO' }
 $config=ConvertFrom-Json -InputObject ([IO.File]::ReadAllText((Join-Path $root.FullName 'config/application.example.json'),$utf8))
 if ($config.SourceMode -cne 'Synthetic' -or $config.AiEnabled -isnot [bool] -or $config.AiEnabled -or $config.RealCollectionEnabled -isnot [bool] -or $config.RealCollectionEnabled) { throw 'TFI_SINT_GATE_FONTE' }
-Write-Host ('TFI_SINT_INTEGRIDADE_OK arquivos=64 parser='+$parserCount+'; fonte=Synthetic; IA=Disabled; real=Disabled')
+Write-Host ('TFI_SINT_INTEGRIDADE_OK arquivos=65 parser='+$parserCount+'; fonte=Synthetic; IA=Disabled; real=Disabled')
 if ($Modo -ceq 'Validar') { return }
 Write-Host 'TFI | DEMONSTRACAO SINTETICA | SEM MENSAGENS REAIS | SEM IA'
 # Reconhecer exclusivamente lacunas deliberadas do catálogo fictício.
