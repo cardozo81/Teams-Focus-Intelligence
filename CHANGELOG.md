@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## Decisão vigente — M9E homologado com ressalvas / REAL-01 (04/12/2026)
+
+Em 04/12/2026, o responsável aprovou expressamente a recomendação de homologar M9E com ressalvas, encerrar #17 e preparar REAL-01. Evidências: 1.503 verificações funcionais acumuladas, 156 avaliações semânticas, 120 polls M9C separados; marcador integral M9D e SEM02_GATE sem falhas. Aceita-se a ressalva documental: cabeçalho GATE M9D e três resumos semânticos complementares não recebidos; não se declara regressão semântica integral independentemente comprovada. Não repetir testes para recuperar evidência histórica. Runtime sintético homologado e22eff71a1409beb7655d2e024267cd9e856df02, árvore 12c3de8ba059cc5d147a40cb3a91e0d527288bad; referência esperada M9D 09b3f905a8a85c3a3f714bf9845504e8a0e2de6f, árvore 9ab6b63326cd478f3fcb22dd5a4452dfc99971f5; dossiê M9E 4f0560229e0d4173f80e475067b9b0bfc7176784, árvore 8eccc21d1343d99b48f74a418769ecd979a47754. Preservar todas as ressalvas técnicas do M9E.
+
+REAL-01 (#20) autorizado apenas para preparação documental, diagnóstico de viabilidade e protocolo de exploração. Aprovação do produto não equivale a autorização institucional para estação, tenant, instalação, consentimento de aplicativo ou tratamento de mensagens. Inventário corporativo condicionado a autorização específica; primeira leitura controlada somente em REAL-02 mediante gate próprio. Sem Codex, sem alteração executável, sem sondagem de clientes ou coleta real. Não antecipar Outlook, agenda, IA ou paralelismo. [Mandato REAL-01](docs/engineering/TFI-REAL-01.md).
+
 ## M9D — execução concluída / M9E preparado (04/12/2026)
 
 M9D concluído segundo marcador integral recebido (127 verificações, 156 avaliações); SEM02 sem falhas e New reproduz referência histórica. Comparação semântica integral e confirmação do cabeçalho da execução aguardam quatro linhas do console original. M9E preparado em caráter documental, sem homologação automática ou autorização de coleta real. [Dossiê M9E](docs/engineering/TFI-M9E.md).

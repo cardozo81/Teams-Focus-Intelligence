@@ -1,5 +1,9 @@
 # Instruções permanentes para agentes — TFI
 
+## Decisão vigente — M9E homologado com ressalvas / REAL-01 (04/12/2026)
+
+Decisão vigente, superando estados históricos de M9 abaixo: piloto sintético homologado com ressalvas. REAL-01 (#20) autorizado apenas para preparação documental, diagnóstico de viabilidade e protocolo de exploração. Aprovação do produto não equivale a autorização institucional para estação, tenant, instalação, consentimento de aplicativo ou tratamento de mensagens. Inventário corporativo condicionado a autorização específica; primeira leitura controlada somente em REAL-02 mediante gate próprio. Sem Codex, sem alteração executável, sem sondagem de clientes ou coleta real. Não antecipar Outlook, agenda, IA ou paralelismo. [Mandato REAL-01](docs/engineering/TFI-REAL-01.md).
+
 ## Autoridade e escopo
 
 O responsável pelo produto aprova escopo, mudanças relevantes, liberações e homologações. O ChatGPT atua como arquiteto, implementador e revisor por meio da integração GitHub; o GitHub é a referência de código e documentação. Não pressupor acesso ao workspace Windows. Quando necessário, entregar script seguro para sincronização local e testes específicos, com instruções e evidências requeridas. Não afirmar execução local ou acionamento de outro agente sem evidência.

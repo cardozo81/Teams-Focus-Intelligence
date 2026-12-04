@@ -1,5 +1,9 @@
 # Plano de testes e homologação
 
+## Decisão vigente — M9E homologado com ressalvas / REAL-01 (04/12/2026)
+
+REAL-01 (#20) autorizado apenas para preparação documental, diagnóstico de viabilidade e protocolo de exploração. Aprovação do produto não equivale a autorização institucional para estação, tenant, instalação, consentimento de aplicativo ou tratamento de mensagens. Inventário corporativo condicionado a autorização específica; primeira leitura controlada somente em REAL-02 mediante gate próprio. Sem Codex, sem alteração executável, sem sondagem de clientes ou coleta real. Não antecipar Outlook, agenda, IA ou paralelismo. REAL-02 exige referência independente, teste de efeitos, cobertura e segurança; não repetir M9. [Mandato REAL-01](TFI-REAL-01.md).
+
 ## M9D — execução concluída / M9E preparado (04/12/2026)
 
 M9D concluído segundo marcador integral recebido (127 verificações, 156 avaliações); SEM02 sem falhas e New reproduz referência histórica. Comparação semântica integral e confirmação do cabeçalho da execução aguardam quatro linhas do console original. M9E preparado em caráter documental, sem homologação automática ou autorização de coleta real. [Dossiê M9E](TFI-M9E.md).

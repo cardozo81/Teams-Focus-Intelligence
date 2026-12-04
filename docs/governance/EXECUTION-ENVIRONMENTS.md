@@ -1,5 +1,9 @@
 # Separação de ambientes e gate de integridade de origem
 
+## Decisão vigente — M9E homologado com ressalvas / REAL-01 (04/12/2026)
+
+REAL-01 (#20) autorizado apenas para preparação documental, diagnóstico de viabilidade e protocolo de exploração. Aprovação do produto não equivale a autorização institucional para estação, tenant, instalação, consentimento de aplicativo ou tratamento de mensagens. Inventário corporativo condicionado a autorização específica; primeira leitura controlada somente em REAL-02 mediante gate próprio. Sem Codex, sem alteração executável, sem sondagem de clientes ou coleta real. Não antecipar Outlook, agenda, IA ou paralelismo. Preferir inventário fornecido pela TI; nenhum controle anterior é relaxado. [Mandato REAL-01](../engineering/TFI-REAL-01.md).
+
 ## M8 — operação sintética autorizada (03/12/2026)
 
 Monitoramento apenas por adaptador sintético, em raiz própria já autorizada LocalApplicationData\\TFI-PERSIST-02, com subdiretórios protegidos para parâmetros, relatórios e evidências. Sem sondar clientes ou iniciar aplicações por associação sem ato explícito e validação. Nenhuma abertura de rede. [Mandato C2/M8](../engineering/TFI-PILOT-001-C2.md).
