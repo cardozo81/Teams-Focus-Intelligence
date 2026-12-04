@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## M9D — execução concluída / M9E preparado (04/12/2026)
+
+M9D concluído segundo marcador integral recebido (127 verificações, 156 avaliações); SEM02 sem falhas e New reproduz referência histórica. Comparação semântica integral e confirmação do cabeçalho da execução aguardam quatro linhas do console original. M9E preparado em caráter documental, sem homologação automática ou autorização de coleta real. [Dossiê M9E](docs/engineering/TFI-M9E.md).
+
 ## M9C aprovado / M9D candidato — 04/12/2026
 
 M9C: 160/160 e 120 polls separados, critérios aprovados. M9A/B/C: 1.376 verificações acumuladas. M9D candidato de engenharia: 127 verificações funcionais e 156 avaliações semânticas previstas, sem alterar runtime. [Protocolo](docs/engineering/TFI-M9D.md). Sem Codex.

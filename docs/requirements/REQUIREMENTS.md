@@ -1,5 +1,9 @@
 # Requisitos e rastreabilidade inicial
 
+## M9D — execução concluída / M9E preparado (04/12/2026)
+
+M9D concluído segundo marcador integral recebido (127 verificações, 156 avaliações); SEM02 sem falhas e New reproduz referência histórica. Comparação semântica integral e confirmação do cabeçalho da execução aguardam quatro linhas do console original. M9E preparado em caráter documental, sem homologação automática ou autorização de coleta real. [Dossiê M9E](../engineering/TFI-M9E.md).
+
 ## M8 — aplicação operacional (03/12/2026)
 
 TFI-RF-017 e requisitos de monitoramento: entrada única, parâmetros próprios, início inclusivo por observação, cursor persistido, novos lotes, retomada, indisponibilidade, atualização do HTML independente do navegador e filtros preservados. Perímetro sintético, conforme [Mandato C2/M8](../engineering/TFI-PILOT-001-C2.md). M9 e coleta real permanecem bloqueados.
