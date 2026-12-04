@@ -15,6 +15,7 @@ $requestedGap=[bool]$AcknowledgeSyntheticGap.IsPresent
 if ($MaxPolls -eq 0 -and ([Console]::IsInputRedirected -or $Host.Name -ne 'ConsoleHost')) { throw 'TFI_MON_INTERACTIVE_REQUIRED' }
 . (Join-Path $PSScriptRoot 'PersistentSynthetic.ps1')
 . (Join-Path $PSScriptRoot 'MonitorPersonalization.ps1')
+. (Join-Path $PSScriptRoot 'MonitorTelemetry.ps1')
 Import-Module (Join-Path $PSScriptRoot 'modules/TFI.Monitoring/TFI.Monitoring.psd1') -ErrorAction Stop
 $store=Open-TfiPersistence -Name $Name -Create -MaxDiskMiB $MaxDiskMiB
 try {
@@ -101,13 +102,26 @@ try {
     Write-Host 'H localizar dashboard | R relatórios | C parâmetros | D dicionários | A ajuda/status | S sair'
     if ($settings.AcknowledgeSyntheticGap) { Write-Host 'Atenção: reconhecimento de lacunas sintéticas autorizado nesta sessão.' }
     $last=$null
+    $previousResourceSample=$null
     while (-not $stop) {
+        $stepClock=[Diagnostics.Stopwatch]::StartNew()
         $last=Invoke-TfiMonitorStep -ReadStatus $readStatus -Drain $drain -Collect $collect -Completed $complete -PreviousFailures $failures -PollSeconds $settings.PollSeconds -MaxBackoffSeconds $settings.MaxBackoffSeconds
+        $stepClock.Stop()
         $polls++; $complete=$last.Completed; $failures=$last.Failures
+        $telemetry=$null; $currentResourceSample=$null
+        try {
+            $currentResourceSample=Get-TfiMonitorResourceSample
+            $telemetry=New-TfiMonitorTelemetry -Previous $previousResourceSample -Current $currentResourceSample -StepMs $stepClock.Elapsed.TotalMilliseconds -Poll $polls -StepState $last.State
+        } catch {
+            # A observabilidade é acessória: jamais falhar ou alterar o cursor por esta causa.
+            $currentResourceSample=$null
+            $telemetry=$null
+        }
+        $previousResourceSample=$currentResourceSample
         if ($reportDue -or $reportClock.Elapsed.TotalSeconds -ge $settings.ReportSeconds -or ($MaxPolls -gt 0 -and $polls -ge $MaxPolls)) {
             try {
                 # Mesma composição C1; lease interno referenciado no mesmo processo e conexão de consulta somente leitura.
-                $report=& $reportScript -Name $Name -Instance $instance -MaxDiskMiB $MaxDiskMiB -RefreshSeconds $settings.ReportSeconds
+                $report=& $reportScript -Name $Name -Instance $instance -MaxDiskMiB $MaxDiskMiB -RefreshSeconds $settings.ReportSeconds -MonitorTelemetry $telemetry
                 $reportState=$report.State
             } catch {
                 $reportState='Failed'

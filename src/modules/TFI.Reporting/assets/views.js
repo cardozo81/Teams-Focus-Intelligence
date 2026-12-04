@@ -209,6 +209,9 @@ function historyView() {
             visibleDays().map(day=>[{node:action(date(day),()=>selectDay(day)),sort:day},...codes.map(code=>tableValue(filtered(prefix()+code,day)))]))));
 }
 function ops() {
+    const sample=model.MonitorTelemetry;
+    const stepStates={Available:'Disponível',Completed:'Catálogo concluído',Unavailable:'Indisponível',GapAcknowledged:'Lacuna sintética reconhecida',
+        Idle:'Ocioso',Draining:'Drenando fila',AdmissionBlocked:'Admissão bloqueada',RecoveryBlocked:'Recuperação bloqueada'};
     return container('div',null,container('div','grid third',
         panel('Origem de dados','Instância ativa',statusList([['Canal',model.Origin.Channel],['Modo','Sintético'],
             ['Adaptador',model.Origin.Adapter+' '+model.Origin.AdapterVersion],['Instância',model.Origin.Instance],
@@ -218,10 +221,16 @@ function ops() {
         panel('Configuração efetiva','Adaptador de persistência',statusList([['SQLite',model.Diagnostics.Provider+' '+model.Diagnostics.Version],
             ['Journal',model.Diagnostics.Journal],['Schema',numeric(model.Diagnostics.Schema)],['Banco',numeric(model.Diagnostics.DatabaseBytes)+' B'],
             ['WAL',numeric(model.Diagnostics.WalBytes)+' B'],['Admissão',model.Diagnostics.AdmissionBlocked?'Bloqueada':'Disponível']]))),
-        section('Recursos locais','Medições ainda não instrumentadas neste candidato'),
-        panel('CPU, memória e latência de processamento','Estado de disponibilidade das medições',
-            statusList([['CPU do processo (%)','Indisponível'],['Memória do processo (MiB)','Indisponível'],['Duração por ciclo (ms)','Indisponível']]),
-            note('A idade da fila não mede a duração de processamento. Banco e WAL representam bytes dos arquivos no snapshot, não o espaço total em disco.')),
+        section('Recursos locais','Amostra do próprio processo TFI · não é estado ao vivo'),
+        container('div','grid third',
+            infoCard('CPU normalizada',monitorValue(sample?.CpuPercent,'%'),'Média entre duas amostras consecutivas','blue'),
+            infoCard('Memória residente',monitorValue(sample?.WorkingSetMiB,'MiB'),'Working set do processo, não RAM total do computador','teal'),
+            infoCard('Duração da etapa',monitorValue(sample?.StepMs,'ms'),'Monitoramento e projeção; exclui espera e geração HTML','purple')),
+        panel('Origem e janela das medições','Métricas operacionais independentes do filtro de mensagens',
+            statusList([['Amostra em São Paulo',sample?.SampleUtc?stamp(sample.SampleUtc):'Indisponível'],
+                ['Ciclo na sessão',monitorValue(sample?.Poll,'')],['Estado na etapa',stepStates[sample?.StepState]??'Indisponível'],
+                ['Janela de CPU',monitorValue(sample?.CpuWindowMs,'ms')],['Processadores lógicos reportados',monitorValue(sample?.LogicalProcessors,'')]]),
+            note('CPU: tempo de processador do TFI dividido pelo intervalo entre amostras e pelos processadores lógicos reportados pelo runtime. Inclui espera e eventual geração anterior de HTML. Sem duas amostras válidas, CPU indisponível; relatório avulso não inventa medições. A idade da fila não mede a duração da etapa. Banco e WAL são bytes dos arquivos no snapshot.')),
         section('Pipeline modular'),panel('Motores e fronteiras','Da base confirmada à apresentação',
             table(['Motor','Responsabilidade','Evidência'],[['ENG-01 a ENG-07','Processamento sintético','Fronteira crítica'],
                 ['ENG-08 e ENG-09','Contribuições e consolidação','Fronteira analítica'],['ENG-10 e ENG-13','Insights e apresentação','Snapshot']])),

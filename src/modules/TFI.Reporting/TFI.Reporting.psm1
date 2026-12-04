@@ -12,7 +12,43 @@ function Select-TfiReportFields($Object,[string[]]$Fields) {
     [pscustomobject]$copy
 }
 
-function New-TfiPresentationModel($Insights) {
+# Porta acessória, restrita a valores escalares. Dado ausente/inválido não invalida o relatório.
+function Test-TfiTelemetryNumber($Value,[double]$Maximum=[double]::MaxValue) {
+    if ($Value -isnot [int] -and $Value -isnot [long] -and $Value -isnot [double]) { return $false }
+    $n=[double]$Value
+    return (-not [double]::IsNaN($n) -and -not [double]::IsInfinity($n) -and $n -ge 0 -and $n -le $Maximum)
+}
+
+function Select-TfiReportTelemetry($Telemetry) {
+    if ($null -eq $Telemetry) { return $null }
+    try {
+        $fields=@('Schema','SampleUtc','Poll','StepState','StepMs','CpuPercent','CpuWindowMs','WorkingSetMiB','LogicalProcessors')
+        if ($Telemetry -isnot [pscustomobject] -or @($Telemetry.PSObject.Properties).Count -ne $fields.Count -or
+            @($Telemetry.PSObject.Properties.Name | Where-Object { $_ -cnotin $fields }).Count -ne 0 -or
+            $Telemetry.Schema -cne 'TFI.MonitorTelemetry/1.0' -or
+            $Telemetry.SampleUtc -isnot [string] -or $Telemetry.SampleUtc -cnotmatch '\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{7}Z\z' -or
+            ($Telemetry.Poll -isnot [int] -and $Telemetry.Poll -isnot [long]) -or $Telemetry.Poll -lt 1 -or
+            $Telemetry.StepState -isnot [string] -or $Telemetry.StepState -cnotin @('Available','Completed','Unavailable','GapAcknowledged','Idle','Draining','AdmissionBlocked','RecoveryBlocked')) { return $null }
+        $date=[datetime]::MinValue
+        if (-not [datetime]::TryParseExact($Telemetry.SampleUtc,"yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'",[Globalization.CultureInfo]::InvariantCulture,
+            [Globalization.DateTimeStyles]::AssumeUniversal,[ref]$date)) { return $null }
+        $cpu=$null; $window=$null; $logical=$null; $memory=$null; $step=$null
+        if (($Telemetry.LogicalProcessors -is [int] -or $Telemetry.LogicalProcessors -is [long]) -and $Telemetry.LogicalProcessors -gt 0 -and $Telemetry.LogicalProcessors -le [int]::MaxValue) {
+            $logical=[int]$Telemetry.LogicalProcessors
+        }
+        if ($null -ne $logical -and (Test-TfiTelemetryNumber $Telemetry.CpuPercent 100) -and
+            (Test-TfiTelemetryNumber $Telemetry.CpuWindowMs) -and $Telemetry.CpuWindowMs -gt 0) {
+            $cpu=[double]$Telemetry.CpuPercent
+            $window=[double]$Telemetry.CpuWindowMs
+        }
+        if (Test-TfiTelemetryNumber $Telemetry.WorkingSetMiB) { $memory=[double]$Telemetry.WorkingSetMiB }
+        if (Test-TfiTelemetryNumber $Telemetry.StepMs) { $step=[double]$Telemetry.StepMs }
+        [pscustomobject]@{Schema='TFI.MonitorTelemetry/1.0';SampleUtc=$Telemetry.SampleUtc;Poll=[long]$Telemetry.Poll
+            StepState=$Telemetry.StepState;StepMs=$step;CpuPercent=$cpu;CpuWindowMs=$window;WorkingSetMiB=$memory;LogicalProcessors=$logical}
+    } catch { return $null }
+}
+
+function New-TfiPresentationModel($Insights,$MonitorTelemetry) {
     if ($Insights.Schema -cne 'TFI.Insights/1.0' -or $Insights.State -cnotin @('Available','Empty','Partial','Unavailable')) {
         throw 'TFI_REPORT_CONTRACT'
     }
@@ -32,6 +68,7 @@ function New-TfiPresentationModel($Insights) {
         Quality=(Select-TfiReportFields $Insights.Quality @('Availability','SourceCoverage','Coverage','AcknowledgedGaps','Ai','AiQuality','ComparisonAllowed'))
         Diagnostics=(Select-TfiReportFields $Insights.Diagnostics @('Provider','Version','Journal','Schema','DatabaseBytes','WalBytes','AdmissionBlocked','RecoveryBlocked'))
         Times=(Select-TfiReportFields $Insights.Times @('LastKnownOccurredUtc','LastObservedUtc','LastProcessedUtc','LastTransitionUtc'))
+        MonitorTelemetry=(Select-TfiReportTelemetry $MonitorTelemetry)
         Catalog=@(foreach ($record in $Insights.Catalog) {
             Select-TfiReportFields $record @('Metric','Version','Unit','Scope','Method','Label','Population','Basis')
         })
@@ -50,10 +87,10 @@ function Get-TfiReportCspHash([string]$Source) {
 }
 function ConvertTo-TfiReportHtml {
     [CmdletBinding()]
-    param([Parameter(Mandatory)]$Insights,[ValidateRange(0,600)][int]$RefreshSeconds=0)
+    param([Parameter(Mandatory)]$Insights,[ValidateRange(0,600)][int]$RefreshSeconds=0,$MonitorTelemetry=$null)
     $ErrorActionPreference='Stop'
     if ($RefreshSeconds -ne 0 -and $RefreshSeconds -lt 5) { throw 'TFI_REPORT_REFRESH_INTERVAL' }
-    $model=New-TfiPresentationModel $Insights
+    $model=New-TfiPresentationModel $Insights $MonitorTelemetry
     if ($RefreshSeconds -gt 0) { $model | Add-Member -NotePropertyName RefreshSeconds -NotePropertyValue $RefreshSeconds }
     $json=ConvertTo-Json -InputObject $model -Depth 9 -Compress
     $json=$json.Replace('&','\u0026').Replace('<','\u003c').Replace('>','\u003e').Replace([string][char]0x2028,'\u2028').Replace([string][char]0x2029,'\u2029')

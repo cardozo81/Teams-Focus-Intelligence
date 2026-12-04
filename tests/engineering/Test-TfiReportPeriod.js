@@ -18,7 +18,13 @@ const checks = [
     ["periodNotice(['2026-12-02'],'2026-12-04','2026-12-04',true).includes('não significa zero mensagens')",true],
     ["periodNotice(['2026-12-02'],'2026-12-02','2026-12-02',true)",''],
     ["periodNotice([],'2026-12-02','2026-12-03',true).includes('Nenhuma janela analítica materializada')",true],
-    ["periodNotice([],'2026-12-03','2026-12-02',true)",'']
+    ["periodNotice([],'2026-12-03','2026-12-02',true)",''],
+    ["monitorValue(0,'%')",'0 %'],
+    ["monitorValue(12.345,'MiB')",'12,35 MiB'],
+    ["monitorValue(null,'ms')",'Indisponível'],
+    ["monitorValue(Infinity,'ms')",'Indisponível'],
+    ["monitorValue(-1,'%')",'Indisponível'],
+    ["monitorValue('12','%')",'Indisponível']
 ];
 const context = vm.createContext({document:{getElementById:()=>({textContent:'{}'})}});
 vm.runInContext(source,context);

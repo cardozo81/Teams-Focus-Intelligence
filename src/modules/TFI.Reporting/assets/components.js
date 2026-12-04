@@ -63,6 +63,10 @@ function unavailable(reason) { return element('div', 'empty', reason || 'Nenhuma
 function date(day) { return day ? day.slice(8, 10) + '/' + day.slice(5, 7) + '/' + day.slice(0, 4) : '—'; }
 function stamp(utc) { return utc ? clock.format(new Date(utc)).replace(', ', ' ') : 'Desconhecido'; }
 function numeric(value) { return value === null || value === undefined ? '—' : number.format(value); }
+function monitorValue(value, unit) {
+    return typeof value==='number' && Number.isFinite(value) && value>=0 ?
+        new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(value)+(unit?' '+unit:'') : 'Indisponível';
+}
 function groupLabel(id) { return id.length > 24 ? 'Grupo · ' + id.slice(-13) : id; }
 
 function periodValid() {

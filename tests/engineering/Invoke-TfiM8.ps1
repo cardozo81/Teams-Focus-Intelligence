@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][ValidatePattern('\A[0-9a-f]{40}\z')][string]$ExpectedCommit,
     [Parameter(Mandatory)][ValidatePattern('\A[0-9a-f]{40}\z')][string]$ExpectedTree,
-    [ValidateSet('Monitor','Integration','Refresh','Personalization')][string[]]$Stages=@('Monitor','Integration','Refresh','Personalization'))
+    [ValidateSet('Monitor','Integration','Refresh','Personalization','Telemetry')][string[]]$Stages=@('Monitor','Integration','Refresh','Personalization'))
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
@@ -26,7 +26,8 @@ Assert-Workspace
 $null=Git @('merge-base','--is-ancestor','67728d5e2d87fcbca9bf3d5744016b8231e30cec',$ExpectedCommit)
 $deps=@('Start-TFI.ps1','src','config','contracts','synthetic-data','tests/fixtures','tests/engineering/Invoke-TfiM8.ps1',
     'tests/engineering/Test-TfiM8Monitor.ps1','tests/engineering/Test-TfiM8Integration.ps1',
-    'tests/engineering/Test-TfiM8Refresh.ps1','tests/engineering/Test-TfiC1Browser.js','tests/engineering/Test-TfiM8Personalization.ps1')
+    'tests/engineering/Test-TfiM8Refresh.ps1','tests/engineering/Test-TfiC1Browser.js','tests/engineering/Test-TfiM8Personalization.ps1',
+    'tests/engineering/Test-TfiM8Telemetry.ps1','tests/engineering/Test-TfiReportPeriod.js')
 $files=@(Git (@('ls-tree','-r',$ExpectedTree,'--')+$deps))
 foreach ($entry in $files) {
     if ($entry -cnotmatch '^100(?:644|755) blob ([0-9a-f]{40})\t(.+)$') { throw 'TFI_M8_TREE_ENTRY' }
