@@ -3,7 +3,7 @@
     const seconds = model.RefreshSeconds;
     if (!Number.isInteger(seconds) || seconds < 5 || seconds > 600 || location.protocol !== 'file:') return;
     const keys = Object.keys(fieldNames);
-    const presets = new Set(['today','yesterday','7','30','week','month']);
+    const presets = new Set(['available','today','yesterday','7','30','week','month']);
     const validDay = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
     const validGroup = value => typeof value === 'string' && /^[A-Za-z0-9_.:-]{1,160}$/.test(value);
     let paused = false;

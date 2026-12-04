@@ -43,6 +43,9 @@ function render() {
         banner=(backlog ? numeric(backlog)+' observações aguardam projeção. ' : '')+
             (model.Quality?.Availability==='Unavailable'?'Fonte indisponível no último estado. ':'')+
             'Cobertura independente desconhecida. '+(state.basis==='stock'?'Estoque vigente.':'Histórico de revisões.');
+        const missing=periodNotice(days,byId('start').value,byId('end').value,model.Origin?.Mode==='Synthetic');
+        if (missing) banner=missing+' '+banner;
+        if (model.Origin?.Mode==='Synthetic') banner+=' Demonstração: mensagens reais do Teams não são coletadas.';
         if (byId('type').value || byId('direction').value) banner+=' Subtipo e direção só se aplicam às marginais correspondentes.';
     }
     byId('banner').textContent=banner;
@@ -76,6 +79,13 @@ function reset() {
     render();
 }
 function setPreset(name) {
+    if (name==='available') {
+        byId('start').value=days[0]??'';
+        byId('end').value=days[days.length-1]??'';
+        state.preset=name;
+        render();
+        return;
+    }
     const today=snapshotDay();
     let start=today;
     let end=today;

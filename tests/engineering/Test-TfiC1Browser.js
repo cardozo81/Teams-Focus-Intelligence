@@ -217,7 +217,13 @@ async function validateFix({check, evaluate, navigate, updated}) {
     await navigate(updated);
     const gap = await evaluate("({points:document.querySelectorAll('.chart circle').length,segments:document.querySelectorAll('.chart line[stroke-width]').length})");
     check(gap.points === 5 && gap.segments === 2, 'dias descontínuos não são conectados nem preenchidos');
-    console.log('SÉRIE: eixo ordinal de dias materializados; a largura do hiato não representa dias corridos.');
+    const positions=await evaluate("Array.from(document.querySelectorAll('.chart circle')).filter(p=>p.getAttribute('aria-label').includes('Classificações')).map(p=>Number(p.getAttribute('cx')))");
+    check(positions.length===4 && Math.abs((positions[2]-positions[1])-3*(positions[1]-positions[0]))<0.001,'hiato de três dias tem largura três vezes maior que um dia');
+    console.log('SÉRIE: escala proporcional a dias civis; hiatos sem preenchimento.');
+    await evaluate("byId('start').value='2026-12-09';byId('end').value='2026-12-09';byId('end').dispatchEvent(new Event('change'));true");
+    check(await evaluate("byId('banner').textContent.includes('Sem dados sintéticos no período') && byId('banner').textContent.includes('não significa zero mensagens')"),'ausência de dados no período explicitada');
+    await click('[data-preset=available]');
+    check(await evaluate("byId('start').value==='2026-12-02' && byId('end').value==='2026-12-07' && state.preset==='available'"),'atalho para janela materializada');
     await click('#nav [data-page=groups]');
     await day(3);
     check(await status() === 'Observed' && await label() === '0', 'zero de grupo materializado');

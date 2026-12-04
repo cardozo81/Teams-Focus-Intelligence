@@ -228,6 +228,21 @@ function legend(labels) {
         return container('span', null, marker, label);
     }));
 }
+// Escala por dia civil: UTC serve apenas para aritmética de datas, não como fuso de exibição.
+function calendarAxis(low, high) {
+    const span = Math.round((Date.parse(high+'T00:00:00Z')-Date.parse(low+'T00:00:00Z'))/86400000);
+    const count = Math.min(span,span >= 365 ? 4 : 6);
+    const ticks = count === 0 ? [low] : Array.from({length:count+1},(_,i)=>addDay(low,Math.round(span*i/count)));
+    return {ticks, showYear:low.slice(0,4)!==high.slice(0,4),
+        position:day=>span===0?0.5:(Date.parse(day+'T00:00:00Z')-Date.parse(low+'T00:00:00Z'))/(span*86400000)};
+}
+function periodNotice(availableDays, low, high, synthetic) {
+    if (!low || !high || low>high) return '';
+    if (availableDays.some(day=>day>=low && day<=high)) return '';
+    const prefix = synthetic?'Sem dados sintéticos no período. ':'Sem observações materializadas no período. ';
+    return prefix+(availableDays.length?'Período disponível: '+date(availableDays[0])+' a '+date(availableDays[availableDays.length-1])+'. Use Período disponível para ajustar as datas. ':'Nenhuma janela analítica materializada. ')+
+        'Ausência de dados não significa zero mensagens.';
+}
 function seriesChart() {
     const selected = visibleDays();
     const indicators = [[prefix()+'CLASSIFIED_COUNT', 'Classificações'], [prefix()+'DEMAND_COUNT', 'Demandas operacionais']];
@@ -238,7 +253,8 @@ function seriesChart() {
     if (new Set(scope.map(versionKey)).size > 1) return unavailable('Versões e métodos precisam ser compatíveis para formar a série.');
     const maximum = Math.max(4, Math.ceil(Math.max(...available) / 4) * 4);
     const drawing = svg('svg', {class:'chart',viewBox:'0 0 690 205',role:'group','aria-label':'Evolução diária'});
-    const x = i => 45 + 620 * (selected.length === 1 ? 0.5 : i/(selected.length-1));
+    const axis = calendarAxis(byId('start').value,byId('end').value);
+    const x = i => 45 + 620 * axis.position(selected[i]);
     const y = v => 18 + 146 * (1-v/maximum);
     for (const step of [0,1,2,3,4]) {
         const value = maximum*step/4;
@@ -253,13 +269,12 @@ function seriesChart() {
         drawing.append(chartPoint({cx:x(i),cy:y(value),r:4,fill:palette[k]},
             date(selected[i])+' · '+indicators[k][1]+': '+numeric(value), () => selectDay(selected[i])));
     }));
-    selected.forEach((day,i) => {
-        if (i % Math.max(1,Math.ceil(selected.length/7)) === 0 || i === selected.length-1) {
-            drawing.append(svgText(date(day).slice(0,5),{x:x(i),y:195,'text-anchor':'middle'}));
-        }
+    axis.ticks.forEach((day,i) => {
+        const anchor = axis.ticks.length===1?'middle':i===0?'start':i===axis.ticks.length-1?'end':'middle';
+        drawing.append(svgText(axis.showYear?date(day):date(day).slice(0,5),{x:45+620*axis.position(day),y:195,'text-anchor':anchor}));
     });
     return container('div',null,drawing,legend(indicators.map((entry,i) => [entry[1],palette[i]])),
-        note('Dias sem medição ficam sem ponto. Selecione um ponto para abrir o dia.'));
+        note('Eixo em dias civis do período selecionado; dias sem medição ficam sem ponto. Selecione um ponto para abrir o dia.'));
 }
 function ringChart() {
     const total = filtered(prefix()+'CLASSIFIED_COUNT');
