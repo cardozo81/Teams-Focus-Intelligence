@@ -1,5 +1,11 @@
 # TFI-10 — Aceite residual, avaliação focal (04/12/2026)
 
+## #10 — Aceite humano consolidado com ressalvas e transição para #2 (04/12/2026)
+
+O responsável respondeu “recomendações aprovadas” à recomendação explícita de encerramento da onda de reporting mediante aceite consolidado. Registra-se aceite de produto no perímetro sintético pessoal, com as ressalvas documentadas: fidelidade visual e desvios conhecidos (UX-01), evidências e limites da acessibilidade (UX-02), filtros/escalas e dependências de domínio (UX-03), RF-018/UX-06 e aceite específico OBS-04. Não se afirma inspeção humana das 40 capturas nem nova comparação pareada, auditoria assistiva integral ou certificação WCAG; 4 ocorrências não computáveis e 18 alvos pequenos permanecem limitações da avaliação, não violações comprovadas. Aceite não equivale a prova adicional. OBS-03 com identidade de execução não reconfirmada pelo cabeçalho ausente; limites focais atendidos pela evidência humana recebida. Preservar evidências, baseline imutável, ZIP pessoal e runtime; nenhum teste adicional por rotina. Encerrar #10 por aceite com ressalvas, sem reabrir #5/#11; corrigir achados materiais futuros sob escopo específico. Dependências seguem #2/#8/#9/#18/#19/#20/#12/#1. Nenhuma autorização institucional ou transferência corporativa inferida; REAL-02 NO-GO por Entra.
+
+Próxima frente exclusiva autorizada: #2, evolução semântica determinística e personalização, começando por diagnóstico de configuração operacional (SEM-03A), reutilização segura SEM-02 e corpus comparativo focal. Não promover perfil opt-in automaticamente, não reclassificar histórico, não usar Codex ou coleta real. A referência funcional pessoal do relatório continua 6a7c6c01a10695094d0a0bd3b4f415b906f10812; a referência de encerramento documental anterior é 74581b0b33feb6de0c3df5f9e65659c932cfbca1. Implementação futura será candidata até gate próprio.
+
 ## Referências e evidências preservadas
 
 - #10A/B: 16 PS + 20 JS no SHA 1a5073baa97b0845e490e95d1a0181e9378a5cb4.
