@@ -135,7 +135,17 @@ function Get-TfiInsightsSnapshot {
             $null=ConvertTo-TfiInsightUtc $p.Summary.$field
             $times[$field]=$p.Summary.$field
         }
+        $classificationVersions=@()
+        if ($null -ne $p.PSObject.Properties['ClassificationVersions']) {
+            $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+            $classificationVersions=@(foreach ($v in $p.ClassificationVersions) {
+                $key=Assert-TfiInsightKey $v.Configuration
+                if (-not $seen.Add($key) -or $v.ClassificationVersion -cnotin @('1.0','1.1')) { throw 'TFI_INSIGHTS_CONTRACT' }
+                [pscustomobject]@{Configuration=$key;ClassificationVersion=$v.ClassificationVersion}
+            })
+        }
         return [pscustomobject]@{
+            ClassificationVersions=$classificationVersions
             Schema='TFI.Insights/1.0';State=if ($p.Backlog -gt 0) {'Partial'} elseif ($p.Analytical -eq 0) {'Empty'} else {'Available'}
             SnapshotUtc=[datetime]::UtcNow.ToString('o',[Globalization.CultureInfo]::InvariantCulture);DisplayZone='America/Sao_Paulo'
             Origin=[pscustomobject]@{Channel=(Assert-TfiInsightKey $p.Channel);Mode='Synthetic';Instance=$Instance

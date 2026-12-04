@@ -60,7 +60,15 @@ function New-TfiPresentationModel($Insights,$MonitorTelemetry) {
     $fields=@('Metric','MetricVersion','Scope','Unit','Basis','StartUtc','EndUtc','Day','Zone','Configuration','Policy','Profile','Catalog',
         'Status','Completeness','Value','Numerator','Denominator','Population','Observed','Unknown','Unavailable','Revision',
         'RulesOnly','Inconclusive','Category','Priority','Group','Method')
+    $versions=@()
+    if ($null -ne $Insights.PSObject.Properties['ClassificationVersions']) {
+        $versions=@(foreach ($v in $Insights.ClassificationVersions) {
+            if ($v.ClassificationVersion -cnotin @('1.0','1.1')) { throw 'TFI_REPORT_CONTRACT' }
+            Select-TfiReportFields $v @('Configuration','ClassificationVersion')
+        })
+    }
     [pscustomobject]@{
+        ClassificationVersions=$versions
         Schema='TFI.Reporting/1.0';State=$header.State;SnapshotUtc=$header.SnapshotUtc;CatalogVersion=$header.CatalogVersion
         Origin=(Select-TfiReportFields $Insights.Origin @('Channel','Mode','Adapter','AdapterVersion','Instance'))
         Frontier=(Select-TfiReportFields $Insights.Frontier @('Generation','Critical','Analytical','Backlog','DelayMs'))

@@ -2,10 +2,13 @@
 
 const model = JSON.parse(document.getElementById('model').textContent);
 const byId = id => document.getElementById(id);
-const fieldNames = {type: 'Subtipo Teams', group: 'Grupo', direction: 'Direção', cat: 'Categoria', pri: 'Prioridade'};
-const categories = [
+const fieldNames = {type: 'Subtipo Teams', group: 'Grupo', direction: 'Direção', cat: 'Categoria', pri: 'Prioridade', cfg: 'Configuração'};
+const primaryCategories = [
     ['OperationalDemand', 'Demanda operacional', 'DEMAND_COUNT', '#466a9b'],
     ['ExclusiveGreeting', 'Saudação exclusiva', 'GREETING_COUNT', '#397d70'],
+    ['ExclusiveThanks', 'Agradecimento exclusivo', null, '#7866a4'],
+    ['ExclusiveFarewell', 'Despedida exclusiva', null, '#a36b24'],
+    ['SimpleAcknowledgment', 'Confirmação simples', null, '#ac4e51'],
     ['Inconclusive', 'Inconclusiva', 'INCONCLUSIVE_COUNT', '#8894a4']
 ];
 const priorities = ['P0', 'P1', 'P2', 'P3', 'P4', 'PX'];
@@ -19,6 +22,11 @@ const clock = new Intl.DateTimeFormat('pt-BR', {timeZone: 'America/Sao_Paulo', d
     year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'});
 const rows = model.Rows ?? [];
 const detail = model.Detail ?? [];
+const classificationVersions = new Map((model.ClassificationVersions ?? []).map(v=>[v.Configuration,v.ClassificationVersion]));
+const hasH1 = Array.from(classificationVersions.values()).includes('1.1') || detail.some(row=>primaryCategories.some(c=>c[2]===null && c[0]===row.Category));
+const categories = primaryCategories.filter(c=>hasH1 || c[2]!==null);
+const configurations = Array.from(new Set(rows.map(row=>row.Configuration).filter(Boolean))).sort();
+const configurationLabel = id => (classificationVersions.get(id) ? 'Método '+classificationVersions.get(id) : 'Método não identificado')+' · '+id.slice(0,16)+'…'+id.slice(-8);
 const catalog = new Map((model.Catalog ?? []).map(item => [item.Metric, item]));
 const days = Array.from(new Set(rows.map(row => row.Day))).sort();
 const groupIds = Array.from(new Set(detail.map(row => row.Group).filter(Boolean))).sort();
@@ -75,7 +83,8 @@ function periodValid() {
     return Boolean(low && high && low <= high);
 }
 function rangeRows(source) {
-    return source.filter(row => periodValid() && row.Day >= byId('start').value && row.Day <= byId('end').value);
+    const configuration = byId('cfg')?.value || '';
+    return source.filter(row => periodValid() && row.Day >= byId('start').value && row.Day <= byId('end').value && (!configuration || row.Configuration===configuration));
 }
 function versionKey(row) {
     return [row.Metric, row.MetricVersion, row.Scope, row.Unit, row.Basis, row.Zone,
@@ -286,12 +295,24 @@ function seriesChart() {
     return container('div',null,drawing,legend(indicators.map((entry,i) => [entry[1]+(i===1?' (tracejado)':''),palette[i]])),
         note('Eixo em dias civis do período selecionado; dias sem medição ficam sem ponto. Selecione um ponto para abrir o dia.'),alternative);
 }
+function primaryComposition(day) {
+    const code=prefix()+'CLASSIFIED_COUNT';
+    const total=filtered(code,day);
+    if (total.status!=='Observed' || total.value<=0) return {total,values:null};
+    const category=byId('cat').value, priority=byId('pri').value, group=byId('group').value;
+    const selected=rangeRows(detail).filter(row=>row.Metric===code && (!day || row.Day===day) && (!category || row.Category===category) && (!priority || row.Priority===priority) && (!group || row.Group===group));
+    const combined=measure(selected);
+    if (combined.status!=='Observed' || combined.value!==total.value || selected.some(row=>!primaryCategories.some(c=>c[0]===row.Category))) return {total,values:null};
+    const values=categories.map(([key])=>selected.filter(row=>row.Category===key).reduce((n,row)=>n+row.Numerator,0));
+    return {total,values:values.reduce((a,b)=>a+b,0)===total.value?values:null};
+}
 function ringChart() {
-    const total = filtered(prefix()+'CLASSIFIED_COUNT');
+    const composition=primaryComposition();
+    const total=composition.total;
     if (total.status !== 'Observed' || total.value <= 0) return unavailable('Composição sem denominador observado.');
     let offset = 0;
-    const values = categories.map(item => filtered(prefix()+item[2]).value);
-    if (values.some(v => v === null) || values.reduce((a,b) => a+b,0) !== total.value) return unavailable('Composição incompatível com o total do recorte.');
+    const values = composition.values;
+    if (!values) return unavailable('Composição incompatível com o total do recorte.');
     const ring = container('div','ring',container('div','ringtext',numeric(total.value),element('small',null,'classificações')));
     const stops = values.map((v,i) => {
         const begin = offset;
@@ -305,12 +326,12 @@ function ringChart() {
         const link = action('', () => selectFilter('cat',key));
         const marker = element('i');
         marker.style.backgroundColor = color;
-        link.append(container('span',null,marker,label),element('b',null,percent.format(values[i]/total.value)));
+        link.append(container('span',null,marker,label),element('b',null,numeric(values[i])+' · '+percent.format(values[i]/total.value)));
         link.title = numeric(values[i])+' de '+numeric(total.value);
         return link;
     });
     return container('div',null,container('div','ringlayout',ring,container('div','ringlegend',...links)),
-        note('Cada percentual usa o total de classificações no recorte. Selecione uma categoria na legenda.'));
+        note('Cada percentual usa o total de classificações no recorte compatível. Categorias são exclusivas; sinais lexicais são independentes. Selecione uma categoria na legenda.'));
 }
 function bars(items, field) {
     const maximum = Math.max(1,...items.map(i => i[1].value ?? 0));

@@ -160,9 +160,21 @@ FROM accumulator a WHERE instance=@instance AND detail=@detail
  AND (@from IS NULL OR last_utc>@from) AND (@until IS NULL OR first_utc<@until)
 ORDER BY first_utc,metric,bucket LIMIT @limit
 '@ $p Rows $tx
-        $summary=$null
+        $summary=$null; $classificationVersions=@()
         if ($SnapshotSummary -and $null -eq $PageToken) {
             $p.projected=$frontier.projected
+            # Uma linha por configuração, somente resultados de revisões já projetadas.
+            $versionRows=Invoke-TfiSql $db @'
+SELECT r.configuration, min(d.classification_version) AS classification_version,
+       count(DISTINCT d.classification_version) AS methods
+FROM derived d JOIN revision r USING(instance,event,revision)
+WHERE r.instance=@instance AND r.seq<=@projected AND d.classification_version IS NOT NULL
+GROUP BY r.configuration ORDER BY r.configuration
+'@ $p Rows $tx
+            $classificationVersions=@(foreach ($v in $versionRows) {
+                if ($v.methods -ne 1 -or $v.classification_version -cnotin @('1.0','1.1')) { throw 'TFI_DB_CLASSIFICATION_VERSION' }
+                [pscustomobject]@{Configuration=$v.configuration;ClassificationVersion=$v.classification_version}
+            })
             $summary=[pscustomobject](Invoke-TfiSql $db @"
 SELECT
  (SELECT count(*) FROM observation WHERE instance=@instance AND seq<=@projected) AS Observations,
@@ -188,7 +200,7 @@ SELECT
         }
         $tx.Commit()
         [pscustomobject]@{Channel=$frontier.channel;Instance=$Instance;Adapter=$frontier.adapter;AdapterVersion=$frontier.adapter_version
-            DatabaseId=$frontier.database_id;Generation=$frontier.generation;Summary=$summary
+            DatabaseId=$frontier.database_id;Generation=$frontier.generation;Summary=$summary;ClassificationVersions=$classificationVersions
             Critical=$frontier.confirmed;Analytical=$frontier.projected;Backlog=$frontier.confirmed-$frontier.projected
             SourceAvailability=$frontier.availability;SourceCoverage=$frontier.coverage;AcknowledgedGaps=$gaps;CoverageStatus='Unknown';CoverageRate=$null
             AiStatus='Disabled';AiQualityStatus='NotEvaluated';OldestPendingUtc=$pending

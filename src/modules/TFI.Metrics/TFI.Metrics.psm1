@@ -1057,6 +1057,14 @@ function Get-TfiMetricContributions {
         } elseif ($decision -ceq 'Rejected') {
             if ($reason -cnotin @('InvalidRevisionKind','DeliveryConflict','RevisionConflict','IdentityConflict','AfterDeletion')) { return (New-TfiMetricError 'TFI_MET_INTEGRITY' '$.Integrity') }
         } else { return (New-TfiMetricError 'TFI_MET_INTEGRITY' '$.Integrity') }
+        $h1=$null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h1-product-1.0'
+        $expectedVersion=if ($h1) {'1.1'} else {'1.0'}
+        $expectedLexical=if ($h1) {'LexicalMethodV1_1'} else {'LexicalMethodV1'}
+        $expectedRule=if ($h1) {'ClassificationRulesV1_1'} else {'ClassificationRulesV1'}
+        $proofMap=@{ExclusiveThanks='ExclusiveThanksProven';ExclusiveFarewell='ExclusiveFarewellProven';SimpleAcknowledgment='SimpleAcknowledgmentProven'}
+        $detectedMap=@{ExclusiveThanks='ThanksDetected';ExclusiveFarewell='FarewellDetected';SimpleAcknowledgment='AcknowledgmentDetected'}
+        $allowedCategories=@('ExclusiveGreeting','OperationalDemand','Inconclusive')
+        if ($h1) { $allowedCategories+=@('ExclusiveThanks','ExclusiveFarewell','SimpleAcknowledgment') }
         $eligible=($decision -cin @('Accepted','Correction') -and $e.EventKind -cne 'Deleted')
         if ($eligible) {
             if (-not (Test-TfiMetricShape $a $anlFields) -or -not (TFI.Contracts\Test-TfiContract -Contract MessageAnalysis -Value $a).IsValid -or
@@ -1064,12 +1072,21 @@ function Get-TfiMetricContributions {
                 -not (Test-TfiMetricShape $n $atnFields) -or -not (TFI.Contracts\Test-TfiContract -Contract AttentionDecision -Value $n).IsValid) { return (New-TfiMetricError 'TFI_MET_CONTRACT' '$.Derived') }
             if (-not (Test-TfiMetricLineage $e $a $common) -or -not (Test-TfiMetricLineage $e $c $common) -or -not (Test-TfiMetricLineage $e $n $common) -or
                 $e.FormalMention -cne $a.FormalMention -or $n.Priority -cne $c.Priority) { return (New-TfiMetricError 'TFI_MET_LINEAGE' '$.Derived') }
-            if ($c.ClassificationVersion -cne '1.0' -or $c.Responsibility -cne 'Unknown' -or $c.AiStatus -cne 'Disabled' -or $c.Method -cnotin @('RulesOnly','Inconclusive') -or
-                $c.PrimaryCategory -cnotin @('ExclusiveGreeting','OperationalDemand','Inconclusive') -or
-                ($c.PrimaryCategory -ceq 'Inconclusive') -ne ($c.Method -ceq 'Inconclusive') -or 'LexicalMethodV1' -cnotin $a.EvidenceCodes -or
-                'ClassificationRulesV1' -cnotin $c.ReasonCodes -or
+            if ($c.ClassificationVersion -cne $expectedVersion -or $c.Responsibility -cne 'Unknown' -or $c.AiStatus -cne 'Disabled' -or $c.Method -cnotin @('RulesOnly','Inconclusive') -or
+                $c.PrimaryCategory -cnotin $allowedCategories -or
+                ($c.PrimaryCategory -ceq 'Inconclusive') -ne ($c.Method -ceq 'Inconclusive') -or $expectedLexical -cnotin $a.EvidenceCodes -or
+                $expectedRule -cnotin $c.ReasonCodes -or
                 ($c.PrimaryCategory -ceq 'ExclusiveGreeting' -and $a.ExclusiveGreeting -cne 'Yes') -or
                 ($c.PrimaryCategory -ceq 'OperationalDemand' -and $a.DemandSignal -cne 'Yes')) { return (New-TfiMetricError 'TFI_MET_METHOD' '$.Derived') }
+            if ($h1 -and ('LexicalMethodV1' -cin $a.EvidenceCodes -or 'ClassificationRulesV1' -cin $c.ReasonCodes)) { return (New-TfiMetricError 'TFI_MET_METHOD' '$.Derived') }
+            if ($h1 -and $proofMap.ContainsKey($c.PrimaryCategory)) {
+                $proof=$proofMap[$c.PrimaryCategory]; $detected=$detectedMap[$c.PrimaryCategory]
+                if ($proof -cnotin $a.EvidenceCodes -or $proof -cnotin $c.ReasonCodes -or $detected -cnotin $a.EvidenceCodes -or
+                    @($proofMap.Values | Where-Object { $_ -cin $a.EvidenceCodes }).Count -ne 1 -or @($proofMap.Values | Where-Object { $_ -cin $c.ReasonCodes }).Count -ne 1 -or
+                    $a.DemandSignal -cne 'No' -or $a.TextReference -cne 'No' -or $a.ExclusiveGreeting -cne 'No' -or $e.TextStatus -cne 'Known' -or $e.FormalMention -cne 'No' -or
+                    $c.Priority -cne 'P4' -or $c.ActionRequired -cne 'None' -or $c.Method -cne 'RulesOnly' -or 'RuleMatched' -cnotin $c.ReasonCodes -or 'EvidenceConflict' -cin $c.LimitationCodes -or
+                    @($a.EvidenceCodes | Where-Object { $_ -cin (@('DemandDetected','DemandTermMatched','PersonalAlias','CollectiveReference','RelevantSubject','UrgencyDetected','TechnicalDetected')+@(@('GreetingDetected','FarewellDetected','ThanksDetected','AcknowledgmentDetected') | Where-Object { $_ -cne $detected })) }).Count -gt 0) { return (New-TfiMetricError 'TFI_MET_METHOD' '$.Derived') }
+            }
             $expectedAttention=@{ExclusiveProtocol='Suppress';SentCommunication='Suppress';DirectionUnknown='Inconclusive';ClassificationUncertain='Inconclusive';UnsupportedPriority='Inconclusive';DemandUrgent='Alert';DemandRecommended='Alert';FocusActive='Defer';FocusUnknown='Defer';LowPriority='Defer';RepeatedAttention='Suppress'}
             if ($n.ReasonCode -cnotin @($expectedAttention.Keys) -or $n.Decision -cne $expectedAttention[$n.ReasonCode]) { return (New-TfiMetricError 'TFI_MET_METHOD' '$.Attention') }
         } elseif ($null -ne $a -or $null -ne $c -or $null -ne $n) { return (New-TfiMetricError 'TFI_MET_CONTRACT' '$.Derived') }
@@ -1077,7 +1094,7 @@ function Get-TfiMetricContributions {
             $expectedPriority=@{DemandUrgent='P1';DemandRecommended='P2';FocusActive='P2';FocusUnknown='P2';LowPriority='P3';ExclusiveProtocol='P4';UnsupportedPriority='P0'}
             if (($expectedPriority.ContainsKey($n.ReasonCode) -and $n.Priority -cne $expectedPriority[$n.ReasonCode]) -or
                 ($n.Decision -ceq 'Alert' -and ($c.PrimaryCategory -cne 'OperationalDemand' -or $e.Direction -cne 'Received' -or $c.ActionRequired -cne 'Recommended')) -or
-                ($n.ReasonCode -ceq 'ExclusiveProtocol' -and $c.PrimaryCategory -cne 'ExclusiveGreeting') -or
+                ($n.ReasonCode -ceq 'ExclusiveProtocol' -and ($e.Direction -cne 'Received' -or ($c.PrimaryCategory -cne 'ExclusiveGreeting' -and -not ($h1 -and $proofMap.ContainsKey($c.PrimaryCategory))))) -or
                 ($n.ReasonCode -ceq 'SentCommunication' -and $e.Direction -cne 'Sent')) {
                 return (New-TfiMetricError 'TFI_MET_METHOD' '$.Attention')
             }
@@ -1182,6 +1199,10 @@ function Get-TfiMetricContributions {
         }
         $previousRevision=$null
         if ($decision -ceq 'Correction') { $previousRevision=[long]$prior.EventRevision }
+        if ($h1) {
+            return [pscustomobject]@{State='Available';Contributions=$rows.ToArray();StockAction=$stock;DeliveryId=$e.DeliveryId;PreviousRevision=$previousRevision;Error=$null
+                ClassificationVersion='1.1';PrimaryCategory=if ($eligible) {$c.PrimaryCategory} else {$null}}
+        }
         return [pscustomobject]@{State='Available';Contributions=$rows.ToArray();StockAction=$stock;DeliveryId=$e.DeliveryId;PreviousRevision=$previousRevision;Error=$null}
     } catch { return (New-TfiMetricError 'TFI_MET_INTERNAL' '$') }
 }

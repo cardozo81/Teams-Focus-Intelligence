@@ -46,6 +46,7 @@ function render() {
         const missing=periodNotice(days,byId('start').value,byId('end').value,model.Origin?.Mode==='Synthetic');
         if (missing) banner=missing+' '+banner;
         if (model.Origin?.Mode==='Synthetic') banner+=' Demonstração: mensagens reais do Teams não são coletadas.';
+        if (!byId('cfg').value && new Set(rangeRows(rows).map(row=>row.Configuration)).size>1) banner+=' Múltiplas configurações: selecione uma para comparar indicadores compatíveis.';
         if (byId('type').value || byId('direction').value) banner+=' Subtipo e direção só se aplicam às marginais correspondentes.';
     }
     byId('banner').textContent=banner;
@@ -126,6 +127,7 @@ options('type',types);
 options('direction',directions);
 options('group',groupIds.map(id=>[id,groupLabel(id)]));
 options('cat',categories.map(([id,label])=>[id,label]));
+options('cfg',configurations.map(id=>[id,configurationLabel(id)]));
 options('pri',priorities.map(id=>[id,id]));
 for (const key of ['start','end']) byId(key).addEventListener('change',()=>{state.preset='';render();});
 byId('reset').addEventListener('click',reset);

@@ -204,6 +204,7 @@ function historyView() {
         classificationCards(),
         container('div','grid half',panel('Evolução diária','Classificações e demandas da base escolhida',seriesChart()),
             panel('Comparação de períodos','Cobertura independente desconhecida',unavailable('A comparação requer janelas e universos compatíveis.'))),
+        hasH1 ? panel('Composição da base escolhida','Categorias primárias e denominador reconciliado',ringChart()) : null,
         section('Relatório diário','Janelas civis semiabertas internamente'),
         panel('Janelas civis de São Paulo','Selecione um dia para investigar nas visões',table(['Dia','Classificações','Demandas','Saudações','Inconclusivas','P1'],
             visibleDays().map(day=>[{node:action(date(day),()=>selectDay(day)),sort:day},...codes.map(code=>tableValue(filtered(prefix()+code,day)))]))));

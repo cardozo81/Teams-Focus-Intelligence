@@ -139,6 +139,11 @@ function Get-TfiPersistentChanges($Session,$State,$Events) {
             $category=$classification.PrimaryCategory; $priority=$classification.Priority
             $method=$classification.Method; $classificationVersion=$classification.ClassificationVersion
         }
+        $h1=$null -ne $s.Snapshot.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.Snapshot.LayerVersions.ProductDefault -ceq 'sem03h1-product-1.0'
+        if ($metric.State -ceq 'Available' -and $h1) {
+            if ($null -eq $metric.PSObject.Properties['ClassificationVersion'] -or $metric.ClassificationVersion -cne '1.1' -or
+                $metric.PrimaryCategory -cne $category -or ($null -ne $classificationVersion -and $classificationVersion -cne '1.1')) { throw 'TFI_PIPELINE_CLASSIFICATION_VERSION' }
+        }
         $rows=& $s.Engines.Consolidation['ConvertTo-TfiConsolidationProjection'] $metric $s.ProjectionPlan $decision
         $envelope=ConvertTo-TfiPipelineJson ([ordered]@{Rows=$rows;Previous=$metric.PreviousRevision
             Category=$category;Priority=$priority;Group=$group;Method=$method})

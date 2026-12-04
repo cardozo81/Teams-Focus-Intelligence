@@ -46,8 +46,8 @@
             const select = byId(key);
             if (!Array.from(select.options).some(option=>option.value===value)) {
                 // Grupo desaparecido não deve virar Todos: manter recorte sem dados.
-                if (key !== 'group' || !validGroup(value)) continue;
-                const option = element('option',null,'Grupo sem dados no snapshot atual');
+                if (!['group','cfg','cat'].includes(key) || !validGroup(value)) continue;
+                const option = element('option',null,(key==='group'?'Grupo':key==='cfg'?'Configuração':'Categoria')+' sem dados no snapshot atual');
                 option.value = value;
                 option.disabled = true;
                 select.append(option);

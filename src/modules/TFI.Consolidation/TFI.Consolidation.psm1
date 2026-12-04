@@ -44,6 +44,8 @@ function New-TfiConContext {
         Ids = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
         Groups = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
         Zones = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+        Versions = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+        HasH1 = $false
         Reusable = $true
         Windows = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
         Fragments = [Collections.Generic.List[string]]::new()
@@ -102,7 +104,10 @@ function Update-TfiConGroup($Group,$Row,$Method,[int]$Sign) {
 function Add-TfiConEnvelope($ctx,$plan,$tx,$m,[bool]$fromState,$MaxEnvelopes,$timers) {
     $validate=$plan.Validator
     $tx.Failure=if ($fromState) {'TFI_CON_STATE'} else {'TFI_CON_ENVELOPE'}
-    if (-not (Test-TfiConShape $m @('State','Contributions','StockAction','DeliveryId','PreviousRevision','Error')) -or
+    $legacyFields=@('State','Contributions','StockAction','DeliveryId','PreviousRevision','Error')
+    $h1=Test-TfiConShape $m ($legacyFields+@('ClassificationVersion','PrimaryCategory'))
+    if (($h1 -and ($m.State -cne 'Available' -or $m.ClassificationVersion -isnot [string] -or $m.ClassificationVersion -cne '1.1')) -or
+        (-not $h1 -and -not (Test-TfiConShape $m $legacyFields)) -or
         $m.Contributions -isnot [array] -or $null -ne $m.Error -or
         $m.DeliveryId -isnot [string] -or $m.DeliveryId -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}\z') { throw 'ENVELOPE' }
     if ($m.State -cin @('Replay','Rejected')) {
@@ -118,7 +123,14 @@ function Add-TfiConEnvelope($ctx,$plan,$tx,$m,[bool]$fromState,$MaxEnvelopes,$ti
     if ($m.State -cne 'Available' -or $m.StockAction -cnotin @('None','Replace','Retract') -or
         $m.Contributions.Count -lt 5 -or $m.Contributions.Count -gt 76) { throw 'ENVELOPE' }
     # Normaliza a ordem das propriedades do envelope (o ENG-08 usa objeto não ordenado).
+    $version='1.0'; $category=$null
+    if ($h1) { $version=$m.ClassificationVersion; $category=$m.PrimaryCategory }
     $m=[pscustomobject][ordered]@{State=$m.State;Contributions=$m.Contributions;StockAction=$m.StockAction;DeliveryId=$m.DeliveryId;PreviousRevision=$m.PreviousRevision;Error=$null}
+    if ($h1) {
+        $m | Add-Member -NotePropertyName ClassificationVersion -NotePropertyValue $version
+        $m | Add-Member -NotePropertyName PrimaryCategory -NotePropertyValue $category
+        $ctx.HasH1=$true
+    }
     if ($timers) { $timers.Identity.Start() }
     $fragment=ConvertTo-TfiConJson $m
     $fingerprint=Get-TfiConHash $fragment
@@ -164,6 +176,11 @@ function Add-TfiConEnvelope($ctx,$plan,$tx,$m,[bool]$fromState,$MaxEnvelopes,$ti
     if ($null -eq $ctx.Partition) { $ctx.Partition=$partition }
     elseif ($ctx.Partition -cne $partition) { throw 'PARTITION' }
     # Janelas civis diárias, inclusive histórico de horário de verão.
+    if ($ctx.Versions.ContainsKey($first.ConfigurationVersion)) {
+        if ($ctx.Versions[$first.ConfigurationVersion] -cne $version) { throw 'CLASSIFICATION_VERSION' }
+    } else { $ctx.Versions.Add($first.ConfigurationVersion,$version) }
+    if ($h1 -and (($m.StockAction -ceq 'Replace' -and ($category -isnot [string] -or $category -cnotin @('ExclusiveGreeting','OperationalDemand','Inconclusive','ExclusiveThanks','ExclusiveFarewell','SimpleAcknowledgment'))) -or
+        ($m.StockAction -cne 'Replace' -and $null -ne $category))) { throw 'CLASSIFICATION_CATEGORY' }
     $windowKey=Get-TfiConKey $first @('PeriodStartUtc','PeriodEndUtc','BusinessTimeZone')
     if ($ctx.windows.Add($windowKey)) {
         $start=ConvertTo-TfiConUtc $first.PeriodStartUtc; $end=ConvertTo-TfiConUtc $first.PeriodEndUtc
@@ -223,7 +240,19 @@ function Add-TfiConEnvelope($ctx,$plan,$tx,$m,[bool]$fromState,$MaxEnvelopes,$ti
                 $expectedMethod=if ($id -ceq 'REV_FORMAL_MENTION_COUNT') {'RulesOnly'} else {$method}
                 if ($a.Method -cne $expectedMethod) { throw 'METHOD' }
             }
-            if (($byMetric['REV_GREETING_COUNT'].MetricValue+$byMetric['REV_DEMAND_COUNT'].MetricValue+$byMetric['REV_INCONCLUSIVE_COUNT'].MetricValue) -ne 1 -or
+            $extra=0
+            if ($h1) {
+                $extra=[int]($category -cin @('ExclusiveThanks','ExclusiveFarewell','SimpleAcknowledgment'))
+                if ($byMetric['REV_GREETING_COUNT'].MetricValue -ne [int]($category -ceq 'ExclusiveGreeting') -or
+                    $byMetric['REV_DEMAND_COUNT'].MetricValue -ne [int]($category -ceq 'OperationalDemand') -or
+                    $byMetric['REV_INCONCLUSIVE_COUNT'].MetricValue -ne [int]($category -ceq 'Inconclusive')) { throw 'CLASSIFICATION_CATEGORY' }
+                if ($extra -eq 1) {
+                    $signal=@{ExclusiveThanks='REV_THANKS_SIGNAL_COUNT';ExclusiveFarewell='REV_FAREWELL_SIGNAL_COUNT';SimpleAcknowledgment='REV_ACK_SIGNAL_COUNT'}
+                    if ($method -cne 'RulesOnly' -or $byMetric['REV_PRIORITY_P4_COUNT'].MetricValue -ne 1 -or $byMetric[$signal[$category]].MetricValue -ne 1 -or
+                        $byMetric['REV_DEMAND_SIGNAL_COUNT'].MetricValue -ne 0 -or $byMetric['REV_TEXT_REFERENCE_COUNT'].MetricValue -ne 0 -or $byMetric['REV_FORMAL_MENTION_COUNT'].MetricValue -ne 0 -or $byMetric['REV_ATTENTION_ALERT_SIM_COUNT'].MetricValue -ne 0) { throw 'CLASSIFICATION_CATEGORY' }
+                }
+            }
+            if (($byMetric['REV_GREETING_COUNT'].MetricValue+$byMetric['REV_DEMAND_COUNT'].MetricValue+$byMetric['REV_INCONCLUSIVE_COUNT'].MetricValue+$extra) -ne 1 -or
                 $byMetric['REV_METHOD_RULES_COUNT'].MetricValue -ne [int]($method -ceq 'RulesOnly') -or
                 $byMetric['REV_METHOD_INCONCLUSIVE_COUNT'].MetricValue -ne [int]($method -ceq 'Inconclusive') -or
                 $byMetric['REV_INCONCLUSIVE_COUNT'].MetricValue -ne [int]($method -ceq 'Inconclusive') -or
@@ -333,7 +362,7 @@ function Get-TfiConRows($ctx,$GeneratedAtUtc,$validate,$timers,$tx) {
             MetricId=$r.MetricId;MetricVersion=$r.MetricVersion;Unit=$r.Unit;MetricNumerator=$numerator;MetricDenominator=$denominator;MetricValue=$value;ValueStatus=$status
             SourceLineage=@([pscustomobject]@{AdapterId=$r.SourceAdapterId;AdapterVersion=$r.SourceAdapterVersion})
             CoverageStatus='Unknown';CoverageRate=$null;CoverageReferenceId=$null;PeriodStatus='Provisional';CompletenessStatus=$completeness;EvidenceType='Synthetic'
-            ClassificationVersion='1.0';PolicyVersion=$r.PolicyVersion;ConfigurationVersion=$r.ConfigurationVersion;ChannelProfileVersion=$r.ChannelProfileVersion
+            ClassificationVersion=$ctx.Versions[$r.ConfigurationVersion];PolicyVersion=$r.PolicyVersion;ConfigurationVersion=$r.ConfigurationVersion;ChannelProfileVersion=$r.ChannelProfileVersion
             ClassificationMethodBreakdown=[pscustomobject]$methods;AiStatus='Disabled';AiQualityStatus='NotEvaluated';AiQualityEvaluationRef=$null
             Revision=$g.Revision;SharingScope='Personal';GeneratedAtUtc=$GeneratedAtUtc;LimitationCodes=$limits.ToArray()
         }
@@ -421,13 +450,14 @@ function Resolve-TfiConsolidationBatch {
                 if ($timers) { $timers.Rehydration.Start() }
                 $state=ConvertFrom-TfiConJson $StateJson
                 if (-not (Test-TfiConShape $state @('StateVersion','CatalogVersion','Envelopes')) -or
-                    $state.StateVersion -cne '1.0' -or $state.CatalogVersion -cne '1.0' -or $state.Envelopes -isnot [array]) { throw 'STATE' }
+                    $state.StateVersion -cnotin @('1.0','1.1') -or $state.CatalogVersion -cne '1.0' -or $state.Envelopes -isnot [array]) { throw 'STATE' }
                 if ($timers) { $timers.Rehydration.Stop(); $timers.Rebuild.Start() }
                 if ($state.Envelopes.Count -gt $MaxEnvelopes) { return (New-TfiConError 'TFI_CON_CAPACITY') }
                 foreach ($envelope in $state.Envelopes) {
                     Add-TfiConEnvelope $ctx $plan $tx $envelope $true $MaxEnvelopes $timers
                     $rehydrated++
                 }
+                if (($state.StateVersion -ceq '1.1') -ne $ctx.HasH1) { throw 'STATE_VERSION' }
                 if ($timers) { $timers.Rebuild.Stop() }
             }
         }
@@ -437,7 +467,7 @@ function Resolve-TfiConsolidationBatch {
         $tx.Failure='TFI_CON_OUTPUT'
         $rows=Get-TfiConRows $ctx $GeneratedAtUtc $plan.Validator $timers $tx
         if ($timers) { $timers.Materialization.Stop(); $timers.Serialization.Start() }
-        $prefix='{"StateVersion":"1.0","CatalogVersion":"1.0","Envelopes":['
+        $prefix=if ($ctx.HasH1) {'{"StateVersion":"1.1","CatalogVersion":"1.0","Envelopes":['} else {'{"StateVersion":"1.0","CatalogVersion":"1.0","Envelopes":['}
         $bytes=$prefix.Length+$ctx.Bytes+2
         if ($bytes -gt 33554432) { return (New-TfiConError 'TFI_CON_CAPACITY') }
         if (-not $warm -or $tx.Accepted -gt 0) {

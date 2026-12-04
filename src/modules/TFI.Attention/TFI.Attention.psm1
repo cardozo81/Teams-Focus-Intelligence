@@ -319,8 +319,24 @@ function Get-TfiAttentionDecision {
                     if ((ConvertTo-TfiAttentionUtc $c.$name) -ne $at) { return (New-TfiAttentionError 'TFI_ATN_LINEAGE' '$.Classification') }
                 } elseif ($c.$name -cne $e.$name) { return (New-TfiAttentionError 'TFI_ATN_LINEAGE' '$.Classification') }
             }
-            if ($c.ClassificationVersion -cne '1.0' -or $c.AiStatus -cne 'Disabled' -or $c.Responsibility -cne 'Unknown' -or $c.Method -cnotin @('RulesOnly','Inconclusive') -or 'ClassificationRulesV1' -cnotin $c.ReasonCodes) {
+            $h1=$null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h1-product-1.0'
+            $expectedVersion=if ($h1) {'1.1'} else {'1.0'}
+            $expectedRule=if ($h1) {'ClassificationRulesV1_1'} else {'ClassificationRulesV1'}
+            $proofMap=@{ExclusiveThanks='ExclusiveThanksProven';ExclusiveFarewell='ExclusiveFarewellProven';SimpleAcknowledgment='SimpleAcknowledgmentProven'}
+            $detectedMap=@{ExclusiveThanks='ThanksDetected';ExclusiveFarewell='FarewellDetected';SimpleAcknowledgment='AcknowledgmentDetected'}
+            if ($c.ClassificationVersion -cne $expectedVersion -or $c.AiStatus -cne 'Disabled' -or $c.Responsibility -cne 'Unknown' -or $c.Method -cnotin @('RulesOnly','Inconclusive') -or $expectedRule -cnotin $c.ReasonCodes) {
                 return (New-TfiAttentionError 'TFI_ATN_METHOD' '$.Classification')
+            }
+            if ($h1 -and ($c.PrimaryCategory -cnotin @('ExclusiveGreeting','OperationalDemand','Inconclusive','ExclusiveThanks','ExclusiveFarewell','SimpleAcknowledgment') -or
+                'ClassificationRulesV1' -cin $c.ReasonCodes -or 'LexicalMethodV1' -cin $c.ReasonCodes)) { return (New-TfiAttentionError 'TFI_ATN_METHOD' '$.Classification') }
+            if (-not $h1 -and $proofMap.ContainsKey($c.PrimaryCategory)) { return (New-TfiAttentionError 'TFI_ATN_METHOD' '$.Classification') }
+            $protocolProof=$false
+            if ($h1 -and $proofMap.ContainsKey($c.PrimaryCategory)) {
+                $detected=$detectedMap[$c.PrimaryCategory]
+                $protocolProof=$proofMap[$c.PrimaryCategory] -cin $c.ReasonCodes -and $detected -cin $c.ReasonCodes -and
+                    @($proofMap.Values | Where-Object { $_ -cin $c.ReasonCodes }).Count -eq 1 -and
+                    @($c.ReasonCodes | Where-Object { $_ -cin (@('DemandDetected','DemandTermMatched','PersonalAlias','CollectiveReference','RelevantSubject','UrgencyDetected','TechnicalDetected')+@(@('GreetingDetected','FarewellDetected','ThanksDetected','AcknowledgmentDetected') | Where-Object { $_ -cne $detected })) }).Count -eq 0
+                if (-not $protocolProof -or $e.TextStatus -cne 'Known' -or $e.FormalMention -cne 'No' -or $c.Priority -cne 'P4' -or $c.Method -cne 'RulesOnly' -or $c.ActionRequired -cne 'None' -or 'EvidenceConflict' -cin $c.LimitationCodes -or 'RuleMatched' -cnotin $c.ReasonCodes) { return (New-TfiAttentionError 'TFI_ATN_METHOD' '$.Classification') }
             }
             $priority=$c.Priority
             if ($e.Direction -ceq 'Unknown') { $reason='DirectionUnknown' }
@@ -329,6 +345,7 @@ function Get-TfiAttentionDecision {
                 $e.TextStatus -ceq 'Known' -and $e.FormalMention -ceq 'No' -and 'NeutralRemainder' -cin $c.ReasonCodes -and 'GreetingDetected' -cin $c.ReasonCodes -and
                 'EvidenceConflict' -cnotin $c.LimitationCodes -and 'DirectionReceived' -cin $c.ReasonCodes -and 'RuleMatched' -cin $c.ReasonCodes -and
                 @($c.ReasonCodes | Where-Object { $_ -cin @('DemandDetected','DemandTermMatched','PersonalAlias','CollectiveReference','RelevantSubject','UrgencyDetected','TechnicalDetected','FarewellDetected','ThanksDetected','AcknowledgmentDetected') }).Count -eq 0) { $decision='Suppress'; $reason='ExclusiveProtocol' }
+            elseif ($protocolProof -and 'DirectionReceived' -cin $c.ReasonCodes) { $decision='Suppress'; $reason='ExclusiveProtocol' }
             elseif ($priority -ceq 'P0') { $reason='UnsupportedPriority' }
             elseif ($c.PrimaryCategory -ceq 'OperationalDemand' -and $c.Method -ceq 'RulesOnly' -and $c.ActionRequired -ceq 'Recommended' -and
                 $e.TextStatus -ceq 'Known' -and 'DemandDetected' -cin $c.ReasonCodes -and 'RuleMatched' -cin $c.ReasonCodes -and 'DirectionReceived' -cin $c.ReasonCodes -and

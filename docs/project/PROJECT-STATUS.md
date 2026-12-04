@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## #2 — SEM-03H1 — candidato integrado (04/12/2026)
+
+Implementação H1A–C e gate H1D preparados: três protocolos exclusivos opt-in, método 1.1, linhagem convencional e durável, composição dimensional e filtro de configuração no HTML. [Implementação e gate](../engineering/TFI-SEM-03H1-IMPLEMENTACAO.md). Catálogo/registry/migrations/default preservados. Candidato não homologado; execução pessoal PS5.1 x64 pendente. Último executável validado 2d24015ecc01353911a07c7d9433c67f1abacad2. #2 aberta, H2 fora do escopo, REAL-02 NO-GO.
+
 ## #2 — SEM-03H1A: contrato e corpus fixados (04/12/2026)
 
 Preparação não executável da mesma onda H1A–D: contrato versão-perfil, prova estrita, desenho de linhagem do envelope convencional e persistência, corpus sintético de 44 contrastes fixado antes de alterar os motores. [Contrato e critérios](../engineering/TFI-SEM-03H1-CONTRATO.md). H1B–D pendentes. Sem novo gate humano, nenhuma alteração de runtime, catálogo, registry, migrations, perfil padrão ou pacote. Último executável validado permanece 2d24015ecc01353911a07c7d9433c67f1abacad2. #2 aberta. REAL-02 NO-GO.

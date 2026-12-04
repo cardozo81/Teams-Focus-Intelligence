@@ -115,6 +115,14 @@ function Save-TfiPersistenceBatch {
         $now=Get-TfiNow
         if ($Changes.Count -gt 0) {
             $cfg=$Snapshot.EffectiveConfiguration
+            $h1=$null -ne $Snapshot.LayerVersions.PSObject.Properties['ProductDefault'] -and $Snapshot.LayerVersions.ProductDefault -ceq 'sem03h1-product-1.0'
+            $version=if ($h1) {'1.1'} else {'1.0'}
+            foreach ($change in $Changes) {
+                if ($change.Values.configuration -cne $cfg.ConfigurationVersion -or
+                    ($null -ne $change.Values.classification_version -and $change.Values.classification_version -cne $version)) { throw 'TFI_DB_CLASSIFICATION_VERSION' }
+            }
+            # O snapshot vinculado pelo hash é validado pelos motores; evitar varredura histórica a cada chegada.
+            # A consulta de resumo confere a unicidade de versão por configuração projetada.
             Invoke-TfiSql $db @'
 INSERT INTO config_version VALUES(@instance,@configuration,@policy,@profile,@dictionary,@rule,@zone,@start,@end,@catalog)
 ON CONFLICT(instance,configuration) DO NOTHING

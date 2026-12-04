@@ -71,25 +71,33 @@ function Test-TfiConfigTerm($Term) {
     if ($Term.Category -cin @('PersonalAlias','CollectiveAlias') -and $Term.IgnorePunctuation) { return $false }
     return $true
 }
-function Test-TfiSignalList($Value) {
+function Test-TfiSignalList($Value,[bool]$H1=$false) {
+    $extra=if ($H1) { @('ExclusiveThanksProven','ExclusiveFarewellProven','SimpleAcknowledgmentProven') } else { @() }
     if ($Value -isnot [array] -or $Value.Rank -ne 1 -or $Value.Count -gt 16) { return $false }
     $seen=@{}
     foreach ($signal in $Value) {
-        if ($signal -isnot [string] -or $signal -cnotin @('GreetingDetected','NeutralRemainder','PersonalMention','PersonalAlias','CollectiveMention','RelevantSubject','DemandDetected','UrgencyDetected','FarewellDetected','ThanksDetected','AcknowledgmentDetected','TechnicalDetected') -or $seen.ContainsKey($signal)) { return $false }
+        if ($signal -isnot [string] -or $signal -cnotin (@('GreetingDetected','NeutralRemainder','PersonalMention','PersonalAlias','CollectiveMention','RelevantSubject','DemandDetected','UrgencyDetected','FarewellDetected','ThanksDetected','AcknowledgmentDetected','TechnicalDetected')+@($extra)) -or $seen.ContainsKey($signal)) { return $false }
         $seen[$signal]=$true
     }
     return $true
 }
-function Test-TfiConfigRule($Rule) {
+function Test-TfiConfigRule($Rule,[bool]$H1=$false) {
+    $proofs=@{ExclusiveThanks='ExclusiveThanksProven';ExclusiveFarewell='ExclusiveFarewellProven';SimpleAcknowledgment='SimpleAcknowledgmentProven'}
+    $results=@('ExclusiveGreeting','OperationalDemand','Inconclusive')
+    if ($H1) { $results+=@('ExclusiveThanks','ExclusiveFarewell','SimpleAcknowledgment') }
     if (-not (Test-TfiConfigShape $Rule @('Id','Enabled','Priority','AllOf','AnyOf','NoneOf','Result'))) { return $false }
     if (-not (Test-TfiConfigId $Rule.Id) -or $Rule.Enabled -isnot [bool] -or -not (Test-TfiConfigInt $Rule.Priority 1 1000) -or
-        -not (Test-TfiSignalList $Rule.AllOf) -or -not (Test-TfiSignalList $Rule.AnyOf) -or -not (Test-TfiSignalList $Rule.NoneOf) -or
+        -not (Test-TfiSignalList $Rule.AllOf $H1) -or -not (Test-TfiSignalList $Rule.AnyOf $H1) -or -not (Test-TfiSignalList $Rule.NoneOf $H1) -or
         ($Rule.AllOf.Count + $Rule.AnyOf.Count) -eq 0 -or
-        $Rule.Result -isnot [string] -or $Rule.Result -cnotin @('ExclusiveGreeting','OperationalDemand','Inconclusive')) { return $false }
+        $Rule.Result -isnot [string] -or $Rule.Result -cnotin $results) { return $false }
     foreach ($signal in $Rule.AllOf) { if ($signal -cin $Rule.NoneOf -or $signal -cin $Rule.AnyOf) { return $false } }
     foreach ($signal in $Rule.AnyOf) { if ($signal -cin $Rule.NoneOf) { return $false } }
     if ($Rule.Result -ceq 'ExclusiveGreeting') {
         foreach ($signal in @('GreetingDetected','NeutralRemainder')) { if ($signal -cnotin $Rule.AllOf) { return $false } }
+        foreach ($signal in @('PersonalMention','PersonalAlias','CollectiveMention','RelevantSubject','DemandDetected','UrgencyDetected')) { if ($signal -cnotin $Rule.NoneOf) { return $false } }
+    }
+    if ($H1 -and $proofs.ContainsKey($Rule.Result)) {
+        if ($proofs[$Rule.Result] -cnotin $Rule.AllOf) { return $false }
         foreach ($signal in @('PersonalMention','PersonalAlias','CollectiveMention','RelevantSubject','DemandDetected','UrgencyDetected')) { if ($signal -cnotin $Rule.NoneOf) { return $false } }
     }
     return $true
@@ -103,7 +111,7 @@ function Test-TfiConfigIdList($Value) {
     }
     return $true
 }
-function Test-TfiConfigLayer($Layer,[string]$Scope,[datetime]$At) {
+function Test-TfiConfigLayer($Layer,[string]$Scope,[datetime]$At,[bool]$H1=$false) {
     if (-not (Test-TfiConfigShape $Layer @('Version','Scope','EffectiveFromUtc','EffectiveUntilUtc','MaxBatchSize','PriorityThreshold','Terms','RemoveTermIds','Rules','RemoveRuleIds'))) { return $false }
     if (-not (Test-TfiConfigId $Layer.Version) -or $Layer.Scope -isnot [string] -or $Layer.Scope -cne $Scope -or
         ($null -ne $Layer.MaxBatchSize -and -not (Test-TfiConfigInt $Layer.MaxBatchSize 1 1000)) -or
@@ -122,7 +130,7 @@ function Test-TfiConfigLayer($Layer,[string]$Scope,[datetime]$At) {
     }
     $seen=@{}
     foreach ($rule in $Layer.Rules) {
-        if (-not (Test-TfiConfigRule $rule) -or $seen.ContainsKey($rule.Id) -or $rule.Id -cin $Layer.RemoveRuleIds) { return $false }
+        if (-not (Test-TfiConfigRule $rule $H1) -or $seen.ContainsKey($rule.Id) -or $rule.Id -cin $Layer.RemoveRuleIds) { return $false }
         $seen[$rule.Id]=$true
     }
     return $true
@@ -200,6 +208,7 @@ function Resolve-TfiConfiguration {
             return (New-TfiConfigFailure 'TFI_CFG_POLICY' '$.SourcePort')
         }
         if ($null -eq $ProductDefaults) { return (New-TfiConfigFailure 'TFI_CFG_LAYER' '$.ProductDefaults') }
+        $h1=$null -ne $ProductDefaults.PSObject.Properties['Version'] -and $ProductDefaults.Version -ceq 'sem03h1-product-1.0'
         $layers=[ordered]@{ProductDefault=$ProductDefaults;ChannelDefault=$ChannelDefaults;UserGeneral=$UserGeneral;UserChannel=$UserChannel}
         $terms=@{}; $rules=@{}; $versions=[ordered]@{}
         $from=[datetime]::MinValue; $until=$null
@@ -207,7 +216,7 @@ function Resolve-TfiConfiguration {
         foreach ($scope in $layers.Keys) {
             $layer=$layers[$scope]
             if ($null -eq $layer) { continue }
-            if (-not (Test-TfiConfigLayer $layer $scope $at)) { return (New-TfiConfigFailure 'TFI_CFG_LAYER' ('$.'+$scope)) }
+            if (-not (Test-TfiConfigLayer $layer $scope $at $h1)) { return (New-TfiConfigFailure 'TFI_CFG_LAYER' ('$.'+$scope)) }
             $versions[$scope]=$layer.Version
             $start=ConvertTo-TfiConfigUtc $layer.EffectiveFromUtc
             $end=ConvertTo-TfiConfigUtc $layer.EffectiveUntilUtc

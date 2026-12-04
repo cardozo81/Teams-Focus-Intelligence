@@ -220,7 +220,8 @@ function Get-TfiMessageAnalysis {
             if ($e.EventKind -ceq 'Deleted') { return [pscustomobject]@{State='Deleted';Analysis=$null;Error=$null} }
         } else { return (New-TfiAnalysisError 'TFI_ANL_ELIGIBILITY' '$.Integrity') }
         $evidence=[Collections.Generic.List[string]]::new(); $limits=[Collections.Generic.List[string]]::new()
-        $evidence.Add('LexicalMethodV1'); $limits.Add('LexicalNotSemantic')
+        $h1=$null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h1-product-1.0'
+        $evidence.Add($(if ($h1) {'LexicalMethodV1_1'} else {'LexicalMethodV1'})); $limits.Add('LexicalNotSemantic')
         if ($e.FormalMention -cne 'No') { $limits.Add('FormalTargetNotObservable') }
         $reference='Unknown'; $exclusive='Unknown'; $demand='Unknown'
         if ($e.TextStatus -cne 'Known') {
@@ -233,8 +234,8 @@ function Get-TfiMessageAnalysis {
             $guard=$false; $imperativeGuard=$false
             if ($null -ne $s.LayerVersions) {
                 $productLayer=$s.LayerVersions.PSObject.Properties['ProductDefault']
-                $guard=$null -ne $productLayer -and $productLayer.Value -cin @('sem02-product-1.0','sem03-product-1.0')
-                $imperativeGuard=$null -ne $productLayer -and $productLayer.Value -ceq 'sem03-product-1.0'
+                $guard=$null -ne $productLayer -and $productLayer.Value -cin @('sem02-product-1.0','sem03-product-1.0','sem03h1-product-1.0')
+                $imperativeGuard=$null -ne $productLayer -and $productLayer.Value -cin @('sem03-product-1.0','sem03h1-product-1.0')
             }
             $demandOutside=$false
             $outsideGroups=@{}
@@ -251,7 +252,8 @@ function Get-TfiMessageAnalysis {
                 $outsideText=$quotes.Replace($e.Text,[string][char]0xFFFC)
                 $meta=New-TfiAnalysisRegex '(?<![\p{L}\p{M}\p{N}_])(?:expressão|expressao|termo|frase|palavras?|comando|instrução|instrucao|exemplo)\s*[:=]?\s*\z'
             }
-            $groups=@{}; $hits=@{}; $available=@{}
+            $groups=@{}; $hits=@{}; $available=@{}; $protocolGroups=@{}
+            $protocolFamilies=@('Thanks','Farewell','Acknowledgment')
             $coverageWork=0
             foreach ($term in $terms) {
                 if ($clock.ElapsedMilliseconds -gt 5000) { return (New-TfiAnalysisError 'TFI_ANL_LIMIT' '$.Matching') }
@@ -287,6 +289,24 @@ function Get-TfiMessageAnalysis {
                                     $optional.IsMatch($outside.ToLowerInvariant())) { continue }
                             }
                             $demandOutside=$true; break
+                        }
+                    }
+                }
+                if ($h1 -and $term.Category -cin ($protocolFamilies+@('NeutralComplement')) -and $term.Mode -cne 'Glob') {
+                    # Cobertura separada por família e pela mesma normalização; nunca consome o curinga.
+                    foreach ($family in $protocolFamilies) {
+                        if ($term.Category -cne $family -and $term.Category -cne 'NeutralComplement') { continue }
+                        $proofKey=$family+':'+$key
+                        if (-not $protocolGroups.ContainsKey($proofKey)) {
+                            $protocolGroups[$proofKey]=[pscustomobject]@{Family=$family;Text=$group.Text;Spans=@{}}
+                        }
+                        $proofGroup=$protocolGroups[$proofKey]
+                        $cover=New-TfiAnalysisRegex (Get-TfiAnalysisPattern $term $core $true)
+                        foreach ($m in $cover.Matches($proofGroup.Text)) {
+                            $coverageWork++
+                            if ($coverageWork -gt 65536 -or $clock.ElapsedMilliseconds -gt 5000) { return (New-TfiAnalysisError 'TFI_ANL_LIMIT' '$.Matching') }
+                            if (-not $proofGroup.Spans.ContainsKey($m.Index)) { $proofGroup.Spans[$m.Index]=[Collections.Generic.List[object]]::new() }
+                            $proofGroup.Spans[$m.Index].Add([pscustomobject]@{End=($m.Index+$m.Length);Greeting=($term.Category -ceq $family)})
                         }
                     }
                 }
@@ -330,6 +350,26 @@ function Get-TfiMessageAnalysis {
             elseif (-not $neutral) { $exclusive='No'; $limits.Add('NeutralRemainderNotProven') }
             elseif ($e.FormalMention -ceq 'No' -and $reference -ceq 'No') { $exclusive='Yes'; $demand='No' }
             else { $limits.Add('AddressingUnknown') }
+            if ($h1) {
+                # Antes de normalizar: aspas, interrogação, @, controles, símbolos e negação não são neutros.
+                $safe=$e.Text -cnotmatch '[^\p{L}\p{M}\p{N}\p{Zs},.!]' -and
+                    $e.Text.Normalize([Text.NormalizationForm]::FormC).ToLowerInvariant() -cnotmatch '(?<![\p{L}\p{M}\p{N}_])(?:não|nao|nunca|sem)(?![\p{L}\p{M}\p{N}_])'
+                if (-not $safe -and $exclusive -ceq 'Yes') { $exclusive='No'; $demand='Unknown' }
+                $families=@(@('Greeting')+$protocolFamilies | Where-Object { $hits.ContainsKey($_) })
+                $veto=$addressed -or $e.FormalMention -cne 'No' -or $reference -cne 'No'
+                foreach ($cat in @('Demand','Urgency','Interest','Technical')) { if ($hits.ContainsKey($cat)) { $veto=$true } }
+                if ($safe -and -not $veto -and $families.Count -eq 1 -and $families[0] -cin $protocolFamilies) {
+                    $family=$families[0]
+                    foreach ($pg in $protocolGroups.Values) {
+                        if ($pg.Family -ceq $family -and (Test-TfiAnalysisNeutral $pg)) {
+                            $proof=@{Thanks='ExclusiveThanksProven';Farewell='ExclusiveFarewellProven';Acknowledgment='SimpleAcknowledgmentProven'}
+                            $evidence.Add($proof[$family]); $exclusive='No'; $demand='No'
+                            $null=$limits.Remove('DemandAbsenceNotProven'); break
+                        }
+                    }
+                }
+                if ($clock.ElapsedMilliseconds -gt 5000) { return (New-TfiAnalysisError 'TFI_ANL_LIMIT' '$.Matching') }
+            }
         }
         $row=[ordered]@{}
         foreach ($name in $common) { $row[$name]=$e.$name }
