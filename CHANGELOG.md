@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## #10 — Auditoria residual e gate de custo focal (04/12/2026)
+
+Inspeção adicional pelo ChatGPT do HTML pessoal sintético recebido em Chromium Linux, 1366×768, dez visões: 1.372 ocorrências de texto direto com contraste calculável, nenhuma abaixo do limiar aplicável; 4 não computáveis pelo método, SVG/controles desabilitados excluídos; nenhuma repetição de ID ou controle aparentemente sem nome. 18 ocorrências de alvos pequenos (5 pontos SVG, 5 botões de cabeçalho, 8 checkboxes), não equivalentes a falhas confirmadas: verificar espaçamento/controles equivalentes e rótulos segundo WCAG 2.2 2.5.8. Revisão humana pareada e assistiva pendente; sem certificação. [Parecer e matriz de aceite residual](docs/engineering/TFI-10-ACEITE-RESIDUAL.md).
+
+OBS-03: novo gate ObsCost lê snapshot sintético já concluído 37/37, 120 amostras após aquecimento e 30 pares de conversão HTML sem/com envelope; sem monitor, gravação de relatório ou reprocessamento. Medir custo isolado de amostragem e serialização adicional, equivalência exceto telemetria e limites de triagem propostos; não extrapolar para jornada real nem repetir suítes anteriores. Execução Windows pendente. Alterações só em infraestrutura de teste e documentos; pacote #10F e runtime intactos. #10 aberta até aceite humano de RF-018/OBS e evidências residuais; REAL-02 NO-GO.
+
 ## #10F — Candidato portátil montado e validado na máquina pessoal (04/12/2026)
 
 Evidência humana da montagem em 913dc60552b17a39c5dd51341ec1d5a02d9a312c, árvore 6378c3a249919254a41a00495f140927c0c288f1, origem funcional 6a7c6c01a10695094d0a0bd3b4f415b906f10812: TFI-SINT-PORTATIL-6a7c6c0.zip, SHA-256 CB7EDC49F9EFD5D3D6A5E8F21378B969E6B3AE42BBF79501EC825D0CA2D14317, 66 arquivos, 65 hashes internos e parser de 44 arquivos. Extração nova, execução sobre laboratório pessoal concluído, 2 polls Completed, 37/37, fila zero, ReportState Available, PollLimit, TFI_SINT_DEMO_OK; parâmetros/dicionários preservados conforme comparação de hashes relatada. Não reconstruir o ZIP para atualizar documentação; preservar o anterior. ZIP em si não recebido pelo ChatGPT; identidade informada pelo ensaio humano.
