@@ -4,8 +4,17 @@ function ConvertTo-TfiMonitorSettings {
     [CmdletBinding()]
     param([Parameter(Mandatory)]$Value)
     $fields=@('Schema','FromUtc','PollSeconds','MaxBackoffSeconds','ReportSeconds','BatchSize','AcknowledgeSyntheticGap')
-    if ($Value -isnot [pscustomobject] -or @($Value.PSObject.Properties).Count -ne $fields.Count -or
-        @($Value.PSObject.Properties.Name | Where-Object { $_ -cnotin $fields }).Count -ne 0) { throw 'TFI_MON_SETTINGS' }
+    if ($Value -isnot [pscustomobject]) { throw 'TFI_MON_SETTINGS' }
+    $names=@($Value.PSObject.Properties.Name)
+    $allowed=$fields+@('ProductProfile')
+    if (@($fields | Where-Object { $_ -cnotin $names }).Count -ne 0 -or
+        @($names | Where-Object { $_ -cnotin $allowed }).Count -ne 0) { throw 'TFI_MON_SETTINGS' }
+    # Ausência do campo novo mantém identidade e comportamento dos arquivos 1.0 anteriores.
+    $productProfile='product-01'
+    if ('ProductProfile' -cin $names) {
+        if ($Value.ProductProfile -isnot [string] -or $Value.ProductProfile -cnotin @('product-01','sem02-product-1.0')) { throw 'TFI_MON_SETTINGS' }
+        $productProfile=$Value.ProductProfile
+    }
     if ($Value.Schema -cne 'TFI.Monitor/1.0' -or $Value.AcknowledgeSyntheticGap -isnot [bool]) { throw 'TFI_MON_SETTINGS' }
     foreach ($name in @('PollSeconds','MaxBackoffSeconds','ReportSeconds','BatchSize')) {
         if ($Value.$name -isnot [int] -and $Value.$name -isnot [long]) { throw 'TFI_MON_SETTINGS' }
@@ -24,7 +33,7 @@ function ConvertTo-TfiMonitorSettings {
     }
     [pscustomobject]@{Schema=$Value.Schema;FromUtc=$start;PollSeconds=[int]$Value.PollSeconds
         MaxBackoffSeconds=[int]$Value.MaxBackoffSeconds;ReportSeconds=[int]$Value.ReportSeconds
-        BatchSize=[int]$Value.BatchSize;AcknowledgeSyntheticGap=$Value.AcknowledgeSyntheticGap}
+        BatchSize=[int]$Value.BatchSize;AcknowledgeSyntheticGap=$Value.AcknowledgeSyntheticGap;ProductProfile=$productProfile}
 }
 
 function New-TfiMonitorResult($Status,[string]$State,[bool]$Completed,[int]$PreviousFailures,[int]$PollSeconds,[int]$MaxBackoffSeconds) {

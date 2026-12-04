@@ -9,7 +9,15 @@ function Read-TfiSyntheticFixture([string]$Relative) {
 }
 function New-TfiSyntheticPersistenceSession($Store,$SourceConfiguration=$null,[object[]]$AdditionalTerms=@(),
     [string]$InitialCursor='',$InitialUtc=$null,[scriptblock]$SourceReader=$null,
-    $UserGeneral=$null,$UserChannel=$null,$AsOfUtc='2026-12-02T12:00:00Z') {
+    $UserGeneral=$null,$UserChannel=$null,$AsOfUtc='2026-12-02T12:00:00Z',[string]$ProductProfile='product-01') {
+    # Catálogo fechado: não interpretar o parâmetro como caminho, comando ou expressão.
+    $productPath=switch -CaseSensitive ($ProductProfile) {
+        'product-01' { 'config/dictionaries/product.default.json' }
+        'sem02-product-1.0' { 'config/dictionaries/product.sem02.synthetic.json' }
+        default { throw 'TFI_PIPELINE_PRODUCT_PROFILE' }
+    }
+    $product=Read-TfiSyntheticFixture $productPath
+    if ($product.Version -cne $ProductProfile -or $product.Scope -cne 'ProductDefault') { throw 'TFI_PIPELINE_PRODUCT_PROFILE' }
     if ($null -eq $SourceConfiguration) { $SourceConfiguration=Read-TfiSyntheticFixture 'config/synthetic.example.json' }
     $command=Get-Command 'TFI.Source.Synthetic\Get-TfiSyntheticBatch'
     $probe=& $command -Configuration $SourceConfiguration -BatchSize 1
@@ -30,7 +38,7 @@ function New-TfiSyntheticPersistenceSession($Store,$SourceConfiguration=$null,[o
     $settings=@{
         ApplicationConfiguration=(Read-TfiSyntheticFixture 'config/application.example.json')
         ChannelProfile=(Read-TfiSyntheticFixture 'config/channel-profiles/teams.synthetic.json')
-        ProductDefaults=(Read-TfiSyntheticFixture 'config/dictionaries/product.default.json')
+        ProductDefaults=$product
         ChannelDefaults=(Read-TfiSyntheticFixture 'config/dictionaries/teams.default.json')
         UserGeneral=$general
         UserChannel=$channel

@@ -5,5 +5,6 @@
   "MaxBackoffSeconds": 30,
   "ReportSeconds": 15,
   "BatchSize": 7,
-  "AcknowledgeSyntheticGap": false
+  "AcknowledgeSyntheticGap": false,
+  "ProductProfile": "product-01"
 }

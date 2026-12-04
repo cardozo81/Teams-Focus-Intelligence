@@ -66,8 +66,9 @@ try {
     $dictionaries=Get-TfiMonitorDictionaries $store $Name (Split-Path $PSScriptRoot -Parent)
     # Resolver as duas camadas em um único snapshot antes de coletar ou alterar cursor.
     $asOf=[datetime]::UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'",[Globalization.CultureInfo]::InvariantCulture)
-    $session=New-TfiSyntheticPersistenceSession -Store $store -SourceConfiguration $source -InitialUtc $settings.FromUtc -UserGeneral $dictionaries.General -UserChannel $dictionaries.Teams -AsOfUtc $asOf
+    $session=New-TfiSyntheticPersistenceSession -Store $store -SourceConfiguration $source -InitialUtc $settings.FromUtc -UserGeneral $dictionaries.General -UserChannel $dictionaries.Teams -AsOfUtc $asOf -ProductProfile $settings.ProductProfile
     $configurationVersion=$session.Snapshot.EffectiveConfiguration.ConfigurationVersion
+    $productProfile=$session.Snapshot.LayerVersions.ProductDefault
     $durable=Get-TfiPersistenceState $store $instance
     # Fixar CommandInfo no escopo de composição, como nas portas do C1.
     $stateCommand=Get-Command 'TFI.Persistence\Get-TfiPersistenceState'
@@ -97,6 +98,7 @@ try {
     Write-Host ('Início por observação UTC: '+$(if ($durable.initial_utc) {$durable.initial_utc} else {'todo o catálogo sintético'}))
     Write-Host ('Parâmetros: '+$settingsFile)
     Write-Host ('Dicionários: '+$dictionaries.Directory)
+    Write-Host ('Perfil de produto: '+$productProfile)
     Write-Host ('Configuração vigente: '+$configurationVersion)
     Write-Host ('Relatório: '+$reportPath)
     Write-Host 'H localizar dashboard | R relatórios | C parâmetros | D dicionários | A ajuda/status | S sair'
@@ -146,6 +148,7 @@ try {
                         if ($key -in @('C','D')) { Write-Host 'Editar somente com TFI encerrado; nova leitura e validação na próxima sessão.' }
                     }
                     'A' {
+                        Write-Host ('Perfil de produto: '+$productProfile)
                         Write-Host ('Configuração vigente: '+$configurationVersion)
                         Write-Host ("Estado={0}; crítica={1}; analítica={2}; relatório={3}" -f $last.State,$last.Critical,$last.Analytical,$reportState)
                         Write-Host 'Laboratório sintético finito; cursor persistido; S encerra sem interromper transação. H seleciona o HTML no Explorer. Sem coleta real.'
@@ -157,5 +160,5 @@ try {
     }
     [pscustomobject]@{State=$last.State;Completed=$complete;Polls=$polls;Critical=$last.Critical;Analytical=$last.Analytical
         Backlog=$last.Backlog;ReportState=$reportState;ReportPath=$reportPath;SettingsPath=$settingsFile
-        DictionaryPath=$dictionaries.Directory;ConfigurationVersion=$configurationVersion;StopReason=if ($stop) {'Requested'} else {'PollLimit'}}
+        DictionaryPath=$dictionaries.Directory;ProductProfile=$productProfile;ConfigurationVersion=$configurationVersion;StopReason=if ($stop) {'Requested'} else {'PollLimit'}}
 } finally { Close-TfiPersistence $store }

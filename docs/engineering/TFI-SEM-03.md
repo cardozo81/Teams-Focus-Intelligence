@@ -21,3 +21,27 @@ Executar somente em máquina pessoal Windows PowerShell Desktop 5.1 x64 sem elev
 ## Critérios para decidir o delta SEM-03D/E/F após a medição
 
 Comparar por ID e população: não perder acertos de demanda/alerta ou elevar falsos alertas e P1 indevidos; manter abstenção em conflito, foco/direção, remoções/precedência e responsabilidade Unknown. Investigar divergências antes de promover versão; avaliar seleção explícita de perfil em configuração local versionada (default legado preservado até aceite), validação e rollback, alterações prospectivas sem reprocessamento histórico. Não inventar categoria ou regra por cobertura. Para mudanças efetivas, medir apenas consumidores/contratos e integrações diretamente afetados, com controles novos de precedência, estabilidade, persistência/linhagem e custo focal. Não liberar runtime sem gate humano. Eventual ampliação de enum exige escopo/versionamento específicos. SEM-03B/C não é implementação de seleção, evolução de motor ou homologação.
+
+## SEM-03B/C — resultado humano confirmado (04/12/2026)
+
+Execução pessoal: SHA 64a5662a64d4183011937a3542b23ae2a9fefac6, árvore a02b6d29c3ef554793cae7cfcd06c16122cdea2e, Windows 10.0.26300.0 / PowerShell Desktop 5.1.26100.9818 x64, 69 arquivos, parser focal 1, 68 observações (34 IDs únicos por perfil), 32.593 ms, exit 0, workspace limpo, SEM03_BASELINE_OK. SHA-256 do anexo recebido: 288a3c9d278b950cce2f676b419cd9d0f3b38f98005da3bc1bc1634a2ba83df8. Recontagem independente dos 68 registros por perfil confirmou categoria, abstenção e as quatro matrizes binárias.
+
+| Indicador | Default | SEM02 |
+|---|---:|---:|
+| Concordância categoria | 6/34 (17,65%) | 17/34 (50,00%) |
+| Cobertura | 5/34 (14,71%) | 15/34 (44,12%) |
+| Abstenção | 29/34 (85,29%) | 19/34 (55,88%) |
+| Demanda TP/FP/TN/FN (N=32) | 2/1/15/14 | 13/0/16/3 |
+| Demanda precisão/recall/F1 | 66,67% / 12,50% / 21,05% | 100% / 81,25% / 89,66% |
+| Alerta TP/FP/TN/FN (N=33) | 2/1/19/11 | 10/0/20/3 |
+| Alerta precisão/recall/F1 | 66,67% / 15,38% / 25,00% | 100% / 76,92% / 86,96% |
+| P1 TP/FP/TN/FN (N=33) | 0/0/32/1 | 1/0/32/0 |
+| P2 TP/FP/TN/FN (N=33) | 2/1/20/10 | 9/0/21/3 |
+
+Perfis com mesmas camadas exemplificativas: Default cfg-6fae402c12ea40cbcba5306812601e07e7938cd5154a3941c2bcf1eb38f136f0; SEM02 cfg-23e8fc515932ba93dcd2f2d8159cfcc93c10fc1e5ed4f740bd31f47141582471. S3-001–004, 006, 010–014 e 027 ganham demanda; S3-016 falso alerta eliminado pela guarda; S3-005/018 acertos preservados. S3-007 pedido imperativo e S3-008/009 demandas implícitas continuam não reconhecidas. S3-023 remoção configurada de boa noite, não corrigir por alteração de produto. S3-024–026 já geram tags de agradecimento/confirmação/despedida, mas enum primário não os contempla; S3-028/029/031 sinais de referência e interesse preservados, sem supressão por saudação. P1 1/1 não sustenta precisão populacional. O corpus foi dirigido e não é holdout independente; os resultados são ganho comprovado neste recorte, não utilidade real homologada. O executor anterior não incluiu synthetic-data na conferência física, apesar de usá-lo para a capacidade sintética; Git limpo e SHA/árvore recebidos, ressalva registrada, não repetir avaliação. O gate novo inclui essa dependência.
+
+## SEM-03D/E — candidato funcional focal
+
+Selecionar o perfil já avaliado, sem inventar regras semânticas novas: campo opcional ProductProfile em monitor.json (TFI.Monitor/1.0), catálogo fechado product-01 ou sem02-product-1.0, padrão/ausência product-01. Template explicita padrão, arquivo existente não migrado. Editar com monitor encerrado e reiniciar; perfil exibido no console e resultado, snapshot versionado pelo ENG-04 existente, sem caminho arbitrário, sem alteração de fonte ou cursor, sem reclassificar histórico. Composição persistente carrega somente arquivo fixo e verifica Version/Scope. Chamadas históricas sem parâmetro conservam product-01. A guarda já homologada é ativada por seleção SEM02, não alterada. Configuração inválida recusa início; não há fallback silencioso. Retornar a product-01 ou remover campo para rollback prospectivo; antes de voltar ao runtime antigo, remover campo opcional do arquivo local, pois o leitor antigo exige sete campos. Não apagar banco ou dicionários. Novo perfil ainda candidato; não promover a padrão nem distribuir. O montador do ZIP anterior fixa referência e exclui product.sem02.synthetic.json; próxima distribuição própria deverá incluí-lo, sem remontagem agora.
+
+Gate novo Test-TfiSem03Profile.ps1: identidade, ancestralidade, delta permitido, UTF-8/BOM, parser focal e dependências físicas inclusive synthetic-data e Start-TFI. Controles de seleção legada/explicitamente válida e recusas; laboratório novo, quatro sessões limitadas (1/1 → 7/7 → 8/8 → 11/11), mudança prospectiva com identidade exata dos dois snapshots, demanda materializada no catálogo, configuração inválida sem mudança de fronteira, rollback, personalização por canal (remoção de termo novo e adição fictícia) e histórico preservado. Não usa dados/configuração do laboratório existente. Não altera contratos, motores ENG-05/06/07, fixtures anteriores, SQL, relatório ou pacote. Validar somente este gate pessoal PS5.1 x64 sem elevação. Não repetir as 68 observações, M8 ou SEM anteriores. Nenhum resultado nativo deste candidato disponível. O restante SEM-03D/F (imperativos, demandas implícitas e categorias primárias) permanece pendente, com necessidade de corpus de contraste e avaliação contratual; não classificar automaticamente só por aumento de cobertura.

@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## #2 — SEM-03 avaliação concluída e seleção de perfil candidata (04/12/2026)
+
+Evidência humana 64a5662a64d4183011937a3542b23ae2a9fefac6, 68/68 observações, parser focal 1, 69 arquivos, 32.593 ms, exit 0, workspace preservado. Recontagem independente: demanda 2/16 → 13/16, alertas 2/13 → 10/13, falso alerta 1 → 0, cobertura 5/34 → 15/34, abstenção 29 → 19. Perfil SEM02 não promovido a padrão. Candidato integra seleção explícita local com compatibilidade legada, precedência, rollback prospectivo e teste focal novo; sem novo motor, contrato ou ZIP, coleta real ou Codex. Gate humano PS5.1 pendente; não repetir baseline. Imperativos/implícitas e enum primário ainda pendentes. [Evidências e método](../engineering/TFI-SEM-03.md).
+
 ## #2 — SEM-03A diagnóstico e SEM-03B/C avaliação candidata (04/12/2026)
 
 #10 encerrada por aceite com ressalvas. Composição do monitor fixa product.default.json (product-01, uma expressão Demand); SEM-02 opt-in (mais 20 expressões Demand e guarda de citações/metalinguagem) não é selecionado. Não inferir taxa de erro de 34/35 inconclusivas. Candidato exclusivamente de avaliação: 34 casos × 2 perfis com camadas pessoais exemplificativas idênticas, 68 observações previstas; não comparar diretamente ao SEM-02 complementar histórico. Sem alterar runtime/configurações/persistência/relatório, sem nova coleta ou Codex. Gate pessoal PS5.1 pendente, só executor novo; exit 0 não homologa semântica. [Diagnóstico e método](../engineering/TFI-SEM-03.md). Próximo delta condicionado ao resultado por ID.
