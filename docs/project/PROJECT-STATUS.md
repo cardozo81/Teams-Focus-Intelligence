@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## #2 — SEM-03G aprovado tecnicamente / H1 proposto (04/12/2026)
+
+Gate humano 2d24015ecc01353911a07c7d9433c67f1abacad2: 80 observações completas + 1 sessão integrada (1/1, fila zero), 73 arquivos, parser focal 4, 43.716 ms, exit 0, workspace preservado. Recontagem: corpus conhecido demanda 14/16, alertas 11/13, 0 FP; novos contrastes 22/22 saídas previstas, demanda 11/11, alertas 9/9, 0 FP, 10 abstenções esperadas. Não extrapolar corpus dirigido. SEM03 opt-in tecnicamente validado; default inalterado. SEM-03H diagnóstico entregue: registry já prevê 17 categorias, implementação emite três; proposta H1 protocolos exclusivos e cadeia vertical versionada, sujeita a decisão de produto. [Mapa e aceite](../engineering/TFI-SEM-03H-COMPATIBILIDADE.md). Sem delta executável, sem novo teste, sem Codex/ZIP/coleta real. #2 aberta e exclusiva.
+
 ## #2 — seleção SEM02 validada / candidato SEM-03G (04/12/2026)
 
 Gate humano caa6eb02d0026c0dfc060ee96d93c4409a232980: 23/23, 70 arquivos, parser 4, 38.863 ms, exit 0, workspace preservado; 1/1→7/7→8/8→11/11, fila zero, HTML disponível, histórico/precedência/rollback confirmados. Novo candidato opt-in sem03-product-1.0, oito imperativos ancorados e guarda focal de objeto/opcionalidade, SEM02 e legado preservados. Gate seletivo 80 observações + integração 1/1, ainda não executado. Sem alteração de enum/contrato, banco, catálogo, report, pacote ou default, sem Codex/coleta real. Demandas implícitas e categorias primárias residuais requerem análise de compatibilidade. [Evidências e método](../engineering/TFI-SEM-03.md).

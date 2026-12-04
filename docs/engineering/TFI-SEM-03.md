@@ -59,3 +59,26 @@ Gate novo `tests/engineering/Test-TfiSem03Imperative.ps1`: 34 casos conhecidos s
 ## SEM-03H — categorias primárias e demandas implícitas (escopo residual)
 
 Não adicionar enum primário isoladamente: o contrato ClassificationResult/registry v1, ENG-04 Test-TfiConfigRule, ENG-05 evidências/exclusividade, ENG-06 seleção e validação, ENG-07 atenção, ENG-09 validação de método, contribuição por categoria e métricas, persistência/projeções, insights/report e respectivas fixtures precisam de mapa de compatibilidade antes da alteração. Agradecimentos, despedidas e confirmações já possuem sinais, mas não provam exclusividade nem ausência de demanda. Exigir mensagem mista, negação, citação, interesse, formal mention/alias, texto desconhecido, versão histórica e indicadores agregados; não reclassificar base antiga. Demandas implícitas S3-008/009 ficam Unknown/Inconclusive até contraste contextual robusto; não transformar mera espera, dependência ou discussão em alerta por padrão. Próxima frente após gate G: definir contrato/versionamento e consumidores afetados, com aprovação do responsável quando alteração relevante. Não promover perfil SEM03 nem ampliar coleta antes de gate próprio.
+
+## SEM-03G — gate técnico aprovado (04/12/2026)
+
+Execução humana pessoal, SHA 2d24015ecc01353911a07c7d9433c67f1abacad2, árvore 9a3c0b1020a5854f6b78b69405ef1b347e49faf9, Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818 x64, 73 arquivos, parser focal 4, 80 observações completas e integração 1/1, 43.716 ms, exit 0, workspace preservado. Marcador SEM03_IMPERATIVE_OK. Recontagem independente dos 80 registros e quatro matrizes binárias por conjunto confirmou os resumos; LegacyGuard contém duas observações do mesmo ID, não dois casos únicos. SHA-256 do anexo recebido: 0ff0394f2d2a9ac3069366118a02f78baa3b3a298d03626ba7bb54c1e552e97a. Sem log bruto, caminhos pessoais ou dados reais no Git. Configuração SEM03 cfg-7d3df65403b236b8344d1cba5d9df0cc479f915718183b1964a43cc83d881fae; identidades Default e SEM02 preservadas.
+
+| Métrica | SEM02 conhecido (evidência anterior) | SEM03 conhecido (N=34) | SEM02 novo (N=22) | SEM03 novo (N=22) |
+|---|---:|---:|---:|---:|
+| Concordância de categoria | 17/34 | 18/34 | 12/22 | 22/22 |
+| Abstenções | 19/34 | 18/34 | 20/22 | 10/22 |
+| Demanda TP/FP/TN/FN | 13/0/16/3 | 14/0/16/2 | 1/0/11/10 | 11/0/11/0 |
+| Recall de demanda | 81,25% | 87,50% | 9,09% | 100% |
+| F1 de demanda | 89,66% | 93,33% | 16,67% | 100% |
+| Alerta TP/FP/TN/FN | 10/0/20/3 | 11/0/20/2 | 1/0/13/8 | 9/0/13/0 |
+| Recall de alertas | 76,92% | 84,62% | 11,11% | 100% |
+| F1 de alertas | 86,96% | 91,67% | 20% | 100% |
+| P1 TP/FP/TN/FN | 1/0/32/0 | 1/0/32/0 | 0/0/21/1 | 1/0/21/0 |
+| P2 TP/FP/TN/FN | 9/0/21/3 | 10/0/21/2 | 1/0/14/7 | 8/0/14/0 |
+
+S3-007 recuperado; 33 saídas conhecidas preservadas conforme gate, S3-008/009 permanecem inconclusivas. Guardas legadas verificadas em S3-016: Default alerta falso histórico, SEM02 não alerta. Os 22 novos contrastes atingiram as saídas planejadas, incluindo 10 abstenções esperadas, foco/direção, opcionalidade, citação e ausência de objeto. Uma sessão integrada demonstrou nova versão, demanda materializada, 1/1, fila zero, relatório Available. Não equivale a precisão populacional, validação independente, teste completo de desempenho ou cobertura universal de imperativos. Sem promoção automática a padrão. Referência técnica validada do perfil opt-in: 2d24015ecc01353911a07c7d9433c67f1abacad2. Não repetir SEM-03G por rotina.
+
+## SEM-03H — diagnóstico de compatibilidade entregue; decisão de produto pendente
+
+Corrigir interpretação anterior: o contrato ClassificationResult em registry v1 já contém 17 categorias primárias e ClassificationVersion aceita versão numérica; o bloqueio é a implementação de apenas três saídas em ENG-04/06/07/09 e suas dependências. Não alterar enum do registry por necessidade inexistente. Mapa estático, opção de evolução focal e critérios de aceite em [TFI-SEM-03H-COMPATIBILIDADE.md](TFI-SEM-03H-COMPATIBILIDADE.md). Proposta: primeiro protocolos exclusivos comprováveis, versão de método distinta e perfil opt-in, sem novo catálogo métrico quando dimensão de categoria existente for suficiente, sem inferir ação por simples ausência de termo; tratamento de Mixed/Informational/NonWork e implícitas em fatias posteriores. Mudança relevante de semântica/contrato comportamental exige decisão do responsável antes de implementar. Não repetir testes do perfil aprovado, não promover padrão, nem solicitar novo teste Windows para delta exclusivamente documental. #2 permanece exclusiva e aberta.
