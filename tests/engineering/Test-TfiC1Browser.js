@@ -7,7 +7,7 @@ const { pathToFileURL } = require('node:url');
 const assert = require('node:assert/strict');
 
 const [browser, directory, baseline, report, updated, empty, partial, offline, poison] = process.argv.slice(2);
-const stage = baseline === 'M8D' ? 'M8D' : baseline === 'C1Fix' ? 'Fix' : (report ? 'M7B' : 'M7A');
+const stage = baseline === 'M8D' ? 'M8D' : baseline === 'C1Fix' ? 'Fix' : baseline === 'UX10' ? 'UX10' : (report ? 'M7B' : 'M7A');
 const checks = [];
 const external = new Set();
 const errors = [];
@@ -105,6 +105,8 @@ async function main() {
         } else if (stage === 'Fix') {
             await navigate(report);
             await validateFix({check, evaluate, navigate, updated});
+        } else if (stage === 'UX10') {
+            await validateUx10({check,evaluate,call,navigate,report,baselineFile:updated,gapFile:empty,refreshFile:partial});
         } else if (stage === 'M7A') {
             for (const [width, height] of [[1366, 768], [1920, 1080]]) {
                 await screenshot('baseline-executiva', width, height, baseline, false);
@@ -282,4 +284,95 @@ async function validateRefresh({check, evaluate, navigate, updated: powershell, 
     check(await evaluate("byId('group').value==='grupo-sintetico-ausente' && byId('group').selectedOptions[0].disabled"), 'grupo ausente não amplia recorte para Todos');
     await navigate(manualFile);
     check(await evaluate("!byId('tfi-refresh-now') && !Object.hasOwn(model,'RefreshSeconds')"), 'modo manual C1 permanece sem atualização automática');
+}
+
+async function validateUx10({check,evaluate,call,navigate,report,baselineFile,gapFile,refreshFile}) {
+    const pages=['exec','analysis','groups','attention','history','ops','quality','ai','future','accept'];
+    const click=selector=>evaluate('document.querySelector('+JSON.stringify(selector)+').click(); true');
+    const choose=(id,value)=>evaluate('document.getElementById('+JSON.stringify(id)+').value='+JSON.stringify(value)+
+        ';document.getElementById('+JSON.stringify(id)+').dispatchEvent(new Event("change"));true');
+    const day=async value=>{await choose('start',value);await choose('end',value);};
+    const files=[];
+    const sizes=[[1366,768],[1920,1080]];
+    for (const [width,height] of sizes) {
+        await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+        for (const [kind,file] of [['baseline',baselineFile],['operacional',report]]) {
+            await navigate(file);
+            await click('#reset');
+            await day('2026-12-02');
+            check(await evaluate("document.querySelector('#start').value==='2026-12-02' && document.querySelector('#end').value==='2026-12-02'"),kind+' recorte civil comum '+width);
+            for (const page of pages) {
+                await click('#nav [data-page='+page+']');
+                await evaluate('window.scrollTo(0,0);true');
+                const info=await evaluate("({page:document.querySelector('#nav [aria-current=page]')?.dataset.page,title:document.querySelector('#title').textContent,bodyHeight:document.documentElement.scrollHeight,bodyWidth:document.documentElement.scrollWidth,width:innerWidth,height:innerHeight})");
+                if (kind==='operacional') check(info.page===page && !!info.title && info.bodyWidth<=width,page+' navegação e largura '+width);
+                else check(info.page===page && !!info.title,'baseline '+page+' '+width);
+                const name=kind+'-'+page+'-'+width+'x'+height;
+                const viewport=await call('Page.captureScreenshot',{format:'png'});
+                fs.writeFileSync(path.join(directory,name+'.png'),Buffer.from(viewport.data,'base64'),{flag:'wx'});
+                files.push({...info,file:name+'.png',kind,capture:'viewport'});
+                // Capturar conteúdo abaixo da dobra, sem alterar viewport ou escalas.
+                if (info.bodyHeight>height) {
+                    const metrics=await call('Page.getLayoutMetrics');
+                    const fullHeight=Math.ceil(metrics.cssContentSize.height);
+                    if (fullHeight>16000) throw new Error('TFI_UX10_CAPTURE_LIMIT');
+                    const full=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width,height:fullHeight,scale:1}});
+                    fs.writeFileSync(path.join(directory,name+'-completo.png'),Buffer.from(full.data,'base64'),{flag:'wx'});
+                    files.push({...info,file:name+'-completo.png',kind,capture:'full',fullHeight});
+                }
+            }
+        }
+    }
+    fs.writeFileSync(path.join(directory,'capturas.json'),JSON.stringify(files,null,2),{flag:'wx'});
+    check(files.filter(x=>x.capture==='viewport').length===40,'40 capturas de viewport pareadas');
+    await navigate(report);
+    await click('#nav [data-page=exec]');
+    await day('2026-12-04');
+    check(await evaluate("byId('banner').textContent.includes('Sem dados sintéticos no período') && byId('banner').textContent.includes('não significa zero mensagens')"),'aviso de período vazio');
+    await choose('cat','ExclusiveGreeting');
+    await click('[data-preset=available]');
+    check(await evaluate("byId('start').value==='2026-12-02' && byId('end').value==='2026-12-02' && byId('cat').value==='ExclusiveGreeting'"),'preset não apaga dimensão');
+    await click('#reset');
+    const chartData=await evaluate("(()=>{const d=document.querySelector('.chart-data');d.open=true;return {rows:d.querySelectorAll('tbody tr').length,label:d.querySelector('[role=region]').getAttribute('aria-label'),text:d.textContent}})()");
+    check(chartData.rows===1 && chartData.label==='Dados da evolução diária' && chartData.text.includes('35'),'alternativa tabular da série');
+    await click('#nav [data-page=history]');
+    await click('[data-basis=stock]');
+    check(await evaluate("document.activeElement.dataset.basis==='stock' && document.activeElement.getAttribute('aria-pressed')==='true'"),'foco após alternância de base');
+    await click('#nav [data-page=accept]');
+    await click('#check-0');
+    await click('#view button');
+    check(await evaluate("document.activeElement.id==='check-0' && !byId('check-0').checked"),'foco após limpar marcações');
+    await click('#nav [data-page=exec]');
+    await evaluate("byId('collapse').focus();true");
+    await call('Input.dispatchKeyEvent',{type:'keyDown',key:' ',text:' ',code:'Space',windowsVirtualKeyCode:32});
+    await call('Input.dispatchKeyEvent',{type:'keyUp',key:' ',code:'Space',windowsVirtualKeyCode:32});
+    check(await evaluate("byId('shell').classList.contains('collapsed') && byId('collapse').getAttribute('aria-expanded')==='false'"),'sidebar desktop por teclado');
+    await click('#collapse');
+    for (const width of [390,320]) {
+        await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:false});
+        for (const page of pages) {
+            await click('#nav [data-page='+page+']');
+            check(await evaluate("document.documentElement.scrollWidth<=innerWidth && byId('collapse').hidden && Array.from(byId('nav').querySelectorAll('.navtext')).every(e=>getComputedStyle(e).display!=='none')"),'reflow '+width+' '+page);
+        }
+    }
+    await call('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
+    await navigate(gapFile);
+    await click('#nav [data-page=exec]');
+    await click('[data-preset=available]');
+    const gap=await evaluate("({points:Array.from(document.querySelectorAll('.chart circle')).filter(p=>p.getAttribute('aria-label').includes('Classificações')).map(p=>Number(p.getAttribute('cx'))),segments:document.querySelectorAll('.chart line[stroke-width]').length})");
+    check(gap.points.length===4 && gap.segments===2 && Math.abs((gap.points[2]-gap.points[1])-3*(gap.points[1]-gap.points[0]))<0.001,'hiato civil proporcional sem interpolação');
+    await navigate(refreshFile);
+    await click('#tfi-refresh-pause');
+    await click('#nav [data-page=history]');
+    await click('[data-basis=stock]');
+    await click('[data-preset=available]');
+    await choose('cat','ExclusiveGreeting');
+    const origin=await evaluate('performance.timeOrigin');
+    await click('#tfi-refresh-now');
+    await waitFor(async()=>{try{return await evaluate("performance.timeOrigin>"+origin+" && byId('tfi-refresh-pause')?.getAttribute('aria-pressed')==='true'");}catch{return false;}});
+    check(await evaluate("state.page==='history' && state.basis==='stock' && state.preset==='available' && byId('cat').value==='ExclusiveGreeting' && byId('start').value===days[0] && byId('end').value===days[days.length-1]"),'reload conserva preset, dimensão, página e base');
+    await click('#nav [data-page=ops]');
+    check(await evaluate("model.MonitorTelemetry?.Poll===2 && typeof model.MonitorTelemetry.CpuPercent==='number' && byId('view').textContent.includes('CPU normalizada') && byId('view').textContent.includes('Memória residente') && byId('view').textContent.includes('Janela de CPU')"),'medição nativa exibida em Operação');
+    const actual=await call('Page.captureScreenshot',{format:'png'});
+    fs.writeFileSync(path.join(directory,'operacional-ops-amostra-nativa-1366x768.png'),Buffer.from(actual.data,'base64'),{flag:'wx'});
 }

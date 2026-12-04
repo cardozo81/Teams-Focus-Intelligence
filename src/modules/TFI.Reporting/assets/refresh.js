@@ -67,7 +67,10 @@
         }
         if (saved.collapsed === true && !byId('shell').classList.contains('collapsed')) byId('collapse').click();
         render();
-        if (['title','collapse','tfi-refresh-pause','tfi-refresh-now'].includes(saved.focus)) byId(saved.focus).focus({preventScroll:true});
+        if (['title','collapse','tfi-refresh-pause','tfi-refresh-now',...keys,'start','end','reset'].includes(saved.focus)) {
+            const target=byId(saved.focus);
+            if (target && !target.hidden && target.getClientRects().length) target.focus({preventScroll:true});
+        }
         if (Number.isFinite(saved.scroll) && saved.scroll>=0 && saved.scroll<=1000000) window.scrollTo(0,saved.scroll);
     }
     function freshness() {

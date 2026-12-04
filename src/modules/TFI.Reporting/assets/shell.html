@@ -25,20 +25,20 @@
         <div class="hero"><div><div class="eyebrow" id="eyebrow"></div><h1 id="title" tabindex="-1"></h1><p id="subtitle"></p></div>
             <div class="right"><b>Snapshot operacional</b><br><span id="asof"></span><br><span>Horário de São Paulo · 24h</span></div></div>
         <div class="channelbar"><span class="name">Canais de comunicação</span>
-            <button type="button" class="ch active" aria-current="true"><span class="teamsmark">T</span> Microsoft Teams <span class="badge green">PoC</span></button>
+            <span class="ch active" aria-current="true"><span class="teamsmark" aria-hidden="true">T</span> Microsoft Teams <span class="badge green">PoC</span></span>
             <button type="button" class="ch future" disabled>Outlook · futuro</button><button type="button" class="ch future" disabled>Outras fontes · futuro</button>
             <small id="instance"></small>
         </div>
         <section class="filters" id="filters" aria-label="Filtros do relatório">
             <div class="filterrow">
-                <div class="field date"><label for="start">Início</label><input type="date" id="start"></div>
-                <div class="field date"><label for="end">Fim</label><input type="date" id="end"></div>
+                <div class="field date"><label for="start">Início</label><input type="date" lang="pt-BR" id="start"></div>
+                <div class="field date"><label for="end">Fim</label><input type="date" lang="pt-BR" id="end"></div>
                 <div class="field"><label for="type">Subtipo Teams</label><select id="type"></select></div>
                 <div class="field"><label for="group">Grupo / canal / conversa</label><select id="group"></select></div>
                 <div class="field"><label for="direction">Direção</label><select id="direction"></select></div>
                 <div class="field"><label for="cat">Categoria</label><select id="cat"></select></div>
                 <div class="field"><label for="pri">Prioridade</label><select id="pri"></select></div>
-                <button type="button" id="reset">Limpar</button>
+                <button type="button" id="reset" title="Restaurar período e filtros">Limpar</button>
             </div>
             <div class="presets" id="presets">
                 <button type="button" data-preset="available">Período disponível</button><button type="button" data-preset="today">Hoje</button><button type="button" data-preset="yesterday">Ontem</button>

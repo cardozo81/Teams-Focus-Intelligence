@@ -159,7 +159,7 @@ function groups() {
         box.append(element('h3',null,groupLabel(selection.id)),element('p',null,selection.id),
             element('p',null,'Classificações: '+shown(selection.volume)+' · Demandas: '+shown(selection.demand)+' · P1: '+shown(selection.priority)),
             action('Aplicar grupo às visões',()=>selectFilter('group',selection.id)),
-            action('Fechar detalhe',()=>{state.groupDetail=null;render();}));
+            action('Fechar detalhe',()=>{state.groupDetail=null;render();byId('groupdetail')?.focus();}));
     } else box.textContent='Selecione um grupo para ver os indicadores agregados.';
     return container('div',null,
         container('div','grid kpis',infoCard('Grupos cadastrados','Indisponível','Universo completo desconhecido'),
@@ -192,7 +192,7 @@ function attentionView() {
 }
 function historyView() {
     const buttons = ['history','stock'].map((basis,i)=>{
-        const a = action(['Histórico de revisões','Estoque vigente no snapshot'][i],()=>{state.basis=basis;render();},state.basis===basis?'active':null);
+        const a = action(['Histórico de revisões','Estoque vigente no snapshot'][i],()=>{state.basis=basis;render();document.querySelector('[data-basis="'+basis+'"]')?.focus();},state.basis===basis?'active':null);
         a.dataset.basis=basis;
         a.setAttribute('aria-pressed',String(state.basis===basis));
         return a;
@@ -287,7 +287,7 @@ function accept() {
         return container('div','check',checkbox,text);
     });
     return container('div','grid wide',panel('Requisitos a validar','Marcações desta sessão',progress,...items,
-        action('Limpar marcações',()=>{state.checked.clear();render();})),
+        action('Limpar marcações',()=>{state.checked.clear();render();byId('check-0')?.focus();})),
         panel('Limites e decisão de aceite','Revisão humana',insight('Ambiente','Dados sintéticos persistidos.','▦'),
             insight('Granularidade','Janelas civis e dimensões sustentadas pelo catálogo.','◷'),
             insight('Decisão','A homologação é uma decisão do responsável.','✓')));

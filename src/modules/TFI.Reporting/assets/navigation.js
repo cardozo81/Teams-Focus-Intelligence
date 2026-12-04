@@ -104,14 +104,24 @@ for (const [page,icon,label] of views) {
     glyph.setAttribute('aria-hidden','true');
     item.append(glyph,element('span','navtext',label));
     item.setAttribute('aria-label',label);
+    item.title=label;
     item.dataset.page=page;
     byId('nav').append(item);
 }
-byId('collapse').addEventListener('click',()=>{
-    const collapsed=byId('shell').classList.toggle('collapsed');
-    byId('collapse').setAttribute('aria-expanded',String(!collapsed));
+// Em larguras compactas a barra vira navegação horizontal com rótulos completos.
+const compactNavigation=window.matchMedia('(max-width: 920px)');
+function syncNavigationControl() {
+    const collapsed=byId('shell').classList.contains('collapsed');
+    byId('collapse').hidden=compactNavigation.matches;
+    byId('collapse').setAttribute('aria-expanded',String(compactNavigation.matches || !collapsed));
     byId('collapse').querySelector('.navtext').textContent=collapsed?'Expandir menu':'Recolher menu';
+}
+byId('collapse').addEventListener('click',()=>{
+    byId('shell').classList.toggle('collapsed');
+    syncNavigationControl();
 });
+compactNavigation.addEventListener('change',syncNavigationControl);
+syncNavigationControl();
 options('type',types);
 options('direction',directions);
 options('group',groupIds.map(id=>[id,groupLabel(id)]));

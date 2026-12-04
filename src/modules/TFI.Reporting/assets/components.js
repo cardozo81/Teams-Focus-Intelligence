@@ -140,7 +140,7 @@ function infoCard(label, text, description, tone = 'gray') {
     card.dataset.tone = tone;
     return card;
 }
-function table(headers, records) {
+function table(headers, records, accessibleName = 'Tabela ordenável') {
     const head = element('tr');
     const body = element('tbody');
     let current = -1;
@@ -186,7 +186,7 @@ function table(headers, records) {
     const wrapped = container('div', 'tablewrap', container('table', null, container('thead', null, head), body));
     wrapped.tabIndex = 0;
     wrapped.setAttribute('role', 'region');
-    wrapped.setAttribute('aria-label', 'Tabela ordenável');
+    wrapped.setAttribute('aria-label', accessibleName);
     return wrapped;
 }
 function tableValue(value, ratio = false) { return {node: element('span', null, shown(value, ratio)), sort: value.value ?? ''}; }
@@ -250,7 +250,8 @@ function periodNotice(availableDays, low, high, synthetic) {
 function seriesChart() {
     const selected = visibleDays();
     const indicators = [[prefix()+'CLASSIFIED_COUNT', 'Classificações'], [prefix()+'DEMAND_COUNT', 'Demandas operacionais']];
-    const series = indicators.map(([code]) => selected.map(day => filtered(code,day).value));
+    const measurements = indicators.map(([code]) => selected.map(day => filtered(code,day)));
+    const series = measurements.map(values => values.map(value => value.value));
     const available = series.flat().filter(value => value !== null);
     if (!available.length) return unavailable('A série está indisponível no recorte.');
     const scope = rangeRows(rows).filter(row => row.Metric === indicators[0][0]);
@@ -268,7 +269,8 @@ function seriesChart() {
     series.forEach((values,k) => values.forEach((value,i) => {
         if (value === null) return;
         if (i > 0 && values[i-1] !== null && addDay(selected[i-1],1) === selected[i]) {
-            drawing.append(svg('line',{x1:x(i-1),x2:x(i),y1:y(values[i-1]),y2:y(value),stroke:palette[k],'stroke-width':2.6}));
+            drawing.append(svg('line',{x1:x(i-1),x2:x(i),y1:y(values[i-1]),y2:y(value),stroke:palette[k],'stroke-width':2.6,
+                'stroke-dasharray':k===1?'6 4':'none'}));
         }
         drawing.append(chartPoint({cx:x(i),cy:y(value),r:4,fill:palette[k]},
             date(selected[i])+' · '+indicators[k][1]+': '+numeric(value), () => selectDay(selected[i])));
@@ -277,8 +279,12 @@ function seriesChart() {
         const anchor = axis.ticks.length===1?'middle':i===0?'start':i===axis.ticks.length-1?'end':'middle';
         drawing.append(svgText(axis.showYear?date(day):date(day).slice(0,5),{x:45+620*axis.position(day),y:195,'text-anchor':anchor}));
     });
-    return container('div',null,drawing,legend(indicators.map((entry,i) => [entry[1],palette[i]])),
-        note('Eixo em dias civis do período selecionado; dias sem medição ficam sem ponto. Selecione um ponto para abrir o dia.'));
+    const alternative = container('details','chart-data',element('summary',null,'Dados da série (tabela)'),
+        table(['Dia',...indicators.map(entry=>entry[1])],selected.map((day,i)=>[
+            {node:action(date(day),()=>selectDay(day)),sort:day},...measurements.map(values=>tableValue(values[i]))
+        ]),'Dados da evolução diária'));
+    return container('div',null,drawing,legend(indicators.map((entry,i) => [entry[1]+(i===1?' (tracejado)':''),palette[i]])),
+        note('Eixo em dias civis do período selecionado; dias sem medição ficam sem ponto. Selecione um ponto para abrir o dia.'),alternative);
 }
 function ringChart() {
     const total = filtered(prefix()+'CLASSIFIED_COUNT');
