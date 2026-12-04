@@ -12,7 +12,7 @@ function ConvertTo-TfiMonitorSettings {
     # Ausência do campo novo mantém identidade e comportamento dos arquivos 1.0 anteriores.
     $productProfile='product-01'
     if ('ProductProfile' -cin $names) {
-        if ($Value.ProductProfile -isnot [string] -or $Value.ProductProfile -cnotin @('product-01','sem02-product-1.0')) { throw 'TFI_MON_SETTINGS' }
+        if ($Value.ProductProfile -isnot [string] -or $Value.ProductProfile -cnotin @('product-01','sem02-product-1.0','sem03-product-1.0')) { throw 'TFI_MON_SETTINGS' }
         $productProfile=$Value.ProductProfile
     }
     if ($Value.Schema -cne 'TFI.Monitor/1.0' -or $Value.AcknowledgeSyntheticGap -isnot [bool]) { throw 'TFI_MON_SETTINGS' }

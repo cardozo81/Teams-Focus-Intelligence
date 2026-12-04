@@ -230,15 +230,21 @@ function Get-TfiMessageAnalysis {
             $null=[Text.UTF8Encoding]::new($false,$true).GetByteCount($e.Text)
             $clock=[Diagnostics.Stopwatch]::StartNew()
             # Opt-in por versão da camada de produto; snapshots legados não mudam.
-            $guard=$false
+            $guard=$false; $imperativeGuard=$false
             if ($null -ne $s.LayerVersions) {
                 $productLayer=$s.LayerVersions.PSObject.Properties['ProductDefault']
-                $guard=$null -ne $productLayer -and $productLayer.Value -ceq 'sem02-product-1.0'
+                $guard=$null -ne $productLayer -and $productLayer.Value -cin @('sem02-product-1.0','sem03-product-1.0')
+                $imperativeGuard=$null -ne $productLayer -and $productLayer.Value -ceq 'sem03-product-1.0'
             }
             $demandOutside=$false
             $outsideGroups=@{}
             $outsideText=$e.Text
-            $meta=$null
+            $meta=$null; $optional=$null; $objectStart=$null
+            if ($imperativeGuard) {
+                # Restrição apenas às novas expressões de imperativo; não altera as regras SEM-02.
+                $optional=New-TfiAnalysisRegex '(?<![\p{L}\p{M}\p{N}_])(?:se\s+(?:quiser|desejar|preferir)|caso\s+(?:queira|deseje|prefira)|opcional(?:mente)?)(?![\p{L}\p{M}\p{N}_])'
+                $objectStart=New-TfiAnalysisRegex '\A\s+[\p{L}\p{N}]'
+            }
             if ($guard) {
                 # Máscara com símbolo não removido pela normalização, sem unir palavras.
                 $quotes=New-TfiAnalysisRegex '\u0022[^\u0022]*(?:\u0022|\z)|\u201c[^\u201d]*(?:\u201d|\z)|\u00ab[^\u00bb]*(?:\u00bb|\z)|\u2018[^\u2019]*(?:\u2019|\z)|(?<![\p{L}\p{M}\p{N}_])\u0027[^\u0027]*(?:\u0027|\z)'
@@ -275,6 +281,11 @@ function Get-TfiMessageAnalysis {
                         foreach ($m in $outsideRx.Matches($outside)) {
                             if ($clock.ElapsedMilliseconds -gt 5000) { return (New-TfiAnalysisError 'TFI_ANL_LIMIT' '$.Matching') }
                             if ($meta.IsMatch($outside.Substring(0,$m.Index).ToLowerInvariant())) { continue }
+                            if ($imperativeGuard -and $term.Id -clike 'sem03-imp-*') {
+                                # Glob deve conter objeto textual após o prefixo; escolhas opcionais não geram demanda nova.
+                                if ($term.Mode -cne 'Glob' -or -not $objectStart.IsMatch($outside.Substring($m.Index+$m.Length)) -or
+                                    $optional.IsMatch($outside.ToLowerInvariant())) { continue }
+                            }
                             $demandOutside=$true; break
                         }
                     }

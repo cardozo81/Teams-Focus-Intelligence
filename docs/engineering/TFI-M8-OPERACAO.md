@@ -1,5 +1,9 @@
 # M8 — primeiro candidato de operação contínua (M8A–C e geração periódica)
 
+## SEM-03G — opção adicional candidata (04/12/2026)
+
+SEM02 selecionável teve gate técnico 23/23 aprovado. Novo candidato `"ProductProfile": "sem03-product-1.0"` adiciona imperativos delimitados com proteção conservadora. Continua opt-in, padrão product-01 e arquivos locais preservados. Editar somente com TFI encerrado, reiniciar, rollback por seleção de sem02-product-1.0 ou product-01; não apagar histórico. Se voltar a runtime que desconhece o novo perfil, selecionar opção reconhecida antes de iniciar. ZIP anterior não alterado. Gate nativo pendente. [SEM-03](TFI-SEM-03.md).
+
 ## SEM-03 — perfil de produto opcional, candidato (04/12/2026)
 
 No monitor.json local (TFI.Monitor/1.0), o campo opcional `"ProductProfile": "sem02-product-1.0"` seleciona o perfil SEM-02, com suas expressões adicionais e guarda de citações. Omissão ou `"product-01"` mantém comportamento anterior; outros valores recusados. Editar somente com monitor encerrado, UTF-8 sem BOM; não sobrescrever dicionários ou configuração. Reiniciar para ativar snapshot novo, apenas novas observações, mantendo precedência e versões do histórico. Reverter a product-01 ou remover campo; para usar executável anterior, remover o campo (leitor anterior exige sete campos). Não apagar dados. Candidato ainda não homologado, apenas Git pessoal; ZIP anterior intacto e não contém SEM-02. [Gate focal](TFI-SEM-03.md).

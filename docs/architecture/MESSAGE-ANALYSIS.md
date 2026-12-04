@@ -1,5 +1,9 @@
 # ENG-05 · MessageAnalysis mínimo 0.1.0
 
+## SEM-03G — imperativos delimitados (candidato, 04/12/2026)
+
+Apenas LayerVersions.ProductDefault=sem03-product-1.0 habilita oito novos globs com prefixo imperativo e artigo. Guarda SEM02 mantida para os dois perfis opt-in; IDs sem03-imp-* exigem objeto textual após o núcleo e ausência de marcadores explícitos de opcionalidade. Limites de tamanho/tempo e tri-state existentes; não há parser gramatical, resolução contextual completa ou inferência de responsabilidade. Sem mudança em snapshots legados, enum, saída ou contrato. [Gate focal](../engineering/TFI-SEM-03.md).
+
 TFI-F1B-005 / M1 / ADR-085. Candidato de engenharia sintético validado localmente em Windows PowerShell 5.1, 62/62 casos específicos e 385/385 no gate M1. Homologado para avanço pelo responsável em 02/12/2026.
 
 ## Porta e fronteira

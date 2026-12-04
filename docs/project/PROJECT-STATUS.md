@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## #2 — seleção SEM02 validada / candidato SEM-03G (04/12/2026)
+
+Gate humano caa6eb02d0026c0dfc060ee96d93c4409a232980: 23/23, 70 arquivos, parser 4, 38.863 ms, exit 0, workspace preservado; 1/1→7/7→8/8→11/11, fila zero, HTML disponível, histórico/precedência/rollback confirmados. Novo candidato opt-in sem03-product-1.0, oito imperativos ancorados e guarda focal de objeto/opcionalidade, SEM02 e legado preservados. Gate seletivo 80 observações + integração 1/1, ainda não executado. Sem alteração de enum/contrato, banco, catálogo, report, pacote ou default, sem Codex/coleta real. Demandas implícitas e categorias primárias residuais requerem análise de compatibilidade. [Evidências e método](../engineering/TFI-SEM-03.md).
+
 ## #2 — SEM-03 avaliação concluída e seleção de perfil candidata (04/12/2026)
 
 Evidência humana 64a5662a64d4183011937a3542b23ae2a9fefac6, 68/68 observações, parser focal 1, 69 arquivos, 32.593 ms, exit 0, workspace preservado. Recontagem independente: demanda 2/16 → 13/16, alertas 2/13 → 10/13, falso alerta 1 → 0, cobertura 5/34 → 15/34, abstenção 29 → 19. Perfil SEM02 não promovido a padrão. Candidato integra seleção explícita local com compatibilidade legada, precedência, rollback prospectivo e teste focal novo; sem novo motor, contrato ou ZIP, coleta real ou Codex. Gate humano PS5.1 pendente; não repetir baseline. Imperativos/implícitas e enum primário ainda pendentes. [Evidências e método](../engineering/TFI-SEM-03.md).
