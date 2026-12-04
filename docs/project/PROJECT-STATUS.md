@@ -1,5 +1,12 @@
 # Estado do projeto e continuidade
 
+## #10 — OBS-03 concluído tecnicamente / aceite humano residual (04/12/2026)
+
+OBS-03 concluído tecnicamente no perímetro sintético pessoal por evidência humana recebida em 04/12/2026: Windows 10.0.26300.0, PS Desktop 5.1.26100.9818 x64, .NET 534296, 84 arquivos conferidos, 9.267 ms, exit 0, workspace preservado; 37/37, backlog zero. P95 amostragem 8,1543 ms (limite 10 ms), 120/120 amostras válidas de memória e CPU; 30 pares, delta mediano -0,6028 ms, P95 21,2944 ms, máximo 23,2971 ms; +209 bytes HTML, modelos equivalentes exceto telemetria, SamplingReview=false e RenderReview=false. Mediana negativa não comprova ganho de velocidade; sem extrapolação a jornada real, concorrência ou SLA. A referência de preparação é `b8ba1b8c20dbc02e2579424899d93864e5fd98f7`, árvore `863277fbdf49c55063b078e5a7466b4c22e8425e`; a transcrição recebida não contém cabeçalho SHA/árvore da execução, portanto a identidade exata executada não foi reconfirmada independentemente. Não repetir testes para obter esse cabeçalho sem necessidade material. Nenhum teste Windows pelo ChatGPT.
+
+OBS-01/02 implementados e evidenciados (inventário, Telemetry 16/16, Period 20/20, amostra operacional e navegador 76/76); OBS-03 atende aos limites de triagem propostos. OBS-04 exige aceite humano específico, e RF-018/UX-01/02/06 dependem de revisão comparativa, acessibilidade residual e decisão explícita. UX-03 implementado no perímetro sintético; aceite das dependências de domínio pendente. Sem novo runtime, ZIP, suíte ou Codex. Preservar 40 capturas existentes; não solicitar nova geração. REAL-02 permanece NO-GO por Entra. #2 é a próxima frente após aceite residual; não alterar perfis nem histórico antecipadamente. [Parecer e decisão residual](../engineering/TFI-10-ACEITE-RESIDUAL.md).
+
+
 ## #10 — Auditoria residual e gate de custo focal (04/12/2026)
 
 Inspeção adicional pelo ChatGPT do HTML pessoal sintético recebido em Chromium Linux, 1366×768, dez visões: 1.372 ocorrências de texto direto com contraste calculável, nenhuma abaixo do limiar aplicável; 4 não computáveis pelo método, SVG/controles desabilitados excluídos; nenhuma repetição de ID ou controle aparentemente sem nome. 18 ocorrências de alvos pequenos (5 pontos SVG, 5 botões de cabeçalho, 8 checkboxes), não equivalentes a falhas confirmadas: verificar espaçamento/controles equivalentes e rótulos segundo WCAG 2.2 2.5.8. Revisão humana pareada e assistiva pendente; sem certificação. [Parecer e matriz de aceite residual](../engineering/TFI-10-ACEITE-RESIDUAL.md).

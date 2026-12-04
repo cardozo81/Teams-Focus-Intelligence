@@ -31,7 +31,21 @@ Nenhuma ocorrência abaixo do limiar de contraste entre as avaliáveis, nenhum c
 
 Gate novo ObsCost em Invoke-TfiM8.ps1, com VisualLab apontando para laboratório pessoal sintético concluído 37/37 (monitor encerrado). Reutiliza snapshot somente leitura, sem executar coleta, reclassificação, projeção ou escrever relatório. 10 aquecimentos + 120 medições reais das chamadas de amostragem/envelope; 3 pares de aquecimento + 30 pares alternados AB/BA de conversão HTML do mesmo snapshot sem/com envelope, respectivamente, em uma mesma sessão. Não utiliza dados reais ou benchmarks como indicadores. StepMs=0 apenas na fixture do ensaio não publicado. Medir mediana, P95 por nearest-rank e máximo em ms, delta pareado assinado, diferença de bytes e contagens válidas. Números negativos no delta são possíveis por ruído. Conferir equivalência do modelo final exceto MonitorTelemetry. A ausência de CPU em janelas curtas não deve ser convertida em zero.
 
-Limites de triagem propostos: P95 de amostragem acima de 10 ms (0,5% do intervalo padrão de 2 s), ou mediana do delta de renderização acima do maior de 10 ms e 10% da mediana sem envelope => investigar; não SLA e não reprovar por ruído sem examinar distribuição. O teste não mede custo da coleta real, concorrência, carga sustentada, crescimento do banco nem diferença total entre releases: o caso sem envelope mantém o mesmo código de apresentação. Não repetir PERF/M9. Execução nativa pendente.
+Limites de triagem propostos: P95 de amostragem acima de 10 ms (0,5% do intervalo padrão de 2 s), ou mediana do delta de renderização acima do maior de 10 ms e 10% da mediana sem envelope => investigar; não SLA e não reprovar por ruído sem examinar distribuição. O teste não mede custo da coleta real, concorrência, carga sustentada, crescimento do banco nem diferença total entre releases: o caso sem envelope mantém o mesmo código de apresentação. Não repetir PERF/M9. Execução nativa informada abaixo.
+
+
+### Resultado humano recebido — 04/12/2026
+
+OBS-03 concluído tecnicamente no perímetro sintético pessoal por evidência humana recebida em 04/12/2026: Windows 10.0.26300.0, PS Desktop 5.1.26100.9818 x64, .NET 534296, 84 arquivos conferidos, 9.267 ms, exit 0, workspace preservado; 37/37, backlog zero. P95 amostragem 8,1543 ms (limite 10 ms), 120/120 amostras válidas de memória e CPU; 30 pares, delta mediano -0,6028 ms, P95 21,2944 ms, máximo 23,2971 ms; +209 bytes HTML, modelos equivalentes exceto telemetria, SamplingReview=false e RenderReview=false. Mediana negativa não comprova ganho de velocidade; sem extrapolação a jornada real, concorrência ou SLA. A referência de preparação é `b8ba1b8c20dbc02e2579424899d93864e5fd98f7`, árvore `863277fbdf49c55063b078e5a7466b4c22e8425e`; a transcrição recebida não contém cabeçalho SHA/árvore da execução, portanto a identidade exata executada não foi reconfirmada independentemente. Não repetir testes para obter esse cabeçalho sem necessidade material. Nenhum teste Windows pelo ChatGPT.
+
+| Medida | N | Mediana (ms) | P95 (ms) | Máximo (ms) |
+|---|---:|---:|---:|---:|
+| Amostragem e envelope | 120 | 6,1064 | 8,1543 | 8,3187 |
+| Conversão sem envelope | 30 | 83,4884 | 111,0963 | 112,6335 |
+| Conversão com envelope | 30 | 80,3621 | 96,0143 | 109,0105 |
+| Delta pareado com − sem | 30 | -0,6028 | 21,2944 | 23,2971 |
+
+Schema TFI.ObsCost/1.0; Scope SyntheticReadOnly37; Critical=37; Analytical=37; Backlog=0; ValidMemorySamples=120; ValidCpuSamples=120; AdditionalHtmlBytes=209; ModelEquivalentExceptTelemetry=true. Marcadores TFI_OBS_COST_OK, FIM ObsCost exit=0 duração_ms=9267 workspace=preservado e TFI_M8_GATES_OK. Limiar mediano de conversão = max(10 ms, 8,34884 ms) = 10 ms; ambos os critérios atendidos. A equivalência foi verificada nos modelos finais do ensaio (não em todos os pares); o custo medido é da conversão HTML, não do navegador. O P95 positivo do delta não é o critério mediano de triagem. Resultado documental, sem aceite humano presumido.
 
 ## Matriz de aceite e encaminhamento
 
@@ -41,9 +55,26 @@ Limites de triagem propostos: P95 de amostragem acima de 10 ms (0,5% do interval
 | UX-02 | 76 checks Windows (inclui reflow 320/390, teclado e foco), 1.372 ocorrências de contraste avaliadas em Linux | Revisão manual residual acima |
 | UX-03 | Eixo civil e lacunas, filtros, preset e reload aprovados; comparação condicionada a cobertura | Implementado no perímetro; dependências de domínio registradas |
 | UX-04 / OBS-01/02 | Inventário, 16 testes nativos, amostra pessoal e exibição | Implementado e validado no perímetro sintético |
-| UX-05 / OBS-03 | Gates focais preservados; ObsCost preparado | Resultado de custo pendente |
+| UX-05 / OBS-03 | Gates focais preservados; ObsCost concluído | Validado tecnicamente no perímetro pessoal sintético |
 | RF-018 / UX-06 / OBS-04 | Matriz C1, registros #10A–F e este parecer | Aceite final humano pendente |
 
 Revisão pareada: abrir diretório de evidência Visual existente; conferir cada par baseline/operacional em 1366×768 e 1920×1080, inclusive conteúdo completo quando capturado. Examinar hierarquia, identidade, escalas, legibilidade, densidade, navegação, estados, drill-down e diferenças documentadas. Não exigir contagens idênticas: a baseline é fixture de 35 dias; recorte operacional materializado é de um dia. Registrar desvios aceitos e pendências reais. Não refazer as 40 capturas sem mudança de apresentação. Não alterar a distribuição apenas por revisão documental.
 
 Dependências: #2 qualidade das heurísticas/dicionários (34/35 inconclusivas no corpus de engenharia não representativo); #8 inventário, preferência e relevância de grupos; #9 multicanal; #18/#19 Outlook e agendas; #1 IA opcional; #20/#12 coleta, cobertura, atualização real e desempenho em jornada. Comparações sem cobertura independente continuam indisponíveis. Limitação semântica não é defeito de reporting. Não antecipar implementação concorrente. Após decisão explícita de aceite, encerrar #10 conforme checklist e iniciar #2, sem reabrir #5/#11. Novo pacote já validado pessoalmente: não transferir sem aprovação TI específica. REAL-02 NO-GO.
+
+## RF-018 — consolidação focal para decisão humana
+
+| Critério incorporado de #5/#10 | Evidência existente e limite | Decisão residual |
+|---|---|---|
+| Desktop first, identidade executiva, dez visões, tokens e hierarquia | #10C/D/E; CSS original preservado como prefixo, 40 capturas; inspeção de HTML operacional em duas resoluções | Aceitar comparação existente e desvios; não presumir inspeção pareada pelo ChatGPT |
+| UX/UI/UC, navegação e uso | M7B/M8, 76 checks: teclado, foco, reflow, alternativa tabular, reload; navegação compacta horizontal em duas colunas até 920 px | Aceitar desvio adaptativo e avaliar foco, contraste não calculável, alvos pequenos, tecnologia assistiva |
+| Filtros, presets, reset, histórico/estoque e detalhe agregado | Period 20/20, C1/M7B e Visual; escala por dia civil, lacunas, Período disponível; comparação condicionada a cobertura | Aceitar indisponibilidade de cruzamentos sem dimensão e comparação sem cobertura; não fabricar recortes |
+| Qualidade de indicadores e governança | Matriz C1 por visão, fronteiras e denominadores, 37/37 fila zero; classificações inconclusivas preservadas | Aceitar limites do universo sintético; #2 qualidade semântica, #8 grupos, #9/#18/#19 outras fontes, #20/#12 real, #1 IA |
+| Operação, atualização e segurança | 16 PS, 20 JS, 76 checks, CSP, ausência de rede na inspeção, parâmetros preservados; OBS-01/02/03 evidenciados | Aceite OBS-04 específico; sem promessa de jornada, SLA, telemetria externa ou transferência corporativa |
+| IA opcional e rastreabilidade | Estado Disabled/NotEvaluated, catálogo documental, sem inferência fictícia; matriz por visão e gate C1/M8/M9 | Manter #1 futuro e aceite RF-018 pelo responsável |
+
+Desvios documentados: navegação compacta adaptativa em vez de recolhimento inoperante; reset ao período disponível; lacunas temporais sem conexão; alternativas tabulares e foco restaurado; dados/estados operacionais substituem fixture de 35 dias, sem exigir igualdade numérica. Esta lista deriva dos registros anteriores, não é laudo pareado novo. A comparação visual humana e avaliação assistiva residual não foram realizadas nesta atividade. Alvos pequenos: 5 pontos SVG, 5 botões de cabeçalho e 8 checkboxes; alternativas tabulares existentes não demonstram automaticamente equivalência de toda interação, nem espaçamento/rótulo suficiente. Não declarar conformidade WCAG integral.
+
+Decisão humana única proposta: registrar (1) aceite ou desvios materiais da comparação das capturas já existentes, (2) aceite das limitações de acessibilidade residual ou achados específicos que bloqueiem o uso, (3) aceite RF-018 no perímetro documentado, com dependências remetidas às issues próprias, e (4) aceite OBS-04 restrito ao custo focal e telemetria própria. Só então fechar #10. Se houver achado material, corrigir e testar exclusivamente o delta. Nenhuma nova execução solicitada para o custo.
+
+Transição #2: consultar M5-SEM-01/02; o perfil SEM-02 é opt-in via LayerVersions.ProductDefault=sem02-product-1.0 e não padrão homologado. O monitor passa dicionários General/Teams à sessão; confirmar resolução efetiva de ProductDefaults e snapshots antes de propor mudança. SEM-02 Known: 17/20 demandas e 11/14 alertas, zero FP geral entre referências conhecidas; 24/44 abstenções, três demandas implícitas perdidas, P1 3/4; corpus sintético sem rotulação independente. Não interpretar 34/35 inconclusivas do catálogo operacional como taxa de erro. Após aceite #10, comparar perfil efetivo e candidato sobre corpus novo com referências fixadas antes da medição, preservar precisão/recall/F1, abstenção, prioridades, configuração prospectiva e histórico. Nenhuma implementação da #2 neste lote.
