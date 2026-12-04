@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 03/12/2026 — M9B aprovado / candidato M9C
+
+571 verificações aprovadas, interoperabilidade 3/7/7; benchmark existente e novo ensaio focal de recursos operacionais (120 polls), sem alteração de runtime. M9C pendente. Sem Codex.
+
 ## 03/12/2026 — M9A aprovado
 
 15 suítes, 645/645 em duas execuções; runtime preservado. M9B liberado com executor existente, 554 verificações + 17 de Interop se dependência disponível. Sem Codex, sem novo código.

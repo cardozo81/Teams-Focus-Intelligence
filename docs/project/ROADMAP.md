@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## M9B concluído / M9C preparado
+
+571/571, seis etapas, interoperabilidade dos dois provedores aprovada. M9C: benchmark 100/500/1000 e 120 polls instrumentados em laboratório próprio; [critérios](../engineering/TFI-PILOT-001-C3.md). M9A/B preservados.
+
 ## M9A aprovado / próximo M9B
 
 645/645 em 15 suítes, duas árvores com runtime idêntico; 108 preservados e 537 aprovados. M9B usa executor PERSIST-02, sem Affected ou Benchmark; Interop depende de pacote aprovado existente. [Mandato](../engineering/TFI-PILOT-001-C3.md).
