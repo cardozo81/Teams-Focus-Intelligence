@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## Onda 3A — residual e benchmark concluídos por execução humana (05/12/2026)
+
+Responsável informou `EXIT RESIDUAL: 0` e `EXIT BENCHMARK: 0` no fluxo de validação do candidato `fbd935c89326cf7b08065eaf7f05e77c3fffd01a`, árvore `83d991afafc18447dd2d08ab48829899f4a99fbb`. Os runners encerraram sem erro informado; no benchmark, o código exige equivalência de domínio nas rodadas antes do sucesso. O trecho recebido não inclui contagem de verificações, identidade exibida, resultados por perfil, tempos, CPU ou memória; não inventar valores, nem afirmar benefício. Solicitar somente as três linhas WAVE03_BENCH_SUMMARY já impressas, e se disponíveis os detalhes WAVE03_BENCH; não reexecutar o benchmark para obter métricas. Sequencial permanece padrão.
+
+Gate complementar `Test-TfiWave03AClosure.ps1` candidato, sem alteração de runtime: baseline direto por fonte versus supervisor intercalado, fronteiras distintas, mudança prospectiva de perfil, token de paginação obsoleto/interorigem, recusa de seed incompatível, bloqueio global com redução de orçamento em memória, inspeção estática de CSP e modelo por origem, barreira explícita de teste para provar progresso B enquanto A aguarda sinal. A barreira substitui apenas o worker no processo do gate, restaura em finally e não é configuração de produto. Não preencher disco físico. Não afirmar renderização browser ou ausência geral de starvation. #9 aberta até resultado complementar, inspeção visual e disposição dos limites; REAL-02 NO-GO.
+
 ## Onda 3A — lote residual de engenharia (#9)
 
 Delta candidato: telemetria limitada por etapa (percentis nearest-rank de até 10.000 amostras; pico de memória amostrado, não pico contínuo), CPU, throughput de observações confirmadas nesta sessão, fila durável amostrada, causa de falha, quarentena e retorno tardio, publicação periódica do HTML com callback de composição e falha isolada. Navegador requer F5; não há refresh automático nem garantia de preservação de filtros. Gate residual específico e benchmark separados no mesmo lote; nenhum teste Windows executado pelo ChatGPT. Não declarar concluída a matriz de 24 cenários; prova de barreira controlada, limite de disco físico, UX/CSP e comparação completa ainda condicionadas à evidência. Não promover concorrência por existência de runspaces.
