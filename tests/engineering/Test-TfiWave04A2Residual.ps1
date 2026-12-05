@@ -1,12 +1,13 @@
 ﻿#requires -Version 5.1
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$ExpectedSha,[Parameter(Mandatory)][string]$ExpectedTree)
+param([Parameter(Mandatory)][string]$ExpectedSha,[Parameter(Mandatory)][string]$ExpectedTree,
+    [Parameter(Mandatory)][ValidatePattern('\Awave04-[a-f0-9]{32}\z')][string]$ResumeLab)
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $root=Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 Push-Location $root
 try {
-    $prior='ab585834315f0fbd70e42b4839b29ec97997ffb3'
+    $prior='24757aaae449fe68b63c72943387f563f24421f5'
     if ($PSVersionTable.PSEdition -cne 'Desktop' -or $PSVersionTable.PSVersion.Major -ne 5 -or -not [Environment]::Is64BitProcess -or
         (git rev-parse HEAD) -cne $ExpectedSha -or (git rev-parse 'HEAD^{tree}') -cne $ExpectedTree -or @(git status --porcelain).Count -ne 0) { throw 'TFI_GATE_IDENTITY' }
     git merge-base --is-ancestor $prior HEAD
@@ -22,13 +23,13 @@ try {
         if ($errors.Count -gt 0) { $errors | Format-List | Out-Host; throw 'TFI_GATE_PARSER' }
     }
     Write-Host "AMBIENTE: $([Environment]::OSVersion.Version); PS $($PSVersionTable.PSVersion); x64; SHA $ExpectedSha"
-    Write-Host 'PRESERVADO: 49 verificações da 4A.1 e 11 da 4A.2 no SHA ab58583. Sem repetir comparação Sequential/Concurrent ou suites dos motores.'
+    Write-Host 'PRESERVADO: 49 verificações da 4A.1, 11 da 4A.2 e diagnóstico HTML 9/9 no SHA 24757aa. Retomar laboratório existente sem reconstrução.'
     . (Join-Path $root 'src/MultichannelSynthetic.ps1')
     . (Join-Path $root 'src/MultichannelReporting.ps1')
-    $script:checks=0
+    [int]$script:Wave04A2ResidualAssertionCount=0
     function Assert-W42($Condition,[string]$Label) {
         if (-not $Condition) { throw ('WAVE04A2_FAILED '+$Label) }
-        $script:checks++; Write-Host ('APROVADO: '+$Label)
+        $script:Wave04A2ResidualAssertionCount++; Write-Host ('APROVADO: '+$Label)
     }
     function Assert-W42Fault([scriptblock]$Action,[string]$Expected) {
         $caught=$null
@@ -49,26 +50,46 @@ try {
     function Assert-W42Integrity($Store) {
         & (Get-Module TFI.Persistence) { param($s) Assert-TfiIntegrity $s.Connection } $Store
     }
-    # Reconstruir apenas o snapshot concorrente necessário ao HTML e ao teste de retomada.
+    # Reutilizar exclusivamente o laboratório sintético informado pelo operador.
+    # Não criar banco novo nem repetir aquisição inicial; validar fronteiras antes de retomar.
     $cfg=New-W42Config
     $settings=ConvertTo-TfiMultichannelSettings $cfg
-    $lab='wave04-'+[guid]::NewGuid().ToString('N')
-    Write-Host "WAVE04A2_RESIDUAL_LAB $lab"
-    $store=Open-TfiPersistence -Name $lab -Create -Multichannel -MaxBatch $settings.BatchSize
+    $lab=$ResumeLab
+    Write-Host "WAVE04A2_RESUME_LAB $lab"
+    $store=Open-TfiPersistence -Name $lab -Multichannel -MaxBatch $settings.BatchSize
     try {
-        $run=Invoke-TfiMultichannel $store $settings 600
-        if (-not $run.TeamsComplete -or -not $run.OutlookComplete -or $run.Teams.Frontier.Critical -ne 8 -or
-            $run.Teams.Frontier.Analytical -ne 8 -or $run.Outlook.Summary.Observations -ne 19 -or $run.Outlook.Summary.CurrentMessages -ne 12) { throw 'TFI_WAVE04A2_RESIDUAL_SETUP' }
+        $teamsId=$settings.TeamsSettings.Sources[0].InstanceId
+        $outlookId=$settings.Outlook.InstanceId
+        $state=Get-TfiPersistenceState $store $teamsId
+        $mailState=& (Get-Module TFI.Persistence) {
+            param($db,$id)
+            Invoke-TfiSql $db.Connection 'SELECT * FROM outlook_instance WHERE instance=@instance' @{instance=$id} Row
+        } $store $outlookId
+        if ($null -eq $state -or $null -eq $mailState -or $state.confirmed -ne 8 -or $state.projected -ne 8 -or
+            $mailState.confirmed -ne 19 -or $mailState.position -ne 19) { throw 'TFI_WAVE04A2_RESUME_STATE' }
+        $out=New-TfiOutlookSession $store $settings.Outlook
+        $run=[pscustomobject]@{Teams=(Get-TfiSyntheticInsights $store $teamsId);Outlook=(Get-TfiOutlookInsights $out)}
+        if ($run.Teams.Frontier.Critical -ne 8 -or $run.Teams.Frontier.Analytical -ne 8 -or
+            $run.Outlook.Summary.Observations -ne 19 -or $run.Outlook.Summary.Revisions -ne 17 -or $run.Outlook.Summary.CurrentMessages -ne 12) { throw 'TFI_WAVE04A2_RESUME_STATE' }
         $expected=Get-W42Domain $run
-        Write-Host 'SETUP_OK fronteiras Teams 8/8; Outlook 19 observações'
-        $path=Write-TfiMultichannelReport $store $lab $run.Teams $run.Outlook $run.TeamsState $run.OutlookState $run.Mode
+        Write-Host 'SETUP_OK estado durável reutilizado Teams 8/8; Outlook 19 observações'
+        $path=& (Get-Module TFI.Persistence) {
+            param($db)
+            $directory=Join-Path $db.Directory 'reports'
+            Assert-TfiPrivateAcl $directory $true
+            $target=Join-Path $directory 'multichannel.html'
+            Assert-TfiDbFiles $target
+            if (-not [IO.File]::Exists($target)) { throw 'TFI_WAVE04A2_REPORT_MISSING' }
+            $target
+        } $store
         $html=[IO.File]::ReadAllText($path)
+
         # O renderer codifica os caracteres do rótulo com HtmlEncode.
         # Decodificar somente o texto do cabeçalho, sem transformar srcdoc em markup pai.
         $header=[regex]::Match($html,'(?s)<header><small>([^<]*)</small>')
         $label=[Net.WebUtility]::HtmlDecode($header.Groups[1].Value)
         $js=[regex]::Match($html,'(?s)<script>(.*?)</script>')
-        $checks=[ordered]@{
+        $htmlDiagnostics=[ordered]@{
             Mode=($header.Success -and $label -ceq 'TFI · LABORATÓRIO SINTÉTICO · AQUISIÇÃO CONCORRENTE')
             Involvement=$html.Contains('id="involvement"')
             PartyChart=$html.Contains('id="party-chart"')
@@ -79,8 +100,8 @@ try {
             TeamsNavigation=$html.Contains('href="#teams" data-channel="teams"')
             OutlookNavigation=$html.Contains('href="#outlook" data-channel="outlook"')
         }
-        Write-Host ('WAVE04A2_HTML_DIAG '+(ConvertTo-Json -InputObject ([pscustomobject]$checks) -Compress))
-        Assert-W42 (@($checks.Values | Where-Object { -not $_ }).Count -eq 0) 'HTML: dimensões, navegação e fragmento de filtros; rótulo decodificado'
+        Write-Host ('WAVE04A2_HTML_DIAG '+(ConvertTo-Json -InputObject ([pscustomobject]$htmlDiagnostics) -Compress))
+        Assert-W42 (@($htmlDiagnostics.Values | Where-Object { -not $_ }).Count -eq 0) 'HTML: dimensões, navegação e fragmento de filtros; rótulo decodificado'
         # Reconciliar todas as linhas reais com o modelo e verificar os quatro novos atributos.
         $rows=[regex]::Matches($html,'<tr data-basis="(History|Current)" data-direction="([^"]*)" data-folder="([^"]*)" data-value="([0-9]+)" data-day="([^"]*)" data-category="([^"]*)" data-priority="([^"]*)" data-involvement="([^"]*)" data-party="([^"]*)" data-attention="([^"]*)" data-notice="([^"]*)">')
         $totals=@{History=0L;Current=0L}
@@ -88,8 +109,10 @@ try {
         Assert-W42 ($rows.Count -eq $run.Outlook.Rows.Count -and $totals.History -eq 17 -and $totals.Current -eq 12) 'dimensões HTML reconciliadas com 17 revisões e 12 mensagens vigentes'
         $fields=@('basis','direction','folder','value','business_day','category','priority','involvement','party_scope','attention','meeting_notice')
         for ($i=0;$i -lt $rows.Count;$i++) {
+            $modelRow=$run.Outlook.Rows[$i]
             for ($k=0;$k -lt $fields.Count;$k++) {
-                if ([Net.WebUtility]::HtmlDecode($rows[$i].Groups[$k+1].Value) -cne [string]$run.Outlook.Rows[$i].($fields[$k])) { throw 'TFI_WAVE04A2_HTML_ROW' }
+                $field=$fields[$k]
+                if ([Net.WebUtility]::HtmlDecode($rows[$i].Groups[$k+1].Value) -cne [string]$modelRow.$field) { throw 'TFI_WAVE04A2_HTML_ROW' }
             }
         }
         Assert-W42 $true 'valores das dimensões por linha equivalentes ao Insights'
@@ -98,7 +121,7 @@ try {
         Assert-W42 ($again.TeamsComplete -and $again.OutlookComplete -and (Get-W42Domain $again) -ceq $expected -and
             @($again.Sources | Where-Object { $_.Observations -ne 0 }).Count -eq 0) 'retomada concorrente sem duplicação'
         Assert-W42Integrity $store
-        Write-Host ('WAVE04A2_RUN '+(ConvertTo-Json -InputObject ([pscustomobject]@{Mode=$run.Mode;ElapsedMs=$run.ElapsedMs;PeakSlots=$run.PeakSlots;PeakCredits=$run.PeakCredits;Resources=$run.Resources;Sources=$run.Sources}) -Depth 8 -Compress))
+        Write-Host ('WAVE04A2_RESUME '+(ConvertTo-Json -InputObject ([pscustomobject]@{Teams=$again.Teams.Summary;Outlook=$again.Outlook.Summary;NewObservations=@($again.Sources.Observations)}) -Depth 6 -Compress))
     } finally { Close-TfiPersistence $store }
 
     # Tokens e payload de Outlook: testar antes de qualquer avanço durável.
@@ -244,5 +267,5 @@ try {
     Assert-W42Fault { New-TfiSemanticCandidateProfile $unsafe } 'TFI_SEM_CANDIDATE_ADDRESS'
 
     Assert-W42 (@(git status --porcelain).Count -eq 0) 'workspace preservado'
-    Write-Host "WAVE04A2_RESIDUAL_OK checks=$script:checks SHA=$ExpectedSha"
+    Write-Host "WAVE04A2_RESIDUAL_OK checks=$script:Wave04A2ResidualAssertionCount SHA=$ExpectedSha"
 } finally { Pop-Location }
