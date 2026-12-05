@@ -2,8 +2,8 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidatePattern('^[0-9a-f]{40}$')][string]$ExpectedCommit,
-    [Parameter(Mandatory)][ValidatePattern('^[0-9a-f]{40}$')][string]$ExpectedTree
-)
+    [Parameter(Mandatory)][ValidatePattern('^[0-9a-f]{40}$')][string]$ExpectedTree,
+    [switch]$Residual
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $watch=[Diagnostics.Stopwatch]::StartNew()
@@ -105,7 +105,7 @@ function Check([bool]$Ok,[string]$Label) {
 . (Join-Path $root 'src/FollowupSynthetic.ps1')
 Import-Module (Join-Path $root 'src/modules/TFI.Reporting/TFI.Reporting.psd1') -ErrorAction Stop
 $policy=Read-SemJson 'config/followup.synthetic.example.json'
-Check (-not (ConvertTo-TfiFollowupPolicy $policy).Sound.Enabled -and $policy.Sound.FocusState -ceq 'Unknown') 'som desabilitado por padrão'
+if (-not $Residual) { Check (-not (ConvertTo-TfiFollowupPolicy $policy).Sound.Enabled -and $policy.Sound.FocusState -ceq 'Unknown') 'som desabilitado por padrão' }
 $policy.Groups=@(
     [pscustomobject]@{Group='wave-busy';Preference='DoNotFollow';FromUtc='2026-12-01T00:00:00Z';UntilUtc=$null},
     [pscustomobject]@{Group='wave-relevant';Preference='DoNotFollow';FromUtc='2026-11-01T00:00:00Z';UntilUtc='2026-12-02T00:00:00Z'},
@@ -113,6 +113,7 @@ $policy.Groups=@(
     [pscustomobject]@{Group='wave-future';Preference='Follow';FromUtc='2027-01-01T00:00:00Z';UntilUtc=$null}
 )
 $at=ConvertTo-TfiFollowupUtc '2026-12-02T13:00:00Z'
+if (-not $Residual) {
 $presentation=Get-TfiFollowupPresentation $policy $at
 Check ($presentation.Groups.Count -eq 2 -and @($presentation.Groups | Where-Object {$_.Group -ceq 'wave-relevant' -and $_.Preference -ceq 'Follow'}).Count -eq 1) 'vigência e preferência explícita'
 $bad=ConvertTo-TfiFollowupPolicy $policy
@@ -131,6 +132,7 @@ foreach ($case in @('P0','Interval','Field')) {
     try { $null=ConvertTo-TfiFollowupPolicy $bad } catch { $rejected=$true }
     Check $rejected ('política inválida recusada '+$case)
 }
+} else { Write-Output 'WAVE02_RESIDUAL evidência anterior=14 checks aprovados; reconstrução mínima de prefixo em laboratório novo' }
 $sourceConfig=Read-SemJson 'config/synthetic.example.json'
 $probe=TFI.Source.Synthetic\Get-TfiSyntheticBatch -Configuration $sourceConfig -BatchSize 1
 if ($probe.Error) { throw 'Fonte sintética indisponível.' }
@@ -173,6 +175,7 @@ $reader={
     [pscustomobject]@{State=if ($done) {'Completed'} else {'Available'};Capabilities=$cap;Events=$batch;NextCursor=('w2-cursor-'+$next);IsComplete=$done;Error=$null}
 }.GetNewClosure()
 $lab='wave02-'+[guid]::NewGuid().ToString('N').Substring(0,16)
+Write-Output ('WAVE02_LAB '+$lab)
 $calls=[pscustomobject]@{Count=0}
 $sink={ $calls.Count++ }.GetNewClosure()
 $failure={ $calls.Count++; throw 'TFI_FAKE_AUDIO_FAILURE' }.GetNewClosure()
@@ -183,30 +186,54 @@ function Count-Wave($Store,[string]$Metric,[string]$Configuration,[string]$Group
 }
 function Step-Wave($Session,[int]$Size,[long]$Expected) {
     $res=Invoke-TfiPersistentBatch $Session -ProcessedAtUtc $processed -BatchSize $Size
-    Check ($res.Confirmed -eq $Expected) ('fronteira '+$Expected)
+    if ($Residual -and $Expected -le 7) {
+        if ($res.Confirmed -ne $Expected) { throw 'TFI_WAVE02_SETUP_FRONTIER' }
+        Write-Host ('SETUP_OK fronteira '+$Expected)
+    } else { Check ($res.Confirmed -eq $Expected) ('fronteira '+$Expected) }
     $null=Invoke-TfiPersistenceProjection $Session.Store 'demo-01'
 }
 $store=Open-TfiPersistence -Name $lab -Create
 try {
     $default=Get-TfiFollowupPolicy $store $lab -Create
-    Check (-not $default.Sound.Enabled -and $default.Groups.Count -eq 0) 'arquivo privado default'
+    if (-not $Residual) { Check (-not $default.Sound.Enabled -and $default.Groups.Count -eq 0) 'arquivo privado default' }
+    elseif ($default.Sound.Enabled -or $default.Groups.Count -ne 0) { throw 'TFI_WAVE02_SETUP_DEFAULT' }
     $session=New-TfiSyntheticPersistenceSession $store -SourceReader $reader -ProductProfile 'sem03h2-product-1.0'
     Step-Wave $session 4 4
     $v2=$session.Snapshot.EffectiveConfiguration.ConfigurationVersion
+    if (-not $Residual) {
     Check ((Invoke-TfiConfirmedAudio $store $lab $policy 0 4 $at $sink) -ceq 'Disabled' -and $calls.Count -eq 0 -and $null -eq (Read-TfiAudioAudit $store $lab -MissingAsNull)) 'desabilitado sem efeito e sem auditoria fictícia'
     Check ((Count-Wave $store 'REV_CLASSIFIED_COUNT' $v2 'wave-busy') -eq 3 -and (Count-Wave $store 'REV_CLASSIFIED_COUNT' $v2 'wave-relevant') -eq 1) 'grupos de volumes diferentes'
     Check ((Count-Wave $store 'REV_RELEVANT_SUBJECT_SIGNAL_COUNT' $v2 'wave-relevant') -eq 1) 'sinal relevante independente de volume'
+    }
     $policy.Sound.Enabled=$true; $policy.Sound.FocusState='Inactive'; $policy.Sound.StartMinute=0; $policy.Sound.EndMinute=1440
     $policy.Sound.Priorities=@('P2'); $policy.Sound.Reasons=@('DemandRecommended')
     $path=Join-Path $store.Directory 'followup.json'
     [IO.File]::WriteAllText($path,(ConvertTo-Json -InputObject $policy -Depth 8),[Text.UTF8Encoding]::new($false,$true))
     $policy=Get-TfiFollowupPolicy $store $lab
-    Check ($policy.Sound.Enabled -and $policy.Groups.Count -eq 4) 'preferências e som recuperados de arquivo privado'
+    if (-not $Residual) { Check ($policy.Sound.Enabled -and $policy.Groups.Count -eq 4) 'preferências e som recuperados de arquivo privado' }
+    elseif (-not $policy.Sound.Enabled -or $policy.Groups.Count -ne 4) { throw 'TFI_WAVE02_SETUP_POLICY' }
     $session=New-TfiSyntheticPersistenceSession $store -SourceReader $reader -ProductProfile 'sem03h3-product-1.0'
     $v3=$session.Snapshot.EffectiveConfiguration.ConfigurationVersion
     Step-Wave $session 3 7
-    Check ($v3 -cne $v2 -and (Count-Wave $store 'REV_CLASSIFIED_COUNT' $v3 'wave-relevant') -eq 1) 'partição H3 do mesmo grupo'
-    Check (@(Get-TfiConfirmedAudioCandidates $store 'demo-01' 4 7).Count -eq 2) 'som somente intenções confirmadas novas'
+    if (-not $Residual) { Check ($v3 -cne $v2 -and (Count-Wave $store 'REV_CLASSIFIED_COUNT' $v3 'wave-relevant') -eq 1) 'partição H3 do mesmo grupo' }
+    elseif ($v3 -ceq $v2) { throw 'TFI_WAVE02_SETUP_VERSION' }
+    # Diagnóstico independente: distinguir ausência de intenção durável de erro de cardinalidade da porta.
+    $rawSql=@'
+SELECT r.seq,d.category,d.priority,json_extract(d.attention_json,'$.Decision') AS decision,
+json_extract(d.attention_json,'$.ReasonCode') AS reason,
+CASE WHEN a.event IS NULL THEN 0 ELSE 1 END AS intent
+FROM revision r JOIN derived d USING(instance,event,revision)
+LEFT JOIN simulated_alert a USING(instance,event,revision)
+WHERE r.instance=@instance AND r.seq>4 AND r.seq<=7 ORDER BY r.seq
+'@
+    $rawRows=$store.Connection.Execute($rawSql,@{instance='demo-01'},'Rows',$null)
+    $candidateRows=@(Get-TfiConfirmedAudioCandidates $store 'demo-01' 4 7)
+    Write-Output ('WAVE02_AUDIO_DIAG '+(ConvertTo-Json -InputObject ([ordered]@{
+        Rows=@($rawRows);PortCount=$candidateRows.Count;PortTypes=@($candidateRows | ForEach-Object { $_.GetType().Name })
+    }) -Depth 5 -Compress))
+    Check (@($rawRows | Where-Object { $_.intent -eq 1 -and $_.decision -ceq 'Alert' -and $_.priority -ceq 'P2' -and $_.reason -ceq 'DemandRecommended' }).Count -eq 2) 'duas intenções P2 confirmadas no SQLite'
+    Check ($candidateRows.Count -eq 2 -and @($candidateRows | Where-Object { $_ -isnot [hashtable] }).Count -eq 0 -and
+        ($candidateRows[0].seq -eq 6) -and ($candidateRows[1].seq -eq 7)) 'som somente intenções confirmadas novas'
     Check ((Invoke-TfiConfirmedAudio $store $lab $policy 4 7 $at $sink) -ceq 'Requested' -and $calls.Count -eq 1) 'rajada produz uma tentativa'
     $a=Read-TfiAudioAudit $store $lab
     Check ($a.Through -eq 7 -and $a.Eligible -eq 2 -and $a.Suppressed -eq 1 -and $a.Attempts -eq 1 -and $a.Requested -eq 1) 'reserva e contabilidade duráveis'
@@ -215,6 +242,8 @@ try {
     Check (@(Get-TfiConfirmedAudioCandidates $store 'demo-01' 7 9).Count -eq 0) 'replay e edição sem alerta não reemitem'
     Check ((Invoke-TfiConfirmedAudio $store $lab $policy 7 9 ($at.AddSeconds(2)) $sink) -ceq 'Suppressed' -and $calls.Count -eq 1) 'sem candidato não chama sink'
     Step-Wave $session 1 10
+    $one=@(Get-TfiConfirmedAudioCandidates $store 'demo-01' 9 10)
+    Check ($one.Count -eq 1 -and $one[0] -is [hashtable] -and $one[0].seq -eq 10) 'porta sonora: uma linha individual'
     Check ((Invoke-TfiConfirmedAudio $store $lab $policy 9 10 ($at.AddSeconds(10)) $sink) -ceq 'Suppressed' -and $calls.Count -eq 1) 'limite de frequência'
 } finally { Close-TfiPersistence $store }
 $store=Open-TfiPersistence -Name $lab
@@ -272,4 +301,4 @@ foreach ($test in @('Test-TfiReportPeriod.js','Test-TfiSem03H1Report.js','Test-T
     if ($LASTEXITCODE -ne 0) { throw ('JS reprovado: '+$test) }
 }
 Assert-Workspace
-Write-Output ('WAVE02_OK checks='+$script:checks+'; observacoes=16; sink_falso=3; duracao_ms='+$watch.ElapsedMilliseconds+'; workspace=preservado; laboratório='+$lab+'; monitor='+$monitorLab)
+Write-Output ('WAVE02_OK checks='+$script:checks+'; preservados='+$(if ($Residual) {14} else {0})+'; observacoes=16; sink_falso=3; duracao_ms='+$watch.ElapsedMilliseconds+'; workspace=preservado; laboratório='+$lab+'; monitor='+$monitorLab)

@@ -160,10 +160,16 @@ WHERE r.instance=@instance AND r.seq>@before AND r.seq<=@after AND r.applied=1 A
 AND r.kind<>'Deleted' AND d.ai_status='Disabled' AND d.category='OperationalDemand'
 ORDER BY CASE d.priority WHEN 'P1' THEN 0 ELSE 1 END,r.seq
 '@
-    & (Get-Module TFI.Persistence) {
+    # Invoke-TfiSql preserva Hashtable[] como objeto único por contrato interno (return ,$result).
+    # A porta sonora expõe zero ou mais registros individuais, não um array aninhado no pipeline.
+    $rows=& (Get-Module TFI.Persistence) {
         param($db,$query,$id,$lo,$hi)
         Invoke-TfiSql $db $query @{instance=$id;before=$lo;after=$hi} Rows
     } $Store.Connection $sql $Instance $Before $After
+    foreach ($row in $rows) {
+        if ($row -isnot [hashtable]) { throw 'TFI_AUDIO_CANDIDATE_SHAPE' }
+        $row
+    }
 }
 function Invoke-TfiConfirmedAudio($Store,[string]$Name,$Policy,[long]$Before,[long]$After,[datetime]$AtUtc,[scriptblock]$Sink) {
     $p=ConvertTo-TfiFollowupPolicy $Policy
