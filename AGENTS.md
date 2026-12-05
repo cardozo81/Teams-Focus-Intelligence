@@ -1,5 +1,13 @@
 # Instruções permanentes para agentes — TFI
 
+## Onda 3A — candidato integrado de engenharia (#9) (05/12/2026)
+
+Implementação candidata opt-in: cadastro 1–4 fontes Teams/Synthetic, identidade/cursor/configuração por origem, supervisor sequencial ou aquisição limitada por runspaces, escritor SQLite único, créditos e backpressure, retentativa/quarentena, saída de parada e relatório HTML por origem com incorporação do renderer individual em sandbox. Sem alterar motores, adaptador, migrations ou relatório monocanal. Configuração exemplo segunda fonte desligada. Gate focal inicial Test-TfiWave03A.ps1: parser, cadastro, colisão literal, equivalência intermodos, sobreposição temporal, limites, retomada, integridade e geração HTML. Não executado em PS5.1 nesta integração. Não é homologação da matriz de 24 cenários: faltam contrastes de falhas, justiça/barreiras, saturação, timeout, baseline isolado, benchmark estatístico, validação browser/CSP e outros residuais do contrato. #9 aberta; modo sequencial padrão, áudio/IA desabilitados; REAL-02 NO-GO.
+
+## Onda 2 — aceite do responsável e início da Onda 3A (05/12/2026)
+
+O responsável respondeu “tudo aprovado” e determinou continuidade em grandes lotes. Aceite de produto da inspeção visual e dos encaminhamentos apresentados; não foi discriminada execução do comando audível, portanto não registrar emissão física nem ensaio ponta a ponta. A ausência de prova física foi aceita como ressalva não bloqueante nesta fase. Encaminhar foco externo dinâmico, áudio ponta a ponta, auditoria automatizada de preferências e backup conjunto de sidecars como evoluções posteriores; episódios e identidades transversais #9/#18/#19, contexto de IA #1, cobertura real #20/#12. Encerrar #7/#8 no perímetro sintético comprovado. Sem repetir o gate aprovado. REAL-02 NO-GO.
+
 ## Onda 3A — contrato e gate preparados (#9) (05/12/2026)
 
 Responsável aprovou o lote grande MC-01/02/03. Auditoria da base identificou instância global como chave persistente, Teams/Synthetic fixo, pipeline síncrono e origem singular no relatório. [Contrato](docs/engineering/TFI-WAVE-03A-CONTRATO.md) e [matriz de gate](docs/engineering/TFI-WAVE-03A-GATE.md) fixam entrega integrada: duas instâncias sintéticas, referência sequencial, aquisição concorrente limitada, escritor único, backpressure, falhas e retomada, relatório por origem e benchmark comparável. Não confundir multifonte Teams com homologação de dois canais distintos. Preparação documental concluída; implementação executável condicionada à disposição do aceite da Onda 2 (#7/#8), cujo gate automatizado está aprovado e visual/áudio ainda sem evidência. Nenhum novo teste ou código. #9 aberta. REAL-02 NO-GO.

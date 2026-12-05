@@ -1,0 +1,48 @@
+{
+  "Schema": "TFI.Supervisor/1.0",
+  "Mode": "Sequential",
+  "Workers": 2,
+  "BatchSize": 7,
+  "MaxBacklog": 500,
+  "PollMilliseconds": 250,
+  "TimeoutMilliseconds": 5000,
+  "MaxFailures": 3,
+  "Sources": [
+    {
+      "InstanceId": "wave03-a",
+      "Channel": "Teams",
+      "Adapter": "Synthetic",
+      "Enabled": true,
+      "FromUtc": null,
+      "ProductProfile": "sem03h3-product-1.0",
+      "DelayMilliseconds": 0,
+      "Seed": 17,
+      "ScenarioIds": [
+        "SIM-001",
+        "SIM-003",
+        "SIM-005",
+        "SIM-016",
+        "SIM-017",
+        "SIM-018"
+      ]
+    },
+    {
+      "InstanceId": "wave03-b",
+      "Channel": "Teams",
+      "Adapter": "Synthetic",
+      "Enabled": false,
+      "FromUtc": null,
+      "ProductProfile": "sem03h2-product-1.0",
+      "DelayMilliseconds": 0,
+      "Seed": 17,
+      "ScenarioIds": [
+        "SIM-001",
+        "SIM-003",
+        "SIM-005",
+        "SIM-016",
+        "SIM-017",
+        "SIM-018"
+      ]
+    }
+  ]
+}

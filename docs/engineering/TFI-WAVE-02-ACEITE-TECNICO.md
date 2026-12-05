@@ -1,5 +1,9 @@
 # Onda 2 — parecer técnico e matriz de aceite (#7/#8)
 
+## Onda 2 — aceite do responsável e início da Onda 3A (05/12/2026)
+
+O responsável respondeu “tudo aprovado” e determinou continuidade em grandes lotes. Aceite de produto da inspeção visual e dos encaminhamentos apresentados; não foi discriminada execução do comando audível, portanto não registrar emissão física nem ensaio ponta a ponta. A ausência de prova física foi aceita como ressalva não bloqueante nesta fase. Encaminhar foco externo dinâmico, áudio ponta a ponta, auditoria automatizada de preferências e backup conjunto de sidecars como evoluções posteriores; episódios e identidades transversais #9/#18/#19, contexto de IA #1, cobertura real #20/#12. Encerrar #7/#8 no perímetro sintético comprovado. Sem repetir o gate aprovado. REAL-02 NO-GO.
+
 05/12/2026. Execução humana pessoal informada no chat, não reexecutada pelo ChatGPT. SHA executável `5d56cdb5b85c519feb2a42c1f4bb2c21f5afa329`, árvore `032f99ebafc7294f9921d1c1861b5dc4c8bc43e5`; Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818, x64. IDENTIDADE_OK arquivos=81; parser focal=5. WAVE02_OK checks=36; preservados=14; observacoes=16; sink_falso=3; duracao_ms=56699; workspace=preservado. EXIT CODE 0 e git status --short vazio. Node 82/82 (20+11+11+15+25). Não armazenar log bruto ou caminho pessoal no Git.
 
 ## Evidências e diagnóstico
