@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## #2 — aceite H1 e autorização H2A/B (04/12/2026)
+
+Responsável aprovou as recomendações: aceite do H1 validado em 55c6ca04ed69d4c9738f349f293eed57b4f32f2d e continuidade H2. Primeiro recorte: S3-008/009 e H1-038, contrato/corpus de 38 contrastes fixados antes da implementação. [Contrato H2](docs/engineering/TFI-SEM-03H2-CONTRATO.md). H2C–G permanecem sequenciais; não emitir categorias adicionais sem evidência suficiente. Sem alteração executável neste registro. Perfil padrão preservado, #2 aberta; REAL-02 NO-GO.
+
 ## #2 — SEM-03H1 — gate nativo aprovado tecnicamente (04/12/2026)
 
 Execução humana pessoal recebida: SHA `55c6ca04ed69d4c9738f349f293eed57b4f32f2d`, árvore `08e560909b65b120c27552300d44397399831519`, Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818 x64; 76 arquivos conferidos, parser focal de 14, 44/44 contrastes, 95/95 verificações, sete observações na integração, JS 11/11 em Node, 87.584 ms, exit 0, workspace preservado. [Parecer e limites](docs/engineering/TFI-SEM-03H1-ACEITE-TECNICO.md). Perfil H1 opt-in tecnicamente aprovado; aceite final do responsável e autorização H2 continuam decisões distintas. Nenhuma promoção a padrão, coleta real, IA, Codex ou pacote. REAL-02 NO-GO. #2 aberta exclusivamente pelo residual e aceite.

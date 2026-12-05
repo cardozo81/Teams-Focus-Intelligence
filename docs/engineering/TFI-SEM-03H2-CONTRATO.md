@@ -1,0 +1,13 @@
+# SEM-03H2A/B — contrato de contraste e autorização
+
+04/12/2026. Responsável aprovou aceite H1 e recomendações H2. Base documental 6f34f8557ff40e3a20c422c34b80ea7454f83ca2; último runtime validado 55c6ca04ed69d4c9738f349f293eed57b4f32f2d. H2 autorizado na #2, sequencialmente. Primeiro lote: demanda implícita estreita e opcionalidade, antes das demais categorias (H2C–F). Não alterar padrão nem perfis anteriores; não ampliar coleta, IA, Outlook, agenda ou paralelismo.
+
+## Política candidata
+
+- Perfil opt-in sem03h2-product-1.0, ClassificationVersion 1.2; mesma forma de snapshot, novos marcadores LexicalMethodV1_2 e ClassificationRulesV1_2. H1 permanece 1.1; snapshots legados intactos. Catálogo 76 e registry v1 preservados.
+- S3-008/009: reconhecer apenas formulações explícitas de espera pelo retorno do interlocutor e dependência de sua análise, com termos ativos configuráveis e gramática de mensagem integral restrita. Conversa direta, direção conhecida, menção formal No, objeto nominal delimitado. Não inferir identidade, responsabilidade, compromisso ou execução a partir de possessivo. Grupos/citações/negações/condicionais/objetos vagos ou outros resíduos: abster-se quando não houver prova. Não aceitar toda ocorrência de “aguardando” ou “depende”.
+- H1-038: estender a guarda de opcionalidade já existente a todas as famílias Demand somente em H2; opcionalidade explícita no texto inteiro impede afirmar demanda no método inicial. Caso misto com outra solicitação independente também se abstém conservadoramente nesta fatia (H2-033); risco de falso negativo conhecido, não suprimir por protocolo, não transformar em DemandSignal=No. Refinamento por escopo de oração fica residual. A política não pretende resolver toda condicional ou ambiguidade.
+- Prova implícita usa termos com prefixo reservado h2-implicit-, vetos independentes e sinal ImplicitDemandProven; remoção/desativação por canal deve retirar a prova. Guardas H1 de exclusividade continuam válidas. P2/Alert somente quando direção/foco/política permitirem; demanda enviada P3/Optional/SentCommunication, responsabilidade Unknown.
+- Não emitir Informational/Mixed/Social/NonWork por ausência de demanda, nem tratar a taxa Inconclusive como meta. Diagnosticar essas categorias depois dos contrastes H2A/B. Preservar histórico, integração dimensional, versionamento, estado JSON e rollback prospectivo.
+
+Corpus `tests/fixtures/semantic/demand-h2.v1.json`: 38 contrastes, previamente fixados, não executados. Inclui três lacunas históricas e controles novos. Gate seletivo deverá provar os contrastes, compatibilidade H1/legado focal, personalização, versão/estado misto, persistência e relatório. Sem repetir H1 integralmente. Nenhuma homologação automática.
