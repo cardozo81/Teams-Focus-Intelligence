@@ -1,0 +1,46 @@
+# TFI · Revisão de interface multicanal
+
+## Escopo aprovado e evidências de origem
+
+A revisão parte do candidato da Onda 5 `01599dd1123ec30ad39ae6ae29e90534a6617dfb`, árvore `4ca7fdbf574a1b896534738d87b073bce83706d5`. A execução humana de 05/12/2026 aprovou 45 verificações. Os marcadores `WAVE05_RESULT`, `WAVE05_OK`, `RELATORIO_ACEITE` e `EXIT GATE: 0` foram recuperados da saída enviada pelo responsável. O trecho e os arquivos do laboratório não continham `WAVE05_ENV`. O procedimento indicava Windows PowerShell Desktop 5.1 x64, mas a identidade completa do ambiente humano permanece ausente do log disponível.
+
+O HTML humano original tem SHA-256 `4b588f016e02022d57d33d52cb7b0fe96b4018d5b5b0340cf43fadba60fe6cc8`. A publicação da revisão usa a base aprovada aberta em modo somente leitura e o publicador normal de reporting, com `multichannel-ux.html` como nome de saída. O relatório original conserva os mesmos bytes. Nenhuma aquisição foi iniciada. O gate integrado histórico foi preservado.
+
+## Arquitetura de informação
+
+O produto é Teams Focus Intelligence — TFI. Teams Mensagens, Outlook E-mail, Teams Agenda e Outlook Agenda são canais. Comunicação, ocupação e confiabilidade são domínios. A visão executiva apresenta resultados por unidade e período de origem. A agenda compartilhada aplica a reconciliação do domínio canônico. O painel mantém a agenda separada das contagens de mensagens.
+
+| Área | Visões e capacidades | Escopo de interação |
+|---|---|---|
+| Visão executiva | Panorama do TFI e os componentes existentes de análise executiva do Teams | Total de cada domínio na publicação. Os filtros abaixo do panorama pertencem à análise de mensagens do Teams. |
+| Comunicação | Análise detalhada, E-mails do Outlook, Grupos e canais, Atenção e alertas e Histórico e períodos | Teams mantém período, subtipo, grupo, direção, categoria, prioridade e configuração. Outlook usa revisão observada, versão de classificação, direção, pasta, vínculo, prioridade, atenção e natureza da notificação. |
+| Agenda | Agenda e ocupação | Dia, semana, mês ou janela atuam sobre ocupação, tendência e lista. Categoria, resposta, organizador, proveniência e elegibilidade afetam somente a exploração de compromissos. O detalhamento da duração permanece recortado à janela da publicação. |
+| Confiabilidade | Qualidade e governança, IA multicanal e IA no Teams | Controles de qualidade das regras e da cobertura do Teams, evidências simuladas com as próprias unidades e limites, e estado de avaliação do snapshot das mensagens do Teams. |
+| Configurações | Operação e preferências, na visão de Operação já existente | Consulta de estado, atualização manual e atualização automática local. Operações sobre captura, classificação, provedores e cotas continuam no mecanismo de configuração correspondente. |
+| Evolução e aceite | Evoluções previstas e Validação e aceite | Recursos futuros marcados como pendentes, checklist de revisão da sessão e decisão de aceite humano. |
+
+As 13 visões compartilham a estrutura visual e a navegação de mensagens, com os mesmos tokens, tipografia, cartões, estados e controles. A visão executiva preserva os componentes originais do Teams. O relatório mapeia a referência de [UX e reporting](../design/baselines/TFI-UX-BASELINE-001/TFI-Diretriz-UX-Reporting.txt) para o menu, hierarquia, gráficos e controles existentes, e a [diretriz multicanal](../design/baselines/TFI-UX-BASELINE-001/TFI-Diretriz-Multicanal.txt) para identidade de produto, partições e escopo de canais. A [baseline](../design/baselines/TFI-UX-BASELINE-001/README.md) permanece íntegra, incluindo o protótipo com SHA-256 `af8344135b80ac3e64ecb7e954e64b0343c28bd2585bfb1add3c22901f421938`.
+
+## Reconciliação
+
+| Domínio | Valores reconciliados com o SQLite e o HTML |
+|---|---|
+| Teams Mensagens | 8 observações, 7 entregas, 5 identidades, 7 revisões e 1 intenção simulada de alerta |
+| Outlook E-mail | 58 observações, 55 entregas, 45 identidades, 52 revisões e 43 mensagens vigentes |
+| Agenda | 34 observações, 33 entregas, 22 revisões e 9 notificações. Na janela de 07/12/2026 a 14/12/2026 com fim exclusivo, 840 minutos brutos, 810 únicos, 30 em conflito, 390 dentro e 420 fora da jornada. Cobertura parcial, com percentual e tempo livre não aferidos. |
+| IA multicanal | 38 tentativas, 16 evidências validadas, 22 abstenções e 24 partições de avaliação. Outlook Agenda 9/8/1, Outlook E-mail 25/7/18, Teams Agenda 1/1/0 e Teams Mensagens 3/0/3, em tentativas/evidências/abstenções. Entre 16 decisões comparáveis no corpus do gate, zero divergências observadas. |
+
+O Chrome valida os agregados no documento. Para a agenda, o contraste soma as linhas diárias antes de verificar o filtro de 07/12, que mostra 90 minutos únicos. O painel de IA usa os registros da configuração em uso no resumo. Os gráficos de distribuição de e-mails usam o total do recorte indicado e taxas de evidência em IA exibem os respectivos denominadores. Nenhum desses indicadores implica cobertura corporativa ou qualidade independente.
+
+## Verificações e trilha
+
+- PowerShell Desktop 5.1.26100.9818, quatro arquivos de script aprovados no parser. SQLite WindowsNative para leitura do laboratório e publicação real. O SHA-256 do HTML operacional validado é `bf9dcfde4862ea6c5be6628637ba88464385448302ce38f50375784a96dd1703`. A prévia é cópia de bytes da mesma saída.
+- `node tests/engineering/Test-TfiMultichannelReporting.js <HTML> <Chrome>` exercita as 13 visões, as seis áreas, rotas e foco, teclado, recortes independentes, restauração de estado após F5, preferências, ausência de IDs duplicados, reflow a 390 px, CSP por hashes e ausência de requisições HTTP em um perfil isolado. O ensaio em Chrome 158.0.8127.108 retornou `TFI_UI_OK` e saída 0. Também passou com a visão multicanal sem dados e o relatório autônomo de mensagens com suas dez visões.
+- Escopo do delta em reporting, ativos locais, documentação e teste focal. Engines determinísticos e de IA, persistência, contratos, migrações e gates aprovados ficam no baseline. As últimas versões dos dados sintéticos estão registradas na [Onda 5](TFI-WAVE-05.md).
+- Issues de referência [#1](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/1), [#9](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/9), [#10](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/10), [#18](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/18) e [#19](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/19).
+
+## Limites e próximo lote
+
+O relatório é local e sintético. A validação de teclado e largura é focal e ainda requer aceite visual do responsável e eventual avaliação de tecnologia assistiva. As preferências pertencem à aba. A avaliação independente de qualidade semântica, a verificação com volumetria representativa e as integrações externas continuam pendentes. REAL-02 permanece NO-GO.
+
+Para o próximo lote, priorizar a investigação de agenda em grade e um recorte de ocupação recalculado, com contraste explícito entre duração dos compromissos, tempo único e sobreposição. Encaminhar o lote à decisão do responsável após o aceite visual, antes de avançar para correlação entre canais.

@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## Revisão do relatório multicanal (05/12/2026)
+
+Teams Focus Intelligence reúne 13 visões em seis áreas e usa o sistema visual e os componentes do relatório de mensagens. O painel executa offline e restaura o recorte, a navegação e preferências na mesma aba. [Arquitetura, evidências e limites](docs/engineering/TFI-UX-MULTICANAL.md).
+
 ## Onda 5 — candidato de inteligência artificial sintética (05/12/2026)
 
 Contrato multicanal 1.4, schema 6 isolado, configuração e dois adaptadores simulados com semântica de mensagens e agenda nos quatro canais lógicos. Catálogo de seis prompts, avaliação comparativa ENG-12, orçamento persistente e visão executiva de IA. IA opt-in, qualificações em laboratório pessoal e gate humano único. [Engenharia e residuais](docs/engineering/TFI-WAVE-05.md).

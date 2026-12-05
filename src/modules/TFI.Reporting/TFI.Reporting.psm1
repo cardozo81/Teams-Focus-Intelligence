@@ -120,7 +120,7 @@ function Get-TfiReportCspHash([string]$Source) {
 }
 function ConvertTo-TfiReportHtml {
     [CmdletBinding()]
-    param([Parameter(Mandatory)]$Insights,[ValidateRange(0,600)][int]$RefreshSeconds=0,$MonitorTelemetry=$null,$Followup=$null)
+    param([Parameter(Mandatory)]$Insights,[ValidateRange(0,600)][int]$RefreshSeconds=0,$MonitorTelemetry=$null,$Followup=$null,[string]$ChannelContent,[string]$WorkspaceOverview,[string]$ChannelStatus,[string]$TeamsChannelStatus)
     $ErrorActionPreference='Stop'
     if ($RefreshSeconds -ne 0 -and $RefreshSeconds -lt 5) { throw 'TFI_REPORT_REFRESH_INTERVAL' }
     $model=New-TfiPresentationModel $Insights $MonitorTelemetry
@@ -135,13 +135,41 @@ function ConvertTo-TfiReportHtml {
         Get-TfiReportAsset 'components.js'
         Get-TfiReportAsset 'views.js'
         if ($RefreshSeconds -gt 0) { 'const tfiRefreshSaved = window.history.state;' }
+        if ($ChannelContent) { Get-TfiReportAsset 'multichannel.js' }
         Get-TfiReportAsset 'navigation.js'
         if ($RefreshSeconds -gt 0) { Get-TfiReportAsset 'refresh.js' }
     ) -join [char]10)
     $css=Get-TfiReportAsset 'report.css'
+    if ($ChannelContent) { $css+=[char]10+(Get-TfiReportAsset 'multichannel.css') }
     if ($js -match '</script' -or $css -match '</style') { throw 'TFI_REPORT_TEMPLATE' }
     $template=Get-TfiReportAsset 'shell.html'
-    $template.Replace('{{SCRIPT_HASH}}',(Get-TfiReportCspHash $js)).Replace('{{STYLE_HASH}}',(Get-TfiReportCspHash $css)).
-        Replace('{{STYLE}}',$css).Replace('{{SCRIPT}}',$js).Replace('{{MODEL}}',$json)
+    $parts=@{
+        SCRIPT_HASH=(Get-TfiReportCspHash $js); STYLE_HASH=(Get-TfiReportCspHash $css)
+        STYLE=$css; SCRIPT=$js; MODEL=$json
+        TITLE='TFI | Focus Intelligence'; BODY_MODE=''
+        BRAND='<strong>Focus Intelligence</strong><small>Inteligência de comunicação</small>'
+        SIDEBAR_FOOT='<b>TFI · C1</b><br>ENG-13 · relatório local<br>Laboratório sintético'
+        WORKSPACE_STATUS='<span class="badge">America/Sao_Paulo</span>'
+        CHANNEL_ID=''; TEAMS_STATUS='<span class="badge green">PoC</span>'
+        OTHER_CHANNELS='<button type="button" class="ch future" disabled>Outlook · futuro</button><button type="button" class="ch future" disabled>Outras fontes · futuro</button>'
+        OVERVIEW=''; CHANNEL_VIEWS=''; FOOTER_NAME='TFI • Teams Focus Intelligence'
+    }
+    if ($ChannelContent) {
+        $parts.TITLE='Teams Focus Intelligence — TFI'
+        $parts.BODY_MODE=' class="multichannel"'
+        $parts.BRAND='<strong>Teams Focus Intelligence</strong>'
+        $parts.SIDEBAR_FOOT='TFI · Relatório local de dados sintéticos'
+        $parts.WORKSPACE_STATUS='<span class="badge">'+[Net.WebUtility]::HtmlEncode($ChannelStatus)+'</span><span class="badge">Horário de São Paulo</span>'
+        $parts.CHANNEL_ID=' id="teams-channelbar"'
+        $parts.TEAMS_STATUS='<span class="badge">'+[Net.WebUtility]::HtmlEncode($TeamsChannelStatus)+'</span>'
+        $parts.OTHER_CHANNELS=''
+        $parts.OVERVIEW=$WorkspaceOverview
+        $parts.CHANNEL_VIEWS='<div id="multichannel-views" hidden>'+$ChannelContent+'</div>'+(Get-TfiReportAsset 'report-settings.html')
+        $parts.FOOTER_NAME='Teams Focus Intelligence — TFI'
+    }
+    [regex]::Replace($template,'\{\{([A-Z_]+)\}\}',[Text.RegularExpressions.MatchEvaluator]{
+        param($token)
+        $parts[$token.Groups[1].Value]
+    })
 }
 Export-ModuleMember -Function ConvertTo-TfiReportHtml

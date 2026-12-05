@@ -10,6 +10,25 @@ const views = [
     ['future','↗','Evoluções previstas','Evoluções previstas','Ampliações condicionadas à autorização do responsável.'],
     ['accept','☑','Validação e aceite','Checklist de validação','Registre nesta sessão os itens que você examinou.']
 ];
+const channelExtension=typeof tfiChannelExtension==='undefined'?null:tfiChannelExtension;
+const menuGroups=channelExtension?[
+    ['Visão executiva',['exec']],
+    ['Comunicação',['analysis','outlook','groups','attention','history']],
+    ['Agenda',['calendar']],
+    ['Confiabilidade',['quality','complementary-ai','ai']],
+    ['Configurações',['ops']],
+    ['Evolução e aceite',['future','accept']]
+]:[['',views.map(view=>view[0])]];
+if(channelExtension){
+    views.push(...channelExtension.views);
+    const title=(page,labels)=>views.find(view=>view[0]===page).splice(2,3,...labels);
+    title('exec',['Panorama','Visão executiva do TFI','Acompanhe a comunicação, a ocupação observada e o estado das evidências neste laboratório.']);
+    title('ops',['Operação e preferências','Operação e configurações','Consulte o estado do relatório e ajuste as preferências de visualização disponíveis.']);
+    title('quality',['Qualidade e governança','Qualidade do processamento','Confira a cobertura, as lacunas e as contagens da análise determinística de mensagens do Teams.']);
+    views.find(view=>view[0]==='ai')[2]='IA no Teams';
+    views.find(view=>view[0]==='ai')[3]='IA nas mensagens do Teams';
+    views.find(view=>view[0]==='ai')[4]='Consulte o estado de avaliação associado à análise de mensagens do Teams.';
+}
 const globalPages = new Set(['ops','quality','ai','future','accept']);
 const panels = {exec:executive,analysis,groups,attention:attentionView,history:historyView,ops,quality,ai,future,accept};
 
@@ -18,11 +37,21 @@ function render() {
     byId('crumb').textContent = current[2];
     byId('title').textContent = current[3];
     byId('subtitle').textContent = current[4];
-    byId('eyebrow').textContent = globalPages.has(state.page)?'CONFIABILIDADE E EVOLUÇÃO':'INTELIGÊNCIA DE COMUNICAÇÃO CORPORATIVA';
+    const channelView=channelExtension?.has(state.page)??false;
+    byId('eyebrow').textContent = channelView?'':channelExtension&&state.page==='exec'?'INTELIGÊNCIA MULTICANAL':
+        globalPages.has(state.page)?'CONFIABILIDADE E EVOLUÇÃO':'INTELIGÊNCIA DE COMUNICAÇÃO CORPORATIVA';
     for (const item of byId('nav').children) {
+        if(!item.dataset.page)continue;
         const active = item.dataset.page===current[0];
         item.classList.toggle('active',active);
         if (active) item.setAttribute('aria-current','page'); else item.removeAttribute('aria-current');
+    }
+    if(channelExtension){
+        channelExtension.show(state.page);
+        channelExtension.rememberTeams();
+        for(const id of ['view','banner','teams-channelbar'])byId(id).hidden=channelView;
+        byId('shell').classList.toggle('channel-view',channelView);
+        if(channelView){byId('filters').hidden=true;return;}
     }
     for (const item of byId('presets').querySelectorAll('button')) {
         const active = item.dataset.preset===state.preset;
@@ -50,17 +79,20 @@ function render() {
         if (byId('type').value || byId('direction').value) banner+=' Subtipo e direção só se aplicam às marginais correspondentes.';
     }
     byId('banner').textContent=banner;
-    byId('view').replaceChildren(model.State==='Unavailable' ? unavailable('A consulta não produziu um snapshot consistente.') :
+    const informational=channelExtension&&(state.page==='future'||state.page==='accept');
+    byId('view').replaceChildren(model.State==='Unavailable'&&!informational ? unavailable('A consulta não produziu um snapshot consistente.') :
         !global && !periodValid() ? unavailable(days.length?'Escolha um intervalo válido.':'Nenhuma janela analítica materializada.') :
         !global && !byId('cfg').value && availablePartitions().length>1 ? partitionView() : panels[state.page]());
 }
 function navigate(page, focus) {
-    if (!Object.hasOwn(panels,page)) page='exec';
+    if (!Object.hasOwn(panels,page) && !channelExtension?.has(page)) page='exec';
     state.page=page;
-    if (page!=='history') state.basis='history';
-    if (location.hash!=='#'+page) window.history.replaceState(null,'','#'+page);
+    if(channelExtension)channelExtension.selectTeamsBasis(page);
+    else if (page!=='history') state.basis='history';
+    if(channelExtension)channelExtension.save(page);
+    else if (location.hash!=='#'+page) window.history.replaceState(null,'','#'+page);
     render();
-    window.scrollTo(0,0);
+    if(focus||!channelExtension)window.scrollTo(0,0);
     if (focus) byId('title').focus();
 }
 function options(id, choices) {
@@ -100,15 +132,21 @@ function setPreset(name) {
     state.preset=name;
     render();
 }
-for (const [page,icon,label] of views) {
-    const item=action('',()=>navigate(page,true),'nav');
-    const glyph=element('span','ico',icon);
-    glyph.setAttribute('aria-hidden','true');
-    item.append(glyph,element('span','navtext',label));
-    item.setAttribute('aria-label',label);
-    item.title=label;
-    item.dataset.page=page;
-    byId('nav').append(item);
+for(const [group,pages] of menuGroups){
+    const entries=pages.map(page=>views.find(view=>view[0]===page)).filter(Boolean);
+    if(!entries.length)continue;
+    if(group)byId('nav').append(element('div','navlabel',group));
+    for(const [page,icon,label] of entries){
+        const item=action('',()=>navigate(page,true),'nav');
+        const glyph=element('span','ico',icon);
+        glyph.setAttribute('aria-hidden','true');
+        item.append(glyph,element('span','navtext',label));
+        item.setAttribute('aria-label',label);
+        item.title=label;
+        item.dataset.page=page;
+        if(channelExtension?.has(page))item.dataset.channel=page==='complementary-ai'?'ai':page;
+        byId('nav').append(item);
+    }
 }
 // Em larguras compactas a barra vira navegação horizontal com rótulos completos.
 const compactNavigation=window.matchMedia('(max-width: 920px)');
@@ -121,6 +159,7 @@ function syncNavigationControl() {
 byId('collapse').addEventListener('click',()=>{
     byId('shell').classList.toggle('collapsed');
     syncNavigationControl();
+    channelExtension?.rememberTeams();
 });
 compactNavigation.addEventListener('change',syncNavigationControl);
 syncNavigationControl();
@@ -134,8 +173,14 @@ for (const key of ['start','end']) byId(key).addEventListener('change',()=>{stat
 byId('reset').addEventListener('click',reset);
 for (const item of byId('presets').querySelectorAll('button')) item.addEventListener('click',()=>setPreset(item.dataset.preset));
 document.querySelector('.skip').addEventListener('click',event=>{event.preventDefault();byId('content').focus();});
-window.addEventListener('hashchange',()=>navigate(location.hash.slice(1),false));
+window.addEventListener('hashchange',()=>navigate(channelExtension?channelExtension.restore():location.hash.slice(1),false));
 byId('asof').textContent=stamp(model.SnapshotUtc);
 byId('instance').textContent=model.Origin?'Instância '+model.Origin.Instance+' · '+model.Origin.Adapter:'Origem indisponível';
 reset();
-navigate(location.hash.slice(1)||'exec',false);
+const startPage=channelExtension?channelExtension.restore():location.hash.slice(1);
+if(channelExtension){
+    channelExtension.initialize();
+    channelExtension.restoreTeams();
+    syncNavigationControl();
+}
+navigate(startPage||'exec',false);

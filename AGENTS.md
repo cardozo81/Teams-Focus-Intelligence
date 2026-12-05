@@ -2,7 +2,7 @@
 
 ## Onda 5 — candidato de IA multiprovedor (05/12/2026)
 
-Mandato local específico, escritor Codex exclusivo, base c2318ae9d5ccdd4a71691c0a24f0db1aa76c99ca. TFI.Multichannel/1.4 e SQLite 6 apenas opt-in de laboratório novo wave05-ai-* e WindowsNative. IA desligada por padrão. Dois adaptadores locais, quatro canais e duas tarefas prospectivas. Evidência complementar em livro separado com orçamento e cotas persistentes, deduplicação e fallback determinístico. Sem provedores externos, ferramentas, clientes, credenciais ou dados reais. Preservar schemas e contratos anteriores, históricos e gates. Candidato sujeito ao aceite humano no gate Test-TfiWave05.ps1. #1, #9, #18 e #19 abertas, REAL-02 NO-GO. [Onda 5](docs/engineering/TFI-WAVE-05.md).
+Mandato local específico, escritor Codex exclusivo, base c2318ae9d5ccdd4a71691c0a24f0db1aa76c99ca. TFI.Multichannel/1.4 e SQLite 6 apenas opt-in de laboratório novo wave05-ai-* e WindowsNative. IA desligada por padrão. Dois adaptadores locais, quatro canais e duas tarefas prospectivas. Evidência complementar em livro separado com orçamento e cotas persistentes, deduplicação e fallback determinístico. Sem provedores externos, ferramentas, clientes, credenciais ou dados reais. Preservar schemas e contratos anteriores, históricos e gates. Gate humano da Onda 5 aprovado com 45 verificações no candidato 01599dd1123ec30ad39ae6ae29e90534a6617dfb. Navegação e reporting consolidados em revisão própria, sem reabrir esse gate. [Interface multicanal](docs/engineering/TFI-UX-MULTICANAL.md). #1, #9, #18 e #19 abertas, REAL-02 NO-GO. [Onda 5](docs/engineering/TFI-WAVE-05.md).
 
 ## Onda 4B — gate integrado concluído conforme execução humana (05/12/2026)
 

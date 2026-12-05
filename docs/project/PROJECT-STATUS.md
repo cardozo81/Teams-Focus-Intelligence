@@ -1,8 +1,8 @@
 # Estado do projeto e continuidade
 
-## Onda 5 — candidato sintético para aceite (05/12/2026)
+## Onda 5 — gate sintético aprovado e revisão da interface (05/12/2026)
 
-Disponível para verificação integrada em Windows PowerShell Desktop 5.1 x64 com SQLite WindowsNative. Integração aditiva de IA opcional, dois simuladores, avaliação controlada e visão multicanal, com fallback determinístico. Aprovação humana, qualificação semântica independente e qualquer integração real seguem critérios próprios. #1, #9, #18 e #19 abertas. REAL-02 NO-GO. [Escopo, uso, recuperação e gate](../engineering/TFI-WAVE-05.md).
+O gate humano aprovou 45 verificações no candidato sintético. A revisão de reporting unifica as 13 visões do TFI e reconcilia indicadores com o laboratório aprovado. O aceite da interface, a qualificação semântica independente e qualquer integração real seguem critérios próprios. #1, #9, #18 e #19 abertas. REAL-02 NO-GO. [Gate da Onda 5](../engineering/TFI-WAVE-05.md) · [Revisão e evidências](../engineering/TFI-UX-MULTICANAL.md).
 
 ## Onda 4B — gate integrado concluído conforme execução humana (05/12/2026)
 

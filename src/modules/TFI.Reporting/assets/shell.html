@@ -4,29 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{SCRIPT_HASH}}'; style-src 'sha256-{{STYLE_HASH}}'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>TFI | Focus Intelligence</title>
+<title>{{TITLE}}</title>
 <style>{{STYLE}}</style>
 </head>
-<body>
+<body{{BODY_MODE}}>
 <a class="skip" href="#content">Ir para o conteúdo</a>
 <div class="shell" id="shell">
 <aside class="sidebar">
-    <div class="brand"><div class="mark">TFI</div><div class="brandtext"><strong>Focus Intelligence</strong><small>Inteligência de comunicação</small></div></div>
+    <div class="brand"><div class="mark">TFI</div><div class="brandtext">{{BRAND}}</div></div>
     <button type="button" class="nav" id="collapse" aria-expanded="true" aria-controls="nav" aria-label="Recolher ou expandir navegação"><span class="ico" aria-hidden="true">☰</span><span class="navtext">Recolher menu</span></button>
     <div class="navlabel">INTELIGÊNCIA</div>
     <nav id="nav" aria-label="Visões do relatório"></nav>
-    <div class="foot"><b>TFI · C1</b><br>ENG-13 · relatório local<br>Laboratório sintético</div>
+    <div class="foot">{{SIDEBAR_FOOT}}</div>
 </aside>
 <main class="main" id="content" tabindex="-1">
     <div class="topbar"><div class="crumb">TFI &nbsp; / &nbsp; <span id="crumb"></span></div><div class="topstatus">
-        <span class="badge amber"><i class="dot"></i> Dados sintéticos</span><span class="badge green"><i class="dot"></i> Offline</span><span class="badge">America/Sao_Paulo</span>
+        <span class="badge amber"><i class="dot"></i> Dados sintéticos</span><span class="badge green"><i class="dot"></i> Offline</span>{{WORKSPACE_STATUS}}
     </div></div>
     <div class="content">
         <div class="hero"><div><div class="eyebrow" id="eyebrow"></div><h1 id="title" tabindex="-1"></h1><p id="subtitle"></p></div>
             <div class="right"><b>Snapshot operacional</b><br><span id="asof"></span><br><span>Horário de São Paulo · 24h</span></div></div>
-        <div class="channelbar"><span class="name">Canais de comunicação</span>
-            <span class="ch active" aria-current="true"><span class="teamsmark" aria-hidden="true">T</span> Microsoft Teams <span class="badge green">PoC</span></span>
-            <button type="button" class="ch future" disabled>Outlook · futuro</button><button type="button" class="ch future" disabled>Outras fontes · futuro</button>
+        {{OVERVIEW}}<div class="channelbar"{{CHANNEL_ID}}><span class="name">Canais de comunicação</span>
+            <span class="ch active" aria-current="true"><span class="teamsmark" aria-hidden="true">T</span> Microsoft Teams {{TEAMS_STATUS}}</span>
+            {{OTHER_CHANNELS}}
             <small id="instance"></small>
         </div>
         <section class="filters" id="filters" aria-label="Filtros do relatório">
@@ -50,7 +50,7 @@
         </section>
         <div id="banner" class="banner" role="status"></div>
         <div id="view"></div>
-        <footer class="footer"><span>TFI • Teams Focus Intelligence</span><span>Snapshot derivado de SQLite · laboratório sintético</span></footer>
+        {{CHANNEL_VIEWS}}<footer class="footer"><span>{{FOOTER_NAME}}</span><span>Snapshot derivado de SQLite · laboratório sintético</span></footer>
     </div>
 </main>
 </div>

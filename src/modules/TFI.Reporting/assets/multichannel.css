@@ -1,0 +1,70 @@
+/* Extensões do relatório de mensagens. Paleta, tipografia e componentes vêm de report.css. */
+.multichannel .channelbar .future,
+.multichannel .channelbar .name,
+.multichannel .channel-view .hero .right,
+.multichannel .channel-view .eyebrow { display:none }
+#multichannel-views section { display:grid; gap:14px; min-width:0 }
+#multichannel-views h3 { margin:0; font-size:15px }
+#multichannel-views h4,#multichannel-views h5 { margin:0 0 6px }
+#multichannel-views .cards,#multichannel-views .recap,#multichannel-views .charts {
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:13px
+}
+#multichannel-views .charts { grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr)) }
+#multichannel-views .cards>article,#multichannel-views .charts>article,
+#multichannel-views .table,#multichannel-views details,#multichannel-views .quality {
+    min-width:0;padding:15px;background:var(--white);border:1px solid var(--line);
+    border-radius:11px;box-shadow:var(--shadow)
+}
+#multichannel-views .cards>article { border-inline-start:3px solid var(--teal);color:var(--muted);font-size:12px;font-weight:650 }
+#multichannel-views .cards>article strong { display:block;color:var(--ink);font-size:29px;line-height:1.25 }
+#multichannel-views .quality { display:grid;grid-template-columns:minmax(0,1fr);gap:8px }
+#multichannel-views .quality p:empty { display:none }
+#multichannel-views .filters {
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:9px;
+    margin:0;align-items:end
+}
+#multichannel-views label { display:flex;flex-direction:column;gap:4px;min-width:0;max-width:100%;font-weight:650;color:var(--muted);font-size:12px }
+#multichannel-views label.refresh { flex-flow:row wrap;align-items:center }
+#multichannel-views select { min-width:0;max-width:100%;background-color:var(--white) }
+#multichannel-views .bars { display:grid;gap:7px;margin-top:10px }
+#multichannel-views .bars>div { display:grid;gap:2px }
+#multichannel-views meter { width:100%;height:15px;accent-color:var(--teal) }
+#multichannel-views meter::-webkit-meter-optimum-value { background:var(--teal) }
+#multichannel-views .table { overflow:auto;max-width:100%;padding:4px }
+#multichannel-views summary { cursor:pointer;font-weight:680;color:var(--blue);overflow-wrap:anywhere }
+#multichannel-views details[open]>summary { margin-bottom:12px }
+#multichannel-views details details { box-shadow:none;margin:8px 0 }
+#multichannel-views details table { margin:8px 0 }
+#multichannel-views code { font:11px Consolas,monospace;overflow-wrap:anywhere }
+#multichannel-views .cal-heat td { min-width:36px;text-align:center;font-variant-numeric:tabular-nums }
+#multichannel-views .heat-0 { background:var(--bg) }
+#multichannel-views .heat-1 { background:#e5efe8 }
+#multichannel-views .heat-2 { background:#bfdacf }
+#multichannel-views .heat-3 { background:#8db8aa }
+#multichannel-views .heat-4 { background:var(--teal);color:var(--white) }
+@media(max-width:520px) {
+    #multichannel-views .cards,#multichannel-views .recap { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    #multichannel-views .cards>article,#multichannel-views .charts>article,#multichannel-views details { padding:12px }
+}
+
+.multichannel #nav>.navlabel { margin-top:16px;text-transform:uppercase }
+@media(max-width:920px){.multichannel #nav>.navlabel{display:block;grid-column:1/-1;margin:10px 5px 2px}}
+.multichannel .shell.collapsed #nav>.navlabel { display:none }
+#multichannel-views details>.cards,#multichannel-views details>.charts { margin:12px 0 }
+#multichannel-views .quality+.filters { margin-top:0 }
+
+.multichannel .sidebar>.navlabel { display:none }
+#multichannel-views #calendar>label { max-width:320px }
+@media(max-width:920px){.multichannel .shell.collapsed #nav>.navlabel{display:block}}
+
+.workspace-block { margin:0 0 16px }
+.workspace-kpis { grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin-top:10px }
+.workspace-kpis .value { color:var(--ink) }
+#report-settings { margin-top:16px }
+#report-settings .check { margin:4px 0 12px }
+#report-settings .check input { align-self:flex-start }
+#report-settings button { min-height:36px }
+.multichannel .sidebar .brand { align-items:flex-start }
+.multichannel .brand .mark { flex-shrink:0 }
+.multichannel .brand strong { font-size:15px;line-height:1.25 }
+@media(max-width:520px){.workspace-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}

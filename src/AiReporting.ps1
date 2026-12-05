@@ -3,15 +3,15 @@
     $labels=@{
         'Artificial intelligence'='Inteligência artificial';'Core only'='Núcleo determinístico';'Simulated'='Simulada';'Unavailable'='Indisponível'
         'No quality evaluation for the current configuration.'='Qualidade não avaliada na configuração atual.'
-        'Synthetic evidence and resource units. The deterministic engine remains authoritative.'='Evidências e unidades de recurso simuladas. As decisões continuam a cargo do motor determinístico.'
-        'Effective configuration'='Configuração efetiva';'Available today'='Saldo diário';'Available this month'='Saldo mensal'
+        'Synthetic evidence and resource units. The deterministic engine remains authoritative.'='Os resultados e os custos são simulados. As regras do TFI continuam tomando as decisões de atenção.'
+        'Current run summary'='Resumo da configuração atual';'Validated evidence'='Evidências validadas';'Abstentions'='Abstenções';'Effective configuration'='Configuração em uso';'Available today'='Saldo diário';'Available this month'='Saldo mensal'
         'Simulation units'='Unidades monetárias simuladas';'Historical operations by configuration'='Histórico operacional por configuração'
         'No eligible work has been recorded.'='Ainda não há registros de trabalho elegível.'
         'Channel and task'='Canal e finalidade';'Configuration'='Configuração';'Profile'='Perfil';'Prompt'='Prompt';'Model and effort'='Modelo e esforço'
         'First activation in São Paulo'='Primeira ativação em São Paulo'
-        'State'='Estado';'Revisions'='Revisões';'Attempts'='Tentativas';'Input'='Entrada';'Output'='Saída'
-        'Estimated'='Estimado';'Ledger total'='Total contabilizado';'Reported simulation'='Custo devolvido pelo simulador';'Mean ms'='Média ms';'Divergences'='Divergências'
-        'Success per attempt'='Sucesso por tentativa';'Fallback per decision'='Fallback por decisão';'Abstention per attempt'='Abstenção por tentativa'
+        'State'='Estado';'Revisions'='Revisões';'Attempts'='Tentativas';'Input'='Tokens de entrada';'Output'='Tokens de saída'
+        'Estimated'='Estimado';'Ledger total'='Total contabilizado';'Reported simulation'='Custo devolvido pelo simulador';'Mean ms'='Latência média (ms)';'Divergences'='Divergências'
+        'Success per attempt'='Tentativas com evidência validada';'Fallback per decision'='Fallback por decisão';'Abstention per attempt'='Abstenção por tentativa'
         'Synthetic quality corpus'='Corpus sintético de qualidade';'Support'='Amostra';'Core'='Núcleo';'Assisted'='Assistido'
         'Correctness delta (cases)'='Diferença de acertos (casos)';'Regressions'='Regressões';'Rejected probes'='Sondas rejeitadas'
         'Class'='Classe';'Precision'='Precisão';'Recall'='Revocação';'Matrix'='Matriz';'Expected'='Esperado';'Predicted'='Predito'
@@ -48,14 +48,25 @@ function ConvertTo-TfiAiSection($Ai) {
     $th={param($c) ConvertTo-TfiAiHtmlRow @($c | ForEach-Object { & $label $_ }) 'th'}
     $body=[Text.StringBuilder]::new()
     $state=if ($Ai.State -ceq 'Disabled') {'Core only'} else {$Ai.State}
-    $null=$body.Append(('<section id="ai" lang="{0}"><h2>{1}</h2><p role="status"><b>{2}</b> · {3}</p>' -f $Ai.PresentationLocale,
-        (& $label 'Artificial intelligence'),(& $label $state),(& $label 'Synthetic evidence and resource units. The deterministic engine remains authoritative.')))
+    $null=$body.Append(('<section id="complementary-ai" data-channel="ai" lang="{0}" hidden><p class="banner" role="status"><b>{1}</b> · {2}</p>' -f $Ai.PresentationLocale,
+        (& $label $state),(& $label 'Synthetic evidence and resource units. The deterministic engine remains authoritative.')))
     if ($null -eq $Ai.PSObject.Properties['Rows']) {
         $null=$body.Append('<p>'+(& $label 'No quality evaluation for the current configuration.')+'</p></section>')
         return $body.ToString()
     }
     if ($Ai.State -ceq 'Simulated') {
-        $null=$body.Append('<div class="cards">')
+        $attempts=0L;$supported=0L;$abstained=0L
+        foreach ($row in $Ai.Rows) {
+            if ($row.configuration -cne $Ai.Configuration) { continue }
+            $attempts+=$row.calls
+            if ($row.state -ceq 'Succeeded') { $supported+=$row.total }
+            if ($row.state -ceq 'Abstained') { $abstained+=$row.total }
+        }
+        $null=$body.Append('<h3>'+(& $label 'Current run summary')+'</h3><div class="cards">')
+        foreach ($metric in @(@('Attempts',$attempts),@('Validated evidence',$supported),@('Abstentions',$abstained))) {
+            $null=$body.Append(('<article><h3>{0}</h3><strong>{1}</strong></article>' -f (& $label $metric[0]),(Format-TfiAiHtmlNumber $metric[1] $culture 'N0')))
+        }
+        $null=$body.Append('</div><div class="cards">')
         foreach ($metric in @(@('Available today',$Ai.DailyAvailable),@('Available this month',$Ai.MonthlyAvailable))) {
             $null=$body.Append(('<article><h3>{0}</h3><strong>{1}</strong><small>{2}</small></article>' -f (& $label $metric[0]),
                 (Format-TfiAiHtmlNumber $metric[1] $culture 'N0'),(& $label 'Simulation units')))
@@ -95,7 +106,7 @@ function ConvertTo-TfiAiSection($Ai) {
                 $null=$body.Append('<div class="charts">')
                 foreach ($metric in @(@('Success per attempt',$success,$calls),@('Fallback per decision',($decisions-$success),$decisions),@('Abstention per attempt',$abstention,$calls))) {
                     $ratio=Get-TfiAiRatio $metric[1] $metric[2]
-                    $meter=if ($null -ne $ratio) {'<meter min="0" max="1" value="'+([double]$ratio).ToString('0.0000',[Globalization.CultureInfo]::InvariantCulture)+'"></meter>'} else {''}
+                    $meter=if ($null -ne $ratio) {'<meter min="0" max="1" aria-label="'+(ConvertTo-TfiMultiHtmlText (& $label $metric[0]))+'" value="'+([double]$ratio).ToString('0.0000',[Globalization.CultureInfo]::InvariantCulture)+'"></meter>'} else {''}
                     $null=$body.Append(('<article><h5>{0}</h5>{1}<span>{2}/{3}</span></article>' -f (& $label $metric[0]),$meter,[long]$metric[1],[long]$metric[2]))
                 }
                 $null=$body.Append('</div><div class="table"><table><thead>'+(& $th @('State','Revisions','Attempts','Input','Output','Estimated','Reported simulation','Ledger total','Mean ms','Divergences'))+'</thead><tbody>')

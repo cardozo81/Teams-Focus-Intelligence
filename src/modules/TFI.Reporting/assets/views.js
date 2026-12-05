@@ -296,6 +296,17 @@ function ai() {
         section('Governança de inferências'),panel('Evidências','Estado observado',unavailable('Nenhuma inferência de IA avaliada neste snapshot.')));
 }
 function future() {
+    if(document.body?.classList.contains('multichannel')){
+        return container('div','grid half',
+            panel('Fontes reais','Integração condicionada a autorização e evidência próprias',
+                statusList([['Operação real','Não autorizada neste laboratório'],['Canais disponíveis','Conforme o snapshot sintético']])),
+            panel('Agenda e correlações','Capacidades em avaliação',
+                statusList([['Correlação entre mensagens e compromissos','Pendente'],['Recorrências e recomposição por outros recortes','Pendente']])),
+            panel('Alertas sonoros','Emissão fora deste perímetro',
+                statusList([['Relatório atual','Intenções simuladas'],['Emissão real','Pendente']])),
+            panel('Gestão e compartilhamento','Capacidades em avaliação',
+                statusList([['Relatório atual','Local'],['Acesso central','Pendente']])));
+    }
     return container('div','grid half',
         panel('Outlook e outras fontes','Ampliação multicanal sujeita a autorização',statusList([['Teams','Sintético ativo'],['Outlook','Futuro'],['Outras origens','Futuro']])),
         panel('Agenda e correlações','Evolução futura',unavailable('Disponibilidade e vínculos ainda não avaliados.')),
