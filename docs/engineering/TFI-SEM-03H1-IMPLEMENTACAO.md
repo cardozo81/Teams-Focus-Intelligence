@@ -1,5 +1,9 @@
 # SEM-03H1 — candidato integrado
 
+## #2 — SEM-03H1 — gate nativo aprovado tecnicamente (04/12/2026)
+
+Execução humana pessoal recebida: SHA `55c6ca04ed69d4c9738f349f293eed57b4f32f2d`, árvore `08e560909b65b120c27552300d44397399831519`, Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818 x64; 76 arquivos conferidos, parser focal de 14, 44/44 contrastes, 95/95 verificações, sete observações na integração, JS 11/11 em Node, 87.584 ms, exit 0, workspace preservado. [Parecer e limites](TFI-SEM-03H1-ACEITE-TECNICO.md). Perfil H1 opt-in tecnicamente aprovado; aceite final do responsável e autorização H2 continuam decisões distintas. Nenhuma promoção a padrão, coleta real, IA, Codex ou pacote. REAL-02 NO-GO. #2 aberta exclusivamente pelo residual e aceite.
+
 Perímetro sintético, issue #2. H1A fixado em `2bf1eeaa153993978afaa0192e8cc11542764a01`. Último executável validado: `2d24015ecc01353911a07c7d9433c67f1abacad2`. Implementação candidata, não homologada, dependente de gate Windows PowerShell Desktop 5.1 x64.
 
 - Perfil opt-in `sem03h1-product-1.0`: 43 termos e cinco regras, versões 1.1 para análise/classificação; default e perfis anteriores não alterados. Prova literal por família e vetos de citação, pergunta, negação, símbolos, menções, interesses, urgência, demanda e resíduos. Preservadas as guardas SEM03.
