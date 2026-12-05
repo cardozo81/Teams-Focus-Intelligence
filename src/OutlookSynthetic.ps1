@@ -208,9 +208,16 @@ GROUP BY business_day,direction,folder,involvement,party_scope,category,priority
 ORDER BY basis,business_day,direction,folder,involvement,party_scope,category,priority,attention,meeting_notice
 '@ $p Rows $tx
             $dispositions=Invoke-TfiSql $db 'SELECT disposition,count(*) AS value FROM outlook_observation WHERE instance=@instance GROUP BY disposition ORDER BY disposition' $p Rows $tx
+            # A ponte retorna Hashtable[]; o contrato analítico deve expor propriedades reais,
+            # não chaves adaptadas, inclusive para Measure-Object no Windows PowerShell 5.1.
+            $typedSummary=[pscustomobject][ordered]@{Observations=$summary.Observations;Deliveries=$summary.Deliveries;Identities=$summary.Identities;Revisions=$summary.Revisions;CurrentMessages=$summary.CurrentMessages}
+            $typedRows=@(foreach ($row in $rows) {
+                [pscustomobject][ordered]@{basis=$row.basis;business_day=$row.business_day;direction=$row.direction;folder=$row.folder;involvement=$row.involvement;party_scope=$row.party_scope;category=$row.category;priority=$row.priority;attention=$row.attention;meeting_notice=$row.meeting_notice;value=$row.value}
+            })
+            $typedDispositions=@(foreach ($row in $dispositions) { [pscustomobject][ordered]@{disposition=$row.disposition;value=$row.value} })
             $tx.Commit()
             [pscustomobject]@{Schema='TFI.Outlook.Insights/1.0';Instance=$id;Method='outlook-rules-1.0';Availability=$state.availability
-                Coverage='Unknown';Position=$state.position;Generation=$state.generation;Summary=$summary;Rows=@($rows);Dispositions=@($dispositions)}
+                Coverage='Unknown';Position=$state.position;Generation=$state.generation;Summary=$typedSummary;Rows=$typedRows;Dispositions=$typedDispositions}
         } finally { $tx.Dispose() }
     } $Session.Store $Session.Instance
 }

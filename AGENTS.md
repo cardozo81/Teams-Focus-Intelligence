@@ -1,5 +1,11 @@
 # Instruções permanentes para agentes — TFI
 
+## Onda 4A — gate interrompido no contrato analítico Outlook; correção focal candidata (05/12/2026)
+
+Execução humana Windows 10.0.26300.0, PS Desktop 5.1.26100.9818 x64, SHA `23c6fcd98c207615ac2113cd5491699835bcb9bf`, árvore `d068bb4d77beb690a521e0152fa8bc62a8f506ee`: 33 verificações aprovadas antes da interrupção, incluindo 19/19 observações rotuladas (categoria, prioridade e atenção), configuração, schema 2/3, recusa de migração, indisponibilidade, rollback e commit recuperável, integração Teams 8/8, Outlook 19/18/13/17/12 e disposições. Matriz por observação: OperationalDemand 5, Informational 9, Inconclusive 3, Deleted 1, Greeting 1, sem divergência no corpus controlado; repetições não independentes. Exit 1 no Measure-Object value do histórico. Não homologar gate integral.
+
+Causa identificada por inspeção do código: SqliteBridge retorna Hashtable[]; Insights Outlook expunha chaves adaptadas como se fossem propriedades reais. Measure-Object no PS5.1 falhou. Corrigir na fronteira Get-TfiOutlookInsights: Summary, Rows e Dispositions com PSCustomObject de propriedades explícitas e ordem estável; coleções vazias/unitárias preservadas. Sem alteração SQL, schema, classificação, cursor, orquestrador ou HTML. Gate residual novo, preserva as 33 evidências no SHA anterior, reconstrói apenas o estado mínimo em laboratório novo (nome anterior não foi impresso), verifica cardinalidade/forma vazia e unitária, soma 17/12, reconciliação HTML, integridade, backup/restauração, reinício e falha parcial ainda não executados. Gate integral anterior permanece como referência histórica; não repetir. Correção revisada estaticamente, execução Windows pendente. #9/#18 abertas; REAL-02 NO-GO.
+
 ## Onda 4A — expansão sintética autorizada (05/12/2026)
 
 Responsável aprovou a recomendação de expansão multicanal após gate Onda 3A. Aceite para avanço do perímetro multifonte Teams, com ressalvas registradas; não equivale a métricas de benefício, homologação de dois canais ou autorização institucional. #9 segue aberta para prova de Teams+Outlook; #18 conduz a fatia de e-mail. REAL-02 NO-GO, #20/#12 independentes. #19 não iniciado.
