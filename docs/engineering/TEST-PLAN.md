@@ -1,5 +1,9 @@
 # Plano de testes e homologação
 
+## #2 — SEM-03H3 — gate nativo aprovado tecnicamente (05/12/2026)
+
+Execução humana pessoal: SHA `20ddf539765748f2ed3d53c8a439b6efb2ce3c6a`, árvore `83e92a6f1cb622a9cfaac4563f3d77561f3d4890`; Windows PS5.1 x64, 79 arquivos, parser 14, 47/47 contrastes, 134/134 checks, nove observações integradas, Node 26/26 (11+15), P95 1151,433 ms, máximo 1538,8793 ms, duração 131.833 ms, exit 0, workspace preservado. [Parecer e matriz de encerramento](TFI-SEM-03H3-ACEITE-TECNICO.md). Núcleo sintético 1.3 aprovado tecnicamente; falta inspeção visual focal já prevista e aceite final #2. Não repetir gate. Perfil opt-in e default preservado. Onda 2 #8/#7 planejada, não iniciada. REAL-02 NO-GO.
+
 ## #2 — SEM-03H3 — onda integrada residual candidata
 
 Responsável determinou ondas maiores e reorganização conforme necessário. H2A/B aprovado tecnicamente; continuidade interpretada como aceite para avanço sintético. H3 integra escopo de oração, Informational/Mixed/Social/NonWork declarado, linhagem 1.3, indicadores/HTML e gate único. [Contrato](TFI-SEM-03H3-CONTRATO.md) · [Implementação](TFI-SEM-03H3-IMPLEMENTACAO.md). 47 contrastes novos, JS 11+15 simulados aprovados; candidato ainda não homologado. Último executável validado b8ce415c71dc46570e82862e0f255a4835d52638. Manter #2 aberta, sem promover default. Ondas sequenciais: núcleo #2; grupos/atenção #8/#7; multicanal #9 e fonte #20/#12 com gates separados; Outlook/agenda #18/#19; IA #1 transversal opcional. Nenhuma nova frente iniciada. REAL-02 NO-GO.
