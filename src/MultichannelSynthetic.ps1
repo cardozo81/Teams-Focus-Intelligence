@@ -4,7 +4,7 @@
 function ConvertTo-TfiMultichannelSettings($Value) {
     $mode='Sequential';$workers=1;$timeout=30000;$teamDelay=0;$outDelay=0;$outUnavailable=$false
     if ($null -eq $Value -or $null -eq $Value.PSObject.Properties['Schema']) { throw 'TFI_MC_CONFIG' }
-    if ($Value.Schema -ceq 'TFI.Multichannel/1.1') {
+    if ($Value.Schema -cin @('TFI.Multichannel/1.1','TFI.Multichannel/1.2')) {
         Assert-TfiSupervisorShape $Value @('Schema','BatchSize','PollMilliseconds','MaxBacklog','Teams','Outlook','Mode','Workers','TimeoutMilliseconds','TeamsDelayMilliseconds','OutlookDelayMilliseconds','OutlookUnavailable')
         if ($Value.Mode -cnotin @('Sequential','Concurrent') -or $Value.OutlookUnavailable -isnot [bool]) { throw 'TFI_MC_CONFIG' }
         Assert-TfiSupervisorInt $Value.Workers 1 2
@@ -21,7 +21,10 @@ function ConvertTo-TfiMultichannelSettings($Value) {
     Assert-TfiSupervisorInt $Value.PollMilliseconds 50 5000
     Assert-TfiSupervisorInt $Value.MaxBacklog 7 500
     Assert-TfiSupervisorShape $Value.Teams @('InstanceId','Enabled','FromUtc','ProductProfile','Seed','ScenarioIds')
-    Assert-TfiSupervisorShape $Value.Outlook @('InstanceId','Enabled','FromUtc')
+    if ($Value.Schema -ceq 'TFI.Multichannel/1.2') {
+        Assert-TfiSupervisorShape $Value.Outlook @('InstanceId','Enabled','FromUtc','SemanticProfile')
+        if ($null -ne $Value.Outlook.SemanticProfile) { $null=New-TfiSemanticCandidateProfile $Value.Outlook.SemanticProfile }
+    } else { Assert-TfiSupervisorShape $Value.Outlook @('InstanceId','Enabled','FromUtc') }
     foreach ($entry in @($Value.Teams,$Value.Outlook)) {
         if ($entry.Enabled -isnot [bool] -or $entry.InstanceId -isnot [string] -or $entry.InstanceId -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9_-]{0,63}\z') { throw 'TFI_MC_CONFIG' }
         $null=Get-TfiOutlookUtc $entry.FromUtc
@@ -38,7 +41,7 @@ function ConvertTo-TfiMultichannelSettings($Value) {
         TeamsEnabled=$Value.Teams.Enabled;TeamsSettings=$validated;Outlook=(ConvertFrom-Json -InputObject (ConvertTo-Json -InputObject $Value.Outlook -Compress))}
 }
 function Invoke-TfiMultichannel($Store,$Settings,[int]$MaxPolls,[switch]$Interactive,[scriptblock]$Publish=$null) {
-    if ($Settings.Schema -ceq 'TFI.Multichannel/1.1') {
+    if ($Settings.Schema -cin @('TFI.Multichannel/1.1','TFI.Multichannel/1.2')) {
         return (Invoke-TfiHeterogeneousSupervisor $Store $Settings $MaxPolls -Interactive:$Interactive -Publish $Publish)
     }
     # Validar identidades persistidas antes de inicializar novos canais.

@@ -17,8 +17,10 @@ $script:TfiHeterogeneousWorker={
         'Outlook' {
             $script:tfiSyntheticRoot=$Root
             . (Join-Path $Root 'src/OutlookSynthetic.ps1')
-            $corpus=Get-TfiOutlookCorpus
-            $fingerprint=Get-TfiOutlookHash ('TFI.Outlook.Synthetic/1.0|'+$req.Instance+'|'+$corpus.Fingerprint)
+            $variant=if ($null -ne $req.PSObject.Properties['CorpusVariant']) {$req.CorpusVariant} else {'1.0'}
+            if ($variant -cnotin @('1.0','2.0')) { throw 'TFI_OUT_SEM_STREAM' }
+            $corpus=Get-TfiOutlookCorpus -Semantic:($variant -ceq '2.0')
+            $fingerprint=Get-TfiOutlookHash ('TFI.Outlook.Synthetic/'+$variant+'|'+$req.Instance+'|'+$corpus.Fingerprint)
             if ($fingerprint -cne $req.Snapshot) { throw 'TFI_OUT_CONFIGURATION_CHANGED' }
             if ($req.Unavailable) { $status='Unavailable' }
             else {
@@ -30,9 +32,14 @@ $script:TfiHeterogeneousWorker={
         default { throw 'TFI_HET_CHANNEL' }
     }
     $watch.Stop()
-    ConvertTo-Json -InputObject ([pscustomobject]@{Channel=$req.Channel;Instance=$req.Instance;Sequence=$req.Sequence;Generation=$req.Generation
+    $reply=[pscustomobject]@{Channel=$req.Channel;Instance=$req.Instance;Sequence=$req.Sequence;Generation=$req.Generation
         Cursor=$req.Cursor;Snapshot=$req.Snapshot;Size=$req.Size;Status=$status;Milliseconds=$watch.Elapsed.TotalMilliseconds
-        StartedTick=$started;FinishedTick=[Diagnostics.Stopwatch]::GetTimestamp();Batch=$batch}) -Depth 12 -Compress
+        StartedTick=$started;FinishedTick=[Diagnostics.Stopwatch]::GetTimestamp();Batch=$batch}
+    if ($null -ne $req.PSObject.Properties['CorpusVariant']) {
+        $reply | Add-Member -NotePropertyName CorpusVariant -NotePropertyValue $req.CorpusVariant
+        $reply | Add-Member -NotePropertyName SemanticFingerprint -NotePropertyValue $req.SemanticFingerprint
+    }
+    ConvertTo-Json -InputObject $reply -Depth 12 -Compress
 }
 function New-TfiHeterogeneousRequest($Store,$Source,$Settings) {
     if ($Source.Entry.Channel -ceq 'Teams') {
@@ -43,13 +50,26 @@ function New-TfiHeterogeneousRequest($Store,$Source,$Settings) {
     }
     $state=Get-TfiOutlookState $Source.Session
     $Source.Sequence++
-    [pscustomobject]@{Channel='Outlook';Instance=$Source.Entry.InstanceId;Sequence=$Source.Sequence;Generation=$state.generation
+    $request=[pscustomobject]@{Channel='Outlook';Instance=$Source.Entry.InstanceId;Sequence=$Source.Sequence;Generation=$state.generation
         Cursor=[string]$state.position;Snapshot=$Source.Session.Fingerprint;Size=$Settings.BatchSize;InitialUtc=$Source.Session.InitialUtc
         DelayMilliseconds=$Settings.OutlookDelayMilliseconds;Unavailable=$Settings.OutlookUnavailable}
+    if ($Source.Session.Variant -ceq '2.0') {
+        $fingerprint=if ($null -eq $Source.Session.SemanticProfile) {Get-TfiOutlookHash 'outlook-rules-1.0'} else {$Source.Session.SemanticProfile.Fingerprint}
+        $request | Add-Member -NotePropertyName CorpusVariant -NotePropertyValue '2.0'
+        $request | Add-Member -NotePropertyName SemanticFingerprint -NotePropertyValue $fingerprint
+    }
+    $request
 }
 function Complete-TfiHeterogeneousAcquisition($Store,$Source,$Settings,$Request,[string]$Json) {
     $reply=ConvertFrom-Json -InputObject $Json
-    Assert-TfiSupervisorShape $reply @('Channel','Instance','Sequence','Generation','Cursor','Snapshot','Size','Status','Milliseconds','StartedTick','FinishedTick','Batch')
+    $fields=@('Channel','Instance','Sequence','Generation','Cursor','Snapshot','Size','Status','Milliseconds','StartedTick','FinishedTick','Batch')
+    if ($Source.Entry.Channel -ceq 'Outlook' -and $Source.Session.Variant -ceq '2.0') {
+        $fields+=@('CorpusVariant','SemanticFingerprint')
+        $fingerprint=if ($null -eq $Source.Session.SemanticProfile) {Get-TfiOutlookHash 'outlook-rules-1.0'} else {$Source.Session.SemanticProfile.Fingerprint}
+        Assert-TfiSupervisorShape $reply $fields
+        if ($Request.CorpusVariant -cne '2.0' -or $reply.CorpusVariant -cne $Request.CorpusVariant -or
+            $reply.SemanticFingerprint -cne $Request.SemanticFingerprint -or $Request.SemanticFingerprint -cne $fingerprint) { throw 'TFI_HET_STALE' }
+    } else { Assert-TfiSupervisorShape $reply $fields }
     if ($reply.Channel -cne $Source.Entry.Channel -or $reply.Channel -cne $Request.Channel -or
         $reply.Instance -cne $Request.Instance -or $reply.Instance -cne $Source.Entry.InstanceId -or
         $reply.Sequence -ne $Request.Sequence -or $Source.Sequence -ne $Request.Sequence -or
@@ -86,13 +106,14 @@ function Complete-TfiHeterogeneousAcquisition($Store,$Source,$Settings,$Request,
 }
 function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[switch]$Interactive,[scriptblock]$Publish=$null,[ValidateRange(1,600)][int]$ReportSeconds=30) {
     $teamsId=$Settings.TeamsSettings.Sources[0].InstanceId;$outlookId=$Settings.Outlook.InstanceId
+    $schema=if ($Settings.Schema -ceq 'TFI.Multichannel/1.2') {4} else {3}
     & (Get-Module TFI.Persistence) {
-        param($s,$team,$out)
-        if ((Invoke-TfiSql $s.Connection 'PRAGMA user_version' @{} Scalar) -ne 3) { throw 'TFI_MC_SCHEMA' }
+        param($s,$team,$out,$schema)
+        if ((Invoke-TfiSql $s.Connection 'PRAGMA user_version' @{} Scalar) -ne $schema) { throw 'TFI_MC_SCHEMA' }
         $p=@{team=$team;out=$out}
         if ((Invoke-TfiSql $s.Connection 'SELECT count(*) FROM channel_instance WHERE instance<>@team COLLATE BINARY' $p Scalar) -ne 0 -or
             (Invoke-TfiSql $s.Connection 'SELECT count(*) FROM outlook_instance WHERE instance<>@out COLLATE BINARY' $p Scalar) -ne 0) { throw 'TFI_MC_IDENTITY' }
-    } $Store $teamsId $outlookId
+    } $Store $teamsId $outlookId $schema
     $team=$null;$out=$null;$mail=$null
     if ($Settings.TeamsEnabled) { $team=@(New-TfiSupervisorSessions $Store $Settings.TeamsSettings)[0] }
     if ($Settings.Outlook.Enabled) {

@@ -1,0 +1,1334 @@
+{
+  "Schema": "TFI.Outlook.Stream/2.0",
+  "Events": [
+    {
+      "Event": {
+        "DeliveryId": "s-d01",
+        "MessageId": "s-m01",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Por favor, envie o relatório.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:01Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m01"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d02",
+        "MessageId": "s-m02",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Urgente: por favor, confirme o envio.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:02Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Urgente: por favor, confirme o envio.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m02"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d03",
+        "MessageId": "s-m03",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Uncertain",
+        "NewText": "Para ciência.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:03Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Para ciência.\r\n-----Mensagem original-----\r\nPor favor, envie o relatório urgente.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m03"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d04",
+        "MessageId": "s-m04",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Bom dia!",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:04Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Bom dia!\n-- \nPor favor, envie os dados.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m04"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d05",
+        "MessageId": "s-m05",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Não é necessário: por favor, envie o relatório.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:05Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Não é necessário: por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m05"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d06",
+        "MessageId": "s-m06",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "Cc",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Por favor, envie o relatório.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:06Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "colega@empresa.invalid"
+        ],
+        "Cc": [
+          "analista@empresa.invalid"
+        ],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m06"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d07",
+        "MessageId": "s-m07",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "External",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Favor validar o documento até 04/12/2026 17:00.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:07Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "parceiro@externo.invalid",
+        "To": [
+          "analista.projeto@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Favor validar o documento até 04/12/2026 17:00.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m07"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d08",
+        "MessageId": "s-m08",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Por favor, envie o relatório.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:08Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid",
+          "colega@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m08"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d09",
+        "MessageId": "s-m09",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "Unknown",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Por favor, envie o relatório.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:09Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [],
+        "Cc": [],
+        "RecipientCoverage": "Unknown",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m09"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d10",
+        "MessageId": "s-m10",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Automation",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "URGENTE: por favor, envie.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:10Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Automation",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "URGENTE: por favor, envie.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m10"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d11",
+        "MessageId": "s-m11",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Invite",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Por favor, confirme presença.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:11Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Invite",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, confirme presença.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m11"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d12",
+        "MessageId": "s-m12",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Informativo.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:12Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Informativo.\n> Por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m12"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d13",
+        "MessageId": "s-m13",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Uncertain",
+        "NewText": "Segue mensagem encaminhada abaixo: por favor, envie o relatório.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:13Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Segue mensagem encaminhada abaixo: por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m13"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d14",
+        "MessageId": "s-m14",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Por favor, envie até 31/02/2026 17:00.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:14Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie até 31/02/2026 17:00.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m14"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d15",
+        "MessageId": "s-m15",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Por favor, envie até amanhã.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:15Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie até amanhã.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m15"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d16",
+        "MessageId": "s-m16",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Sent",
+        "Direction": "Sent",
+        "Involvement": "Sender",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Segue retorno.",
+        "OccurredUtc": "2026-12-02T12:01:00Z",
+        "ObservedUtc": "2026-12-03T12:00:16Z"
+      },
+      "Context": {
+        "Direction": "Sent",
+        "Sender": "analista@empresa.invalid",
+        "To": [
+          "equipe@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:01:00Z",
+        "Body": "Segue retorno.",
+        "ReplyToId": "s-m01",
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m16"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d17",
+        "MessageId": "s-m17",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Sent",
+        "Direction": "Sent",
+        "Involvement": "Sender",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Segue retorno.",
+        "OccurredUtc": "2026-12-02T12:02:00Z",
+        "ObservedUtc": "2026-12-03T12:00:17Z"
+      },
+      "Context": {
+        "Direction": "Sent",
+        "Sender": "analista@empresa.invalid",
+        "To": [
+          "equipe@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:02:00Z",
+        "Body": "Segue retorno.",
+        "ReplyToId": "s-missing",
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m17"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d18",
+        "MessageId": "s-m18",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Unknown",
+        "Separation": "Uncertain",
+        "NewText": null,
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:18Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Unknown",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": null,
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m18"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d19",
+        "MessageId": "s-m19",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "Unknown",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Por favor, envie.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:19Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "colega@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m19"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d20",
+        "MessageId": "s-m20",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Solicito que revise o documento até 05/12/2026.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:20Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Solicito que revise o documento até 05/12/2026.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m20"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d21",
+        "MessageId": "s-m21",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Se precisar, por favor, envie o relatório.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:21Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Se precisar, por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m21"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d22",
+        "MessageId": "s-m22",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Por favor, envie o documento até 04/12/2026 e confirme até 05/12/2026.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:22Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie o documento até 04/12/2026 e confirme até 05/12/2026.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m22"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d23",
+        "MessageId": "s-m23",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Sent",
+        "Direction": "Sent",
+        "Involvement": "Sender",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Segue retorno.",
+        "OccurredUtc": "2026-12-02T12:03:00Z",
+        "ObservedUtc": "2026-12-03T12:00:23Z"
+      },
+      "Context": {
+        "Direction": "Sent",
+        "Sender": "analista@empresa.invalid",
+        "To": [
+          "equipe@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:03:00Z",
+        "Body": "Segue retorno.",
+        "ReplyToId": "s-m01",
+        "ThreadId": "s-outra-thread",
+        "MessageId": "s-m23"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d24",
+        "MessageId": "s-m24",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "External",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Para ciência.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:24Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "parceiro@externo.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Para ciência.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m24"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d25",
+        "MessageId": "s-m25",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "O texto “por favor, envie” é apenas um exemplo.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:25Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "O texto “por favor, envie” é apenas um exemplo.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m25"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d26",
+        "MessageId": "s-m26",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "Unknown",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Por favor, envie.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:26Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [
+          "analista.projeto@empresa.invalid"
+        ],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m26"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d27",
+        "MessageId": "s-m27",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Favor validar até 07/12/2026 10:00 UTC.",
+        "OccurredUtc": "2026-12-03T11:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:27Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-03T11:00:00Z",
+        "Body": "Favor validar até 07/12/2026 10:00 UTC.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m27"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d28",
+        "MessageId": "s-m28",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Por favor, envie até 07/12/2026 10:00:30.",
+        "OccurredUtc": "2026-12-03T11:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:28Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-03T11:00:00Z",
+        "Body": "Por favor, envie até 07/12/2026 10:00:30.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m28"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d29",
+        "MessageId": "s-m29",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Gentileza avaliar o documento.",
+        "OccurredUtc": "2026-12-03T11:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:29Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-03T11:00:00Z",
+        "Body": "Gentileza avaliar o documento.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m29"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d30",
+        "MessageId": "s-m30",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Para ciência.",
+        "OccurredUtc": "2026-12-03T11:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:30Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-03T11:00:00Z",
+        "Body": "Para ciência.\n> URGENTE: favor validar.\n-- \nPor favor, envie.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m30"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d31",
+        "MessageId": "s-m01",
+        "Revision": 2,
+        "Kind": "Moved",
+        "Folder": "Archive",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Por favor, envie o relatório.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:31Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m01"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d31",
+        "MessageId": "s-m01",
+        "Revision": 2,
+        "Kind": "Moved",
+        "Folder": "Archive",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Por favor, envie o relatório.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:32Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m01"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d33",
+        "MessageId": "s-m01",
+        "Revision": 2,
+        "Kind": "Moved",
+        "Folder": "Archive",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Por favor, envie o relatório.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:33Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m01"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d34",
+        "MessageId": "s-m02",
+        "Revision": 2,
+        "Kind": "Deleted",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Unknown",
+        "Separation": "Uncertain",
+        "NewText": null,
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:34Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Unknown",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": null,
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m02"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d35",
+        "MessageId": "s-m03",
+        "Revision": 2,
+        "Kind": "Edited",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Favor validar o documento até 08/12/2026.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:35Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Favor validar o documento até 08/12/2026.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m03"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d36",
+        "MessageId": "s-m31",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Sent",
+        "Direction": "Sent",
+        "Involvement": "Sender",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Segue resposta.",
+        "OccurredUtc": "2026-12-03T11:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:36Z"
+      },
+      "Context": {
+        "Direction": "Sent",
+        "Sender": "analista@empresa.invalid",
+        "To": [
+          "equipe@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-03T11:00:00Z",
+        "Body": "Segue resposta.",
+        "ReplyToId": "s-m32",
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m31"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d01",
+        "MessageId": "s-m01",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Por favor, envie o relatório.",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:37Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m01"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d37",
+        "MessageId": "s-m32",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Por favor, envie o relatório.",
+        "OccurredUtc": "2026-12-03T11:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:38Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-03T11:00:00Z",
+        "Body": "Por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m32"
+      }
+    },
+    {
+      "Event": {
+        "DeliveryId": "s-d39",
+        "MessageId": "s-m29",
+        "Revision": 1,
+        "Kind": "Created",
+        "Folder": "Inbox",
+        "Direction": "Received",
+        "Involvement": "To",
+        "PartyScope": "Internal",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "Separation": "Explicit",
+        "NewText": "Gentileza avaliar o documento.",
+        "OccurredUtc": "2026-12-03T11:00:00Z",
+        "ObservedUtc": "2026-12-03T12:00:39Z"
+      },
+      "Context": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-03T11:00:00Z",
+        "Body": "Gentileza avaliar o documento.",
+        "ReplyToId": null,
+        "ThreadId": "s-t-lab",
+        "MessageId": "s-m29"
+      }
+    }
+  ]
+}

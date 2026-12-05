@@ -10,7 +10,8 @@ if ($null -eq $Configuration) { $Configuration=Read-TfiSyntheticFixture 'config/
 $settings=ConvertTo-TfiMultichannelSettings $Configuration
 $interactive=$MaxPolls -eq 0
 if ($interactive -and ([Console]::IsInputRedirected -or $Host.Name -ne 'ConsoleHost')) { throw 'TFI_MC_INTERACTIVE_REQUIRED' }
-$store=Open-TfiPersistence -Name $Name -Create -Multichannel -MaxBatch $settings.BatchSize -MaxBacklog $settings.MaxBacklog -MaxDiskMiB $MaxDiskMiB
+$semantic=$settings.Schema -ceq 'TFI.Multichannel/1.2'
+$store=Open-TfiPersistence -Name $Name -Create -Multichannel -OutlookSemantic:$semantic -MaxBatch $settings.BatchSize -MaxBacklog $settings.MaxBacklog -MaxDiskMiB $MaxDiskMiB
 try {
     Write-Host ('TFI | Teams + Outlook sintéticos | '+$settings.Mode+' | S encerra | IA e som desligados')
     $teamQuery=Get-Command Get-TfiSyntheticInsights

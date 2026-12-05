@@ -4,9 +4,10 @@
         [ValidateSet('WindowsNative','Embedded')][string]$Provider='WindowsNative',
         [ValidateSet('WAL','DELETE')][string]$Journal='WAL',
         [string]$VerifiedBackup,[ValidateRange(50,2000)][int]$BusyMs=250,[ValidateRange(7,10000)][int]$MaxBacklog=500,
-        [ValidateRange(32,1024)][int]$MaxDiskMiB=512,[ValidateRange(1,100)][int]$MaxBatch=7,[switch]$Multichannel)
+        [ValidateRange(32,1024)][int]$MaxDiskMiB=512,[ValidateRange(1,100)][int]$MaxBatch=7,[switch]$Multichannel,[switch]$OutlookSemantic)
     $ErrorActionPreference='Stop'
     if ($Multichannel -and ($Name -cnotmatch '\Awave04-[A-Za-z0-9][A-Za-z0-9_-]{0,55}\z' -or $Provider -cne 'WindowsNative' -or $VerifiedBackup)) { throw 'TFI_DB_MULTI_SCOPE' }
+    if ($OutlookSemantic -and (-not $Multichannel -or $Name -cnotmatch '\Awave04-sem-[A-Za-z0-9][A-Za-z0-9_-]{0,51}\z')) { throw 'TFI_DB_MULTI_SCOPE' }
     if ($ReadOnly -and ($Create -or $VerifiedBackup)) { throw 'TFI_DB_READONLY_OPTIONS' }
     $db=$null; $leased=$false; $previousProvider=$null
     try {
@@ -22,14 +23,14 @@
             $reservation=[IO.File]::Open($path,'CreateNew','Write','None')
             $reservation.Dispose()
         }
-        $migrations=@(Get-TfiMigrations -Multichannel:$Multichannel)
+        $migrations=@(Get-TfiMigrations -Multichannel:$Multichannel -OutlookSemantic:$OutlookSemantic)
         $version=0
         if ($exists) {
             $probe=[Tfi.Persistence.Runtime.NativeConnection]::new($path,$false,$true)
             try {
                 $null=Invoke-TfiSql $probe "PRAGMA busy_timeout=$BusyMs" @{} Scalar
                 $version=Get-TfiSchema $probe $migrations
-                if ($Multichannel -and $version -ne 3) { throw 'TFI_DB_MULTI_NEW_LAB_REQUIRED' }
+                if ($Multichannel -and $version -ne $migrations.Count) { throw 'TFI_DB_MULTI_NEW_LAB_REQUIRED' }
                 if ($version -eq $migrations.Count) {
                     $previousProvider=Invoke-TfiSql $probe 'SELECT provider FROM database_identity WHERE singleton=1' @{} Scalar
                     if ($previousProvider -cnotin @('WindowsNative','Embedded')) { throw 'TFI_DB_SCHEMA_INCOMPATIBLE' }
@@ -163,9 +164,10 @@ function Backup-TfiPersistence($Store,[string]$Name) {
     return [pscustomobject]@{Name=$Name;Integrity='Verified';Kind='FullSnapshot'}
 }
 
-function Restore-TfiPersistence([string]$BackupName,[string]$Name,[ValidateSet('WindowsNative','Embedded')][string]$Provider='WindowsNative',[switch]$Multichannel) {
+function Restore-TfiPersistence([string]$BackupName,[string]$Name,[ValidateSet('WindowsNative','Embedded')][string]$Provider='WindowsNative',[switch]$Multichannel,[switch]$OutlookSemantic) {
     $ErrorActionPreference='Stop'
     if ($Multichannel -and ($Name -cnotmatch '\Awave04-[A-Za-z0-9][A-Za-z0-9_-]{0,55}\z' -or $Provider -cne 'WindowsNative')) { throw 'TFI_DB_MULTI_SCOPE' }
+    if ($OutlookSemantic -and (-not $Multichannel -or $Name -cnotmatch '\Awave04-sem-[A-Za-z0-9][A-Za-z0-9_-]{0,51}\z')) { throw 'TFI_DB_MULTI_SCOPE' }
     Initialize-TfiProvider $Provider
     $backup=Get-TfiDbRoot $BackupName $false
     $location=Get-TfiDbRoot $Name $true
@@ -179,12 +181,12 @@ function Restore-TfiPersistence([string]$BackupName,[string]$Name,[ValidateSet('
             Assert-TfiDbFiles $source
             $db=[Tfi.Persistence.Runtime.NativeConnection]::new($source,$false,$true)
             try {
-                $version=Get-TfiSchema $db @(Get-TfiMigrations -Multichannel:$Multichannel)
-                if ($Multichannel -and $version -ne 3) { throw 'TFI_DB_MULTI_NEW_LAB_REQUIRED' }
+                $version=Get-TfiSchema $db @(Get-TfiMigrations -Multichannel:$Multichannel -OutlookSemantic:$OutlookSemantic)
+                if ($Multichannel -and $version -ne @(Get-TfiMigrations -Multichannel:$Multichannel -OutlookSemantic:$OutlookSemantic).Count) { throw 'TFI_DB_MULTI_NEW_LAB_REQUIRED' }
                 Assert-TfiIntegrity $db
                 Copy-TfiSnapshot $db $destination
             } finally { $db.Dispose() }
-            if ($version -eq @(Get-TfiMigrations -Multichannel:$Multichannel).Count) {
+            if ($version -eq @(Get-TfiMigrations -Multichannel:$Multichannel -OutlookSemantic:$OutlookSemantic).Count) {
                 $restored=[Tfi.Persistence.Runtime.NativeConnection]::new($destination,$false,$false)
                 try {
                     Invoke-TfiSql $restored 'UPDATE database_identity SET database_id=@identity,provider=@provider WHERE singleton=1' @{

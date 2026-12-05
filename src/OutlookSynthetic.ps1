@@ -34,7 +34,8 @@ function Assert-TfiOutlookEvent($Event) {
         ($Event.Kind -ceq 'Deleted' -and $Event.TextStatus -cne 'Unknown')) { throw 'TFI_OUT_EVENT' }
     if ($null -eq (Get-TfiOutlookUtc $Event.ObservedUtc) -or $null -eq (Get-TfiOutlookUtc $Event.OccurredUtc)) { throw 'TFI_OUT_UTC' }
 }
-function Get-TfiOutlookCorpus {
+function Get-TfiOutlookCorpus([switch]$Semantic) {
+    if ($Semantic) { return (Get-TfiOutlookSemanticCorpus) }
     $path=Join-Path $script:tfiSyntheticRoot 'synthetic-data/outlook/corpus.v1.json'
     $raw=[IO.File]::ReadAllText($path,[Text.UTF8Encoding]::new($false,$true))
     $fixture=ConvertFrom-Json -InputObject $raw
@@ -83,13 +84,18 @@ function Get-TfiOutlookRevisionHash($Event) {
 }
 function New-TfiOutlookSession($Store,$Entry) {
     if ($Store.Closed -or $Store.ReadOnly -or $Entry.InstanceId -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9_-]{0,63}\z') { throw 'TFI_OUT_SCOPE' }
-    $corpus=Get-TfiOutlookCorpus
+    $semantic=$null -ne $Entry.PSObject.Properties['SemanticProfile']
+    $profile=$null
+    if ($semantic -and $null -ne $Entry.SemanticProfile) { $profile=New-TfiSemanticCandidateProfile $Entry.SemanticProfile }
+    $corpus=Get-TfiOutlookCorpus -Semantic:$semantic
     $initial=Get-TfiOutlookUtc $Entry.FromUtc
-    $fingerprint=Get-TfiOutlookHash ('TFI.Outlook.Synthetic/1.0|'+$Entry.InstanceId+'|'+$corpus.Fingerprint)
+    $variant=if ($semantic) {'2.0'} else {'1.0'}
+    $schema=if ($semantic) {4} else {3}
+    $fingerprint=Get-TfiOutlookHash ('TFI.Outlook.Synthetic/'+$variant+'|'+$Entry.InstanceId+'|'+$corpus.Fingerprint)
     $state=& (Get-Module TFI.Persistence) {
-        param($s,$id,$fp,$utc)
+        param($s,$id,$fp,$utc,$schema)
         $db=$s.Connection
-        if ((Invoke-TfiSql $db 'PRAGMA user_version' @{} Scalar) -ne 3) { throw 'TFI_OUT_SCHEMA' }
+        if ((Invoke-TfiSql $db 'PRAGMA user_version' @{} Scalar) -ne $schema) { throw 'TFI_OUT_SCHEMA' }
         $p=@{instance=$id;fingerprint=$fp;initial=$utc}
         $old=Invoke-TfiSql $db 'SELECT * FROM outlook_instance WHERE instance=@instance' $p Row
         if ($null -eq $old) {
@@ -99,9 +105,9 @@ function New-TfiOutlookSession($Store,$Entry) {
         }
         if ($old.fingerprint -cne $fp -or [string]$old.initial_utc -cne [string]$utc) { throw 'TFI_OUT_CONFIGURATION_CHANGED' }
         $old
-    } $Store $Entry.InstanceId $fingerprint $initial
+    } $Store $Entry.InstanceId $fingerprint $initial $schema
     if ($state.position -gt $corpus.Events.Count) { throw 'TFI_OUT_CURSOR' }
-    [pscustomobject]@{Store=$Store;Instance=$Entry.InstanceId;Fingerprint=$fingerprint;InitialUtc=$initial;Corpus=$corpus}
+    [pscustomobject]@{Store=$Store;Instance=$Entry.InstanceId;Fingerprint=$fingerprint;InitialUtc=$initial;Corpus=$corpus;Variant=$variant;SemanticProfile=$profile}
 }
 function Get-TfiOutlookState($Session) {
     & (Get-Module TFI.Persistence) {
@@ -148,15 +154,30 @@ function Invoke-TfiOutlookBatch($Session,[ValidateRange(1,7)][int]$Size,[Validat
         $batch=$AcquiredBatch
     }
     $zone=[TimeZoneInfo]::FindSystemTimeZoneById('E. South America Standard Time')
+    $semantic=$Session.Variant -ceq '2.0'
+    $history=if ($semantic) { New-TfiOutlookSemanticHistory $Session $batch.Position } else {$null}
     $changes=@(foreach ($event in $batch.Events) {
-        $decision=Get-TfiOutlookDecision $event
+        $decision=if ($semantic) { Get-TfiOutlookSemanticPersistentDecision $Session $event $history } else { Get-TfiOutlookDecision $event }
         $day=[TimeZoneInfo]::ConvertTime([datetimeoffset]::Parse($event.ObservedUtc,[Globalization.CultureInfo]::InvariantCulture),$zone).ToString('yyyy-MM-dd',[Globalization.CultureInfo]::InvariantCulture)
-        @{instance=$Session.Instance;message=$event.MessageId;delivery=$event.DeliveryId;revision=[long]$event.Revision;fingerprint=(Get-TfiOutlookRevisionHash $event)
+        $row=@{instance=$Session.Instance;message=$event.MessageId;delivery=$event.DeliveryId;revision=[long]$event.Revision;fingerprint=(Get-TfiOutlookRevisionHash $event)
           kind=$event.Kind;day=$day;direction=$event.Direction;folder=$event.Folder;involvement=$event.Involvement;party=$event.PartyScope
           category=$decision.Category;priority=$decision.Priority;attention=$decision.Attention;notice=$decision.MeetingNotice;method=$decision.Method}
+        if ($semantic) {
+            $row.fingerprint=Get-TfiOutlookSemanticRevisionHash $Session $event
+            $row.involvement=$decision.Involvement;$row.party=$decision.PartyScope
+            $row.config=$decision.ConfigurationFingerprint;$row.reason=$decision.Reason;$row.responsibility=$decision.Responsibility
+            $row.deadline=$decision.DeadlineLocal;$row.precision=$decision.DeadlinePrecision;$row.link=$decision.ResponseLink
+            $row.parent=$decision.Parent;$row.parent_revision=$decision.ParentRevision;$row.seconds=$decision.ResponseSeconds;$row.occurred=$event.OccurredUtc
+            $local=[TimeZoneInfo]::ConvertTime([datetimeoffset]::Parse($event.OccurredUtc,[Globalization.CultureInfo]::InvariantCulture),$zone)
+            $row.occurred_day=$local.ToString('yyyy-MM-dd',[Globalization.CultureInfo]::InvariantCulture)
+            $row.occurred_week=$local.Date.AddDays(-(([int]$local.DayOfWeek+6)%7)).ToString('yyyy-MM-dd',[Globalization.CultureInfo]::InvariantCulture)
+            $row.occurred_hour=[int]$local.Hour
+            Add-TfiOutlookSemanticHistory $Session $history $event
+        }
+        $row
     })
     & (Get-Module TFI.Persistence) {
-        param($s,$id,$fp,$b,$rows,$fault)
+        param($s,$id,$fp,$b,$rows,$fault,$semantic)
         if ($s.Closed -or $s.ReadOnly -or $rows.Count -gt $s.MaxBatch) { throw 'TFI_OUT_SCOPE' }
         $db=$s.Connection
         $pending=Invoke-TfiSql $db 'SELECT coalesce(sum(confirmed-projected),0) FROM channel_instance' @{} Scalar
@@ -180,10 +201,17 @@ function Invoke-TfiOutlookBatch($Session,[ValidateRange(1,7)][int]$Size,[Validat
                     else {
                         $head=Invoke-TfiSql $db 'SELECT max(revision) FROM outlook_revision WHERE instance=@instance AND message=@message' $p Scalar $tx
                         $p.disposition=if ($null -eq $head) {if ($p.kind -ceq 'Created') {'Accepted'} else {'OrphanRevision'}} elseif ($head -gt $p.revision) {'LateRevision'} else {'Correction'}
+                        if ($semantic) {
+                            Invoke-TfiSql $db @'
+INSERT INTO outlook_revision(instance,message,revision,fingerprint,kind,business_day,direction,folder,involvement,party_scope,category,priority,attention,meeting_notice,method,config_fingerprint,reason,responsibility,deadline_local,deadline_precision,response_link,response_parent,response_parent_revision,response_seconds,occurred_utc,occurred_day,occurred_week,occurred_hour)
+VALUES(@instance,@message,@revision,@fingerprint,@kind,@day,@direction,@folder,@involvement,@party,@category,@priority,@attention,@notice,@method,@config,@reason,@responsibility,@deadline,@precision,@link,@parent,@parent_revision,@seconds,@occurred,@occurred_day,@occurred_week,@occurred_hour)
+'@ $p Exec $tx
+                        } else {
                         Invoke-TfiSql $db @'
 INSERT INTO outlook_revision(instance,message,revision,fingerprint,kind,business_day,direction,folder,involvement,party_scope,category,priority,attention,meeting_notice,method)
 VALUES(@instance,@message,@revision,@fingerprint,@kind,@day,@direction,@folder,@involvement,@party,@category,@priority,@attention,@notice,@method)
 '@ $p Exec $tx
+                        }
                     }
                     Invoke-TfiSql $db 'INSERT INTO outlook_delivery VALUES(@instance,@delivery,@message,@revision)' $p Exec $tx
                 }
@@ -198,9 +226,10 @@ VALUES(@instance,@message,@revision,@fingerprint,@kind,@day,@direction,@folder,@
             if ($fault -ceq 'AfterCommit') { throw 'TFI_OUT_AFTER_COMMIT' }
             [pscustomobject]@{State=if ($b.Complete) {'Completed'} else {'Available'};Complete=$b.Complete;Observations=$rows.Count;Confirmed=$seq;Position=$b.Next}
         } finally { $tx.Dispose() }
-    } $Session.Store $Session.Instance $Session.Fingerprint $batch $changes $Fault
+    } $Session.Store $Session.Instance $Session.Fingerprint $batch $changes $Fault $semantic
 }
 function Get-TfiOutlookInsights($Session) {
+    if ($Session.Variant -ceq '2.0') { return (Get-TfiOutlookSemanticInsights $Session) }
     & (Get-Module TFI.Persistence) {
         param($s,$id)
         $db=$s.Connection;$p=@{instance=$id};$tx=Begin-TfiDbTransaction $db $false
@@ -238,3 +267,5 @@ ORDER BY basis,business_day,direction,folder,involvement,party_scope,category,pr
         } finally { $tx.Dispose() }
     } $Session.Store $Session.Instance
 }
+
+. (Join-Path $PSScriptRoot 'OutlookSemanticPersistent.ps1')
