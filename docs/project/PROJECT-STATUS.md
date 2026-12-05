@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## #2 — SEM-03H2A/B — gate nativo aprovado tecnicamente
+
+Execução humana pessoal: SHA `b8ce415c71dc46570e82862e0f255a4835d52638`, árvore `6bb671185ddef4ff37872f1f4e2d8ffec50f0e19`; Windows PS5.1 x64, 77 arquivos, parser 14, 38/38 casos, 96/96 verificações, seis observações integradas, JS 11/11, P95 1154,8525 ms, máximo 1560,0471 ms, 99.339 ms, exit 0, workspace preservado. [Parecer técnico](../engineering/TFI-SEM-03H2-ACEITE-TECNICO.md) · [Escopo residual integrado](../engineering/TFI-SEM-03H2-RESIDUAL.md). H2A/B aprovado tecnicamente no contrato 1.2, H2-033 continua limitação conhecida; não repetir gate nem promover default. Próximo lote H2B residual/C–G com prova afirmativa e um gate focal; aceite pelo responsável distinto. #2 aberta, sem mudança executável, REAL-02 NO-GO.
+
 ## #2 — SEM-03H2A/B — candidato focal (04/12/2026)
 
 Perfil opt-in 1.2 com prova implícita estreita e guarda de opcionalidade, linhagem convencional/SQLite/HTML; 38 contrastes fixados e gate focal preparados, 11 verificações JS simuladas aprovadas. [Implementação](../engineering/TFI-SEM-03H2-IMPLEMENTACAO.md). Runtime candidato, execução nativa pendente. Último executável validado 55c6ca04ed69d4c9738f349f293eed57b4f32f2d, H1 aceito. H2C–G e refinamento de escopo por oração ainda residuais. Default, catálogo/registry/migrations preservados. #2 aberta, REAL-02 NO-GO.
