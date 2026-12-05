@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## #2 — Onda 1 aceita com ressalva de visualização multiversão (05/12/2026)
+
+Responsável confirmou “tudo ok” na inspeção visual focal H3 (categorias, indicadores, filtro 1.3, histórico/estoque, Mixed 1/0, compatibilidade 1.2 e navegação). Observou que “Todos” apresenta “Recorte indisponível”. Comportamento previsto pela barreira versionKey/measure e primeiro contraste do Test-TfiSem03H3Report.js: configurações distintas não são somadas indiscriminadamente. Aceite do núcleo sintético 1.3 com ressalva de UX, sem afirmar novo ensaio automatizado. Residual encaminhado à #8 para Onda 2: visão por partições e agregação somente quando comprovadamente comparável, sem zeros fictícios ou duplicação, com explicação explícita. Encerrar #2 no perímetro aprovado; preservar perfil padrão, histórico e evidência executável `20ddf539765748f2ed3d53c8a439b6efb2ce3c6a`, 134/134 checks, 47/47 casos e Node 26/26. Interface de edição adicional permanece evolução de Fase 5 (arquivos editáveis e atalhos já aceitos no perímetro #3), PS7 transversal, IA #1, canais #9/#18/#19, operação real #20/#12. Nenhum novo código ou reteste. Onda 2 #8/#7 aguarda autorização de execução; REAL-02 NO-GO.
+
 ## #2 — SEM-03H3 — gate nativo aprovado tecnicamente (05/12/2026)
 
 Execução humana pessoal: SHA `20ddf539765748f2ed3d53c8a439b6efb2ce3c6a`, árvore `83e92a6f1cb622a9cfaac4563f3d77561f3d4890`; Windows PS5.1 x64, 79 arquivos, parser 14, 47/47 contrastes, 134/134 checks, nove observações integradas, Node 26/26 (11+15), P95 1151,433 ms, máximo 1538,8793 ms, duração 131.833 ms, exit 0, workspace preservado. [Parecer e matriz de encerramento](docs/engineering/TFI-SEM-03H3-ACEITE-TECNICO.md). Núcleo sintético 1.3 aprovado tecnicamente; falta inspeção visual focal já prevista e aceite final #2. Não repetir gate. Perfil opt-in e default preservado. Onda 2 #8/#7 planejada, não iniciada. REAL-02 NO-GO.
