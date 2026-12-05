@@ -17,7 +17,9 @@ if ($interactive -and ([Console]::IsInputRedirected -or $Host.Name -ne 'ConsoleH
 $store=Open-TfiPersistence -Name $Name -Create -MaxDiskMiB $MaxDiskMiB -MaxBacklog $settings.MaxBacklog -MaxBatch $settings.BatchSize
 try {
     Write-Host 'TFI | multifonte Teams sintético | áudio e IA desligados | S encerra'
-    $result=Invoke-TfiSupervisor $store $settings $MaxPolls -Interactive:$interactive
+    $reportCommand=Get-Command Write-TfiMultisourceReport
+    $publisher={ param($snapshot) & $reportCommand $store $Name $snapshot }.GetNewClosure()
+    $result=Invoke-TfiSupervisor $store $settings $MaxPolls -Interactive:$interactive -Publish $publisher
     $report=Write-TfiMultisourceReport $store $Name $result
     $result | Add-Member -NotePropertyName ReportPath -NotePropertyValue $report
     $result

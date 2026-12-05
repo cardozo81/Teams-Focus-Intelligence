@@ -14,12 +14,17 @@ function Write-TfiMultisourceReport($Store,[string]$Name,$Result) {
         try { $snapshot=Get-TfiSyntheticInsights $Store $source.Instance } catch { }
         $coverage=ConvertTo-TfiMultiHtmlText $source.Coverage
         $state=ConvertTo-TfiMultiHtmlText $source.State
+        $availability=ConvertTo-TfiMultiHtmlText $source.Availability
+        $insightState=if ($null -eq $snapshot) {'Unavailable'} else {$snapshot.State}
+        $state=($state+' · disponibilidade '+$availability+' · snapshot '+(ConvertTo-TfiMultiHtmlText $insightState))
         $stamp='Indisponível'
         if ($null -ne $snapshot -and $snapshot.State -cne 'Unavailable') {
             $at=[datetimeoffset]::Parse($snapshot.SnapshotUtc,[Globalization.CultureInfo]::InvariantCulture)
             $stamp=[TimeZoneInfo]::ConvertTime($at,[TimeZoneInfo]::FindSystemTimeZoneById('E. South America Standard Time')).ToString('dd/MM/yyyy HH:mm:ss')
         }
-        $null=$cards.Append(('<article><h2>{0}</h2><p>Teams · {1} · cobertura {2}</p><strong>{3} / {4}</strong><p>Analítica / crítica · fila {5} · geração {6}</p><p>Snapshot: {7}</p><p>Aquisição {8:N0} ms · processamento {9:N0} ms · commit {10:N0} ms · projeção {11:N0} ms</p><p>Falhas {12} · timeouts {13}</p></article>' -f $id,$state,$coverage,$source.Analytical,$source.Critical,$source.Backlog,$source.Generation,$stamp,$source.AcquisitionMs,$source.ProcessingMs,$source.CommitMs,$source.ProjectionMs,$source.Failures,$source.Timeouts))
+        $p95=if ($null -eq $source.Latency.Acquisition.P95) {'—'} else {$source.Latency.Acquisition.P95.ToString('N0')}
+        $p95Processing=if ($null -eq $source.Latency.Processing.P95) {'—'} else {$source.Latency.Processing.P95.ToString('N0')}
+        $null=$cards.Append(('<article><h2>{0}</h2><p>Teams · {1} · cobertura {2}</p><strong>{3} / {4}</strong><p>Analítica / crítica · fila {5} · geração {6}</p><p>Snapshot: {7}</p><p>Aquisição {8:N0} ms · processamento {9:N0} ms · commit {10:N0} ms · projeção {11:N0} ms</p><p>Falhas {12} · timeouts {13}</p><p>P95 por lote: aquisição {14} ms · processamento {15} ms</p><p>Retornos tardios {16} · rodadas bloqueadas {17}</p></article>' -f $id,$state,$coverage,$source.Analytical,$source.Critical,$source.Backlog,$source.Generation,$stamp,$source.AcquisitionMs,$source.ProcessingMs,$source.CommitMs,$source.ProjectionMs,$source.Failures,$source.Timeouts,$p95,$p95Processing,$source.LateReturns,$source.BlockedRounds))
         if ($null -eq $snapshot) { $null=$frames.Append(('<details><summary>{0}</summary><p>Consulta indisponível; nenhum zero presumido.</p></details>' -f $id)); continue }
         # Reutilizar o relatório aprovado. O documento incorporado é isolado e não recebe acesso à origem do pai.
         $child=ConvertTo-TfiReportHtml $snapshot
@@ -42,7 +47,7 @@ function Write-TfiMultisourceReport($Store,[string]$Name,$Result) {
     $allowed=@($hashes | Sort-Object) -join ' '
     if (-not $allowed) { $allowed="'none'" }
     $csp="default-src 'none'; script-src $allowed; style-src 'sha256-$cssHash' $allowed; frame-src 'self' about:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
-    $html=('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="{0}"><title>TFI | Multifonte</title><style>{1}</style></head><body><main><header><small>TFI · INTELIGÊNCIA DE COMUNICAÇÃO · LABORATÓRIO SINTÉTICO</small><h1>Todas as fontes</h1><p>Canal Teams · modo {2} · máximo de slots {3} · máximo de créditos {4}</p><p>As fronteiras são independentes. Não há soma de mensagens ou métricas entre fontes. Áudio e IA desabilitados.</p></header><section class="grid">{5}</section><h2>Investigação por instância</h2>{6}</main></body></html>' -f (ConvertTo-TfiMultiHtmlText $csp),$css,(ConvertTo-TfiMultiHtmlText $Result.Mode),$Result.PeakSlots,$Result.PeakCredits,$cards.ToString(),$frames.ToString())
+    $html=('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="{0}"><title>TFI | Multifonte</title><style>{1}</style></head><body><main><header><small>TFI · INTELIGÊNCIA DE COMUNICAÇÃO · LABORATÓRIO SINTÉTICO</small><h1>Todas as fontes</h1><p>Canal Teams · modo {2} · máximo de slots {3} · máximo de créditos {4}</p><p>Throughput observado: {7:N2} obs/s · CPU {8:N0} ms · memória privada amostrada {9:N1} MiB · fila durável amostrada máxima {10}</p><p>Atualização: recarregue a página (F5) para consultar o snapshot mais recente. A publicação ocorre periodicamente durante a execução.</p><p>As fronteiras são independentes. Não há soma de mensagens ou métricas entre fontes. Áudio e IA desabilitados.</p></header><section class="grid">{5}</section><h2>Investigação por instância</h2>{6}</main></body></html>' -f (ConvertTo-TfiMultiHtmlText $csp),$css,(ConvertTo-TfiMultiHtmlText $Result.Mode),$Result.PeakSlots,$Result.PeakCredits,$cards.ToString(),$frames.ToString(),$Result.Throughput,$Result.Resources.CpuMs,($Result.Resources.SampledPeakPrivateBytes/1MB),$Result.Resources.PeakDurableBacklog)
     # Publicação atômica em diretório privado já validado pela persistência.
     & (Get-Module TFI.Persistence) {
         param($lab,$expected,$document)

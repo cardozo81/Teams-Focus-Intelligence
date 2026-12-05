@@ -1,5 +1,13 @@
 # Histórico de alterações
 
+## Onda 3A — lote residual de engenharia (#9)
+
+Delta candidato: telemetria limitada por etapa (percentis nearest-rank de até 10.000 amostras; pico de memória amostrado, não pico contínuo), CPU, throughput de observações confirmadas nesta sessão, fila durável amostrada, causa de falha, quarentena e retorno tardio, publicação periódica do HTML com callback de composição e falha isolada. Navegador requer F5; não há refresh automático nem garantia de preservação de filtros. Gate residual específico e benchmark separados no mesmo lote; nenhum teste Windows executado pelo ChatGPT. Não declarar concluída a matriz de 24 cenários; prova de barreira controlada, limite de disco físico, UX/CSP e comparação completa ainda condicionadas à evidência. Não promover concorrência por existência de runspaces.
+
+## Onda 3A — checkpoint nativo aprovado (05/12/2026)
+
+Execução humana no SHA `e66d42c049c94d96c2293b0ee1b5b6a02b16d33f`, árvore `2c6b21b86ce6f93967c0f5df3ad0cd93d8de103a`: parser dos cinco arquivos, 18 marcadores APROVADO, 16 observações por modo (8 por origem), fila final zero, integridade SQLite, colisão literal, equivalência de Summary/Rows/Detail, retomada e sobreposição temporal, exit 0 e workspace limpo. Uma rodada por modo: sequencial 24.293,0572 ms, concorrente 25.555,5075 ms (+5,20% de tempo); slots 1/2, créditos 3/6, sem falhas ou timeouts. Processamento analítico acumulado 21.151/22.759 ms; aquisição 1.906,5714/2.086,8561 ms. Não é benchmark estatístico nem prova de ganho. Sequencial permanece padrão. HTML gerado, renderização humana não informada. Preservar evidência; não repetir gate integral. #9 aberta; REAL-02 NO-GO.
+
 ## Onda 3A — candidato integrado de engenharia (#9) (05/12/2026)
 
 Implementação candidata opt-in: cadastro 1–4 fontes Teams/Synthetic, identidade/cursor/configuração por origem, supervisor sequencial ou aquisição limitada por runspaces, escritor SQLite único, créditos e backpressure, retentativa/quarentena, saída de parada e relatório HTML por origem com incorporação do renderer individual em sandbox. Sem alterar motores, adaptador, migrations ou relatório monocanal. Configuração exemplo segunda fonte desligada. Gate focal inicial Test-TfiWave03A.ps1: parser, cadastro, colisão literal, equivalência intermodos, sobreposição temporal, limites, retomada, integridade e geração HTML. Não executado em PS5.1 nesta integração. Não é homologação da matriz de 24 cenários: faltam contrastes de falhas, justiça/barreiras, saturação, timeout, baseline isolado, benchmark estatístico, validação browser/CSP e outros residuais do contrato. #9 aberta; modo sequencial padrão, áudio/IA desabilitados; REAL-02 NO-GO.

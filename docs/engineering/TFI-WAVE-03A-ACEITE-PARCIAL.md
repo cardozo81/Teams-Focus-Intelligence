@@ -1,0 +1,18 @@
+# Onda 3A — checkpoint nativo e lote residual
+
+## Onda 3A — checkpoint nativo aprovado (05/12/2026)
+
+Execução humana no SHA `e66d42c049c94d96c2293b0ee1b5b6a02b16d33f`, árvore `2c6b21b86ce6f93967c0f5df3ad0cd93d8de103a`: parser dos cinco arquivos, 18 marcadores APROVADO, 16 observações por modo (8 por origem), fila final zero, integridade SQLite, colisão literal, equivalência de Summary/Rows/Detail, retomada e sobreposição temporal, exit 0 e workspace limpo. Uma rodada por modo: sequencial 24.293,0572 ms, concorrente 25.555,5075 ms (+5,20% de tempo); slots 1/2, créditos 3/6, sem falhas ou timeouts. Processamento analítico acumulado 21.151/22.759 ms; aquisição 1.906,5714/2.086,8561 ms. Não é benchmark estatístico nem prova de ganho. Sequencial permanece padrão. HTML gerado, renderização humana não informada. Preservar evidência; não repetir gate integral. #9 aberta; REAL-02 NO-GO.
+
+## Onda 3A — lote residual de engenharia (#9)
+
+Delta candidato: telemetria limitada por etapa (percentis nearest-rank de até 10.000 amostras; pico de memória amostrado, não pico contínuo), CPU, throughput de observações confirmadas nesta sessão, fila durável amostrada, causa de falha, quarentena e retorno tardio, publicação periódica do HTML com callback de composição e falha isolada. Navegador requer F5; não há refresh automático nem garantia de preservação de filtros. Gate residual específico e benchmark separados no mesmo lote; nenhum teste Windows executado pelo ChatGPT. Não declarar concluída a matriz de 24 cenários; prova de barreira controlada, limite de disco físico, UX/CSP e comparação completa ainda condicionadas à evidência. Não promover concorrência por existência de runspaces.
+
+
+### Execução seletiva
+
+- `Test-TfiWave03AResidual.ps1 -ExpectedSha <sha> -ExpectedTree <tree>`: verifica delta, parser, fonte desabilitada, lote obsoleto, transações antes/depois do commit e projeção, créditos, imutabilidade do início, indisponibilidade, timeout/quarentena, retomada, publicação acessória e integridade. Não repete o gate anterior integralmente; contrasta diretamente o runtime modificado. O teste de timeout usa atraso sintético, não barreira sincronizada; não comprova justiça geral.
+- `Measure-TfiWave03A.ps1 -ExpectedSha <sha> -Repetitions 3`: três perfis (balanceado, lento, rajada com timeout e retomada), aquecimento por modo, três pares medidos alternando ordem, mesmas fontes e catálogo, comparação SHA-256 do domínio, amostras por etapa e fase, tempos e mediana por perfil. Tempo mede supervisor após criação das sessões, inclui instrumentação e encerramento; exclui abertura do banco, renderização e inspeção. Picos são amostrados em rodadas; throughput usa observações duráveis da população final no benchmark; no resultado operacional conta retornos de commit bem-sucedidos na sessão, não é contador vitalício. Sem limiar de promoção definido e sem resultados ainda; manter sequencial padrão. Não chamar o benchmark de homologação de performance.
+- A publicação a cada 30 s é oportunista entre rodadas, não prazo rígido; HTML permanece offline, exige F5 e o renderer individual permanece em sandbox. Não foi validado no navegador. A falha de publicação intermediária não impede coleta. A publicação final continua sujeita a erro explícito.
+
+Pendências não cobertas integralmente: MC01-01/05/07 (baseline independente, alterações de perfil e limites), MC02-02 (barreiras), MC02-05/10 (pressão física e global), MC03-03/04/06 (tokens obsoletos, prova browser e segurança visual), além da execução do benchmark e do aceite final. Os testes de transação usam as portas reais do pipeline e projeção com fault injection existente, não simulam falha de SO ou disco.

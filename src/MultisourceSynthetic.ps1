@@ -80,7 +80,8 @@ function New-TfiSupervisorSessions($Store,$Settings) {
         $session=New-TfiSyntheticPersistenceSession -Store $Store -SourceConfiguration $p.Configuration -InitialUtc $p.Entry.FromUtc -ProductProfile $p.Entry.ProductProfile
         [pscustomobject]@{Entry=$p.Entry;Configuration=$p.Configuration;Session=$session;Job=$null;Sequence=0L;Completed=$false
             State='Pending';Failures=0;FailureTotal=0;NextAt=[datetime]::MinValue;Observations=0L;Acquisitions=0L;Timeouts=0L
-            AcquisitionMs=0.0;ProcessingMs=0.0;CommitMs=0.0;ProjectionMs=0.0;FirstStartTick=0L;FirstEndTick=0L}
+            AcquisitionMs=0.0;ProcessingMs=0.0;CommitMs=0.0;ProjectionMs=0.0;FirstStartTick=0L;FirstEndTick=0L;FirstCommitTick=0L;LastFailure=$null;LateReturns=0;Quarantines=0;BlockedRounds=0
+            Samples=@{Acquisition=[Collections.Generic.List[double]]::new();Processing=[Collections.Generic.List[double]]::new();Commit=[Collections.Generic.List[double]]::new();Projection=[Collections.Generic.List[double]]::new()}}
     }
 }
 # Código fixo de aquisição. Somente configuração serializada, token e caminho de módulo interno.
@@ -105,7 +106,7 @@ function New-TfiSupervisorRequest($Source,$State,[int]$Size) {
         Configuration=$Source.Configuration;DelayMilliseconds=$Source.Entry.DelayMilliseconds}
 }
 function Invoke-TfiSupervisorFailure($Source,$Settings,[string]$Code) {
-    $Source.Failures++; $Source.FailureTotal++
+    $Source.Failures++; $Source.FailureTotal++; $Source.LastFailure=$Code
     $Source.State=if ($Source.Failures -ge $Settings.MaxFailures) {'RetryExhausted'} else {$Code}
     $delay=[Math]::Min(30000,$Settings.PollMilliseconds*[Math]::Pow(2,$Source.Failures-1))
     $Source.NextAt=[datetime]::UtcNow.AddMilliseconds($delay)
@@ -121,6 +122,7 @@ function Complete-TfiSupervisorAcquisition($Store,$Source,$Settings,$Request,[st
     if ($reply.StartedTick -le 0 -or $reply.FinishedTick -lt $reply.StartedTick) { throw 'TFI_MULTI_WORKER_CLOCK' }
     if ($Source.Acquisitions -eq 0) { $Source.FirstStartTick=$reply.StartedTick; $Source.FirstEndTick=$reply.FinishedTick }
     $Source.Acquisitions++; $Source.AcquisitionMs+=[double]$reply.Milliseconds
+    Add-TfiSupervisorSample $Source.Samples.Acquisition ([double]$reply.Milliseconds)
     $batch=$reply.Batch
     $requestCursor=$Request.Cursor
     $requestSize=$Request.Size
@@ -138,6 +140,9 @@ function Complete-TfiSupervisorAcquisition($Store,$Source,$Settings,$Request,[st
     $Source.Observations+=$result.Observations
     $Source.ProcessingMs+=[Math]::Max(0,$result.TotalMs-$result.CriticalMs)
     $Source.CommitMs+=$result.CriticalMs
+    Add-TfiSupervisorSample $Source.Samples.Processing ([Math]::Max(0,$result.TotalMs-$result.CriticalMs))
+    Add-TfiSupervisorSample $Source.Samples.Commit $result.CriticalMs
+    if ($result.Observations -gt 0 -and $Source.FirstCommitTick -eq 0) { $Source.FirstCommitTick=[Diagnostics.Stopwatch]::GetTimestamp() }
     $Source.Completed=$result.Complete
     $Source.State=$result.State
     if ($result.State -ceq 'Unavailable') { Invoke-TfiSupervisorFailure $Source $Settings 'Unavailable' }
@@ -148,6 +153,7 @@ function Invoke-TfiSupervisorDrain($Store,$Source,$Settings) {
     if ($state.confirmed -gt $state.projected) {
         $projection=Invoke-TfiPersistenceProjection $Store $Source.Entry.InstanceId -Limit $Settings.BatchSize
         $Source.ProjectionMs+=$projection.Milliseconds
+        Add-TfiSupervisorSample $Source.Samples.Projection $projection.Milliseconds
     }
 }
 function Test-TfiSupervisorCredit($Store,[int]$Reserved,[int]$Size) {
@@ -159,11 +165,41 @@ function Test-TfiSupervisorCredit($Store,[int]$Reserved,[int]$Size) {
     } $Store ($Reserved+$Size)
     return (-not $capacity.AdmissionBlocked -and $capacity.PendingObservations -le $Store.MaxBacklog)
 }
-function Invoke-TfiSupervisor($Store,$Settings,[int]$MaxPolls,[switch]$Interactive) {
+function Add-TfiSupervisorSample($List,[double]$Value) {
+    # Limite explícito; amostras além do limite não são apresentadas como universo completo.
+    if ($List.Count -lt 10000) { $List.Add($Value) }
+}
+function Measure-TfiSupervisorSamples($List) {
+    $ordered=@($List | Sort-Object)
+    if ($ordered.Count -eq 0) { return [pscustomobject]@{Count=0;P50=$null;P95=$null;Max=$null;LimitReached=$false} }
+    [pscustomobject]@{Count=$ordered.Count;P50=$ordered[[int][Math]::Ceiling($ordered.Count*0.5)-1]
+        P95=$ordered[[int][Math]::Ceiling($ordered.Count*0.95)-1];Max=$ordered[-1];LimitReached=($ordered.Count -eq 10000)}
+}
+function Get-TfiSupervisorResult($Store,$Settings,$Sources,$Round,$PeakSlots,$PeakCredits,$Elapsed,$Resources) {
+    $rows=@(foreach ($source in $Sources) {
+        $state=Get-TfiPersistenceState $Store $source.Entry.InstanceId
+        $stats=[ordered]@{}
+        foreach ($stage in @('Acquisition','Processing','Commit','Projection')) { $stats[$stage]=Measure-TfiSupervisorSamples $source.Samples[$stage] }
+        [pscustomobject]@{Instance=$source.Entry.InstanceId;Channel='Teams';State=$source.State;Complete=$source.Completed
+            Critical=$state.confirmed;Analytical=$state.projected;Generation=$state.generation;Coverage=$state.coverage;Availability=$state.availability
+            Backlog=$state.confirmed-$state.projected;Acquisitions=$source.Acquisitions;Observations=$source.Observations;Failures=$source.FailureTotal
+            Timeouts=$source.Timeouts;AcquisitionMs=$source.AcquisitionMs;ProcessingMs=$source.ProcessingMs;CommitMs=$source.CommitMs;ProjectionMs=$source.ProjectionMs
+            FirstStartTick=$source.FirstStartTick;FirstEndTick=$source.FirstEndTick;FirstCommitTick=$source.FirstCommitTick
+            LastFailure=$source.LastFailure;LateReturns=$source.LateReturns;Quarantines=$source.Quarantines;BlockedRounds=$source.BlockedRounds;Latency=[pscustomobject]$stats}
+    })
+    $count=[long](($rows | Measure-Object -Property Observations -Sum).Sum)
+    $ms=$Elapsed.Elapsed.TotalMilliseconds
+    [pscustomobject]@{Mode=$Settings.Mode;Rounds=$Round;PeakSlots=$PeakSlots;PeakCredits=$PeakCredits;ElapsedMs=$ms;Sources=$rows
+        Throughput=if ($ms -gt 0) {1000.0*$count/$ms} else {$null};Resources=[pscustomobject]$Resources}
+}
+function Invoke-TfiSupervisor($Store,$Settings,[int]$MaxPolls,[switch]$Interactive,[scriptblock]$Publish=$null,[ValidateRange(5,600)][int]$ReportSeconds=30) {
     $sources=@(New-TfiSupervisorSessions $Store $Settings)
     $adapter=Join-Path $PSScriptRoot 'adapters/input/TFI.Source.Synthetic/TFI.Source.Synthetic.psd1'
     $pool=$null; $round=0; $peakSlots=0; $peakCredits=0; $stop=$false
     $elapsed=[Diagnostics.Stopwatch]::StartNew()
+    $reportClock=[Diagnostics.Stopwatch]::StartNew(); $reportDue=$true
+    $process=[Diagnostics.Process]::GetCurrentProcess(); $cpuStart=$process.TotalProcessorTime.TotalMilliseconds
+    $resources=@{CpuMs=0.0;SampledPeakPrivateBytes=0L;SampledPeakWorkingSetBytes=0L;ReportFailures=0;ReportPublications=0;PeakDurableBacklog=0L;ResourceSampleFailures=0}
     try {
         if ($Settings.Mode -ceq 'Concurrent') {
             $pool=[runspacefactory]::CreateRunspacePool(1,[int]$Settings.Workers)
@@ -180,12 +216,13 @@ function Invoke-TfiSupervisor($Store,$Settings,[int]$MaxPolls,[switch]$Interacti
                 $job=$source.Job
                 if ($null -eq $job) { continue }
                 if (-not $job.Expired -and -not $job.Async.IsCompleted -and $job.Clock.ElapsedMilliseconds -gt $Settings.TimeoutMilliseconds) {
-                    $job.Expired=$true; $source.Timeouts++; $source.Sequence++
+                    $job.Expired=$true; $source.Timeouts++; $source.Quarantines++; $source.Sequence++
                     Invoke-TfiSupervisorFailure $source $Settings 'Quarantined'
                 }
                 if (-not $job.Async.IsCompleted) { continue }
                 try {
                     $out=@($job.PowerShell.EndInvoke($job.Async))
+                    if ($job.Expired) { $source.LateReturns++ }
                     if (-not $job.Expired) {
                         if ($job.PowerShell.HadErrors -or $out.Count -ne 1) { throw 'TFI_MULTI_WORKER' }
                         $reply=ConvertFrom-Json -InputObject ([string]$out[0])
@@ -207,7 +244,7 @@ function Invoke-TfiSupervisor($Store,$Settings,[int]$MaxPolls,[switch]$Interacti
                 $active=@($sources | Where-Object { $null -ne $_.Job }).Count
                 if ($null -ne $pool -and $active -ge $Settings.Workers) { continue }
                 $reserved=$active*$Settings.BatchSize
-                if (-not (Test-TfiSupervisorCredit $Store $reserved $Settings.BatchSize)) { $source.State='Backpressure'; continue }
+                if (-not (Test-TfiSupervisorCredit $Store $reserved $Settings.BatchSize)) { $source.State='Backpressure'; $source.BlockedRounds++; continue }
                 $req=New-TfiSupervisorRequest $source $state $Settings.BatchSize
                 $json=ConvertTo-Json -InputObject $req -Depth 8 -Compress
                 $source.State='Acquiring'
@@ -237,6 +274,25 @@ function Invoke-TfiSupervisor($Store,$Settings,[int]$MaxPolls,[switch]$Interacti
                     }
                 } catch { Invoke-TfiSupervisorFailure $source $Settings 'AcquisitionFailed' }
             }
+            try {
+                $process.Refresh()
+                $resources.CpuMs=$process.TotalProcessorTime.TotalMilliseconds-$cpuStart
+                $resources.SampledPeakPrivateBytes=[Math]::Max($resources.SampledPeakPrivateBytes,$process.PrivateMemorySize64)
+                $resources.SampledPeakWorkingSetBytes=[Math]::Max($resources.SampledPeakWorkingSetBytes,$process.WorkingSet64)
+                $pending=& (Get-Module TFI.Persistence) {
+                    param($s)
+                    Invoke-TfiSql $s.Connection 'SELECT coalesce(sum(confirmed-projected),0) FROM channel_instance' @{} Scalar
+                } $Store
+                $resources.PeakDurableBacklog=[Math]::Max($resources.PeakDurableBacklog,[long]$pending)
+            } catch { $resources.ResourceSampleFailures++ }
+            if ($null -ne $Publish -and ($reportDue -or $reportClock.Elapsed.TotalSeconds -ge $ReportSeconds)) {
+                try {
+                    $snapshot=Get-TfiSupervisorResult $Store $Settings $sources $round $peakSlots $peakCredits $elapsed $resources
+                    $null=& $Publish $snapshot
+                    $resources.ReportPublications++
+                } catch { $resources.ReportFailures++; Write-Host 'TFI_MULTI_REPORT_FAILED: versão anterior preservada.' }
+                $reportDue=$false; $reportClock.Restart()
+            }
             if ($Interactive -and [Console]::KeyAvailable -and [Console]::ReadKey($true).Key -eq 'S') { $stop=$true }
             if ($MaxPolls -gt 0 -and $round -ge $MaxPolls) { $stop=$true }
             if (@($sources | Where-Object { -not $_.Completed -and $_.Failures -lt $Settings.MaxFailures }).Count -eq 0 -and
@@ -257,13 +313,13 @@ function Invoke-TfiSupervisor($Store,$Settings,[int]$MaxPolls,[switch]$Interacti
             catch { $source.State='ProjectionFailed' }
         }
         if ($null -ne $pool) { $pool.Dispose() }
+        try {
+            $process.Refresh()
+            $resources.CpuMs=$process.TotalProcessorTime.TotalMilliseconds-$cpuStart
+            $resources.SampledPeakPrivateBytes=[Math]::Max($resources.SampledPeakPrivateBytes,$process.PrivateMemorySize64)
+            $resources.SampledPeakWorkingSetBytes=[Math]::Max($resources.SampledPeakWorkingSetBytes,$process.WorkingSet64)
+        } catch { $resources.ResourceSampleFailures++ }
+        finally { $process.Dispose() }
     }
-    $rows=@(foreach ($source in $sources) {
-        $state=Get-TfiPersistenceState $Store $source.Entry.InstanceId
-        [pscustomobject]@{Instance=$source.Entry.InstanceId;Channel='Teams';State=$source.State;Complete=$source.Completed
-            Critical=$state.confirmed;Analytical=$state.projected;Generation=$state.generation;Coverage=$state.coverage;Availability=$state.availability
-            Backlog=$state.confirmed-$state.projected;Acquisitions=$source.Acquisitions;Observations=$source.Observations;Failures=$source.FailureTotal
-            Timeouts=$source.Timeouts;AcquisitionMs=$source.AcquisitionMs;ProcessingMs=$source.ProcessingMs;CommitMs=$source.CommitMs;ProjectionMs=$source.ProjectionMs;FirstStartTick=$source.FirstStartTick;FirstEndTick=$source.FirstEndTick}
-    })
-    [pscustomobject]@{Mode=$Settings.Mode;Rounds=$round;PeakSlots=$peakSlots;PeakCredits=$peakCredits;ElapsedMs=$elapsed.Elapsed.TotalMilliseconds;Sources=$rows}
+    Get-TfiSupervisorResult $Store $Settings $sources $round $peakSlots $peakCredits $elapsed $resources
 }
