@@ -1,0 +1,21 @@
+{
+  "Schema": "TFI.Followup/1.0",
+  "Version": "followup-01",
+  "Channel": "Teams",
+  "Instance": "demo-01",
+  "Groups": [],
+  "Sound": {
+    "Enabled": false,
+    "FocusState": "Unknown",
+    "Quiet": false,
+    "StartMinute": 480,
+    "EndMinute": 1080,
+    "MinIntervalSeconds": 60,
+    "Priorities": [
+      "P1"
+    ],
+    "Reasons": [
+      "DemandUrgent"
+    ]
+  }
+}

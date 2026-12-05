@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## Onda 2 — acompanhamento e som (#8/#7) — candidato integrado (05/12/2026)
+
+Responsável autorizou lote grande. Implementação de preferências privadas por vigência, sinais e acompanhamento de grupos, visão Todos por partições de configuração/método, saída sonora sintética opt-in com confirmação, reserva durável, rate limit e auditoria; default desligado/foco desconhecido. [Contrato, implementação e gate](../engineering/TFI-WAVE-02.md). Gate focal `Test-TfiWave02.ps1`, 16 observações integradas + smoke do monitor e JS (82/82 em V8 simulado, 25 novos). Execução Windows e visual pendentes. Não alterar ou repetir núcleo semântico homologado. #8/#7 abertas até aceite; demais ondas não iniciadas. REAL-02 NO-GO.
+
 ## #2 — Onda 1 aceita com ressalva de visualização multiversão (05/12/2026)
 
 Responsável confirmou “tudo ok” na inspeção visual focal H3 (categorias, indicadores, filtro 1.3, histórico/estoque, Mixed 1/0, compatibilidade 1.2 e navegação). Observou que “Todos” apresenta “Recorte indisponível”. Comportamento previsto pela barreira versionKey/measure e primeiro contraste do Test-TfiSem03H3Report.js: configurações distintas não são somadas indiscriminadamente. Aceite do núcleo sintético 1.3 com ressalva de UX, sem afirmar novo ensaio automatizado. Residual encaminhado à #8 para Onda 2: visão por partições e agregação somente quando comprovadamente comparável, sem zeros fictícios ou duplicação, com explicação explícita. Encerrar #2 no perímetro aprovado; preservar perfil padrão, histórico e evidência executável `20ddf539765748f2ed3d53c8a439b6efb2ce3c6a`, 134/134 checks, 47/47 casos e Node 26/26. Interface de edição adicional permanece evolução de Fase 5 (arquivos editáveis e atalhos já aceitos no perímetro #3), PS7 transversal, IA #1, canais #9/#18/#19, operação real #20/#12. Nenhum novo código ou reteste. Onda 2 #8/#7 aguarda autorização de execução; REAL-02 NO-GO.

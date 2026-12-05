@@ -88,8 +88,8 @@ function periodValid() {
     const high = byId('end').value;
     return Boolean(low && high && low <= high);
 }
-function rangeRows(source) {
-    const configuration = byId('cfg')?.value || '';
+function rangeRows(source, configurationOverride) {
+    const configuration = configurationOverride ?? (byId('cfg')?.value || '');
     return source.filter(row => periodValid() && row.Day >= byId('start').value && row.Day <= byId('end').value && (!configuration || row.Configuration===configuration));
 }
 function versionKey(row) {
@@ -110,7 +110,7 @@ function measure(records) {
     return {status:'Observed', value:first.Unit === 'Ratio' ? numerator / denominator : numerator,
         count:sum('Population'), numerator, denominator:first.Unit === 'Ratio' ? denominator : null};
 }
-function filtered(code, day, selectedGroup) {
+function filtered(code, day, selectedGroup, configurationOverride) {
     const type = byId('type').value;
     const direction = byId('direction').value;
     const category = byId('cat').value;
@@ -122,10 +122,43 @@ function filtered(code, day, selectedGroup) {
         const allowedCode = (state.basis === 'stock' ? 'CURRENT_' : '') + (type || direction);
         if (code !== allowedCode) return {status:'Incompatible', value:null};
     }
-    const selected = rangeRows(joints ? detail : rows).filter(row => row.Metric === code && (!day || row.Day === day) &&
+    const selected = rangeRows(joints ? detail : rows, configurationOverride).filter(row => row.Metric === code && (!day || row.Day === day) &&
         (!category || row.Category === category) && (!priority || row.Priority === priority) &&
         (!group || row.Group === group));
     return measure(selected);
+}
+// A barreira de versão continua intacta. Partições usam a mesma função de recorte.
+function availablePartitions() {
+    return Array.from(new Set(rangeRows(rows).map(row=>row.Configuration).filter(Boolean))).sort();
+}
+function partitionStatistics() {
+    const code=prefix()+'CLASSIFIED_COUNT';
+    return availablePartitions().map(id=>({
+        id, total:filtered(code,null,undefined,id), demand:filtered(prefix()+'DEMAND_COUNT',null,undefined,id),
+        alert:filtered(prefix()+'ATTENTION_ALERT_SIM_COUNT',null,undefined,id),
+        groups:groupStatistics(id)
+    }));
+}
+function groupPreference(id) {
+    if (!model.Followup) return 'Indisponível';
+    const item=(model.Followup.Groups??[]).find(g=>g.Group===id);
+    return item?.Preference==='Follow'?'Acompanhar':item?.Preference==='DoNotFollow'?'Não acompanhar':'Não declarada';
+}
+function groupStatistics(configurationOverride) {
+    const code=prefix()+'CLASSIFIED_COUNT';
+    const group=byId('group').value, category=byId('cat').value, priority=byId('pri').value;
+    const eligible=rangeRows(detail,configurationOverride).filter(row=>row.Metric===code && row.Group &&
+        (!group||row.Group===group)&&(!category||row.Category===category)&&(!priority||row.Priority===priority));
+    return Array.from(new Set(eligible.map(row=>row.Group))).sort().map(id=>({
+        id, preference:groupPreference(id), volume:filtered(code,null,id,configurationOverride),
+        demand:filtered(prefix()+'DEMAND_COUNT',null,id,configurationOverride),
+        priority:filtered(prefix()+'PRIORITY_P1_COUNT',null,id,configurationOverride),
+        mention:filtered(prefix()+'FORMAL_MENTION_COUNT',null,id,configurationOverride),
+        relevance:filtered(prefix()+'RELEVANT_SUBJECT_SIGNAL_COUNT',null,id,configurationOverride),
+        alert:filtered(prefix()+'ATTENTION_ALERT_SIM_COUNT',null,id,configurationOverride),
+        received:filtered((state.basis==='stock'?'CURRENT_':'')+'RECEIVED_COUNT',null,id,configurationOverride),
+        sent:filtered((state.basis==='stock'?'CURRENT_':'')+'SENT_COUNT',null,id,configurationOverride)
+    }));
 }
 function visibleDays() { return days.filter(day => periodValid() && day >= byId('start').value && day <= byId('end').value); }
 function prefix() { return state.basis === 'stock' ? 'CURRENT_' : 'REV_'; }

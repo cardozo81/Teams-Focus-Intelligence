@@ -39,7 +39,7 @@
         if (!saved || saved.schema !== 'TFI.Refresh/1.0' || !Object.hasOwn(panels,saved.page)) return;
         paused = saved.paused === true;
         navigate(saved.page,false);
-        if (saved.page === 'history' && saved.basis === 'stock') state.basis = 'stock';
+        if (saved.basis === 'stock' && !globalPages.has(saved.page)) state.basis = 'stock';
         for (const key of keys) {
             const value = saved.filters?.[key];
             if (typeof value !== 'string' || !value) continue;

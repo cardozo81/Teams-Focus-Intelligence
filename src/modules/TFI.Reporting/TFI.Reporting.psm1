@@ -48,6 +48,31 @@ function Select-TfiReportTelemetry($Telemetry) {
     } catch { return $null }
 }
 
+function Select-TfiReportFollowup($Value) {
+    if ($null -eq $Value) { return $null }
+    try {
+        if ($Value.Schema -cne 'TFI.FollowupPresentation/1.0' -or $Value.Version -isnot [string] -or $Value.AsOfUtc -isnot [string] -or $Value.Version -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}\z' -or
+            $Value.AsOfUtc -cnotmatch '\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\z' -or
+            $Value.Groups -isnot [array] -or $Value.Groups.Count -gt 256 -or $Value.SoundEnabled -isnot [bool] -or
+            $Value.SoundQuiet -isnot [bool] -or $Value.SoundFocus -cnotin @('Inactive','Active','Unknown')) { return $null }
+        $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        $groups=@(foreach ($g in $Value.Groups) {
+            if ($g.Group -isnot [string] -or $g.Group -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}\z' -or
+                -not $seen.Add($g.Group) -or $g.Preference -cnotin @('Follow','DoNotFollow') -or
+                $g.FromUtc -isnot [string] -or ($null -ne $g.UntilUtc -and $g.UntilUtc -isnot [string]) -or $g.FromUtc -cnotmatch '\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\z' -or
+                ($null -ne $g.UntilUtc -and $g.UntilUtc -cnotmatch '\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\z')) { throw 'TFI_REPORT_FOLLOWUP' }
+            Select-TfiReportFields $g @('Group','Preference','FromUtc','UntilUtc')
+        })
+        $audit=$null
+        if ($null -ne $Value.AudioAudit) {
+            $a=$Value.AudioAudit
+            foreach ($name in @('Eligible','Suppressed','Attempts','Requested','Failed')) { if (-not (Test-TfiTelemetryNumber $a.$name 9007199254740991) -or $a.$name -ne [Math]::Floor($a.$name)) { throw 'TFI_REPORT_FOLLOWUP' } }
+            if ($a.Attempts+$a.Suppressed -ne $a.Eligible -or $a.Requested+$a.Failed -gt $a.Attempts) { throw 'TFI_REPORT_FOLLOWUP' }
+            $audit=Select-TfiReportFields $a @('Eligible','Suppressed','Attempts','Requested','Failed')
+        }
+        [pscustomobject]@{Version=$Value.Version;AsOfUtc=$Value.AsOfUtc;Groups=$groups;SoundEnabled=$Value.SoundEnabled;SoundQuiet=$Value.SoundQuiet;SoundFocus=$Value.SoundFocus;AudioAudit=$audit}
+    } catch { return $null }
+}
 function New-TfiPresentationModel($Insights,$MonitorTelemetry) {
     if ($Insights.Schema -cne 'TFI.Insights/1.0' -or $Insights.State -cnotin @('Available','Empty','Partial','Unavailable')) {
         throw 'TFI_REPORT_CONTRACT'
@@ -95,10 +120,14 @@ function Get-TfiReportCspHash([string]$Source) {
 }
 function ConvertTo-TfiReportHtml {
     [CmdletBinding()]
-    param([Parameter(Mandatory)]$Insights,[ValidateRange(0,600)][int]$RefreshSeconds=0,$MonitorTelemetry=$null)
+    param([Parameter(Mandatory)]$Insights,[ValidateRange(0,600)][int]$RefreshSeconds=0,$MonitorTelemetry=$null,$Followup=$null)
     $ErrorActionPreference='Stop'
     if ($RefreshSeconds -ne 0 -and $RefreshSeconds -lt 5) { throw 'TFI_REPORT_REFRESH_INTERVAL' }
     $model=New-TfiPresentationModel $Insights $MonitorTelemetry
+    if ($model.State -cne 'Unavailable') {
+        $followupModel=Select-TfiReportFollowup $Followup
+        if ($null -ne $followupModel) { $model | Add-Member -NotePropertyName Followup -NotePropertyValue $followupModel }
+    }
     if ($RefreshSeconds -gt 0) { $model | Add-Member -NotePropertyName RefreshSeconds -NotePropertyValue $RefreshSeconds }
     $json=ConvertTo-Json -InputObject $model -Depth 9 -Compress
     $json=$json.Replace('&','\u0026').Replace('<','\u003c').Replace('>','\u003e').Replace([string][char]0x2028,'\u2028').Replace([string][char]0x2029,'\u2029')

@@ -46,12 +46,13 @@ function render() {
         const missing=periodNotice(days,byId('start').value,byId('end').value,model.Origin?.Mode==='Synthetic');
         if (missing) banner=missing+' '+banner;
         if (model.Origin?.Mode==='Synthetic') banner+=' Demonstração: mensagens reais do Teams não são coletadas.';
-        if (!byId('cfg').value && new Set(rangeRows(rows).map(row=>row.Configuration)).size>1) banner+=' Múltiplas configurações: selecione uma para comparar indicadores compatíveis.';
+        if (!byId('cfg').value && availablePartitions().length>1) banner+=' Todos: indicadores separados por configuração; selecione uma para investigar.';
         if (byId('type').value || byId('direction').value) banner+=' Subtipo e direção só se aplicam às marginais correspondentes.';
     }
     byId('banner').textContent=banner;
     byId('view').replaceChildren(model.State==='Unavailable' ? unavailable('A consulta não produziu um snapshot consistente.') :
-        !global && !periodValid() ? unavailable(days.length?'Escolha um intervalo válido.':'Nenhuma janela analítica materializada.') : panels[state.page]());
+        !global && !periodValid() ? unavailable(days.length?'Escolha um intervalo válido.':'Nenhuma janela analítica materializada.') :
+        !global && !byId('cfg').value && availablePartitions().length>1 ? partitionView() : panels[state.page]());
 }
 function navigate(page, focus) {
     if (!Object.hasOwn(panels,page)) page='exec';

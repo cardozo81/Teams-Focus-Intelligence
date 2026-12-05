@@ -17,12 +17,7 @@ function getGroups() {
     const priority = byId('pri').value;
     const classified = rangeRows(detail).filter(row => row.Metric === code && row.Group &&
         (!group || row.Group === group) && (!category || row.Category === category) && (!priority || row.Priority === priority));
-    const availableIds = new Set(classified.map(row => row.Group));
-    const measured = Array.from(availableIds, id => ({
-        id, volume:filtered(code,null,id),
-        demand:filtered(prefix()+'DEMAND_COUNT',null,id),
-        priority:filtered(prefix()+'PRIORITY_P1_COUNT',null,id)
-    }));
+    const measured = groupStatistics();
     const observed = measured.filter(item => item.volume.status === 'Observed');
     const items = observed.filter(item => item.volume.value > 0);
     if (measured.some(item => item.volume.status === 'Incompatible')) return {items:[], status:'Incompatible'};
@@ -48,10 +43,10 @@ function groupActivityCard(activity) {
     return card;
 }
 function groupTable(groups, limit) {
-    return table(['Grupo conhecido','Classificações','Demandas','Prioridade P1'],groups.slice(0,limit ?? groups.length).map(item => {
+    return table(['Grupo conhecido','Classificações','Recebidas','Enviadas','Demandas','Prioridade P1','Menções formais','Sinais relevantes','Alertar (sim.)','Preferência vigente'],groups.slice(0,limit ?? groups.length).map(item => {
         const button = action(groupLabel(item.id),() => openGroup(item.id));
         button.title = item.id;
-        return [{node:button,sort:item.id},tableValue(item.volume),tableValue(item.demand),tableValue(item.priority)];
+        return [{node:button,sort:item.id},tableValue(item.volume),tableValue(item.received),tableValue(item.sent),tableValue(item.demand),tableValue(item.priority),tableValue(item.mention),tableValue(item.relevance),tableValue(item.alert),item.preference];
     }));
 }
 function openGroup(id) {
@@ -147,6 +142,39 @@ function groupCharts(groups) {
         svgText('100%',{x:598,y:19}),svgText('0%',{x:601,y:148}),svgText('Grupos ordenados por demanda',{x:225,y:172}));
     return [drawing,container('div',null,cumulative,legend([['Demandas',palette[0]],['Parcela acumulada',palette[1]]]),pareto)];
 }
+function relevanceMatrix(items) {
+    const known=items.filter(x=>x.volume.status==='Observed'&&x.relevance.status==='Observed');
+    if (!known.length) return unavailable('Sem evidência compatível de volume e sinal lexical por grupo.');
+    const mx=Math.max(1,...known.map(x=>x.volume.value)),my=Math.max(1,...known.map(x=>x.relevance.value));
+    const drawing=svg('svg',{class:'chart',viewBox:'0 0 620 235',role:'group','aria-label':'Volume e sinal lexical de assunto relevante'});
+    drawing.append(svg('path',{d:'M46 18V187H610',fill:'none',stroke:'#596775'}),svgText('Classificações',{x:330,y:220}),
+        svgText('Sinais relevantes',{x:65,y:15}),svgText('0',{x:39,y:203}),svgText(numeric(mx),{x:602,y:203}),svgText(numeric(my),{x:30,y:35}));
+    for (const item of known) drawing.append(chartPoint({cx:46+560*item.volume.value/mx,cy:187-152*item.relevance.value/my,r:6,fill:palette[1]},
+        groupLabel(item.id)+' · '+numeric(item.volume.value)+' classificações · '+numeric(item.relevance.value)+' sinais',()=>openGroup(item.id)));
+    return container('div',null,drawing,note('Sinal lexical não comprova relevância contextual ou responsabilidade. A tabela de grupos é a alternativa numérica.'));
+}
+function partitionView() {
+    const partitions=partitionStatistics();
+    const basisButtons=['history','stock'].map((basis,i)=>{
+        const button=action(['Histórico de revisões','Estoque vigente'][i],()=>{state.basis=basis;render();document.querySelector('[data-partition-basis="'+basis+'"]')?.focus();},state.basis===basis?'active':null);
+        button.dataset.partitionBasis=basis;button.setAttribute('aria-pressed',String(state.basis===basis));return button;
+    });
+    return container('div',null,container('div','toggle',...basisButtons),
+        panel('Todos os métodos — partições de evidência','Configurações diferentes não são somadas automaticamente.',
+            note('Selecione uma configuração para investigar categorias, tendências, grupos e atenção. Cobertura independente: '+(bodyStatus[model.Quality?.Coverage]??'Desconhecida')+'.'),
+            table(['Configuração / método','Classificações','Demandas','Alertar (sim.)','Demanda / classificações','Grupos observados'],partitions.map(p=>[
+                {node:action(configurationLabel(p.id),()=>selectFilter('cfg',p.id)),sort:p.id},
+                tableValue(p.total),tableValue(p.demand),tableValue(p.alert),
+                p.total.status==='Observed'&&p.demand.status==='Observed'&&p.total.value>0&&p.demand.value<=p.total.value
+                    ?percent.format(p.demand.value/p.total.value)+' ('+numeric(p.demand.value)+' / '+numeric(p.total.value)+')':'Indisponível',
+                p.total.status==='Observed'&&p.groups.some(g=>g.volume.status==='Observed'&&g.volume.value>0)?'≥ '+numeric(p.groups.filter(g=>g.volume.status==='Observed'&&g.volume.value>0).length):'Desconhecido'
+            ])),
+            note('Denominadores observados por configuração. Não há prova de cobertura/comparabilidade global; não somar percentuais, categorias ou grupos de partições distintas.')),
+        ...partitions.map(p=>panel(configurationLabel(p.id),'Atividade de grupos na partição — selecione a configuração para navegar.',
+            p.groups.length?table(['Grupo','Classificações','Recebidas','Enviadas','Demandas','Menções','Sinais relevantes','Alertar (sim.)','Preferência vigente'],p.groups.map(g=>[
+                {node:action(groupLabel(g.id),()=>{byId('cfg').value=p.id;byId('group').value=g.id;state.groupDetail=null;render();byId('group').focus();}),sort:g.id},tableValue(g.volume),tableValue(g.received),tableValue(g.sent),tableValue(g.demand),tableValue(g.mention),tableValue(g.relevance),tableValue(g.alert),g.preference
+            ])):unavailable('Nenhum grupo com identidade materializada neste recorte.'))));
+}
 function groups() {
     const activity = getGroups();
     const items = activity.items;
@@ -158,17 +186,21 @@ function groups() {
     if (selection) {
         box.append(element('h3',null,groupLabel(selection.id)),element('p',null,selection.id),
             element('p',null,'Classificações: '+shown(selection.volume)+' · Demandas: '+shown(selection.demand)+' · P1: '+shown(selection.priority)),
+            element('p',null,'Menções: '+shown(selection.mention)+' · Sinais relevantes: '+shown(selection.relevance)+' · Alertar (sim.): '+shown(selection.alert)+' · Preferência: '+selection.preference),
             action('Aplicar grupo às visões',()=>selectFilter('group',selection.id)),
             action('Fechar detalhe',()=>{state.groupDetail=null;render();byId('groupdetail')?.focus();}));
     } else box.textContent='Selecione um grupo para ver os indicadores agregados.';
     return container('div',null,
         container('div','grid kpis',infoCard('Grupos cadastrados','Indisponível','Universo completo desconhecido'),
             groupActivityCard(activity),
-            infoCard('Preferência declarada','Indisponível','Acompanhamento humano'),infoCard('Sinal de relevância','Indisponível','Regra de acompanhamento'),
+            infoCard('Preferência declarada',model.Followup?numeric((model.Followup.Groups??[]).filter(g=>g.Preference==='Follow').length):'Indisponível','Grupos declarados para acompanhar na configuração vigente'),infoCard('Sinal de relevância',items.some(x=>x.relevance.status==='Observed')?'Observado por grupo':'Indisponível','Sinal lexical; não é relevância contextual'),
             infoCard('Recomendação por IA','Não avaliada','IA desabilitada')),
         container('div','grid half',panel('Matriz de volume × demanda','Indicadores conhecidos no mesmo recorte',scatter),
             panel('Pareto de demandas','Participação acumulada na demanda observada dos grupos',pareto)),
-        section('Inventário de acompanhamento'),panel('Grupos e canais do Teams','A porta atual identifica grupos internos.',groupTable(items),box));
+        panel('Matriz de volume × relevância lexical','Sinais observados; sem inferência de produtividade',relevanceMatrix(items)),
+        section('Inventário de acompanhamento'),panel('Grupos e canais do Teams','A porta atual identifica grupos internos.',groupTable(items),box),
+        panel('Preferências pessoais vigentes',model.Followup?'Versão '+model.Followup.Version+' · '+stamp(model.Followup.AsOfUtc)+' · declaradas pelo usuário, não retroativas':'Sem configuração pessoal disponível',
+            model.Followup?table(['Grupo','Preferência','Início UTC','Fim UTC'],(model.Followup.Groups??[]).map(g=>[groupLabel(g.Group),groupPreference(g.Group),g.FromUtc,g.UntilUtc??'Sem término'])):unavailable('Preferências não disponíveis.')));
 }
 function attentionView() {
     const metric = name=>prefix()+'ATTENTION_'+name+'_SIM_COUNT';
@@ -185,7 +217,8 @@ function attentionView() {
             infoCard('Intenções simuladas',numeric(model.Summary.SimulatedIntents),'Total da instância na fronteira analítica','purple')),
         container('div','grid half',
             panel('Decisões simuladas por prioridade','Combinações observadas',table(['Prioridade',...attention.map(x=>x[1])],breakdown)),
-            panel('Política de atenção','Estados distintos na porta operacional',statusList([['Decisão','ENG-07'],['Intenção','Registro simulado'],['Notificação real','Indisponível nesta etapa']]))),
+            panel('Política de atenção','Estados distintos na porta operacional',statusList([['Decisão','ENG-07'],['Intenção','Registro simulado'],['Som local',model.Followup?(model.Followup.SoundEnabled?'Habilitado no laboratório':'Desabilitado'):'Indisponível'],['Foco declarado para som',model.Followup?({Inactive:'Inativo',Active:'Ativo',Unknown:'Desconhecido'}[model.Followup.SoundFocus]??'Desconhecido'):'Indisponível'],['Silêncio declarado',model.Followup?(model.Followup.SoundQuiet?'Ativo':'Inativo'):'Indisponível']]))),
+        model.Followup?.AudioAudit?panel('Saída sonora local — acumulado do laboratório','Tentativa técnica separada de decisão e audição humana',statusList([['Intenções elegíveis',numeric(model.Followup.AudioAudit.Eligible)],['Suprimidas pela saída',numeric(model.Followup.AudioAudit.Suppressed)],['Tentativas reservadas',numeric(model.Followup.AudioAudit.Attempts)],['Solicitações concluídas',numeric(model.Followup.AudioAudit.Requested)],['Falhas',numeric(model.Followup.AudioAudit.Failed)],['Resultado incerto',numeric(model.Followup.AudioAudit.Attempts-model.Followup.AudioAudit.Requested-model.Followup.AudioAudit.Failed)]])):null,
         section('Distribuição diária de decisões'),
         panel('Histórico de decisões simuladas','Janelas civis do recorte',table(['Dia',...attention.map(x=>x[1])],visibleDays().map(day=>
             [{node:action(date(day),()=>selectDay(day)),sort:day},...attention.map(([key])=>tableValue(filtered(metric(key),day)))]))));

@@ -16,6 +16,7 @@ if ($MaxPolls -eq 0 -and ([Console]::IsInputRedirected -or $Host.Name -ne 'Conso
 . (Join-Path $PSScriptRoot 'PersistentSynthetic.ps1')
 . (Join-Path $PSScriptRoot 'MonitorPersonalization.ps1')
 . (Join-Path $PSScriptRoot 'MonitorTelemetry.ps1')
+. (Join-Path $PSScriptRoot 'FollowupSynthetic.ps1')
 Import-Module (Join-Path $PSScriptRoot 'modules/TFI.Monitoring/TFI.Monitoring.psd1') -ErrorAction Stop
 $store=Open-TfiPersistence -Name $Name -Create -MaxDiskMiB $MaxDiskMiB
 try {
@@ -57,6 +58,8 @@ try {
         throw ('TFI_MON_SETTINGS_INVALID_'+$stage+'_'+$code)
     }
 
+    $followupPolicy=$null
+    try { $followupPolicy=Get-TfiFollowupPolicy $store $Name -Create } catch { Write-Host 'TFI_FOLLOWUP_INVALID: preferências e som desabilitados nesta sessão.' }
     $source=Read-TfiSyntheticFixture 'config/synthetic.example.json'
     $instance=$source.InstanceId
     $prior=Get-TfiPersistenceState $store $instance
@@ -101,14 +104,23 @@ try {
     Write-Host ('Perfil de produto: '+$productProfile)
     Write-Host ('Configuração vigente: '+$configurationVersion)
     Write-Host ('Relatório: '+$reportPath)
+    Write-Host ('Acompanhamento e som: '+(Join-Path $store.Directory 'followup.json')+' | editar com TFI encerrado.')
     Write-Host 'H localizar dashboard | R relatórios | C parâmetros | D dicionários | A ajuda/status | S sair'
     if ($settings.AcknowledgeSyntheticGap) { Write-Host 'Atenção: reconhecimento de lacunas sintéticas autorizado nesta sessão.' }
     $last=$null
     $previousResourceSample=$null
     while (-not $stop) {
+        $audioBefore=$null
+        if ($null -ne $followupPolicy -and $followupPolicy.Sound.Enabled) { $audioBefore=[long](Get-TfiPersistenceState $store $instance).confirmed }
         $stepClock=[Diagnostics.Stopwatch]::StartNew()
         $last=Invoke-TfiMonitorStep -ReadStatus $readStatus -Drain $drain -Collect $collect -Completed $complete -PreviousFailures $failures -PollSeconds $settings.PollSeconds -MaxBackoffSeconds $settings.MaxBackoffSeconds
         $stepClock.Stop()
+        if ($null -ne $audioBefore -and $last.State -cin @('Available','Completed') -and $last.Critical -gt $audioBefore) {
+            try {
+                $audioState=Invoke-TfiConfirmedAudio $store $Name $followupPolicy $audioBefore ([long]$last.Critical) ([datetime]::UtcNow) { Invoke-TfiLocalAudio }
+                Write-Host ('TFI_AUDIO '+$audioState)
+            } catch { Write-Host 'TFI_AUDIO_UNAVAILABLE: saída acessória recusada; coleta e classificação preservadas.' }
+        }
         $polls++; $complete=$last.Completed; $failures=$last.Failures
         $telemetry=$null; $currentResourceSample=$null
         try {
@@ -123,7 +135,7 @@ try {
         if ($reportDue -or $reportClock.Elapsed.TotalSeconds -ge $settings.ReportSeconds -or ($MaxPolls -gt 0 -and $polls -ge $MaxPolls)) {
             try {
                 # Mesma composição C1; lease interno referenciado no mesmo processo e conexão de consulta somente leitura.
-                $report=& $reportScript -Name $Name -Instance $instance -MaxDiskMiB $MaxDiskMiB -RefreshSeconds $settings.ReportSeconds -MonitorTelemetry $telemetry
+                $report=& $reportScript -Name $Name -Instance $instance -MaxDiskMiB $MaxDiskMiB -RefreshSeconds $settings.ReportSeconds -MonitorTelemetry $telemetry -FollowupPolicy $followupPolicy -UseFollowupSnapshot
                 $reportState=$report.State
             } catch {
                 $reportState='Failed'
