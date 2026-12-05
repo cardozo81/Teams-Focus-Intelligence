@@ -140,7 +140,7 @@ function Get-TfiInsightsSnapshot {
             $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
             $classificationVersions=@(foreach ($v in $p.ClassificationVersions) {
                 $key=Assert-TfiInsightKey $v.Configuration
-                if (-not $seen.Add($key) -or $v.ClassificationVersion -cnotin @('1.0','1.1')) { throw 'TFI_INSIGHTS_CONTRACT' }
+                if (-not $seen.Add($key) -or $v.ClassificationVersion -cnotin @('1.0','1.1','1.2')) { throw 'TFI_INSIGHTS_CONTRACT' }
                 [pscustomobject]@{Configuration=$key;ClassificationVersion=$v.ClassificationVersion}
             })
         }

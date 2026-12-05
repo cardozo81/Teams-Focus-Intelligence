@@ -1,0 +1,558 @@
+{
+  "Version": "sem03h2-product-1.0",
+  "Scope": "ProductDefault",
+  "EffectiveFromUtc": "2026-01-01T00:00:00Z",
+  "EffectiveUntilUtc": null,
+  "MaxBatchSize": null,
+  "PriorityThreshold": 0.8,
+  "Terms": [
+    {
+      "Id": "greeting-bom-dia",
+      "Category": "Greeting",
+      "Mode": "Phrase",
+      "Pattern": "bom dia",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "greeting-boa-tarde",
+      "Category": "Greeting",
+      "Mode": "Phrase",
+      "Pattern": "boa tarde",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "greeting-boa-noite",
+      "Category": "Greeting",
+      "Mode": "Phrase",
+      "Pattern": "boa noite",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "farewell-ate",
+      "Category": "Farewell",
+      "Mode": "Phrase",
+      "Pattern": "até amanhã",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "thanks-obrigado",
+      "Category": "Thanks",
+      "Mode": "Phrase",
+      "Pattern": "obrigado",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "ack-ok",
+      "Category": "Acknowledgment",
+      "Mode": "Phrase",
+      "Pattern": "ok",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "demand-favor",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "favor verificar",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "urgency-urgente",
+      "Category": "Urgency",
+      "Mode": "Phrase",
+      "Pattern": "urgente",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "neutral-pessoal",
+      "Category": "NeutralComplement",
+      "Mode": "Phrase",
+      "Pattern": "pessoal",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-01",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "pode enviar",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-02",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "pode revisar",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-03",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "pode conferir",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-04",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "pode validar",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-05",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "poderia enviar",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-06",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "poderia revisar",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-07",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "poderia verificar",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-08",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "poderia encaminhar",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-09",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "consegue enviar",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-10",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "consegue revisar",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-11",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "consegue corrigir",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-12",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "consegue validar",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-13",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "preciso que você",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-14",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "precisamos de sua aprovação",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-15",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "solicito que",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-16",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "peço que",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-17",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "favor encaminhar",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-18",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "favor revisar",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-19",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "favor atualizar",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-demand-20",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "por gentileza atualize",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "sem02-urgency-approval",
+      "Category": "Urgency",
+      "Mode": "Phrase",
+      "Pattern": "aprovação imediata",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem03-imp-01",
+      "Category": "Demand",
+      "Mode": "Glob",
+      "Pattern": "encaminhe o *",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem03-imp-02",
+      "Category": "Demand",
+      "Mode": "Glob",
+      "Pattern": "encaminhe a *",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem03-imp-03",
+      "Category": "Demand",
+      "Mode": "Glob",
+      "Pattern": "confira o *",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem03-imp-04",
+      "Category": "Demand",
+      "Mode": "Glob",
+      "Pattern": "valide a *",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem03-imp-05",
+      "Category": "Demand",
+      "Mode": "Glob",
+      "Pattern": "revise o *",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem03-imp-06",
+      "Category": "Demand",
+      "Mode": "Glob",
+      "Pattern": "envie o *",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem03-imp-07",
+      "Category": "Demand",
+      "Mode": "Glob",
+      "Pattern": "atualize a *",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "sem03-imp-08",
+      "Category": "Demand",
+      "Mode": "Glob",
+      "Pattern": "verifique o *",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "h1-thanks-obrigada",
+      "Category": "Thanks",
+      "Mode": "Phrase",
+      "Pattern": "obrigada",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "h1-farewell-tchau",
+      "Category": "Farewell",
+      "Mode": "Phrase",
+      "Pattern": "tchau",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "h1-ack-entendido",
+      "Category": "Acknowledgment",
+      "Mode": "Phrase",
+      "Pattern": "entendido",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "h1-ack-entendida",
+      "Category": "Acknowledgment",
+      "Mode": "Phrase",
+      "Pattern": "entendida",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "h1-ack-recebido",
+      "Category": "Acknowledgment",
+      "Mode": "Phrase",
+      "Pattern": "recebido",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": true,
+      "Enabled": true
+    },
+    {
+      "Id": "h2-implicit-wait-01",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "aguardando seu retorno sobre",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "h2-implicit-wait-02",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "aguardamos seu retorno sobre",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    },
+    {
+      "Id": "h2-implicit-dependency-01",
+      "Category": "Demand",
+      "Mode": "Phrase",
+      "Pattern": "depende da sua análise",
+      "IgnoreCase": true,
+      "IgnoreAccents": false,
+      "IgnorePunctuation": false,
+      "Enabled": true
+    }
+  ],
+  "RemoveTermIds": [],
+  "Rules": [
+    {
+      "Id": "greeting-unaddressed",
+      "Enabled": true,
+      "Priority": 100,
+      "AllOf": [
+        "GreetingDetected",
+        "NeutralRemainder"
+      ],
+      "AnyOf": [],
+      "NoneOf": [
+        "PersonalMention",
+        "PersonalAlias",
+        "CollectiveMention",
+        "RelevantSubject",
+        "DemandDetected",
+        "UrgencyDetected"
+      ],
+      "Result": "ExclusiveGreeting"
+    },
+    {
+      "Id": "demand-candidate",
+      "Enabled": true,
+      "Priority": 10,
+      "AllOf": [
+        "DemandDetected"
+      ],
+      "AnyOf": [],
+      "NoneOf": [],
+      "Result": "OperationalDemand"
+    },
+    {
+      "Id": "h1-exclusive-thanks",
+      "Enabled": true,
+      "Priority": 110,
+      "AllOf": [
+        "ExclusiveThanksProven"
+      ],
+      "AnyOf": [],
+      "NoneOf": [
+        "PersonalMention",
+        "PersonalAlias",
+        "CollectiveMention",
+        "RelevantSubject",
+        "DemandDetected",
+        "UrgencyDetected"
+      ],
+      "Result": "ExclusiveThanks"
+    },
+    {
+      "Id": "h1-exclusive-farewell",
+      "Enabled": true,
+      "Priority": 120,
+      "AllOf": [
+        "ExclusiveFarewellProven"
+      ],
+      "AnyOf": [],
+      "NoneOf": [
+        "PersonalMention",
+        "PersonalAlias",
+        "CollectiveMention",
+        "RelevantSubject",
+        "DemandDetected",
+        "UrgencyDetected"
+      ],
+      "Result": "ExclusiveFarewell"
+    },
+    {
+      "Id": "h1-simple-ack",
+      "Enabled": true,
+      "Priority": 130,
+      "AllOf": [
+        "SimpleAcknowledgmentProven"
+      ],
+      "AnyOf": [],
+      "NoneOf": [
+        "PersonalMention",
+        "PersonalAlias",
+        "CollectiveMention",
+        "RelevantSubject",
+        "DemandDetected",
+        "UrgencyDetected"
+      ],
+      "Result": "SimpleAcknowledgment"
+    }
+  ],
+  "RemoveRuleIds": []
+}

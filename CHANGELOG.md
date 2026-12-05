@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## #2 — SEM-03H2A/B — candidato focal (04/12/2026)
+
+Perfil opt-in 1.2 com prova implícita estreita e guarda de opcionalidade, linhagem convencional/SQLite/HTML; 38 contrastes fixados e gate focal preparados, 11 verificações JS simuladas aprovadas. [Implementação](docs/engineering/TFI-SEM-03H2-IMPLEMENTACAO.md). Runtime candidato, execução nativa pendente. Último executável validado 55c6ca04ed69d4c9738f349f293eed57b4f32f2d, H1 aceito. H2C–G e refinamento de escopo por oração ainda residuais. Default, catálogo/registry/migrations preservados. #2 aberta, REAL-02 NO-GO.
+
 ## #2 — aceite H1 e autorização H2A/B (04/12/2026)
 
 Responsável aprovou as recomendações: aceite do H1 validado em 55c6ca04ed69d4c9738f349f293eed57b4f32f2d e continuidade H2. Primeiro recorte: S3-008/009 e H1-038, contrato/corpus de 38 contrastes fixados antes da implementação. [Contrato H2](docs/engineering/TFI-SEM-03H2-CONTRATO.md). H2C–G permanecem sequenciais; não emitir categorias adicionais sem evidência suficiente. Sem alteração executável neste registro. Perfil padrão preservado, #2 aberta; REAL-02 NO-GO.

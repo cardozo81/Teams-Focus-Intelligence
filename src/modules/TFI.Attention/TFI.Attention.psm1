@@ -319,9 +319,10 @@ function Get-TfiAttentionDecision {
                     if ((ConvertTo-TfiAttentionUtc $c.$name) -ne $at) { return (New-TfiAttentionError 'TFI_ATN_LINEAGE' '$.Classification') }
                 } elseif ($c.$name -cne $e.$name) { return (New-TfiAttentionError 'TFI_ATN_LINEAGE' '$.Classification') }
             }
-            $h1=$null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h1-product-1.0'
-            $expectedVersion=if ($h1) {'1.1'} else {'1.0'}
-            $expectedRule=if ($h1) {'ClassificationRulesV1_1'} else {'ClassificationRulesV1'}
+            $h2=$null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h2-product-1.0'
+            $h1=$h2 -or ($null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h1-product-1.0')
+            $expectedVersion=if ($h2) {'1.2'} elseif ($h1) {'1.1'} else {'1.0'}
+            $expectedRule=if ($h2) {'ClassificationRulesV1_2'} elseif ($h1) {'ClassificationRulesV1_1'} else {'ClassificationRulesV1'}
             $proofMap=@{ExclusiveThanks='ExclusiveThanksProven';ExclusiveFarewell='ExclusiveFarewellProven';SimpleAcknowledgment='SimpleAcknowledgmentProven'}
             $detectedMap=@{ExclusiveThanks='ThanksDetected';ExclusiveFarewell='FarewellDetected';SimpleAcknowledgment='AcknowledgmentDetected'}
             if ($c.ClassificationVersion -cne $expectedVersion -or $c.AiStatus -cne 'Disabled' -or $c.Responsibility -cne 'Unknown' -or $c.Method -cnotin @('RulesOnly','Inconclusive') -or $expectedRule -cnotin $c.ReasonCodes) {
@@ -329,6 +330,10 @@ function Get-TfiAttentionDecision {
             }
             if ($h1 -and ($c.PrimaryCategory -cnotin @('ExclusiveGreeting','OperationalDemand','Inconclusive','ExclusiveThanks','ExclusiveFarewell','SimpleAcknowledgment') -or
                 'ClassificationRulesV1' -cin $c.ReasonCodes -or 'LexicalMethodV1' -cin $c.ReasonCodes)) { return (New-TfiAttentionError 'TFI_ATN_METHOD' '$.Classification') }
+            if (($h2 -and ('ClassificationRulesV1_1' -cin $c.ReasonCodes -or 'LexicalMethodV1_1' -cin $c.ReasonCodes -or 'LexicalMethodV1_2' -cnotin $c.ReasonCodes)) -or
+                (-not $h2 -and ('ClassificationRulesV1_2' -cin $c.ReasonCodes -or 'LexicalMethodV1_2' -cin $c.ReasonCodes -or 'ImplicitDemandProven' -cin $c.ReasonCodes -or 'DemandOptionalAmbiguous' -cin $c.LimitationCodes)) -or
+                ($h2 -and $c.PrimaryCategory -ceq 'OperationalDemand' -and ('DemandOptionalAmbiguous' -cin $c.LimitationCodes -or
+                    ('ImplicitDemandProven' -cin $c.ReasonCodes -and ($e.ConversationKind -cne 'Direct' -or $e.Direction -cnotin @('Received','Sent') -or $e.FormalMention -cne 'No'))))) { return (New-TfiAttentionError 'TFI_ATN_METHOD' '$.Classification') }
             if (-not $h1 -and $proofMap.ContainsKey($c.PrimaryCategory)) { return (New-TfiAttentionError 'TFI_ATN_METHOD' '$.Classification') }
             $protocolProof=$false
             if ($h1 -and $proofMap.ContainsKey($c.PrimaryCategory)) {

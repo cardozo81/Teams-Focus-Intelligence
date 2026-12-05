@@ -46,6 +46,7 @@ function New-TfiConContext {
         Zones = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
         Versions = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
         HasH1 = $false
+        HasH2 = $false
         Reusable = $true
         Windows = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
         Fragments = [Collections.Generic.List[string]]::new()
@@ -106,7 +107,7 @@ function Add-TfiConEnvelope($ctx,$plan,$tx,$m,[bool]$fromState,$MaxEnvelopes,$ti
     $tx.Failure=if ($fromState) {'TFI_CON_STATE'} else {'TFI_CON_ENVELOPE'}
     $legacyFields=@('State','Contributions','StockAction','DeliveryId','PreviousRevision','Error')
     $h1=Test-TfiConShape $m ($legacyFields+@('ClassificationVersion','PrimaryCategory'))
-    if (($h1 -and ($m.State -cne 'Available' -or $m.ClassificationVersion -isnot [string] -or $m.ClassificationVersion -cne '1.1')) -or
+    if (($h1 -and ($m.State -cne 'Available' -or $m.ClassificationVersion -isnot [string] -or $m.ClassificationVersion -cnotin @('1.1','1.2'))) -or
         (-not $h1 -and -not (Test-TfiConShape $m $legacyFields)) -or
         $m.Contributions -isnot [array] -or $null -ne $m.Error -or
         $m.DeliveryId -isnot [string] -or $m.DeliveryId -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}\z') { throw 'ENVELOPE' }
@@ -130,6 +131,7 @@ function Add-TfiConEnvelope($ctx,$plan,$tx,$m,[bool]$fromState,$MaxEnvelopes,$ti
         $m | Add-Member -NotePropertyName ClassificationVersion -NotePropertyValue $version
         $m | Add-Member -NotePropertyName PrimaryCategory -NotePropertyValue $category
         $ctx.HasH1=$true
+        if ($version -ceq '1.2') { $ctx.HasH2=$true }
     }
     if ($timers) { $timers.Identity.Start() }
     $fragment=ConvertTo-TfiConJson $m
@@ -450,14 +452,15 @@ function Resolve-TfiConsolidationBatch {
                 if ($timers) { $timers.Rehydration.Start() }
                 $state=ConvertFrom-TfiConJson $StateJson
                 if (-not (Test-TfiConShape $state @('StateVersion','CatalogVersion','Envelopes')) -or
-                    $state.StateVersion -cnotin @('1.0','1.1') -or $state.CatalogVersion -cne '1.0' -or $state.Envelopes -isnot [array]) { throw 'STATE' }
+                    $state.StateVersion -cnotin @('1.0','1.1','1.2') -or $state.CatalogVersion -cne '1.0' -or $state.Envelopes -isnot [array]) { throw 'STATE' }
                 if ($timers) { $timers.Rehydration.Stop(); $timers.Rebuild.Start() }
                 if ($state.Envelopes.Count -gt $MaxEnvelopes) { return (New-TfiConError 'TFI_CON_CAPACITY') }
                 foreach ($envelope in $state.Envelopes) {
                     Add-TfiConEnvelope $ctx $plan $tx $envelope $true $MaxEnvelopes $timers
                     $rehydrated++
                 }
-                if (($state.StateVersion -ceq '1.1') -ne $ctx.HasH1) { throw 'STATE_VERSION' }
+                $expectedState=if ($ctx.HasH2) {'1.2'} elseif ($ctx.HasH1) {'1.1'} else {'1.0'}
+                if ($state.StateVersion -cne $expectedState) { throw 'STATE_VERSION' }
                 if ($timers) { $timers.Rebuild.Stop() }
             }
         }
@@ -467,7 +470,7 @@ function Resolve-TfiConsolidationBatch {
         $tx.Failure='TFI_CON_OUTPUT'
         $rows=Get-TfiConRows $ctx $GeneratedAtUtc $plan.Validator $timers $tx
         if ($timers) { $timers.Materialization.Stop(); $timers.Serialization.Start() }
-        $prefix=if ($ctx.HasH1) {'{"StateVersion":"1.1","CatalogVersion":"1.0","Envelopes":['} else {'{"StateVersion":"1.0","CatalogVersion":"1.0","Envelopes":['}
+        $prefix=if ($ctx.HasH2) {'{"StateVersion":"1.2","CatalogVersion":"1.0","Envelopes":['} elseif ($ctx.HasH1) {'{"StateVersion":"1.1","CatalogVersion":"1.0","Envelopes":['} else {'{"StateVersion":"1.0","CatalogVersion":"1.0","Envelopes":['}
         $bytes=$prefix.Length+$ctx.Bytes+2
         if ($bytes -gt 33554432) { return (New-TfiConError 'TFI_CON_CAPACITY') }
         if (-not $warm -or $tx.Accepted -gt 0) {

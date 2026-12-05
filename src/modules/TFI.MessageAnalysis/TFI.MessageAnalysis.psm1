@@ -220,8 +220,9 @@ function Get-TfiMessageAnalysis {
             if ($e.EventKind -ceq 'Deleted') { return [pscustomobject]@{State='Deleted';Analysis=$null;Error=$null} }
         } else { return (New-TfiAnalysisError 'TFI_ANL_ELIGIBILITY' '$.Integrity') }
         $evidence=[Collections.Generic.List[string]]::new(); $limits=[Collections.Generic.List[string]]::new()
-        $h1=$null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h1-product-1.0'
-        $evidence.Add($(if ($h1) {'LexicalMethodV1_1'} else {'LexicalMethodV1'})); $limits.Add('LexicalNotSemantic')
+        $h2=$null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h2-product-1.0'
+        $h1=$h2 -or ($null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h1-product-1.0')
+        $evidence.Add($(if ($h2) {'LexicalMethodV1_2'} elseif ($h1) {'LexicalMethodV1_1'} else {'LexicalMethodV1'})); $limits.Add('LexicalNotSemantic')
         if ($e.FormalMention -cne 'No') { $limits.Add('FormalTargetNotObservable') }
         $reference='Unknown'; $exclusive='Unknown'; $demand='Unknown'
         if ($e.TextStatus -cne 'Known') {
@@ -234,10 +235,10 @@ function Get-TfiMessageAnalysis {
             $guard=$false; $imperativeGuard=$false
             if ($null -ne $s.LayerVersions) {
                 $productLayer=$s.LayerVersions.PSObject.Properties['ProductDefault']
-                $guard=$null -ne $productLayer -and $productLayer.Value -cin @('sem02-product-1.0','sem03-product-1.0','sem03h1-product-1.0')
-                $imperativeGuard=$null -ne $productLayer -and $productLayer.Value -cin @('sem03-product-1.0','sem03h1-product-1.0')
+                $guard=$null -ne $productLayer -and $productLayer.Value -cin @('sem02-product-1.0','sem03-product-1.0','sem03h1-product-1.0','sem03h2-product-1.0')
+                $imperativeGuard=$null -ne $productLayer -and $productLayer.Value -cin @('sem03-product-1.0','sem03h1-product-1.0','sem03h2-product-1.0')
             }
-            $demandOutside=$false
+            $demandOutside=$false; $implicitProven=$false; $optionalH2=$false
             $outsideGroups=@{}
             $outsideText=$e.Text
             $meta=$null; $optional=$null; $objectStart=$null
@@ -251,6 +252,19 @@ function Get-TfiMessageAnalysis {
                 $quotes=New-TfiAnalysisRegex '\u0022[^\u0022]*(?:\u0022|\z)|\u201c[^\u201d]*(?:\u201d|\z)|\u00ab[^\u00bb]*(?:\u00bb|\z)|\u2018[^\u2019]*(?:\u2019|\z)|(?<![\p{L}\p{M}\p{N}_])\u0027[^\u0027]*(?:\u0027|\z)'
                 $outsideText=$quotes.Replace($e.Text,[string][char]0xFFFC)
                 $meta=New-TfiAnalysisRegex '(?<![\p{L}\p{M}\p{N}_])(?:expressão|expressao|termo|frase|palavras?|comando|instrução|instrucao|exemplo)\s*[:=]?\s*\z'
+            }
+            if ($h2) {
+                $raw=$e.Text.Normalize([Text.NormalizationForm]::FormC).ToLowerInvariant()
+                $optionalH2=$optional.IsMatch($raw) -or $raw -cmatch '(?<![\p{L}\p{M}\p{N}_])se\s+voc(?:ê|e)\s+(?:quiser|desejar|preferir)(?![\p{L}\p{M}\p{N}_])'
+                # Uma formulação integral curta, objeto nominal unitário e sem metadados incertos.
+                # Termos configuráveis são necessários, mas não suficientes para a prova.
+                $implicitText=[regex]::Replace($raw,'[ ]+',' ').Trim()
+                $vague='(?:isso|isto|aquilo|algo|nada|tudo|hoje|amanhã|urgente|qualquer|outro|outra)'
+                $noun='(?!(?:'+$vague+')(?:[ .!]|$))[\p{L}\p{M}]{2,40}'
+                $waitRx=New-TfiAnalysisRegex ('\A(?:(?:ainda )?estamos aguardando|aguardamos) seu retorno sobre (?:a|o|as|os) '+$noun+'[.!]?\z')
+                $dependencyRx=New-TfiAnalysisRegex ('\A(?:a|o) (?:autorização|aprovação|liberação|fechamento) (?:do|da|dos|das|de) '+$noun+' depende da sua análise[.!]?\z')
+                $implicitEligible=$e.ConversationKind -ceq 'Direct' -and $e.Direction -cin @('Received','Sent') -and $e.FormalMention -ceq 'No' -and
+                    -not $optionalH2 -and [string]::Equals($outsideText,$e.Text,[StringComparison]::Ordinal)
             }
             $groups=@{}; $hits=@{}; $available=@{}; $protocolGroups=@{}
             $protocolFamilies=@('Thanks','Farewell','Acknowledgment')
@@ -283,6 +297,13 @@ function Get-TfiMessageAnalysis {
                         foreach ($m in $outsideRx.Matches($outside)) {
                             if ($clock.ElapsedMilliseconds -gt 5000) { return (New-TfiAnalysisError 'TFI_ANL_LIMIT' '$.Matching') }
                             if ($meta.IsMatch($outside.Substring(0,$m.Index).ToLowerInvariant())) { continue }
+                            if ($h2 -and $term.Id -clike 'h2-implicit-*') {
+                                if (-not $implicitEligible -or $term.Mode -cne 'Phrase') { continue }
+                                $proof=($term.Id -cin @('h2-implicit-wait-01','h2-implicit-wait-02') -and $waitRx.IsMatch($implicitText)) -or
+                                    ($term.Id -ceq 'h2-implicit-dependency-01' -and $dependencyRx.IsMatch($implicitText))
+                                if (-not $proof) { continue }
+                                $implicitProven=$true
+                            }
                             if ($imperativeGuard -and $term.Id -clike 'sem03-imp-*') {
                                 # Glob deve conter objeto textual após o prefixo; escolhas opcionais não geram demanda nova.
                                 if ($term.Mode -cne 'Glob' -or -not $objectStart.IsMatch($outside.Substring($m.Index+$m.Length)) -or
@@ -329,8 +350,9 @@ function Get-TfiMessageAnalysis {
             if ($hits.ContainsKey('PersonalAlias') -and $hits.ContainsKey('CollectiveAlias')) { $limits.Add('ReferenceAmbiguous') }
             if ($hits.ContainsKey('Demand')) {
                 $negation=New-TfiAnalysisRegex '(?<![\p{L}\p{M}\p{N}_])(?:não|nao|nunca|sem)(?![\p{L}\p{M}\p{N}_])'
-                if (($guard -and -not $demandOutside) -or $negation.IsMatch($e.Text.Normalize([Text.NormalizationForm]::FormC).ToLowerInvariant())) { $limits.Add('DemandContextAmbiguous') }
-                else { $demand='Yes'; $evidence.Add('DemandDetected') }
+                if ($h2 -and $optionalH2) { $limits.Add('DemandOptionalAmbiguous'); $limits.Add('DemandContextAmbiguous') }
+                elseif (($guard -and -not $demandOutside) -or $negation.IsMatch($e.Text.Normalize([Text.NormalizationForm]::FormC).ToLowerInvariant())) { $limits.Add('DemandContextAmbiguous') }
+                else { $demand='Yes'; $evidence.Add('DemandDetected'); if ($h2 -and $implicitProven) { $evidence.Add('ImplicitDemandProven') } }
             } else { $limits.Add('DemandAbsenceNotProven') }
             $neutral=$false
             if ($hits.ContainsKey('Greeting')) {

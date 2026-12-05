@@ -208,7 +208,7 @@ function Resolve-TfiConfiguration {
             return (New-TfiConfigFailure 'TFI_CFG_POLICY' '$.SourcePort')
         }
         if ($null -eq $ProductDefaults) { return (New-TfiConfigFailure 'TFI_CFG_LAYER' '$.ProductDefaults') }
-        $h1=$null -ne $ProductDefaults.PSObject.Properties['Version'] -and $ProductDefaults.Version -ceq 'sem03h1-product-1.0'
+        $h1=$null -ne $ProductDefaults.PSObject.Properties['Version'] -and $ProductDefaults.Version -cin @('sem03h1-product-1.0','sem03h2-product-1.0')
         $layers=[ordered]@{ProductDefault=$ProductDefaults;ChannelDefault=$ChannelDefaults;UserGeneral=$UserGeneral;UserChannel=$UserChannel}
         $terms=@{}; $rules=@{}; $versions=[ordered]@{}
         $from=[datetime]::MinValue; $until=$null

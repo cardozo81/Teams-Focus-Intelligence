@@ -63,7 +63,7 @@ function New-TfiPresentationModel($Insights,$MonitorTelemetry) {
     $versions=@()
     if ($null -ne $Insights.PSObject.Properties['ClassificationVersions']) {
         $versions=@(foreach ($v in $Insights.ClassificationVersions) {
-            if ($v.ClassificationVersion -cnotin @('1.0','1.1')) { throw 'TFI_REPORT_CONTRACT' }
+            if ($v.ClassificationVersion -cnotin @('1.0','1.1','1.2')) { throw 'TFI_REPORT_CONTRACT' }
             Select-TfiReportFields $v @('Configuration','ClassificationVersion')
         })
     }

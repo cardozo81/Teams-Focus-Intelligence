@@ -23,7 +23,7 @@ const clock = new Intl.DateTimeFormat('pt-BR', {timeZone: 'America/Sao_Paulo', d
 const rows = model.Rows ?? [];
 const detail = model.Detail ?? [];
 const classificationVersions = new Map((model.ClassificationVersions ?? []).map(v=>[v.Configuration,v.ClassificationVersion]));
-const hasH1 = Array.from(classificationVersions.values()).includes('1.1') || detail.some(row=>primaryCategories.some(c=>c[2]===null && c[0]===row.Category));
+const hasH1 = Array.from(classificationVersions.values()).some(v=>v==='1.1'||v==='1.2') || detail.some(row=>primaryCategories.some(c=>c[2]===null && c[0]===row.Category));
 const categories = primaryCategories.filter(c=>hasH1 || c[2]!==null);
 const configurations = Array.from(new Set(rows.map(row=>row.Configuration).filter(Boolean))).sort();
 const configurationLabel = id => (classificationVersions.get(id) ? 'Método '+classificationVersions.get(id) : 'Método não identificado')+' · '+id.slice(0,16)+'…'+id.slice(-8);

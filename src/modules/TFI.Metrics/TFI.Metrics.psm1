@@ -1057,10 +1057,11 @@ function Get-TfiMetricContributions {
         } elseif ($decision -ceq 'Rejected') {
             if ($reason -cnotin @('InvalidRevisionKind','DeliveryConflict','RevisionConflict','IdentityConflict','AfterDeletion')) { return (New-TfiMetricError 'TFI_MET_INTEGRITY' '$.Integrity') }
         } else { return (New-TfiMetricError 'TFI_MET_INTEGRITY' '$.Integrity') }
-        $h1=$null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h1-product-1.0'
-        $expectedVersion=if ($h1) {'1.1'} else {'1.0'}
-        $expectedLexical=if ($h1) {'LexicalMethodV1_1'} else {'LexicalMethodV1'}
-        $expectedRule=if ($h1) {'ClassificationRulesV1_1'} else {'ClassificationRulesV1'}
+        $h2=$null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h2-product-1.0'
+        $h1=$h2 -or ($null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h1-product-1.0')
+        $expectedVersion=if ($h2) {'1.2'} elseif ($h1) {'1.1'} else {'1.0'}
+        $expectedLexical=if ($h2) {'LexicalMethodV1_2'} elseif ($h1) {'LexicalMethodV1_1'} else {'LexicalMethodV1'}
+        $expectedRule=if ($h2) {'ClassificationRulesV1_2'} elseif ($h1) {'ClassificationRulesV1_1'} else {'ClassificationRulesV1'}
         $proofMap=@{ExclusiveThanks='ExclusiveThanksProven';ExclusiveFarewell='ExclusiveFarewellProven';SimpleAcknowledgment='SimpleAcknowledgmentProven'}
         $detectedMap=@{ExclusiveThanks='ThanksDetected';ExclusiveFarewell='FarewellDetected';SimpleAcknowledgment='AcknowledgmentDetected'}
         $allowedCategories=@('ExclusiveGreeting','OperationalDemand','Inconclusive')
@@ -1079,6 +1080,11 @@ function Get-TfiMetricContributions {
                 ($c.PrimaryCategory -ceq 'ExclusiveGreeting' -and $a.ExclusiveGreeting -cne 'Yes') -or
                 ($c.PrimaryCategory -ceq 'OperationalDemand' -and $a.DemandSignal -cne 'Yes')) { return (New-TfiMetricError 'TFI_MET_METHOD' '$.Derived') }
             if ($h1 -and ('LexicalMethodV1' -cin $a.EvidenceCodes -or 'ClassificationRulesV1' -cin $c.ReasonCodes)) { return (New-TfiMetricError 'TFI_MET_METHOD' '$.Derived') }
+            if (($h2 -and ('LexicalMethodV1_1' -cin $a.EvidenceCodes -or 'ClassificationRulesV1_1' -cin $c.ReasonCodes)) -or
+                (-not $h2 -and ('LexicalMethodV1_2' -cin $a.EvidenceCodes -or 'ClassificationRulesV1_2' -cin $c.ReasonCodes -or 'ImplicitDemandProven' -cin $a.EvidenceCodes -or 'ImplicitDemandProven' -cin $c.ReasonCodes -or 'DemandOptionalAmbiguous' -cin $a.LimitationCodes -or 'DemandOptionalAmbiguous' -cin $c.LimitationCodes)) -or
+                ($h2 -and (('ImplicitDemandProven' -cin $a.EvidenceCodes) -ne ('ImplicitDemandProven' -cin $c.ReasonCodes) -or
+                    ('DemandOptionalAmbiguous' -cin $a.LimitationCodes -and $c.PrimaryCategory -ceq 'OperationalDemand') -or
+                    ('ImplicitDemandProven' -cin $a.EvidenceCodes -and ($a.DemandSignal -cne 'Yes' -or $e.ConversationKind -cne 'Direct' -or $e.Direction -cnotin @('Received','Sent') -or $e.FormalMention -cne 'No'))))) { return (New-TfiMetricError 'TFI_MET_METHOD' '$.Derived') }
             if ($h1 -and $proofMap.ContainsKey($c.PrimaryCategory)) {
                 $proof=$proofMap[$c.PrimaryCategory]; $detected=$detectedMap[$c.PrimaryCategory]
                 if ($proof -cnotin $a.EvidenceCodes -or $proof -cnotin $c.ReasonCodes -or $detected -cnotin $a.EvidenceCodes -or
@@ -1201,7 +1207,7 @@ function Get-TfiMetricContributions {
         if ($decision -ceq 'Correction') { $previousRevision=[long]$prior.EventRevision }
         if ($h1) {
             return [pscustomobject]@{State='Available';Contributions=$rows.ToArray();StockAction=$stock;DeliveryId=$e.DeliveryId;PreviousRevision=$previousRevision;Error=$null
-                ClassificationVersion='1.1';PrimaryCategory=if ($eligible) {$c.PrimaryCategory} else {$null}}
+                ClassificationVersion=$expectedVersion;PrimaryCategory=if ($eligible) {$c.PrimaryCategory} else {$null}}
         }
         return [pscustomobject]@{State='Available';Contributions=$rows.ToArray();StockAction=$stock;DeliveryId=$e.DeliveryId;PreviousRevision=$previousRevision;Error=$null}
     } catch { return (New-TfiMetricError 'TFI_MET_INTERNAL' '$') }

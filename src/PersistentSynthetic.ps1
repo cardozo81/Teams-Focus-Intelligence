@@ -16,6 +16,7 @@ function New-TfiSyntheticPersistenceSession($Store,$SourceConfiguration=$null,[o
         'sem02-product-1.0' { 'config/dictionaries/product.sem02.synthetic.json' }
         'sem03-product-1.0' { 'config/dictionaries/product.sem03.synthetic.json' }
         'sem03h1-product-1.0' { 'config/dictionaries/product.sem03h1.synthetic.json' }
+        'sem03h2-product-1.0' { 'config/dictionaries/product.sem03h2.synthetic.json' }
         default { throw 'TFI_PIPELINE_PRODUCT_PROFILE' }
     }
     $product=Read-TfiSyntheticFixture $productPath
