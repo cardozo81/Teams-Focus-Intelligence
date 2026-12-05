@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## Onda 2 — gate nativo aprovado tecnicamente (05/12/2026)
+
+Execução humana: SHA `5d56cdb5b85c519feb2a42c1f4bb2c21f5afa329`, árvore `032f99ebafc7294f9921d1c1861b5dc4c8bc43e5`; Windows PS5.1 x64; identidade 81, parser 5, 36 verificações novas + 14 preservadas no SHA anterior (50 acumuladas), 16 observações integradas, sink falso 3 chamadas, Node 82/82, duração residual 56.699 ms, exit 0, workspace preservado. Cardinalidade corrigida confirmada (duas intenções P2 no SQLite e duas Hashtable na porta). Integridade SQLite/fila zero, relatório e smoke default aprovados. [Parecer e matriz de aceite](../engineering/TFI-WAVE-02-ACEITE-TECNICO.md). Sem prova de som físico nem inspeção visual humana nova. #7/#8 abertas até aceite e disposição dos residuais; não repetir gate. Onda 3A #9 planejada, não iniciada. REAL-02 NO-GO.
+
 ## Onda 2 — correção de sintaxe do gate residual (05/12/2026)
 
 O reteste humano do SHA 4314d645b4a68ed94c67951f7a20e923fbac0cbd, árvore 36a83e9aae62f7ec51b7c916c0081ff33d43c7ba, sincronizou por fast-forward e terminou com exit 1 por MissingEndParenthesisInFunctionParameterList na linha 6 do gate, antes de executar qualquer caso. Workspace limpo. Causa confirmada: faltou o delimitador de fechamento do bloco param ao introduzir -Residual. Corrigida exclusivamente essa linha do runner; corpo, expectativas, adaptador sonoro e demais executáveis intactos. 14 verificações anteriores continuam preservadas; nenhuma nova evidência funcional. Diagnóstico de cardinalidade e gate residual ainda pendentes de PS5.1 nativo, incluindo Node e visual. Conferência estática do cabeçalho e delta efetuada, sem afirmar parser nativo. #7/#8 abertas; REAL-02 NO-GO.

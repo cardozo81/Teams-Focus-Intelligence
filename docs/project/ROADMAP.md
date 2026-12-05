@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## Onda 2 — gate nativo aprovado tecnicamente (05/12/2026)
+
+Execução humana: SHA `5d56cdb5b85c519feb2a42c1f4bb2c21f5afa329`, árvore `032f99ebafc7294f9921d1c1861b5dc4c8bc43e5`; Windows PS5.1 x64; identidade 81, parser 5, 36 verificações novas + 14 preservadas no SHA anterior (50 acumuladas), 16 observações integradas, sink falso 3 chamadas, Node 82/82, duração residual 56.699 ms, exit 0, workspace preservado. Cardinalidade corrigida confirmada (duas intenções P2 no SQLite e duas Hashtable na porta). Integridade SQLite/fila zero, relatório e smoke default aprovados. [Parecer e matriz de aceite](../engineering/TFI-WAVE-02-ACEITE-TECNICO.md). Sem prova de som físico nem inspeção visual humana nova. #7/#8 abertas até aceite e disposição dos residuais; não repetir gate. Onda 3A #9 planejada, não iniciada. REAL-02 NO-GO.
+
 ## Onda 2 — acompanhamento e som (#8/#7) — candidato integrado (05/12/2026)
 
 Responsável autorizou lote grande. Implementação de preferências privadas por vigência, sinais e acompanhamento de grupos, visão Todos por partições de configuração/método, saída sonora sintética opt-in com confirmação, reserva durável, rate limit e auditoria; default desligado/foco desconhecido. [Contrato, implementação e gate](../engineering/TFI-WAVE-02.md). Gate focal `Test-TfiWave02.ps1`, 16 observações integradas + smoke do monitor e JS (82/82 em V8 simulado, 25 novos). Execução Windows e visual pendentes. Não alterar ou repetir núcleo semântico homologado. #8/#7 abertas até aceite; demais ondas não iniciadas. REAL-02 NO-GO.
