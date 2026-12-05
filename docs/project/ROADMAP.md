@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## Onda 3A — contrato e gate preparados (#9) (05/12/2026)
+
+Responsável aprovou o lote grande MC-01/02/03. Auditoria da base identificou instância global como chave persistente, Teams/Synthetic fixo, pipeline síncrono e origem singular no relatório. [Contrato](../engineering/TFI-WAVE-03A-CONTRATO.md) e [matriz de gate](../engineering/TFI-WAVE-03A-GATE.md) fixam entrega integrada: duas instâncias sintéticas, referência sequencial, aquisição concorrente limitada, escritor único, backpressure, falhas e retomada, relatório por origem e benchmark comparável. Não confundir multifonte Teams com homologação de dois canais distintos. Preparação documental concluída; implementação executável condicionada à disposição do aceite da Onda 2 (#7/#8), cujo gate automatizado está aprovado e visual/áudio ainda sem evidência. Nenhum novo teste ou código. #9 aberta. REAL-02 NO-GO.
+
 ## Onda 2 — gate nativo aprovado tecnicamente (05/12/2026)
 
 Execução humana: SHA `5d56cdb5b85c519feb2a42c1f4bb2c21f5afa329`, árvore `032f99ebafc7294f9921d1c1861b5dc4c8bc43e5`; Windows PS5.1 x64; identidade 81, parser 5, 36 verificações novas + 14 preservadas no SHA anterior (50 acumuladas), 16 observações integradas, sink falso 3 chamadas, Node 82/82, duração residual 56.699 ms, exit 0, workspace preservado. Cardinalidade corrigida confirmada (duas intenções P2 no SQLite e duas Hashtable na porta). Integridade SQLite/fila zero, relatório e smoke default aprovados. [Parecer e matriz de aceite](../engineering/TFI-WAVE-02-ACEITE-TECNICO.md). Sem prova de som físico nem inspeção visual humana nova. #7/#8 abertas até aceite e disposição dos residuais; não repetir gate. Onda 3A #9 planejada, não iniciada. REAL-02 NO-GO.
