@@ -1,0 +1,736 @@
+{
+  "Schema": "TFI.Outlook.SemanticCorpus/2.0-candidate",
+  "Cases": [
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m01"
+      },
+      "Expected": {
+        "Category": "OperationalDemand",
+        "Priority": "P2",
+        "Attention": "Alert",
+        "Reason": "ExplicitRequest",
+        "Involvement": "To",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Urgente: por favor, confirme o envio.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m02"
+      },
+      "Expected": {
+        "Category": "OperationalDemand",
+        "Priority": "P1",
+        "Attention": "Alert",
+        "Reason": "ExplicitRequest",
+        "Involvement": "To",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Para ciência.\r\n-----Mensagem original-----\r\nPor favor, envie o relatório urgente.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m03"
+      },
+      "Expected": {
+        "Category": "Informational",
+        "Priority": "P3",
+        "Attention": "Defer",
+        "Reason": "NoRequest",
+        "Involvement": "To",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Bom dia!\n-- \nPor favor, envie os dados.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m04"
+      },
+      "Expected": {
+        "Category": "Greeting",
+        "Priority": "P4",
+        "Attention": "Suppress",
+        "Reason": "Greeting",
+        "Involvement": "To",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Não é necessário: por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m05"
+      },
+      "Expected": {
+        "Category": "Inconclusive",
+        "Priority": "PX",
+        "Attention": "Inconclusive",
+        "Reason": "NegationOrAmbiguity",
+        "Involvement": "To",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "colega@empresa.invalid"
+        ],
+        "Cc": [
+          "analista@empresa.invalid"
+        ],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m06"
+      },
+      "Expected": {
+        "Category": "Informational",
+        "Priority": "P3",
+        "Attention": "Defer",
+        "Reason": "CopyOnly",
+        "Involvement": "Cc",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "parceiro@externo.invalid",
+        "To": [
+          "analista.projeto@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Favor validar o documento até 04/12/2026 17:00.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m07"
+      },
+      "Expected": {
+        "Category": "OperationalDemand",
+        "Priority": "P2",
+        "Attention": "Alert",
+        "Reason": "ExplicitRequest",
+        "Involvement": "To",
+        "DeadlineLocal": "04/12/2026 17:00",
+        "ResponseLink": "None",
+        "PartyScope": "External"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid",
+          "colega@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m08"
+      },
+      "Expected": {
+        "Category": "Inconclusive",
+        "Priority": "PX",
+        "Attention": "Inconclusive",
+        "Reason": "MultipleRecipients",
+        "Involvement": "To",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [],
+        "Cc": [],
+        "RecipientCoverage": "Unknown",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m09"
+      },
+      "Expected": {
+        "Category": "Inconclusive",
+        "Priority": "PX",
+        "Attention": "Inconclusive",
+        "Reason": "RecipientUnknown",
+        "Involvement": "Unknown",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Automation",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "URGENTE: por favor, envie.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m10"
+      },
+      "Expected": {
+        "Category": "Informational",
+        "Priority": "P3",
+        "Attention": "Suppress",
+        "Reason": "Automation",
+        "Involvement": "To",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Invite",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, confirme presença.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m11"
+      },
+      "Expected": {
+        "Category": "Informational",
+        "Priority": "P3",
+        "Attention": "Defer",
+        "Reason": "MeetingNotice",
+        "Involvement": "To",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Informativo.\n> Por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m12"
+      },
+      "Expected": {
+        "Category": "Informational",
+        "Priority": "P3",
+        "Attention": "Defer",
+        "Reason": "NoRequest",
+        "Involvement": "To",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Segue mensagem encaminhada abaixo: por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m13"
+      },
+      "Expected": {
+        "Category": "Inconclusive",
+        "Priority": "PX",
+        "Attention": "Inconclusive",
+        "Reason": "SeparationUncertain",
+        "Involvement": "To",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie até 31/02/2026 17:00.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m14"
+      },
+      "Expected": {
+        "Category": "Inconclusive",
+        "Priority": "PX",
+        "Attention": "Inconclusive",
+        "Reason": "DeadlineUncertain",
+        "Involvement": "To",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie até amanhã.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m15"
+      },
+      "Expected": {
+        "Category": "Inconclusive",
+        "Priority": "PX",
+        "Attention": "Inconclusive",
+        "Reason": "DeadlineUncertain",
+        "Involvement": "To",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Sent",
+        "Sender": "analista@empresa.invalid",
+        "To": [
+          "equipe@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:01:00Z",
+        "Body": "Segue retorno.",
+        "ReplyToId": "m01",
+        "ThreadId": "t-lab",
+        "MessageId": "m16"
+      },
+      "Expected": {
+        "Category": "Informational",
+        "Priority": "P3",
+        "Attention": "Defer",
+        "Reason": "Sent",
+        "Involvement": "Sender",
+        "DeadlineLocal": null,
+        "ResponseLink": "Verified",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Sent",
+        "Sender": "analista@empresa.invalid",
+        "To": [
+          "equipe@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:02:00Z",
+        "Body": "Segue retorno.",
+        "ReplyToId": "missing",
+        "ThreadId": "t-lab",
+        "MessageId": "m17"
+      },
+      "Expected": {
+        "Category": "Informational",
+        "Priority": "P3",
+        "Attention": "Defer",
+        "Reason": "Sent",
+        "Involvement": "Sender",
+        "DeadlineLocal": null,
+        "ResponseLink": "Unverified",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Unknown",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": null,
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m18"
+      },
+      "Expected": {
+        "Category": "Inconclusive",
+        "Priority": "PX",
+        "Attention": "Inconclusive",
+        "Reason": "TextUnknown",
+        "Involvement": "To",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "colega@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m19"
+      },
+      "Expected": {
+        "Category": "Inconclusive",
+        "Priority": "PX",
+        "Attention": "Inconclusive",
+        "Reason": "RecipientUnknown",
+        "Involvement": "Unknown",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Solicito que revise o documento até 05/12/2026.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m20"
+      },
+      "Expected": {
+        "Category": "OperationalDemand",
+        "Priority": "P2",
+        "Attention": "Alert",
+        "Reason": "ExplicitRequest",
+        "Involvement": "To",
+        "DeadlineLocal": "05/12/2026",
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Se precisar, por favor, envie o relatório.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m21"
+      },
+      "Expected": {
+        "Category": "Inconclusive",
+        "Priority": "PX",
+        "Attention": "Inconclusive",
+        "Reason": "NegationOrAmbiguity",
+        "Involvement": "To",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie o documento até 04/12/2026 e confirme até 05/12/2026.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m22"
+      },
+      "Expected": {
+        "Category": "Inconclusive",
+        "Priority": "PX",
+        "Attention": "Inconclusive",
+        "Reason": "DeadlineUncertain",
+        "Involvement": "To",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Sent",
+        "Sender": "analista@empresa.invalid",
+        "To": [
+          "equipe@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:03:00Z",
+        "Body": "Segue retorno.",
+        "ReplyToId": "m01",
+        "ThreadId": "outra-thread",
+        "MessageId": "m23"
+      },
+      "Expected": {
+        "Category": "Informational",
+        "Priority": "P3",
+        "Attention": "Defer",
+        "Reason": "Sent",
+        "Involvement": "Sender",
+        "DeadlineLocal": null,
+        "ResponseLink": "Unverified",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "parceiro@externo.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Para ciência.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m24"
+      },
+      "Expected": {
+        "Category": "Informational",
+        "Priority": "P3",
+        "Attention": "Defer",
+        "Reason": "NoRequest",
+        "Involvement": "To",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "External"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "O texto “por favor, envie” é apenas um exemplo.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m25"
+      },
+      "Expected": {
+        "Category": "Inconclusive",
+        "Priority": "PX",
+        "Attention": "Inconclusive",
+        "Reason": "NegationOrAmbiguity",
+        "Involvement": "To",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    },
+    {
+      "Event": {
+        "Direction": "Received",
+        "Sender": "equipe@empresa.invalid",
+        "To": [
+          "analista@empresa.invalid"
+        ],
+        "Cc": [
+          "analista.projeto@empresa.invalid"
+        ],
+        "RecipientCoverage": "Known",
+        "Nature": "Message",
+        "TextStatus": "Known",
+        "OccurredUtc": "2026-12-02T12:00:00Z",
+        "Body": "Por favor, envie.",
+        "ReplyToId": null,
+        "ThreadId": "t-lab",
+        "MessageId": "m26"
+      },
+      "Expected": {
+        "Category": "Inconclusive",
+        "Priority": "PX",
+        "Attention": "Inconclusive",
+        "Reason": "RecipientUnknown",
+        "Involvement": "Unknown",
+        "DeadlineLocal": null,
+        "ResponseLink": "None",
+        "PartyScope": "Internal"
+      }
+    }
+  ]
+}

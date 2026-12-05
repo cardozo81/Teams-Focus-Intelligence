@@ -2,8 +2,21 @@
 . (Join-Path $PSScriptRoot 'MultisourceSynthetic.ps1')
 . (Join-Path $PSScriptRoot 'OutlookSynthetic.ps1')
 function ConvertTo-TfiMultichannelSettings($Value) {
-    Assert-TfiSupervisorShape $Value @('Schema','BatchSize','PollMilliseconds','MaxBacklog','Teams','Outlook')
-    if ($Value.Schema -cne 'TFI.Multichannel/1.0') { throw 'TFI_MC_CONFIG' }
+    $mode='Sequential';$workers=1;$timeout=30000;$teamDelay=0;$outDelay=0;$outUnavailable=$false
+    if ($null -eq $Value -or $null -eq $Value.PSObject.Properties['Schema']) { throw 'TFI_MC_CONFIG' }
+    if ($Value.Schema -ceq 'TFI.Multichannel/1.1') {
+        Assert-TfiSupervisorShape $Value @('Schema','BatchSize','PollMilliseconds','MaxBacklog','Teams','Outlook','Mode','Workers','TimeoutMilliseconds','TeamsDelayMilliseconds','OutlookDelayMilliseconds','OutlookUnavailable')
+        if ($Value.Mode -cnotin @('Sequential','Concurrent') -or $Value.OutlookUnavailable -isnot [bool]) { throw 'TFI_MC_CONFIG' }
+        Assert-TfiSupervisorInt $Value.Workers 1 2
+        Assert-TfiSupervisorInt $Value.TimeoutMilliseconds 100 60000
+        Assert-TfiSupervisorInt $Value.TeamsDelayMilliseconds 0 10000
+        Assert-TfiSupervisorInt $Value.OutlookDelayMilliseconds 0 10000
+        $mode=$Value.Mode;$workers=$Value.Workers;$timeout=$Value.TimeoutMilliseconds
+        $teamDelay=$Value.TeamsDelayMilliseconds;$outDelay=$Value.OutlookDelayMilliseconds;$outUnavailable=$Value.OutlookUnavailable
+    } else {
+        Assert-TfiSupervisorShape $Value @('Schema','BatchSize','PollMilliseconds','MaxBacklog','Teams','Outlook')
+        if ($Value.Schema -cne 'TFI.Multichannel/1.0') { throw 'TFI_MC_CONFIG' }
+    }
     Assert-TfiSupervisorInt $Value.BatchSize 1 7
     Assert-TfiSupervisorInt $Value.PollMilliseconds 50 5000
     Assert-TfiSupervisorInt $Value.MaxBacklog 7 500
@@ -15,15 +28,19 @@ function ConvertTo-TfiMultichannelSettings($Value) {
     }
     if ($Value.Teams.InstanceId -ieq $Value.Outlook.InstanceId -or (-not $Value.Teams.Enabled -and -not $Value.Outlook.Enabled)) { throw 'TFI_MC_CONFIG' }
     $entry=[pscustomobject]@{InstanceId=$Value.Teams.InstanceId;Channel='Teams';Adapter='Synthetic';Enabled=$true;FromUtc=$Value.Teams.FromUtc
-        ProductProfile=$Value.Teams.ProductProfile;Seed=$Value.Teams.Seed;ScenarioIds=@($Value.Teams.ScenarioIds);DelayMilliseconds=0}
+        ProductProfile=$Value.Teams.ProductProfile;Seed=$Value.Teams.Seed;ScenarioIds=@($Value.Teams.ScenarioIds);DelayMilliseconds=$teamDelay}
     if ($Value.Teams.ScenarioIds -isnot [array]) { throw 'TFI_MC_CONFIG' }
-    $supervisor=[pscustomobject]@{Schema='TFI.Supervisor/1.0';Mode='Sequential';Workers=1;BatchSize=$Value.BatchSize;MaxBacklog=$Value.MaxBacklog
-        PollMilliseconds=$Value.PollMilliseconds;TimeoutMilliseconds=30000;MaxFailures=3;Sources=@($entry)}
+    $supervisor=[pscustomobject]@{Schema='TFI.Supervisor/1.0';Mode=$mode;Workers=$workers;BatchSize=$Value.BatchSize;MaxBacklog=$Value.MaxBacklog
+        PollMilliseconds=$Value.PollMilliseconds;TimeoutMilliseconds=$timeout;MaxFailures=3;Sources=@($entry)}
     $validated=ConvertTo-TfiSupervisorSettings $supervisor
     [pscustomobject]@{Schema=$Value.Schema;BatchSize=$Value.BatchSize;PollMilliseconds=$Value.PollMilliseconds;MaxBacklog=$Value.MaxBacklog
+        Mode=$mode;Workers=$workers;TimeoutMilliseconds=$timeout;OutlookDelayMilliseconds=$outDelay;OutlookUnavailable=$outUnavailable
         TeamsEnabled=$Value.Teams.Enabled;TeamsSettings=$validated;Outlook=(ConvertFrom-Json -InputObject (ConvertTo-Json -InputObject $Value.Outlook -Compress))}
 }
 function Invoke-TfiMultichannel($Store,$Settings,[int]$MaxPolls,[switch]$Interactive,[scriptblock]$Publish=$null) {
+    if ($Settings.Schema -ceq 'TFI.Multichannel/1.1') {
+        return (Invoke-TfiHeterogeneousSupervisor $Store $Settings $MaxPolls -Interactive:$Interactive -Publish $Publish)
+    }
     # Validar identidades persistidas antes de inicializar novos canais.
     $teamsId=$Settings.TeamsSettings.Sources[0].InstanceId
     $outlookId=$Settings.Outlook.InstanceId
@@ -87,3 +104,5 @@ function Invoke-TfiMultichannel($Store,$Settings,[int]$MaxPolls,[switch]$Interac
         TeamsState=$teamStatus;OutlookState=$outStatus;TeamsComplete=($Settings.TeamsEnabled -and $teamDone);OutlookComplete=($Settings.Outlook.Enabled -and $outDone)
         Teams=$teamsSnapshot;Outlook=$outlookSnapshot;ReportFailures=$reportFailures}
 }
+
+. (Join-Path $PSScriptRoot 'HeterogeneousSynthetic.ps1')

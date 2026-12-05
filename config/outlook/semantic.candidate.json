@@ -1,0 +1,23 @@
+{
+  "Schema": "TFI.Outlook.SemanticProfile/2.0-candidate",
+  "Version": "outlook-rules-2.0-candidate",
+  "Aliases": [
+    "analista@empresa.invalid",
+    "analista.projeto@empresa.invalid"
+  ],
+  "InternalDomains": [
+    "empresa.invalid"
+  ],
+  "DemandPhrases": [
+    "por favor, envie",
+    "por favor, confirme",
+    "preciso que envie",
+    "preciso que confirme",
+    "favor validar",
+    "solicito que revise"
+  ],
+  "UrgencyPhrases": [
+    "urgente",
+    "prioridade máxima"
+  ]
+}

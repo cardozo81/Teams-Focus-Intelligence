@@ -118,7 +118,7 @@ function Get-TfiOutlookBatch($Session,$State,[ValidateRange(1,7)][int]$Size) {
     })
     [pscustomobject]@{Events=$events;Position=$State.position;Generation=$State.generation;Next=$end;Complete=($end -eq $Session.Corpus.Events.Count)}
 }
-function Invoke-TfiOutlookBatch($Session,[ValidateRange(1,7)][int]$Size,[ValidateSet('None','BeforeCommit','AfterCommit')][string]$Fault='None',[switch]$Unavailable) {
+function Invoke-TfiOutlookBatch($Session,[ValidateRange(1,7)][int]$Size,[ValidateSet('None','BeforeCommit','AfterCommit')][string]$Fault='None',[switch]$Unavailable,$AcquiredBatch=$null) {
     $state=Get-TfiOutlookState $Session
     if ($Unavailable) {
         # Porta de contraste sintética: indisponibilidade não avança posição nem gera observação.
@@ -130,6 +130,23 @@ function Invoke-TfiOutlookBatch($Session,[ValidateRange(1,7)][int]$Size,[Validat
         return [pscustomobject]@{State='Unavailable';Complete=$false;Observations=0;Confirmed=$state.confirmed;Position=$state.position}
     }
     $batch=Get-TfiOutlookBatch $Session $state $Size
+    if ($null -ne $AcquiredBatch) {
+        # Revalidar conteúdo e fronteira contra catálogo fechado já em memória.
+        # O trabalhador não possui autoridade de escrita nem escolhe a próxima posição.
+        Assert-TfiOutlookFields $AcquiredBatch @('Events','Position','Generation','Next','Complete')
+        if ($AcquiredBatch.Events -isnot [array] -or $AcquiredBatch.Complete -isnot [bool] -or
+            $AcquiredBatch.Position -ne $batch.Position -or $AcquiredBatch.Generation -ne $batch.Generation -or
+            $AcquiredBatch.Next -ne $batch.Next -or $AcquiredBatch.Complete -ne $batch.Complete -or
+            $AcquiredBatch.Events.Count -ne $batch.Events.Count) { throw 'TFI_OUT_STALE' }
+        for ($i=0;$i -lt $batch.Events.Count;$i++) {
+            $actual=$AcquiredBatch.Events[$i];$expected=$batch.Events[$i]
+            Assert-TfiOutlookEvent $actual
+            foreach ($field in $script:TfiOutlookFields) {
+                if ($actual.$field -cne $expected.$field) { throw 'TFI_OUT_STALE' }
+            }
+        }
+        $batch=$AcquiredBatch
+    }
     $zone=[TimeZoneInfo]::FindSystemTimeZoneById('E. South America Standard Time')
     $changes=@(foreach ($event in $batch.Events) {
         $decision=Get-TfiOutlookDecision $event

@@ -12,7 +12,7 @@ $interactive=$MaxPolls -eq 0
 if ($interactive -and ([Console]::IsInputRedirected -or $Host.Name -ne 'ConsoleHost')) { throw 'TFI_MC_INTERACTIVE_REQUIRED' }
 $store=Open-TfiPersistence -Name $Name -Create -Multichannel -MaxBatch $settings.BatchSize -MaxBacklog $settings.MaxBacklog -MaxDiskMiB $MaxDiskMiB
 try {
-    Write-Host 'TFI | Teams + Outlook sintéticos | sequencial | S encerra | IA e som desligados'
+    Write-Host ('TFI | Teams + Outlook sintéticos | '+$settings.Mode+' | S encerra | IA e som desligados')
     $teamQuery=Get-Command Get-TfiSyntheticInsights
     $outQuery=Get-Command Get-TfiOutlookInsights
     $reportCommand=Get-Command Write-TfiMultichannelReport
@@ -20,10 +20,10 @@ try {
         param($team,$out,$teamState,$outState)
         $ts=if ($null -ne $team) { & $teamQuery $store $team.Entry.InstanceId } else {$null}
         $os=if ($null -ne $out) { & $outQuery $out } else {$null}
-        & $reportCommand $store $Name $ts $os $teamState $outState
+        & $reportCommand $store $Name $ts $os $teamState $outState $settings.Mode
     }.GetNewClosure()
     $result=Invoke-TfiMultichannel $store $settings $MaxPolls -Interactive:$interactive -Publish $publisher
-    $report=Write-TfiMultichannelReport $store $Name $result.Teams $result.Outlook $result.TeamsState $result.OutlookState
+    $report=Write-TfiMultichannelReport $store $Name $result.Teams $result.Outlook $result.TeamsState $result.OutlookState $settings.Mode
     $result | Add-Member -NotePropertyName ReportPath -NotePropertyValue $report
     $result
 } finally { Close-TfiPersistence $store }
