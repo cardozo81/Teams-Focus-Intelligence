@@ -1,0 +1,312 @@
+{
+  "Schema": "TFI.Multichannel/1.4",
+  "BatchSize": 3,
+  "PollMilliseconds": 250,
+  "MaxBacklog": 500,
+  "Teams": {
+    "InstanceId": "wave04-teams",
+    "Enabled": true,
+    "FromUtc": null,
+    "ProductProfile": "sem03h3-product-1.0",
+    "Seed": 17,
+    "ScenarioIds": [
+      "SIM-001",
+      "SIM-003",
+      "SIM-016",
+      "SIM-017",
+      "SIM-018"
+    ]
+  },
+  "Outlook": {
+    "InstanceId": "wave04-outlook",
+    "Enabled": false,
+    "FromUtc": null,
+    "SemanticProfile": {
+      "Schema": "TFI.Outlook.SemanticProfile/2.0-candidate",
+      "Version": "outlook-rules-2.0-candidate",
+      "Aliases": [
+        "analista@empresa.invalid",
+        "analista.projeto@empresa.invalid"
+      ],
+      "InternalDomains": [
+        "empresa.invalid"
+      ],
+      "DemandPhrases": [
+        "por favor, envie",
+        "por favor, confirme",
+        "preciso que envie",
+        "preciso que confirme",
+        "favor validar",
+        "solicito que revise"
+      ],
+      "UrgencyPhrases": [
+        "urgente",
+        "prioridade máxima"
+      ]
+    }
+  },
+  "Mode": "Sequential",
+  "Workers": 2,
+  "TimeoutMilliseconds": 30000,
+  "TeamsDelayMilliseconds": 0,
+  "OutlookDelayMilliseconds": 0,
+  "OutlookUnavailable": false,
+  "Calendar": {
+    "Enabled": false,
+    "FromUtc": null,
+    "WindowStart": "2026-12-07",
+    "WindowEnd": "2026-12-14",
+    "Workdays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "WorkIntervals": [
+      {
+        "Start": "09:00",
+        "End": "12:00"
+      },
+      {
+        "Start": "13:00",
+        "End": "18:00"
+      }
+    ],
+    "Holidays": [],
+    "IncludeTentative": false,
+    "Sources": [
+      {
+        "Id": "cal-shared",
+        "Enabled": true,
+        "Unavailable": false
+      },
+      {
+        "Id": "cal-independent",
+        "Enabled": true,
+        "Unavailable": false
+      }
+    ],
+    "Classification": {
+      "Schema": "TFI.Calendar.Classification/1.0",
+      "Rules": [
+        {
+          "Category": "Operational",
+          "Phrases": [
+            "operação"
+          ]
+        },
+        {
+          "Category": "Strategic",
+          "Phrases": [
+            "estratégia"
+          ]
+        },
+        {
+          "Category": "Project",
+          "Phrases": [
+            "projeto"
+          ]
+        },
+        {
+          "Category": "Governance",
+          "Phrases": [
+            "governança"
+          ]
+        },
+        {
+          "Category": "Leadership",
+          "Phrases": [
+            "liderança"
+          ]
+        },
+        {
+          "Category": "Customer",
+          "Phrases": [
+            "cliente",
+            "fornecedor"
+          ]
+        },
+        {
+          "Category": "Training",
+          "Phrases": [
+            "treinamento"
+          ]
+        },
+        {
+          "Category": "Routine",
+          "Phrases": [
+            "rotina"
+          ]
+        },
+        {
+          "Category": "Individual",
+          "Phrases": [
+            "compromisso individual"
+          ]
+        },
+        {
+          "Category": "Focus",
+          "Phrases": [
+            "bloco de foco"
+          ]
+        },
+        {
+          "Category": "Personal",
+          "Phrases": [
+            "pessoal"
+          ]
+        }
+      ]
+    }
+  },
+  "Ai": {
+    "Schema": "TFI.Ai.Configuration/1.0",
+    "Enabled": false,
+    "PromptLocale": "en-US",
+    "PresentationLocale": "pt-BR",
+    "Security": {
+      "Mode": "SyntheticOnly",
+      "AllowExternal": false,
+      "AllowTools": false,
+      "AllowProviderFallback": false
+    },
+    "Providers": [
+      {
+        "Id": "sim-alpha",
+        "Adapter": "Literal",
+        "DefaultProfile": "balanced"
+      },
+      {
+        "Id": "sim-beta",
+        "Adapter": "Conservative",
+        "DefaultProfile": "careful"
+      }
+    ],
+    "Models": [
+      {
+        "Id": "alpha-small",
+        "Provider": "sim-alpha",
+        "Version": "1.0",
+        "Efforts": [
+          "Standard",
+          "Deep"
+        ],
+        "Temperature": true,
+        "MaxInput": 256,
+        "MaxOutput": 128,
+        "InputRate": 2,
+        "OutputRate": 5,
+        "LatencyMs": 18
+      },
+      {
+        "Id": "beta-small",
+        "Provider": "sim-beta",
+        "Version": "2.0",
+        "Efforts": [
+          "Minimal",
+          "Balanced"
+        ],
+        "Temperature": false,
+        "MaxInput": 512,
+        "MaxOutput": 192,
+        "InputRate": 4,
+        "OutputRate": 9,
+        "LatencyMs": 35
+      }
+    ],
+    "Profiles": [
+      {
+        "Id": "balanced",
+        "Model": "alpha-small",
+        "Deployment": "lab-alpha",
+        "Effort": "Standard",
+        "Temperature": 0,
+        "TimeoutMs": 100,
+        "InputLimit": 128,
+        "OutputLimit": 64,
+        "CredentialRef": "sim:present",
+        "Scenario": "Normal"
+      },
+      {
+        "Id": "careful",
+        "Model": "beta-small",
+        "Deployment": "lab-beta",
+        "Effort": "Balanced",
+        "Temperature": null,
+        "TimeoutMs": 100,
+        "InputLimit": 128,
+        "OutputLimit": 64,
+        "CredentialRef": "sim:present",
+        "Scenario": "Normal"
+      },
+      {
+        "Id": "deep",
+        "Model": "alpha-small",
+        "Deployment": "lab-alpha",
+        "Effort": "Deep",
+        "Temperature": 0,
+        "TimeoutMs": 100,
+        "InputLimit": 128,
+        "OutputLimit": 64,
+        "CredentialRef": "sim:present",
+        "Scenario": "Normal"
+      },
+      {
+        "Id": "minimal",
+        "Model": "beta-small",
+        "Deployment": "lab-beta",
+        "Effort": "Minimal",
+        "Temperature": null,
+        "TimeoutMs": 100,
+        "InputLimit": 128,
+        "OutputLimit": 64,
+        "CredentialRef": "sim:present",
+        "Scenario": "Normal"
+      }
+    ],
+    "Routing": [
+      {
+        "Channel": "TeamsMessage",
+        "Task": "MessageSemantics",
+        "PromptVersion": "1.0",
+        "Profile": "balanced",
+        "ExplicitProfile": null
+      },
+      {
+        "Channel": "OutlookEmail",
+        "Task": "MessageSemantics",
+        "PromptVersion": "1.0",
+        "Profile": "careful",
+        "ExplicitProfile": null
+      },
+      {
+        "Channel": "TeamsAgenda",
+        "Task": "CalendarSemantics",
+        "PromptVersion": "1.0",
+        "Profile": "careful",
+        "ExplicitProfile": null
+      },
+      {
+        "Channel": "OutlookAgenda",
+        "Task": "CalendarSemantics",
+        "PromptVersion": "1.0",
+        "Profile": "balanced",
+        "ExplicitProfile": null
+      }
+    ],
+    "Limits": {
+      "PerCall": 1500,
+      "PerRun": 100000,
+      "PerTask": 50000,
+      "PerChannel": 35000,
+      "Daily": 150000,
+      "Monthly": 300000,
+      "DailyCalls": 100,
+      "MonthlyCalls": 500,
+      "CallsPerMinute": 100,
+      "FailureThreshold": 2,
+      "CooldownSeconds": 30
+    }
+  }
+}

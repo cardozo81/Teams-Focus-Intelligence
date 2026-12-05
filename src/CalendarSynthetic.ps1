@@ -122,7 +122,7 @@ function New-TfiCalendarSession($Store,$Entry,$Settings) {
     $classification=New-TfiCalendarClassification $Settings.Classification
     $state=& (Get-Module TFI.Persistence) {
         param($s,$id,$key,$fp,$utc,$classification)
-        if ((Invoke-TfiSql $s.Connection 'PRAGMA user_version' @{} Scalar) -ne 5) { throw 'TFI_CAL_SCHEMA' }
+        if ((Invoke-TfiSql $s.Connection 'PRAGMA user_version' @{} Scalar) -notin @(5,6)) { throw 'TFI_CAL_SCHEMA' }
         $p=@{source=$id;calendar=$key;fingerprint=$fp;initial=$utc;classification=$classification}
         if ((Invoke-TfiSql $s.Connection 'SELECT count(*) FROM cal_source WHERE classification_fingerprint<>@classification OR initial_utc IS NOT @initial' $p Scalar) -ne 0) { throw 'TFI_CAL_CONFIGURATION_CHANGED' }
         $row=Invoke-TfiSql $s.Connection 'SELECT * FROM cal_source WHERE source=@source' $p Row

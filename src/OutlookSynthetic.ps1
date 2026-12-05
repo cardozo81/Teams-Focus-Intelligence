@@ -96,7 +96,7 @@ function New-TfiOutlookSession($Store,$Entry) {
         param($s,$id,$fp,$utc,$schema)
         $db=$s.Connection
         $actualSchema=Invoke-TfiSql $db 'PRAGMA user_version' @{} Scalar
-        if ($actualSchema -ne $schema -and -not ($schema -eq 4 -and $actualSchema -eq 5)) { throw 'TFI_OUT_SCHEMA' }
+        if ($actualSchema -ne $schema -and -not ($schema -eq 4 -and $actualSchema -in @(5,6))) { throw 'TFI_OUT_SCHEMA' }
         $p=@{instance=$id;fingerprint=$fp;initial=$utc}
         $old=Invoke-TfiSql $db 'SELECT * FROM outlook_instance WHERE instance=@instance' $p Row
         if ($null -eq $old) {

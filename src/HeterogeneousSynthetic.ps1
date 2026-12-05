@@ -128,7 +128,7 @@ function Complete-TfiHeterogeneousAcquisition($Store,$Source,$Settings,$Request,
 }
 function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[switch]$Interactive,[scriptblock]$Publish=$null,[ValidateRange(1,600)][int]$ReportSeconds=30) {
     $teamsId=$Settings.TeamsSettings.Sources[0].InstanceId;$outlookId=$Settings.Outlook.InstanceId
-    $schema=if ($Settings.Schema -ceq 'TFI.Multichannel/1.3') {5} elseif ($Settings.Schema -ceq 'TFI.Multichannel/1.2') {4} else {3}
+    $schema=if ($Settings.Schema -ceq 'TFI.Multichannel/1.4') {6} elseif ($Settings.Schema -ceq 'TFI.Multichannel/1.3') {5} elseif ($Settings.Schema -ceq 'TFI.Multichannel/1.2') {4} else {3}
     & (Get-Module TFI.Persistence) {
         param($s,$team,$out,$schema)
         if ((Invoke-TfiSql $s.Connection 'PRAGMA user_version' @{} Scalar) -ne $schema) { throw 'TFI_MC_SCHEMA' }
@@ -146,7 +146,7 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
             Samples=@{Acquisition=[Collections.Generic.List[double]]::new();ProcessingAndCommit=[Collections.Generic.List[double]]::new()}}
     }
     $calSources=@()
-    if ($schema -eq 5 -and $Settings.Calendar.Enabled) {
+    if ($schema -in @(5,6) -and $Settings.Calendar.Enabled) {
         $calSources=@(foreach ($entry in $Settings.Calendar.Sources) {
             if (-not $entry.Enabled) { continue }
             $session=New-TfiCalendarSession $Store $entry $Settings.Calendar
@@ -157,6 +157,19 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
         })
     }
     $sources=@(@($team,$mail)+$calSources | Where-Object { $null -ne $_ })
+    $aiRun=$null;$aiState='Disabled';$aiQuality=@()
+    if ($schema -eq 6) {
+        try {
+            $aiRun=Start-TfiAiLedger $Store $Settings.Ai
+            if ($Settings.Ai.Enabled) {
+                $aiState='Simulated'
+                $aiQuality=@(Measure-TfiAiQuality $Settings.Ai)
+            }
+        } catch {
+            $aiState='Unavailable';$aiRun=$null
+            try { Stop-TfiAiIntake $Store } catch { Write-Host 'TFI_AI_LEDGER_FAILED' }
+        }
+    }
     $pool=$null;$round=0;$peakSlots=0;$peakCredits=0;$stop=$false
     $watch=[Diagnostics.Stopwatch]::StartNew();$reportClock=[Diagnostics.Stopwatch]::StartNew();$reportFailures=0
     $process=[Diagnostics.Process]::GetCurrentProcess();$cpuStart=$process.TotalProcessorTime.TotalMilliseconds
@@ -234,6 +247,13 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
                     }
                 } catch { Invoke-TfiSupervisorFailure $source $Settings.TeamsSettings 'AcquisitionFailed' }
             }
+            if ($null -ne $aiRun -and $aiState -ceq 'Simulated') {
+                try { Invoke-TfiAiDrain $Store $Settings.Ai $aiRun }
+                catch {
+                    $aiState='Unavailable'
+                    try { Stop-TfiAiIntake $Store } catch { Write-Host 'TFI_AI_LEDGER_FAILED' }
+                }
+            }
             try {
                 $process.Refresh();$resources.CpuMs=$process.TotalProcessorTime.TotalMilliseconds-$cpuStart
                 $resources.SampledPeakPrivateBytes=[Math]::Max($resources.SampledPeakPrivateBytes,$process.PrivateMemorySize64)
@@ -245,9 +265,13 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
                 try {
                     $ts=if ($null -eq $team) {'Disabled'} else {$team.State}
                     $os=if ($null -eq $mail) {'Disabled'} else {$mail.State}
-                    if ($schema -eq 5) {
+                    if ($schema -in @(5,6)) {
                         $cal=if ($Settings.Calendar.Enabled) {Get-TfiCalendarInsights $Store $Settings.Calendar} else {$null}
-                        $null=& $Publish $team $out $ts $os $cal
+                        if ($schema -eq 6) {
+                            $aiInsights=Get-TfiAiInsights $Store $Settings.Ai $aiState
+                            $aiInsights.Quality=$aiQuality
+                            $null=& $Publish $team $out $ts $os $cal $aiInsights
+                        } else { $null=& $Publish $team $out $ts $os $cal }
                     } else { $null=& $Publish $team $out $ts $os }
                 } catch { $reportFailures++;Write-Host 'TFI_MC_REPORT_FAILED' }
                 $reportClock.Restart()
@@ -298,11 +322,22 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
         TeamsState=if ($null -eq $team) {'Disabled'} else {$team.State};OutlookState=if ($null -eq $mail) {'Disabled'} else {$mail.State}
         TeamsComplete=($null -ne $team -and $team.Completed);OutlookComplete=($null -ne $mail -and $mail.Completed)
         Teams=$teamsSnapshot;Outlook=$outlookSnapshot;ReportFailures=$reportFailures}
-    if ($schema -eq 5) {
+    if ($schema -in @(5,6)) {
         $result.Schema='TFI.Multichannel.Result/1.3'
         $cal=if ($Settings.Calendar.Enabled) {Get-TfiCalendarInsights $Store $Settings.Calendar} else {$null}
         $result | Add-Member -NotePropertyName Calendar -NotePropertyValue $cal
         $result | Add-Member -NotePropertyName CalendarComplete -NotePropertyValue ($Settings.Calendar.Enabled -and @($calSources | Where-Object { -not $_.Completed }).Count -eq 0)
+    }
+    if ($schema -eq 6) {
+        try {
+            Stop-TfiAiIntake $Store
+            $aiInsights=Get-TfiAiInsights $Store $Settings.Ai $aiState
+            $aiInsights.Quality=$aiQuality
+        } catch {
+            $aiInsights=[pscustomobject]@{State='Unavailable';PresentationLocale=$Settings.Ai.PresentationLocale;Quality=@()}
+        }
+        $result.Schema='TFI.Multichannel.Result/1.4'
+        $result | Add-Member -NotePropertyName Ai -NotePropertyValue $aiInsights
     }
     $result
 }

@@ -4,16 +4,19 @@
         [ValidateSet('WindowsNative','Embedded')][string]$Provider='WindowsNative',
         [ValidateSet('WAL','DELETE')][string]$Journal='WAL',
         [string]$VerifiedBackup,[ValidateRange(50,2000)][int]$BusyMs=250,[ValidateRange(7,10000)][int]$MaxBacklog=500,
-        [ValidateRange(32,1024)][int]$MaxDiskMiB=512,[ValidateRange(1,100)][int]$MaxBatch=7,[switch]$Multichannel,[switch]$OutlookSemantic,[switch]$Calendar)
+        [ValidateRange(32,1024)][int]$MaxDiskMiB=512,[ValidateRange(1,100)][int]$MaxBatch=7,[switch]$Multichannel,[switch]$OutlookSemantic,[switch]$Calendar,[switch]$Ai)
     $ErrorActionPreference='Stop'
-    if ($Multichannel -and ($Name -cnotmatch '\Awave04-[A-Za-z0-9][A-Za-z0-9_-]{0,55}\z' -or $Provider -cne 'WindowsNative' -or $VerifiedBackup)) { throw 'TFI_DB_MULTI_SCOPE' }
-    if ($Calendar -and (-not $OutlookSemantic -or -not $Multichannel -or $Name -cnotmatch '\Awave04-cal-[A-Za-z0-9][A-Za-z0-9_-]{0,51}\z')) { throw 'TFI_DB_MULTI_SCOPE' }
+    if (($Ai -and (-not $Calendar -or $Name -cnotmatch '\Awave05-ai-[A-Za-z0-9][A-Za-z0-9_-]{0,53}\z')) -or
+        (-not $Ai -and $Name -like 'wave05-ai-*')) { throw 'TFI_DB_MULTI_SCOPE' }
+    if ($Multichannel -and (($Name -cnotmatch '\Awave04-[A-Za-z0-9][A-Za-z0-9_-]{0,55}\z' -and -not $Ai) -or $Provider -cne 'WindowsNative' -or $VerifiedBackup)) { throw 'TFI_DB_MULTI_SCOPE' }
+    if ($Calendar -and (-not $OutlookSemantic -or -not $Multichannel -or ($Name -cnotmatch '\Awave04-cal-[A-Za-z0-9][A-Za-z0-9_-]{0,51}\z' -and -not $Ai))) { throw 'TFI_DB_MULTI_SCOPE' }
     if ($OutlookSemantic -and -not $Calendar -and (-not $Multichannel -or $Name -cnotmatch '\Awave04-sem-[A-Za-z0-9][A-Za-z0-9_-]{0,51}\z')) { throw 'TFI_DB_MULTI_SCOPE' }
     if ($ReadOnly -and ($Create -or $VerifiedBackup)) { throw 'TFI_DB_READONLY_OPTIONS' }
     $db=$null; $leased=$false; $previousProvider=$null
     try {
         Initialize-TfiProvider $Provider
         $directory=Get-TfiDbRoot $Name $Create.IsPresent
+        if ($Ai -and $script:leases.ContainsKey($directory)) { throw 'TFI_DB_IN_USE' }
         Enter-TfiDbLease $directory
         $leased=$true
         $path=Join-Path $directory 'tfi.db'
@@ -24,7 +27,7 @@
             $reservation=[IO.File]::Open($path,'CreateNew','Write','None')
             $reservation.Dispose()
         }
-        $migrations=@(Get-TfiMigrations -Multichannel:$Multichannel -OutlookSemantic:$OutlookSemantic -Calendar:$Calendar)
+        $migrations=@(Get-TfiMigrations -Multichannel:$Multichannel -OutlookSemantic:$OutlookSemantic -Calendar:$Calendar -Ai:$Ai)
         $version=0
         if ($exists) {
             $probe=[Tfi.Persistence.Runtime.NativeConnection]::new($path,$false,$true)
@@ -96,6 +99,7 @@
         if ($previousProvider -and $previousProvider -cne $Provider) {
             Invoke-TfiSql $db 'UPDATE database_identity SET provider=@provider WHERE singleton=1' @{provider=$Provider}
         }
+        if ($Ai) { Invoke-TfiSql $db 'DELETE FROM ai_route' }
         Assert-TfiDbFiles $path
         $db=$null; $leased=$false
         return $store
@@ -165,15 +169,18 @@ function Backup-TfiPersistence($Store,[string]$Name) {
     return [pscustomobject]@{Name=$Name;Integrity='Verified';Kind='FullSnapshot'}
 }
 
-function Restore-TfiPersistence([string]$BackupName,[string]$Name,[ValidateSet('WindowsNative','Embedded')][string]$Provider='WindowsNative',[switch]$Multichannel,[switch]$OutlookSemantic,[switch]$Calendar) {
+function Restore-TfiPersistence([string]$BackupName,[string]$Name,[ValidateSet('WindowsNative','Embedded')][string]$Provider='WindowsNative',[switch]$Multichannel,[switch]$OutlookSemantic,[switch]$Calendar,[switch]$Ai) {
     $ErrorActionPreference='Stop'
-    if ($Multichannel -and ($Name -cnotmatch '\Awave04-[A-Za-z0-9][A-Za-z0-9_-]{0,55}\z' -or $Provider -cne 'WindowsNative')) { throw 'TFI_DB_MULTI_SCOPE' }
-    if ($Calendar -and (-not $OutlookSemantic -or -not $Multichannel -or $Name -cnotmatch '\Awave04-cal-[A-Za-z0-9][A-Za-z0-9_-]{0,51}\z')) { throw 'TFI_DB_MULTI_SCOPE' }
+    if (($Ai -and (-not $Calendar -or $Name -cnotmatch '\Awave05-ai-[A-Za-z0-9][A-Za-z0-9_-]{0,53}\z')) -or
+        (-not $Ai -and $Name -like 'wave05-ai-*')) { throw 'TFI_DB_MULTI_SCOPE' }
+    if ($Multichannel -and (($Name -cnotmatch '\Awave04-[A-Za-z0-9][A-Za-z0-9_-]{0,55}\z' -and -not $Ai) -or $Provider -cne 'WindowsNative')) { throw 'TFI_DB_MULTI_SCOPE' }
+    if ($Calendar -and (-not $OutlookSemantic -or -not $Multichannel -or ($Name -cnotmatch '\Awave04-cal-[A-Za-z0-9][A-Za-z0-9_-]{0,51}\z' -and -not $Ai))) { throw 'TFI_DB_MULTI_SCOPE' }
     if ($OutlookSemantic -and -not $Calendar -and (-not $Multichannel -or $Name -cnotmatch '\Awave04-sem-[A-Za-z0-9][A-Za-z0-9_-]{0,51}\z')) { throw 'TFI_DB_MULTI_SCOPE' }
     Initialize-TfiProvider $Provider
     $backup=Get-TfiDbRoot $BackupName $false
     $location=Get-TfiDbRoot $Name $true
     if ($backup -ieq $location -or $script:leases.ContainsKey($backup)) { throw 'TFI_DB_RESTORE_SOURCE_OPEN' }
+    if ($Ai -and $script:leases.ContainsKey($location)) { throw 'TFI_DB_IN_USE' }
     Enter-TfiDbLease $backup
     try {
         Enter-TfiDbLease $location
@@ -183,12 +190,12 @@ function Restore-TfiPersistence([string]$BackupName,[string]$Name,[ValidateSet('
             Assert-TfiDbFiles $source
             $db=[Tfi.Persistence.Runtime.NativeConnection]::new($source,$false,$true)
             try {
-                $version=Get-TfiSchema $db @(Get-TfiMigrations -Multichannel:$Multichannel -OutlookSemantic:$OutlookSemantic -Calendar:$Calendar)
-                if ($Multichannel -and $version -ne @(Get-TfiMigrations -Multichannel:$Multichannel -OutlookSemantic:$OutlookSemantic -Calendar:$Calendar).Count) { throw 'TFI_DB_MULTI_NEW_LAB_REQUIRED' }
+                $version=Get-TfiSchema $db @(Get-TfiMigrations -Multichannel:$Multichannel -OutlookSemantic:$OutlookSemantic -Calendar:$Calendar -Ai:$Ai)
+                if ($Multichannel -and $version -ne @(Get-TfiMigrations -Multichannel:$Multichannel -OutlookSemantic:$OutlookSemantic -Calendar:$Calendar -Ai:$Ai).Count) { throw 'TFI_DB_MULTI_NEW_LAB_REQUIRED' }
                 Assert-TfiIntegrity $db
                 Copy-TfiSnapshot $db $destination
             } finally { $db.Dispose() }
-            if ($version -eq @(Get-TfiMigrations -Multichannel:$Multichannel -OutlookSemantic:$OutlookSemantic -Calendar:$Calendar).Count) {
+            if ($version -eq @(Get-TfiMigrations -Multichannel:$Multichannel -OutlookSemantic:$OutlookSemantic -Calendar:$Calendar -Ai:$Ai).Count) {
                 $restored=[Tfi.Persistence.Runtime.NativeConnection]::new($destination,$false,$false)
                 try {
                     Invoke-TfiSql $restored 'UPDATE database_identity SET database_id=@identity,provider=@provider WHERE singleton=1' @{

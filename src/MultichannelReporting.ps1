@@ -1,6 +1,7 @@
 ﻿# Painel único por domínio, sem cruzar denominadores.
 . (Join-Path $PSScriptRoot 'MultisourceReporting.ps1')
 . (Join-Path $PSScriptRoot 'CalendarReporting.ps1')
+. (Join-Path $PSScriptRoot 'AiReporting.ps1')
 function Get-TfiMultichannelLabel([string]$Value) {
     $labels=@{Disabled='Desabilitado';Pending='Aguardando';Available='Disponível';Completed='Concluído';Unavailable='Indisponível';Failed='Falha';RetryExhausted='Retentativas esgotadas';Backpressure='Admissão bloqueada';Acquiring='Adquirindo';Quarantined='Retorno em quarentena';Timeout='Tempo limite';AcquisitionFailed='Falha de aquisição';ProjectionFailed='Falha de projeção';ProjectionPending='Projeção pendente';StoppedPending='Parado com aquisição descartada';
         Inbox='Caixa de entrada';Sent='Enviados';Archive='Arquivo';Unknown='Desconhecido';Received='Recebido';To='Para';Cc='Cc';Sender='Remetente';
@@ -10,7 +11,7 @@ function Get-TfiMultichannelLabel([string]$Value) {
         Accepted='Aceita';Correction='Correção';Duplicate='Duplicata';Replay='Repetição de entrega';LateRevision='Revisão tardia';OrphanRevision='Sem criação conhecida'}
     if ($labels.ContainsKey($Value)) { $labels[$Value] } else { $Value }
 }
-function Write-TfiMultichannelReport($Store,[string]$Name,$Teams,$Outlook,[string]$TeamsState,[string]$OutlookState,[ValidateSet('Sequential','Concurrent')][string]$Mode='Sequential',$Calendar=$null) {
+function Write-TfiMultichannelReport($Store,[string]$Name,$Teams,$Outlook,[string]$TeamsState,[string]$OutlookState,[ValidateSet('Sequential','Concurrent')][string]$Mode='Sequential',$Calendar=$null,$Ai=$null) {
     $semantic=$null -ne $Outlook -and $Outlook.Schema -ceq 'TFI.Outlook.Insights/1.1'
     $hashes=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     $body=[Text.StringBuilder]::new()
@@ -75,6 +76,13 @@ function Write-TfiMultichannelReport($Store,[string]$Name,$Teams,$Outlook,[strin
         $null=$body.Append((ConvertTo-TfiCalendarSection $Calendar (-not $semantic)))
         $calNav='<a href="#calendar" data-channel="calendar">Agenda · Ocupação</a>'
     }
+    $aiLabel='IA e som desligados.'
+    if ($null -ne $Ai) {
+        $null=$body.Append((ConvertTo-TfiAiSection $Ai))
+        $calNav+='<a href="#ai" data-channel="ai">Inteligência artificial</a>'
+        if ($Ai.State -ceq 'Simulated') { $aiLabel='IA simulada. Som desligado.' }
+        elseif ($Ai.State -ceq 'Unavailable') { $aiLabel='IA indisponível. Som desligado.' }
+    }
     $js=@'
 (function(){
  'use strict';
@@ -84,7 +92,7 @@ function Write-TfiMultichannelReport($Store,[string]$Name,$Teams,$Outlook,[strin
  if(partition)keys.push('partition');
  const filters=keys.map(by).filter(Boolean);
  const calKeys=['cal-period','cal-category','cal-response','cal-organizer','cal-source','cal-eligibility'].filter(k=>by(k));
- const channels=by('calendar')?['teams','outlook','calendar']:['teams','outlook'];
+ const channels=['teams','outlook','calendar','ai'].filter(by);
  const labels={OperationalDemand:'Demanda operacional',Informational:'Informativo',Inconclusive:'Inconclusivo',Greeting:'Saudação',Deleted:'Excluído',To:'Para',Cc:'Cc',Sender:'Remetente',Unknown:'Desconhecido',Internal:'Interno',External:'Externo',Alert:'Alertar (simulado)',Defer:'Adiar',Suppress:'Suprimir',None:'Nenhuma',Invite:'Convite',Update:'Atualização',Cancel:'Cancelamento',Reminder:'Lembrete',Forward:'Encaminhamento',Response:'Resposta',Share:'Compartilhamento'};
  const dimensions={category:'distribution',involvement:'involvement-chart',party:'party-chart',priority:'priority-chart',attention:'attention-chart',notice:'notice-chart'};
  if(partition)Object.assign(dimensions,{occurredDay:'occurred-day-chart',occurredWeek:'occurred-week-chart',occurredMonth:'occurred-month-chart',occurredHour:'occurred-hour-chart',responsibility:'responsibility-chart',deadline:'deadline-chart',response:'response-chart',reason:'reason-chart'});
@@ -240,7 +248,7 @@ function Write-TfiMultichannelReport($Store,[string]$Name,$Teams,$Outlook,[strin
     } finally { $sha.Dispose() }
     $allowed=@($hashes | Sort-Object) -join ' '
     $csp="default-src 'none'; script-src 'sha256-$jsHash' $allowed; style-src 'sha256-$cssHash' $allowed; frame-src 'self' about:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
-    $html=('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="{0}"><title>TFI | Multicanal</title><style>{1}</style></head><body><main><header><small>TFI · LABORATÓRIO SINTÉTICO · {4}</small><h1>Inteligência de comunicação{6}</h1><p>Visões segregadas por canal. Sem soma de e-mails e chats. IA e som desligados. F5 consulta a publicação mais recente e restaura os filtros Outlook e o painel Teams pelo fragmento local. Os filtros internos do iframe Teams são independentes.</p></header><nav aria-label="Canais"><a href="#teams" data-channel="teams">Teams · Mensagens</a><a href="#outlook" data-channel="outlook">Outlook · E-mail</a>{5}</nav>{2}</main><script>{3}</script></body></html>' -f (ConvertTo-TfiMultiHtmlText $csp),$css,$body.ToString(),$js,(ConvertTo-TfiMultiHtmlText $(if ($Mode -ceq 'Concurrent') {'AQUISIÇÃO CONCORRENTE'} else {'SEQUENCIAL'})),$calNav,$(if ($null -ne $Calendar) {' e agenda'} else {''}))
+    $html=('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="{0}"><title>TFI | Multicanal</title><style>{1}</style></head><body><main><header><small>TFI · LABORATÓRIO SINTÉTICO · {4}</small><h1>Inteligência de comunicação{6}</h1><p>Visões segregadas por canal. Sem soma de e-mails e chats. {7} F5 consulta a publicação mais recente e restaura os filtros Outlook e o painel Teams pelo fragmento local. Os filtros internos do iframe Teams são independentes.</p></header><nav aria-label="Canais"><a href="#teams" data-channel="teams">Teams · Mensagens</a><a href="#outlook" data-channel="outlook">Outlook · E-mail</a>{5}</nav>{2}</main><script>{3}</script></body></html>' -f (ConvertTo-TfiMultiHtmlText $csp),$css,$body.ToString(),$js,(ConvertTo-TfiMultiHtmlText $(if ($Mode -ceq 'Concurrent') {'AQUISIÇÃO CONCORRENTE'} else {'SEQUENCIAL'})),$calNav,$(if ($null -ne $Calendar) {' e agenda'} else {''}),(ConvertTo-TfiMultiHtmlText $aiLabel))
     & (Get-Module TFI.Persistence) {
         param($lab,$expected,$document)
         $directory=Get-TfiDbRoot $lab $false

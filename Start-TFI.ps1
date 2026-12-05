@@ -7,17 +7,17 @@ param(
     [ValidateRange(0,10000)][int]$MaxPolls=0,
     [ValidateRange(32,1024)][int]$MaxDiskMiB=512,
     [switch]$Multisource,$SupervisorConfiguration,
-    [switch]$Multichannel,$MultichannelConfiguration
+    [switch]$Multichannel,$MultichannelConfiguration,$AiPromptCatalog
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 if ($Multichannel) {
     if ($Multisource -or $PSBoundParameters.ContainsKey('SupervisorConfiguration') -or $PSBoundParameters.ContainsKey('FromUtc') -or $PSBoundParameters.ContainsKey('AcknowledgeSyntheticGap')) { throw 'TFI_MC_OPTIONS' }
     if (-not $PSBoundParameters.ContainsKey('Name')) { $Name='wave04-demo' }
-    & (Join-Path $PSScriptRoot 'src/Start-TfiMultichannelMonitor.ps1') -Name $Name -Configuration $MultichannelConfiguration -MaxPolls $MaxPolls -MaxDiskMiB $MaxDiskMiB
+    & (Join-Path $PSScriptRoot 'src/Start-TfiMultichannelMonitor.ps1') -Name $Name -Configuration $MultichannelConfiguration -MaxPolls $MaxPolls -MaxDiskMiB $MaxDiskMiB -PromptCatalog $AiPromptCatalog
     return
 }
-if ($PSBoundParameters.ContainsKey('MultichannelConfiguration')) { throw 'TFI_MC_OPT_IN_REQUIRED' }
+if ($PSBoundParameters.ContainsKey('MultichannelConfiguration') -or $PSBoundParameters.ContainsKey('AiPromptCatalog')) { throw 'TFI_MC_OPT_IN_REQUIRED' }
 if ($Multisource) {
     if ($PSBoundParameters.ContainsKey('FromUtc') -or $PSBoundParameters.ContainsKey('AcknowledgeSyntheticGap')) { throw 'TFI_MULTI_PER_SOURCE_BOUNDARY' }
     if (-not $PSBoundParameters.ContainsKey('Name')) { $Name='wave03-demo' }

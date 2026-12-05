@@ -1,0 +1,149 @@
+﻿function Get-TfiAiReportLabel([string]$Name,[bool]$English) {
+    if ($English) { return $Name }
+    $labels=@{
+        'Artificial intelligence'='Inteligência artificial';'Core only'='Núcleo determinístico';'Simulated'='Simulada';'Unavailable'='Indisponível'
+        'No quality evaluation for the current configuration.'='Qualidade não avaliada na configuração atual.'
+        'Synthetic evidence and resource units. The deterministic engine remains authoritative.'='Evidências e unidades de recurso simuladas. As decisões continuam a cargo do motor determinístico.'
+        'Effective configuration'='Configuração efetiva';'Available today'='Saldo diário';'Available this month'='Saldo mensal'
+        'Simulation units'='Unidades monetárias simuladas';'Historical operations by configuration'='Histórico operacional por configuração'
+        'No eligible work has been recorded.'='Ainda não há registros de trabalho elegível.'
+        'Channel and task'='Canal e finalidade';'Configuration'='Configuração';'Profile'='Perfil';'Prompt'='Prompt';'Model and effort'='Modelo e esforço'
+        'First activation in São Paulo'='Primeira ativação em São Paulo'
+        'State'='Estado';'Revisions'='Revisões';'Attempts'='Tentativas';'Input'='Entrada';'Output'='Saída'
+        'Estimated'='Estimado';'Ledger total'='Total contabilizado';'Reported simulation'='Custo devolvido pelo simulador';'Mean ms'='Média ms';'Divergences'='Divergências'
+        'Success per attempt'='Sucesso por tentativa';'Fallback per decision'='Fallback por decisão';'Abstention per attempt'='Abstenção por tentativa'
+        'Synthetic quality corpus'='Corpus sintético de qualidade';'Support'='Amostra';'Core'='Núcleo';'Assisted'='Assistido'
+        'Correctness delta (cases)'='Diferença de acertos (casos)';'Regressions'='Regressões';'Rejected probes'='Sondas rejeitadas'
+        'Class'='Classe';'Precision'='Precisão';'Recall'='Revocação';'Matrix'='Matriz';'Expected'='Esperado';'Predicted'='Predito'
+        'Coverage'='Cobertura';'Mean cost'='Custo médio';'Quality abstention'='Abstenção na avaliação'
+        'TeamsMessage'='Teams · Mensagens';'OutlookEmail'='Outlook · E-mail';'TeamsAgenda'='Teams · Agenda';'OutlookAgenda'='Outlook · Agenda'
+        'MessageSemantics'='Semântica de mensagem';'CalendarSemantics'='Semântica de agenda'
+        'Succeeded'='Evidência validada';'Abstained'='Abstenção';'Timeout'='Tempo limite';'TokenLimit'='Limite de unidades'
+        'CredentialMissing'='Credencial fictícia ausente';'CredentialInvalid'='Credencial fictícia inválida'
+        'InvalidResponse'='Resposta inválida';'Cancelled'='Cancelado';'Budget'='Saldo insuficiente';'Quota'='Cota atingida'
+        'RateLimit'='Limite por minuto';'CircuitOpen'='Circuito aberto';'Interrupted'='Reserva interrompida';'Pending'='Pendente'
+        'Reserved'='Reservado';'ConfigurationChanged'='Configuração alterada'
+        'Demand'='Demanda';'Informational'='Informativo';'Individual'='Individual';'Coordination'='Coordenação';'Unknown'='Desconhecido'
+        'Fallback excludes pending work and preserves all deterministic decisions.'='O fallback exclui itens pendentes e preserva todas as decisões determinísticas.'
+        'Costs are simulated. A lost or invalid reply can retain the conservative reservation. Rates use their stated denominators.'='Os custos são simulados. Resposta perdida ou inválida pode manter a reserva conservadora. Cada taxa mostra seu denominador.'
+    }
+    if ($labels.ContainsKey($Name)) { return $labels[$Name] }
+    $Name
+}
+
+function ConvertTo-TfiAiHtmlRow($Cells,[string]$Tag='td') {
+    '<tr><'+$Tag+'>'+(@($Cells | ForEach-Object { ConvertTo-TfiMultiHtmlText $_ }) -join ("</"+$Tag+"><"+$Tag+">"))+'</'+$Tag+'></tr>'
+}
+
+function Format-TfiAiHtmlNumber($Value,[Globalization.CultureInfo]$Culture,[string]$Format='0.0') {
+    if ($null -eq $Value) { return '—' }
+    ([double]$Value).ToString($Format,$Culture)
+}
+
+function ConvertTo-TfiAiSection($Ai) {
+    $culture=[Globalization.CultureInfo]::GetCultureInfo($Ai.PresentationLocale)
+    $en=$Ai.PresentationLocale -ceq 'en-US'
+    $label={param([string]$s) Get-TfiAiReportLabel $s $en}
+    $td={param($c) ConvertTo-TfiAiHtmlRow $c}
+    $th={param($c) ConvertTo-TfiAiHtmlRow @($c | ForEach-Object { & $label $_ }) 'th'}
+    $body=[Text.StringBuilder]::new()
+    $state=if ($Ai.State -ceq 'Disabled') {'Core only'} else {$Ai.State}
+    $null=$body.Append(('<section id="ai" lang="{0}"><h2>{1}</h2><p role="status"><b>{2}</b> · {3}</p>' -f $Ai.PresentationLocale,
+        (& $label 'Artificial intelligence'),(& $label $state),(& $label 'Synthetic evidence and resource units. The deterministic engine remains authoritative.')))
+    if ($null -eq $Ai.PSObject.Properties['Rows']) {
+        $null=$body.Append('<p>'+(& $label 'No quality evaluation for the current configuration.')+'</p></section>')
+        return $body.ToString()
+    }
+    if ($Ai.State -ceq 'Simulated') {
+        $null=$body.Append('<div class="cards">')
+        foreach ($metric in @(@('Available today',$Ai.DailyAvailable),@('Available this month',$Ai.MonthlyAvailable))) {
+            $null=$body.Append(('<article><h3>{0}</h3><strong>{1}</strong><small>{2}</small></article>' -f (& $label $metric[0]),
+                (Format-TfiAiHtmlNumber $metric[1] $culture 'N0'),(& $label 'Simulation units')))
+        }
+        $null=$body.Append('</div><h3>'+(& $label 'Effective configuration')+'</h3><p><code>'+(ConvertTo-TfiMultiHtmlText $Ai.Configuration)+'</code></p>')
+        $null=$body.Append('<div class="table"><table><thead>'+(& $th @('Channel and task','Profile','Model and effort','Prompt'))+'</thead><tbody>')
+        foreach ($route in $Ai.Routes) {
+            $null=$body.Append((& $td @(((& $label $route.Channel)+' · '+(& $label $route.Task)),
+                ($route.Profile+' · '+$route.Deployment),($route.Provider+' / '+$route.Model+' '+$route.ModelVersion+' · '+$route.RequestedEffort),
+                ($route.PromptId+' '+$route.PromptVersion+' · '+$route.PromptLocale+' · '+$route.PromptFingerprint))))
+        }
+        $null=$body.Append('</tbody></table></div>')
+    }
+    if ($Ai.Rows.Count -eq 0) {
+        $null=$body.Append('<p>'+(& $label 'No eligible work has been recorded.')+'</p>')
+    } else {
+        $null=$body.Append('<h3>'+(& $label 'Historical operations by configuration')+'</h3><p>'+
+            (& $label 'Costs are simulated. A lost or invalid reply can retain the conservative reservation. Rates use their stated denominators.')+' '+
+            (& $label 'Fallback excludes pending work and preserves all deterministic decisions.')+'</p>')
+        $zone=[TimeZoneInfo]::FindSystemTimeZoneById('E. South America Standard Time')
+        foreach ($configuration in $Ai.Configurations) {
+            $activated=[TimeZoneInfo]::ConvertTime([datetimeoffset]::Parse($configuration.ActivatedUtc,[Globalization.CultureInfo]::InvariantCulture),$zone)
+            $null=$body.Append('<details><summary>'+(& $label 'Configuration')+' <code>'+(ConvertTo-TfiMultiHtmlText $configuration.Fingerprint)+
+                '</code></summary><p>'+(& $label 'First activation in São Paulo')+' '+$activated.ToString('dd/MM/yyyy HH:mm:ss',[Globalization.CultureInfo]::InvariantCulture)+'</p>')
+            foreach ($route in $configuration.Routes) {
+                $rows=@($Ai.Rows | Where-Object { $_.configuration -ceq $configuration.Fingerprint -and $_.channel -ceq $route.Channel })
+                if ($rows.Count -eq 0) { continue }
+                $null=$body.Append(('<h4>{0} · {1} · {2}</h4>' -f (& $label $route.Channel),(& $label $route.Task),
+                    (ConvertTo-TfiMultiHtmlText ($route.Provider+' / '+$route.Model+' '+$route.ModelVersion+' · '+$route.Profile+' · '+$route.RequestedEffort+' · '+$route.PromptId+' '+$route.PromptVersion))))
+                $calls=0L;$success=0L;$abstention=0L;$decisions=0L
+                foreach ($row in $rows) {
+                    $calls+=$row.calls
+                    if ($row.state -ceq 'Succeeded') { $success+=$row.total }
+                    if ($row.state -ceq 'Abstained') { $abstention+=$row.total }
+                    if ($row.state -cnotin @('Pending','Reserved')) { $decisions+=$row.total }
+                }
+                $null=$body.Append('<div class="charts">')
+                foreach ($metric in @(@('Success per attempt',$success,$calls),@('Fallback per decision',($decisions-$success),$decisions),@('Abstention per attempt',$abstention,$calls))) {
+                    $ratio=Get-TfiAiRatio $metric[1] $metric[2]
+                    $meter=if ($null -ne $ratio) {'<meter min="0" max="1" value="'+([double]$ratio).ToString('0.0000',[Globalization.CultureInfo]::InvariantCulture)+'"></meter>'} else {''}
+                    $null=$body.Append(('<article><h5>{0}</h5>{1}<span>{2}/{3}</span></article>' -f (& $label $metric[0]),$meter,[long]$metric[1],[long]$metric[2]))
+                }
+                $null=$body.Append('</div><div class="table"><table><thead>'+(& $th @('State','Revisions','Attempts','Input','Output','Estimated','Reported simulation','Ledger total','Mean ms','Divergences'))+'</thead><tbody>')
+                foreach ($row in $rows) {
+                    $stateLabel=& $label $row.state
+                    if ($null -ne $row.effective_effort) { $stateLabel+=' · '+$row.effective_effort }
+                    $null=$body.Append((& $td @($stateLabel,$row.total,$row.calls,$row.input_tokens,$row.output_tokens,$row.estimated,
+                        (Format-TfiAiHtmlNumber $row.simulated_cost $culture 'N0'),$row.charged,
+                        (Format-TfiAiHtmlNumber (Get-TfiAiRatio $row.latency_total $row.latency_count) $culture),([string]$row.divergences+'/'+$row.comparable))))
+                }
+                $null=$body.Append('</tbody></table></div>')
+            }
+            $null=$body.Append('</details>')
+        }
+    }
+    if ($Ai.Quality.Count -eq 0) {
+        $null=$body.Append('<p>'+(& $label 'No quality evaluation for the current configuration.')+'</p>')
+    } else {
+        $null=$body.Append('<h3>'+(& $label 'Synthetic quality corpus')+'</h3>')
+        foreach ($q in $Ai.Quality) {
+            $null=$body.Append(('<details><summary>{0} · {1} · {2} · {3} · {4} {5}</summary><p>{6} {7} · {8} {9}</p>' -f
+                (& $label $q.Channel),(ConvertTo-TfiMultiHtmlText ($q.Provider+'/'+$q.Model+' '+$q.ModelVersion)),
+                (ConvertTo-TfiMultiHtmlText ($q.Profile+' · '+$q.RequestedEffort)),(& $label $q.Task),
+                (ConvertTo-TfiMultiHtmlText $q.PromptId),(ConvertTo-TfiMultiHtmlText $q.PromptVersion),
+                (& $label 'Support'),$q.Samples,(& $label 'Correctness delta (cases)'),$q.CorrectnessDelta))
+            $null=$body.Append('<div class="table"><table><thead>'+(& $th @('Core','Assisted','Quality abstention','Regressions','Rejected probes','Mean ms','Mean cost'))+'</thead><tbody>')
+            $null=$body.Append((& $td @(
+                (Format-TfiAiHtmlNumber $q.Core.Coverage $culture 'P1'),(Format-TfiAiHtmlNumber $q.Assisted.Coverage $culture 'P1'),
+                (Format-TfiAiHtmlNumber $q.Abstention $culture 'P1'),$q.Regressions,$q.RejectedProbes,
+                (Format-TfiAiHtmlNumber $q.SimulatedMeanMs $culture),(Format-TfiAiHtmlNumber $q.SimulatedMeanCost $culture))))
+            $null=$body.Append('</tbody></table></div><p>'+(& $label 'Coverage')+' · '+(& $label 'Support')+' '+$q.Samples+'</p>')
+            foreach ($comparison in @(@('Core',$q.Core),@('Assisted',$q.Assisted))) {
+                $null=$body.Append('<h4>'+(& $label $comparison[0])+'</h4><div class="table"><table><thead>'+
+                    (& $th @('Class','Precision','Recall','F1','FP','FN'))+'</thead><tbody>')
+                foreach ($m in $comparison[1].ByClass) {
+                    $null=$body.Append((& $td @((& $label $m.Label),(Format-TfiAiHtmlNumber $m.Precision $culture 'P1'),
+                        (Format-TfiAiHtmlNumber $m.Recall $culture 'P1'),(Format-TfiAiHtmlNumber $m.F1 $culture 'P1'),$m.FP,$m.FN)))
+                }
+                $null=$body.Append('</tbody></table></div><details><summary>'+(& $label 'Matrix')+'</summary><table><thead>'+
+                    (& $th @('Expected','Predicted','Support'))+'</thead><tbody>')
+                foreach ($cell in $comparison[1].Matrix) {
+                    $null=$body.Append((& $td @((& $label $cell.Expected),(& $label $cell.Predicted),$cell.Count)))
+                }
+                $null=$body.Append('</tbody></table></details>')
+            }
+            $null=$body.Append('</details>')
+        }
+    }
+    $null=$body.Append('</section>')
+    $body.ToString()
+}

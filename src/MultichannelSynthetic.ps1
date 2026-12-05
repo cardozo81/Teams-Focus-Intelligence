@@ -3,15 +3,24 @@
 . (Join-Path $PSScriptRoot 'OutlookSynthetic.ps1')
 . (Join-Path $PSScriptRoot 'CalendarSynthetic.ps1')
 . (Join-Path $PSScriptRoot 'CalendarInsights.ps1')
-function ConvertTo-TfiMultichannelSettings($Value) {
+. (Join-Path $PSScriptRoot 'AiSynthetic.ps1')
+. (Join-Path $PSScriptRoot 'AiLedger.ps1')
+. (Join-Path $PSScriptRoot 'AiQuality.ps1')
+function ConvertTo-TfiMultichannelSettings($Value,$PromptCatalog=$null) {
     $mode='Sequential';$workers=1;$timeout=30000;$teamDelay=0;$outDelay=0;$outUnavailable=$false
     if ($null -eq $Value -or $null -eq $Value.PSObject.Properties['Schema']) { throw 'TFI_MC_CONFIG' }
-    $calendar=$null
-    if ($Value.Schema -cin @('TFI.Multichannel/1.1','TFI.Multichannel/1.2','TFI.Multichannel/1.3')) {
+    if ($null -ne $PromptCatalog -and $Value.Schema -cne 'TFI.Multichannel/1.4') { throw 'TFI_MC_OPT_IN_REQUIRED' }
+    $calendar=$null;$ai=$null
+    if ($Value.Schema -cin @('TFI.Multichannel/1.1','TFI.Multichannel/1.2','TFI.Multichannel/1.3','TFI.Multichannel/1.4')) {
         $fields=@('Schema','BatchSize','PollMilliseconds','MaxBacklog','Teams','Outlook','Mode','Workers','TimeoutMilliseconds','TeamsDelayMilliseconds','OutlookDelayMilliseconds','OutlookUnavailable')
-        if ($Value.Schema -ceq 'TFI.Multichannel/1.3') { $fields+=@('Calendar') }
+        if ($Value.Schema -cin @('TFI.Multichannel/1.3','TFI.Multichannel/1.4')) { $fields+=@('Calendar') }
+        if ($Value.Schema -ceq 'TFI.Multichannel/1.4') { $fields+='Ai' }
         Assert-TfiSupervisorShape $Value $fields
-        if ($Value.Schema -ceq 'TFI.Multichannel/1.3') { $calendar=ConvertTo-TfiCalendarSettings $Value.Calendar }
+        if ($Value.Schema -ceq 'TFI.Multichannel/1.4') {
+            if ($null -eq $PromptCatalog) { $PromptCatalog=Read-TfiSyntheticFixture 'config/ai/prompts.synthetic.json' }
+            $ai=Get-TfiAiConfiguration $Value.Ai $PromptCatalog
+        }
+        if ($Value.Schema -cin @('TFI.Multichannel/1.3','TFI.Multichannel/1.4')) { $calendar=ConvertTo-TfiCalendarSettings $Value.Calendar }
         if ($Value.Mode -cnotin @('Sequential','Concurrent') -or $Value.OutlookUnavailable -isnot [bool]) { throw 'TFI_MC_CONFIG' }
         Assert-TfiSupervisorInt $Value.Workers 1 2
         Assert-TfiSupervisorInt $Value.TimeoutMilliseconds 100 60000
@@ -27,7 +36,7 @@ function ConvertTo-TfiMultichannelSettings($Value) {
     Assert-TfiSupervisorInt $Value.PollMilliseconds 50 5000
     Assert-TfiSupervisorInt $Value.MaxBacklog 7 500
     Assert-TfiSupervisorShape $Value.Teams @('InstanceId','Enabled','FromUtc','ProductProfile','Seed','ScenarioIds')
-    if ($Value.Schema -cin @('TFI.Multichannel/1.2','TFI.Multichannel/1.3')) {
+    if ($Value.Schema -cin @('TFI.Multichannel/1.2','TFI.Multichannel/1.3','TFI.Multichannel/1.4')) {
         Assert-TfiSupervisorShape $Value.Outlook @('InstanceId','Enabled','FromUtc','SemanticProfile')
         if ($null -ne $Value.Outlook.SemanticProfile) { $null=New-TfiSemanticCandidateProfile $Value.Outlook.SemanticProfile }
     } else { Assert-TfiSupervisorShape $Value.Outlook @('InstanceId','Enabled','FromUtc') }
@@ -43,12 +52,14 @@ function ConvertTo-TfiMultichannelSettings($Value) {
     $supervisor=[pscustomobject]@{Schema='TFI.Supervisor/1.0';Mode=$mode;Workers=$workers;BatchSize=$Value.BatchSize;MaxBacklog=$Value.MaxBacklog
         PollMilliseconds=$Value.PollMilliseconds;TimeoutMilliseconds=$timeout;MaxFailures=3;Sources=@($entry)}
     $validated=ConvertTo-TfiSupervisorSettings $supervisor
-    [pscustomobject]@{Schema=$Value.Schema;BatchSize=$Value.BatchSize;PollMilliseconds=$Value.PollMilliseconds;MaxBacklog=$Value.MaxBacklog
+    $settings=[pscustomobject]@{Schema=$Value.Schema;BatchSize=$Value.BatchSize;PollMilliseconds=$Value.PollMilliseconds;MaxBacklog=$Value.MaxBacklog
         Mode=$mode;Workers=$workers;TimeoutMilliseconds=$timeout;OutlookDelayMilliseconds=$outDelay;OutlookUnavailable=$outUnavailable
         TeamsEnabled=$Value.Teams.Enabled;TeamsSettings=$validated;Outlook=(ConvertFrom-Json -InputObject (ConvertTo-Json -InputObject $Value.Outlook -Depth 8 -Compress));Calendar=$calendar}
+    if ($null -ne $ai) { $settings | Add-Member -NotePropertyName Ai -NotePropertyValue $ai }
+    $settings
 }
 function Invoke-TfiMultichannel($Store,$Settings,[int]$MaxPolls,[switch]$Interactive,[scriptblock]$Publish=$null) {
-    if ($Settings.Schema -cin @('TFI.Multichannel/1.1','TFI.Multichannel/1.2','TFI.Multichannel/1.3')) {
+    if ($Settings.Schema -cin @('TFI.Multichannel/1.1','TFI.Multichannel/1.2','TFI.Multichannel/1.3','TFI.Multichannel/1.4')) {
         return (Invoke-TfiHeterogeneousSupervisor $Store $Settings $MaxPolls -Interactive:$Interactive -Publish $Publish)
     }
     # Validar identidades persistidas antes de inicializar novos canais.

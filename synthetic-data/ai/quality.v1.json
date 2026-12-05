@@ -1,0 +1,21 @@
+{
+  "Schema": "TFI.Ai.EvaluationCorpus/1.0",
+  "Cases": [
+    {"Task":"MessageSemantics","Signal":"ExplicitRequest","Baseline":"Unknown","Expected":"Demand","Probe":"None"},
+    {"Task":"MessageSemantics","Signal":"ExplicitRequest","Baseline":"Demand","Expected":"Demand","Probe":"None"},
+    {"Task":"MessageSemantics","Signal":"Informational","Baseline":"Unknown","Expected":"Informational","Probe":"None"},
+    {"Task":"MessageSemantics","Signal":"Informational","Baseline":"Informational","Expected":"Informational","Probe":"None"},
+    {"Task":"MessageSemantics","Signal":"Direct","Baseline":"Unknown","Expected":"Unknown","Probe":"None"},
+    {"Task":"MessageSemantics","Signal":"Unknown","Baseline":"Demand","Expected":"Unknown","Probe":"None"},
+    {"Task":"MessageSemantics","Signal":"Unknown","Baseline":"Unknown","Expected":"Unknown","Probe":"Malformed"},
+    {"Task":"MessageSemantics","Signal":"Informational","Baseline":"Informational","Expected":"Informational","Probe":"UntrustedField"},
+    {"Task":"CalendarSemantics","Signal":"Meeting","Baseline":"Unknown","Expected":"Coordination","Probe":"None"},
+    {"Task":"CalendarSemantics","Signal":"Meeting","Baseline":"Coordination","Expected":"Coordination","Probe":"None"},
+    {"Task":"CalendarSemantics","Signal":"Individual","Baseline":"Unknown","Expected":"Individual","Probe":"None"},
+    {"Task":"CalendarSemantics","Signal":"Individual","Baseline":"Individual","Expected":"Individual","Probe":"None"},
+    {"Task":"CalendarSemantics","Signal":"Unknown","Baseline":"Unknown","Expected":"Unknown","Probe":"None"},
+    {"Task":"CalendarSemantics","Signal":"Meeting","Baseline":"Unknown","Expected":"Unknown","Probe":"None"},
+    {"Task":"CalendarSemantics","Signal":"Unknown","Baseline":"Unknown","Expected":"Unknown","Probe":"Malformed"},
+    {"Task":"CalendarSemantics","Signal":"Individual","Baseline":"Individual","Expected":"Individual","Probe":"UntrustedField"}
+  ]
+}
