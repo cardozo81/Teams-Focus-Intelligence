@@ -1,0 +1,25 @@
+{
+  "Schema": "TFI.Multichannel/1.0",
+  "BatchSize": 3,
+  "PollMilliseconds": 250,
+  "MaxBacklog": 500,
+  "Teams": {
+    "InstanceId": "wave04-teams",
+    "Enabled": true,
+    "FromUtc": null,
+    "ProductProfile": "sem03h3-product-1.0",
+    "Seed": 17,
+    "ScenarioIds": [
+      "SIM-001",
+      "SIM-003",
+      "SIM-016",
+      "SIM-017",
+      "SIM-018"
+    ]
+  },
+  "Outlook": {
+    "InstanceId": "wave04-outlook",
+    "Enabled": false,
+    "FromUtc": null
+  }
+}

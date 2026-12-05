@@ -141,8 +141,9 @@ function Get-TfiUtc($Value) {
 function Get-TfiNow {
     [datetime]::UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'",[Globalization.CultureInfo]::InvariantCulture)
 }
-function Get-TfiMigrations {
-    for ($version=1; $version -le 2; $version++) {
+function Get-TfiMigrations([switch]$Multichannel) {
+    $last=if ($Multichannel) {3} else {2}
+    for ($version=1; $version -le $last; $version++) {
         $file=Join-Path $PSScriptRoot ('migrations/{0:000}.sql' -f $version)
         [pscustomobject]@{Version=$version;Hash=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
             Sql=[IO.File]::ReadAllText($file,$script:utf8)}
@@ -172,7 +173,8 @@ function Copy-TfiSnapshot($Db,[string]$Destination) {
     Assert-TfiDbFiles $Destination
     $copy=[Tfi.Persistence.Runtime.NativeConnection]::new($Destination,$false,$true)
     try {
-        $null=Get-TfiSchema $copy @(Get-TfiMigrations)
+        $isMulti=(Invoke-TfiSql $copy 'PRAGMA user_version' @{} Scalar) -eq 3
+        $null=Get-TfiSchema $copy @(Get-TfiMigrations -Multichannel:$isMulti)
         Assert-TfiIntegrity $copy
     } finally { $copy.Dispose() }
 }

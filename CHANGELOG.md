@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## Onda 4A — expansão sintética autorizada (05/12/2026)
+
+Responsável aprovou a recomendação de expansão multicanal após gate Onda 3A. Aceite para avanço do perímetro multifonte Teams, com ressalvas registradas; não equivale a métricas de benefício, homologação de dois canais ou autorização institucional. #9 segue aberta para prova de Teams+Outlook; #18 conduz a fatia de e-mail. REAL-02 NO-GO, #20/#12 independentes. #19 não iniciado.
+
+Primeiro lote executável candidato: contrato Outlook fechado e corpus rotulado, adaptador finito, semântica determinística específica, revisões/entregas/observações/estoque, transação SQLite única, schema 3 opt-in em novo laboratório wave04-* (migrations 001/002 intactas), backup/restauração explícitos, integração sequencial de Teams e Outlook no mesmo processo e banco, HTML local por canal com filtros de Outlook, gráfico de composição e datas DD/MM/AAAA. Outlook desligado por padrão. Gate focal Test-TfiWave04A.ps1 preparado. Nenhum Windows PS5.1 executado pelo ChatGPT; não homologar até gate. Não é toda a Onda 4A: concorrência heterogênea, extração e-mail real/texto citado, cobertura representativa, aliases, prazos, respostas, personalização, refresh com preservação, UX completa, segurança browser e viabilidade real pendentes. Sem COM/Graph/rede/IA/som/agenda efetiva. Nenhum acesso real.
+
 ## Onda 3A — encerramento do gate técnico multifonte Teams (05/12/2026)
 
 Execução humana confirmada: SHA `3c7cd891c6ddd5f1efe05c4a93f965fb441b6a25`, árvore `be948c032b21dbb759161400e06f54d05f1409ec`, Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818 x64, 26/26 verificações complementares, exit 0 e workspace preservado no gate. Baselines isolados equivalentes, início por origem, métodos 1.2/1.3 prospectivos, recusa de token obsoleto/interorigem e seed incompatível, bloqueio global por orçamento reduzido sem alterar disco físico, hashes CSP e minimização, B confirma enquanto A retida em barreira e ambas concluem. Preservar 18 verificações do checkpoint e o gate residual/benchmark reportados exit 0 em SHAs anteriores; não repetir. Último runtime validado `fbd935c89326cf7b08065eaf7f05e77c3fffd01a` (idêntico no gate complementar). Não somar como se todos os testes fossem executados no mesmo SHA.

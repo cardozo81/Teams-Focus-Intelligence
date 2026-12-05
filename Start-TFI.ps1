@@ -6,10 +6,18 @@ param(
     [switch]$AcknowledgeSyntheticGap,
     [ValidateRange(0,10000)][int]$MaxPolls=0,
     [ValidateRange(32,1024)][int]$MaxDiskMiB=512,
-    [switch]$Multisource,$SupervisorConfiguration
+    [switch]$Multisource,$SupervisorConfiguration,
+    [switch]$Multichannel,$MultichannelConfiguration
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
+if ($Multichannel) {
+    if ($Multisource -or $PSBoundParameters.ContainsKey('SupervisorConfiguration') -or $PSBoundParameters.ContainsKey('FromUtc') -or $PSBoundParameters.ContainsKey('AcknowledgeSyntheticGap')) { throw 'TFI_MC_OPTIONS' }
+    if (-not $PSBoundParameters.ContainsKey('Name')) { $Name='wave04-demo' }
+    & (Join-Path $PSScriptRoot 'src/Start-TfiMultichannelMonitor.ps1') -Name $Name -Configuration $MultichannelConfiguration -MaxPolls $MaxPolls -MaxDiskMiB $MaxDiskMiB
+    return
+}
+if ($PSBoundParameters.ContainsKey('MultichannelConfiguration')) { throw 'TFI_MC_OPT_IN_REQUIRED' }
 if ($Multisource) {
     if ($PSBoundParameters.ContainsKey('FromUtc') -or $PSBoundParameters.ContainsKey('AcknowledgeSyntheticGap')) { throw 'TFI_MULTI_PER_SOURCE_BOUNDARY' }
     if (-not $PSBoundParameters.ContainsKey('Name')) { $Name='wave03-demo' }
