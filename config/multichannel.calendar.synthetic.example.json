@@ -1,0 +1,163 @@
+{
+  "Schema": "TFI.Multichannel/1.3",
+  "BatchSize": 3,
+  "PollMilliseconds": 250,
+  "MaxBacklog": 500,
+  "Teams": {
+    "InstanceId": "wave04-teams",
+    "Enabled": true,
+    "FromUtc": null,
+    "ProductProfile": "sem03h3-product-1.0",
+    "Seed": 17,
+    "ScenarioIds": [
+      "SIM-001",
+      "SIM-003",
+      "SIM-016",
+      "SIM-017",
+      "SIM-018"
+    ]
+  },
+  "Outlook": {
+    "InstanceId": "wave04-outlook",
+    "Enabled": false,
+    "FromUtc": null,
+    "SemanticProfile": {
+      "Schema": "TFI.Outlook.SemanticProfile/2.0-candidate",
+      "Version": "outlook-rules-2.0-candidate",
+      "Aliases": [
+        "analista@empresa.invalid",
+        "analista.projeto@empresa.invalid"
+      ],
+      "InternalDomains": [
+        "empresa.invalid"
+      ],
+      "DemandPhrases": [
+        "por favor, envie",
+        "por favor, confirme",
+        "preciso que envie",
+        "preciso que confirme",
+        "favor validar",
+        "solicito que revise"
+      ],
+      "UrgencyPhrases": [
+        "urgente",
+        "prioridade máxima"
+      ]
+    }
+  },
+  "Mode": "Sequential",
+  "Workers": 2,
+  "TimeoutMilliseconds": 30000,
+  "TeamsDelayMilliseconds": 0,
+  "OutlookDelayMilliseconds": 0,
+  "OutlookUnavailable": false,
+  "Calendar": {
+    "Enabled": false,
+    "FromUtc": null,
+    "WindowStart": "2026-12-07",
+    "WindowEnd": "2026-12-14",
+    "Workdays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "WorkIntervals": [
+      {
+        "Start": "09:00",
+        "End": "12:00"
+      },
+      {
+        "Start": "13:00",
+        "End": "18:00"
+      }
+    ],
+    "Holidays": [],
+    "IncludeTentative": false,
+    "Sources": [
+      {
+        "Id": "cal-shared",
+        "Enabled": true,
+        "Unavailable": false
+      },
+      {
+        "Id": "cal-independent",
+        "Enabled": true,
+        "Unavailable": false
+      }
+    ],
+    "Classification": {
+      "Schema": "TFI.Calendar.Classification/1.0",
+      "Rules": [
+        {
+          "Category": "Operational",
+          "Phrases": [
+            "operação"
+          ]
+        },
+        {
+          "Category": "Strategic",
+          "Phrases": [
+            "estratégia"
+          ]
+        },
+        {
+          "Category": "Project",
+          "Phrases": [
+            "projeto"
+          ]
+        },
+        {
+          "Category": "Governance",
+          "Phrases": [
+            "governança"
+          ]
+        },
+        {
+          "Category": "Leadership",
+          "Phrases": [
+            "liderança"
+          ]
+        },
+        {
+          "Category": "Customer",
+          "Phrases": [
+            "cliente",
+            "fornecedor"
+          ]
+        },
+        {
+          "Category": "Training",
+          "Phrases": [
+            "treinamento"
+          ]
+        },
+        {
+          "Category": "Routine",
+          "Phrases": [
+            "rotina"
+          ]
+        },
+        {
+          "Category": "Individual",
+          "Phrases": [
+            "compromisso individual"
+          ]
+        },
+        {
+          "Category": "Focus",
+          "Phrases": [
+            "bloco de foco"
+          ]
+        },
+        {
+          "Category": "Personal",
+          "Phrases": [
+            "pessoal"
+          ]
+        }
+      ]
+    }
+  }
+}

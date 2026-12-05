@@ -10,21 +10,23 @@ if ($null -eq $Configuration) { $Configuration=Read-TfiSyntheticFixture 'config/
 $settings=ConvertTo-TfiMultichannelSettings $Configuration
 $interactive=$MaxPolls -eq 0
 if ($interactive -and ([Console]::IsInputRedirected -or $Host.Name -ne 'ConsoleHost')) { throw 'TFI_MC_INTERACTIVE_REQUIRED' }
-$semantic=$settings.Schema -ceq 'TFI.Multichannel/1.2'
-$store=Open-TfiPersistence -Name $Name -Create -Multichannel -OutlookSemantic:$semantic -MaxBatch $settings.BatchSize -MaxBacklog $settings.MaxBacklog -MaxDiskMiB $MaxDiskMiB
+$calendar=$settings.Schema -ceq 'TFI.Multichannel/1.3'
+$semantic=$settings.Schema -cin @('TFI.Multichannel/1.2','TFI.Multichannel/1.3')
+$store=Open-TfiPersistence -Name $Name -Create -Multichannel -OutlookSemantic:$semantic -Calendar:$calendar -MaxBatch $settings.BatchSize -MaxBacklog $settings.MaxBacklog -MaxDiskMiB $MaxDiskMiB
 try {
     Write-Host ('TFI | Teams + Outlook sintéticos | '+$settings.Mode+' | S encerra | IA e som desligados')
     $teamQuery=Get-Command Get-TfiSyntheticInsights
     $outQuery=Get-Command Get-TfiOutlookInsights
     $reportCommand=Get-Command Write-TfiMultichannelReport
     $publisher={
-        param($team,$out,$teamState,$outState)
+        param($team,$out,$teamState,$outState,$cal=$null)
         $ts=if ($null -ne $team) { & $teamQuery $store $team.Entry.InstanceId } else {$null}
         $os=if ($null -ne $out) { & $outQuery $out } else {$null}
-        & $reportCommand $store $Name $ts $os $teamState $outState $settings.Mode
+        & $reportCommand $store $Name $ts $os $teamState $outState $settings.Mode $cal
     }.GetNewClosure()
     $result=Invoke-TfiMultichannel $store $settings $MaxPolls -Interactive:$interactive -Publish $publisher
-    $report=Write-TfiMultichannelReport $store $Name $result.Teams $result.Outlook $result.TeamsState $result.OutlookState $settings.Mode
+    $cal=if ($calendar) {$result.Calendar} else {$null}
+    $report=Write-TfiMultichannelReport $store $Name $result.Teams $result.Outlook $result.TeamsState $result.OutlookState $settings.Mode $cal
     $result | Add-Member -NotePropertyName ReportPath -NotePropertyValue $report
     $result
 } finally { Close-TfiPersistence $store }

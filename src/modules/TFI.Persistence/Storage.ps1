@@ -141,9 +141,9 @@ function Get-TfiUtc($Value) {
 function Get-TfiNow {
     [datetime]::UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'",[Globalization.CultureInfo]::InvariantCulture)
 }
-function Get-TfiMigrations([switch]$Multichannel,[switch]$OutlookSemantic) {
-    if ($OutlookSemantic -and -not $Multichannel) { throw 'TFI_DB_MULTI_SCOPE' }
-    $last=if ($OutlookSemantic) {4} elseif ($Multichannel) {3} else {2}
+function Get-TfiMigrations([switch]$Multichannel,[switch]$OutlookSemantic,[switch]$Calendar) {
+    if (($OutlookSemantic -and -not $Multichannel) -or ($Calendar -and -not $OutlookSemantic)) { throw 'TFI_DB_MULTI_SCOPE' }
+    $last=if ($Calendar) {5} elseif ($OutlookSemantic) {4} elseif ($Multichannel) {3} else {2}
     for ($version=1; $version -le $last; $version++) {
         $file=Join-Path $PSScriptRoot ('migrations/{0:000}.sql' -f $version)
         [pscustomobject]@{Version=$version;Hash=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
@@ -175,7 +175,7 @@ function Copy-TfiSnapshot($Db,[string]$Destination) {
     $copy=[Tfi.Persistence.Runtime.NativeConnection]::new($Destination,$false,$true)
     try {
         $version=Invoke-TfiSql $copy 'PRAGMA user_version' @{} Scalar
-        $null=Get-TfiSchema $copy @(Get-TfiMigrations -Multichannel:($version -in @(3,4)) -OutlookSemantic:($version -eq 4))
+        $null=Get-TfiSchema $copy @(Get-TfiMigrations -Multichannel:($version -in @(3,4,5)) -OutlookSemantic:($version -in @(4,5)) -Calendar:($version -eq 5))
         Assert-TfiIntegrity $copy
     } finally { $copy.Dispose() }
 }

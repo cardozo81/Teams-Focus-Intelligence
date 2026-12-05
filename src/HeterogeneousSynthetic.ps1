@@ -29,6 +29,19 @@ $script:TfiHeterogeneousWorker={
                 $batch=Get-TfiOutlookBatch $session $state ([int]$req.Size)
             }
         }
+        'Calendar' {
+            $script:tfiSyntheticRoot=$Root
+            . (Join-Path $Root 'src/OutlookSynthetic.ps1')
+            . (Join-Path $Root 'src/CalendarSynthetic.ps1')
+            $corpus=Get-TfiCalendarCorpus $req.Instance
+            if ($corpus.Fingerprint -cne $req.Snapshot) { throw 'TFI_CAL_CONFIGURATION_CHANGED' }
+            if ($req.Unavailable) { $status='Unavailable' }
+            else {
+                $session=[pscustomobject]@{Fingerprint=$corpus.Fingerprint;InitialUtc=$req.InitialUtc;Corpus=$corpus}
+                $state=[pscustomobject]@{fingerprint=$corpus.Fingerprint;position=[long]$req.Cursor;generation=[long]$req.Generation}
+                $batch=Get-TfiCalendarBatch $session $state ([int]$req.Size)
+            }
+        }
         default { throw 'TFI_HET_CHANNEL' }
     }
     $watch.Stop()
@@ -47,6 +60,11 @@ function New-TfiHeterogeneousRequest($Store,$Source,$Settings) {
         $req=New-TfiSupervisorRequest $Source $state $Settings.BatchSize
         $req | Add-Member -NotePropertyName Channel -NotePropertyValue 'Teams'
         return $req
+    }
+    if ($Source.Entry.Channel -ceq 'Calendar') {
+        $state=Get-TfiCalendarState $Source.Session;$Source.Sequence++
+        return [pscustomobject]@{Channel='Calendar';Instance=$Source.Entry.InstanceId;Sequence=$Source.Sequence;Generation=$state.generation
+            Cursor=[string]$state.position;Snapshot=$Source.Session.Fingerprint;Size=$Settings.BatchSize;InitialUtc=$Source.Session.InitialUtc;DelayMilliseconds=0;Unavailable=$Source.Session.Unavailable}
     }
     $state=Get-TfiOutlookState $Source.Session
     $Source.Sequence++
@@ -82,7 +100,8 @@ function Complete-TfiHeterogeneousAcquisition($Store,$Source,$Settings,$Request,
         Complete-TfiSupervisorAcquisition $Store $Source $Settings.TeamsSettings $Request $Json
         return
     }
-    $state=Get-TfiOutlookState $Source.Session
+    $isCalendar=$Source.Entry.Channel -ceq 'Calendar'
+    $state=if ($isCalendar) {Get-TfiCalendarState $Source.Session} else {Get-TfiOutlookState $Source.Session}
     if ($state.generation -ne $Request.Generation -or [string]$state.position -cne $Request.Cursor -or
         $state.fingerprint -cne $Request.Snapshot -or $Source.Session.Fingerprint -cne $Request.Snapshot -or
         ($reply.Status -ceq 'Unavailable') -ne [bool]$Request.Unavailable) { throw 'TFI_HET_STALE' }
@@ -93,7 +112,10 @@ function Complete-TfiHeterogeneousAcquisition($Store,$Source,$Settings,$Request,
     $Source.Acquisitions++;$Source.AcquisitionMs+=[double]$reply.Milliseconds
     Add-TfiSupervisorSample $Source.Samples.Acquisition ([double]$reply.Milliseconds)
     $watch=[Diagnostics.Stopwatch]::StartNew()
-    if ($reply.Status -ceq 'Unavailable') { $result=Invoke-TfiOutlookBatch $Source.Session $Request.Size -Unavailable }
+    if ($isCalendar) {
+        if ($reply.Status -ceq 'Unavailable') { $result=Invoke-TfiCalendarBatch $Source.Session $Request.Size -Unavailable }
+        else { $result=Invoke-TfiCalendarBatch $Source.Session $Request.Size -AcquiredBatch $reply.Batch }
+    } elseif ($reply.Status -ceq 'Unavailable') { $result=Invoke-TfiOutlookBatch $Source.Session $Request.Size -Unavailable }
     else { $result=Invoke-TfiOutlookBatch $Source.Session $Request.Size -AcquiredBatch $reply.Batch }
     $watch.Stop()
     # Outlook ainda não expõe relógios separados de commit e processamento.
@@ -106,7 +128,7 @@ function Complete-TfiHeterogeneousAcquisition($Store,$Source,$Settings,$Request,
 }
 function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[switch]$Interactive,[scriptblock]$Publish=$null,[ValidateRange(1,600)][int]$ReportSeconds=30) {
     $teamsId=$Settings.TeamsSettings.Sources[0].InstanceId;$outlookId=$Settings.Outlook.InstanceId
-    $schema=if ($Settings.Schema -ceq 'TFI.Multichannel/1.2') {4} else {3}
+    $schema=if ($Settings.Schema -ceq 'TFI.Multichannel/1.3') {5} elseif ($Settings.Schema -ceq 'TFI.Multichannel/1.2') {4} else {3}
     & (Get-Module TFI.Persistence) {
         param($s,$team,$out,$schema)
         if ((Invoke-TfiSql $s.Connection 'PRAGMA user_version' @{} Scalar) -ne $schema) { throw 'TFI_MC_SCHEMA' }
@@ -123,7 +145,18 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
             Timeouts=0L;AcquisitionMs=0.0;FirstStartTick=0L;FirstEndTick=0L;FirstCommitTick=0L;LastFailure=$null;LateReturns=0L;Quarantines=0L;BlockedRounds=0L
             Samples=@{Acquisition=[Collections.Generic.List[double]]::new();ProcessingAndCommit=[Collections.Generic.List[double]]::new()}}
     }
-    $sources=@(@($team,$mail) | Where-Object { $null -ne $_ })
+    $calSources=@()
+    if ($schema -eq 5 -and $Settings.Calendar.Enabled) {
+        $calSources=@(foreach ($entry in $Settings.Calendar.Sources) {
+            if (-not $entry.Enabled) { continue }
+            $session=New-TfiCalendarSession $Store $entry $Settings.Calendar
+            [pscustomobject]@{Entry=[pscustomobject]@{Channel='Calendar';InstanceId=$session.Instance};Session=$session;Job=$null;Sequence=0L
+                Completed=$false;State='Pending';Failures=0;FailureTotal=0;NextAt=[datetime]::MinValue;Observations=0L;Acquisitions=0L
+                Timeouts=0L;AcquisitionMs=0.0;FirstStartTick=0L;FirstEndTick=0L;FirstCommitTick=0L;LastFailure=$null;LateReturns=0L;Quarantines=0L;BlockedRounds=0L
+                Samples=@{Acquisition=[Collections.Generic.List[double]]::new();ProcessingAndCommit=[Collections.Generic.List[double]]::new()}}
+        })
+    }
+    $sources=@(@($team,$mail)+$calSources | Where-Object { $null -ne $_ })
     $pool=$null;$round=0;$peakSlots=0;$peakCredits=0;$stop=$false
     $watch=[Diagnostics.Stopwatch]::StartNew();$reportClock=[Diagnostics.Stopwatch]::StartNew();$reportFailures=0
     $process=[Diagnostics.Process]::GetCurrentProcess();$cpuStart=$process.TotalProcessorTime.TotalMilliseconds
@@ -212,7 +245,10 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
                 try {
                     $ts=if ($null -eq $team) {'Disabled'} else {$team.State}
                     $os=if ($null -eq $mail) {'Disabled'} else {$mail.State}
-                    $null=& $Publish $team $out $ts $os
+                    if ($schema -eq 5) {
+                        $cal=if ($Settings.Calendar.Enabled) {Get-TfiCalendarInsights $Store $Settings.Calendar} else {$null}
+                        $null=& $Publish $team $out $ts $os $cal
+                    } else { $null=& $Publish $team $out $ts $os }
                 } catch { $reportFailures++;Write-Host 'TFI_MC_REPORT_FAILED' }
                 $reportClock.Restart()
             }
@@ -256,10 +292,17 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
     $teamsSnapshot=if ($null -ne $team) {Get-TfiSyntheticInsights $Store $teamsId} else {$null}
     $outlookSnapshot=if ($null -ne $out) {Get-TfiOutlookInsights $out} else {$null}
     $total=[long](($telemetry | Measure-Object -Property Observations -Sum).Sum)
-    [pscustomobject]@{Schema='TFI.Multichannel.Result/1.1';Mode=$Settings.Mode;Rounds=$round;ElapsedMs=$watch.Elapsed.TotalMilliseconds
+    $result=[pscustomobject]@{Schema='TFI.Multichannel.Result/1.1';Mode=$Settings.Mode;Rounds=$round;ElapsedMs=$watch.Elapsed.TotalMilliseconds
         PeakSlots=$peakSlots;PeakCredits=$peakCredits;WorkloadThroughput=if ($watch.Elapsed.TotalMilliseconds -gt 0) {1000.0*$total/$watch.Elapsed.TotalMilliseconds} else {$null}
         Resources=[pscustomobject]$resources;Sources=$telemetry
         TeamsState=if ($null -eq $team) {'Disabled'} else {$team.State};OutlookState=if ($null -eq $mail) {'Disabled'} else {$mail.State}
         TeamsComplete=($null -ne $team -and $team.Completed);OutlookComplete=($null -ne $mail -and $mail.Completed)
         Teams=$teamsSnapshot;Outlook=$outlookSnapshot;ReportFailures=$reportFailures}
+    if ($schema -eq 5) {
+        $result.Schema='TFI.Multichannel.Result/1.3'
+        $cal=if ($Settings.Calendar.Enabled) {Get-TfiCalendarInsights $Store $Settings.Calendar} else {$null}
+        $result | Add-Member -NotePropertyName Calendar -NotePropertyValue $cal
+        $result | Add-Member -NotePropertyName CalendarComplete -NotePropertyValue ($Settings.Calendar.Enabled -and @($calSources | Where-Object { -not $_.Completed }).Count -eq 0)
+    }
+    $result
 }

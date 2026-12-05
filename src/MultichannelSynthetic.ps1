@@ -1,11 +1,17 @@
-﻿# Composição explícita de dois domínios, um processo, um escritor SQLite.
+﻿# Composição explícita de domínios sintéticos, um processo, um escritor SQLite.
 . (Join-Path $PSScriptRoot 'MultisourceSynthetic.ps1')
 . (Join-Path $PSScriptRoot 'OutlookSynthetic.ps1')
+. (Join-Path $PSScriptRoot 'CalendarSynthetic.ps1')
+. (Join-Path $PSScriptRoot 'CalendarInsights.ps1')
 function ConvertTo-TfiMultichannelSettings($Value) {
     $mode='Sequential';$workers=1;$timeout=30000;$teamDelay=0;$outDelay=0;$outUnavailable=$false
     if ($null -eq $Value -or $null -eq $Value.PSObject.Properties['Schema']) { throw 'TFI_MC_CONFIG' }
-    if ($Value.Schema -cin @('TFI.Multichannel/1.1','TFI.Multichannel/1.2')) {
-        Assert-TfiSupervisorShape $Value @('Schema','BatchSize','PollMilliseconds','MaxBacklog','Teams','Outlook','Mode','Workers','TimeoutMilliseconds','TeamsDelayMilliseconds','OutlookDelayMilliseconds','OutlookUnavailable')
+    $calendar=$null
+    if ($Value.Schema -cin @('TFI.Multichannel/1.1','TFI.Multichannel/1.2','TFI.Multichannel/1.3')) {
+        $fields=@('Schema','BatchSize','PollMilliseconds','MaxBacklog','Teams','Outlook','Mode','Workers','TimeoutMilliseconds','TeamsDelayMilliseconds','OutlookDelayMilliseconds','OutlookUnavailable')
+        if ($Value.Schema -ceq 'TFI.Multichannel/1.3') { $fields+=@('Calendar') }
+        Assert-TfiSupervisorShape $Value $fields
+        if ($Value.Schema -ceq 'TFI.Multichannel/1.3') { $calendar=ConvertTo-TfiCalendarSettings $Value.Calendar }
         if ($Value.Mode -cnotin @('Sequential','Concurrent') -or $Value.OutlookUnavailable -isnot [bool]) { throw 'TFI_MC_CONFIG' }
         Assert-TfiSupervisorInt $Value.Workers 1 2
         Assert-TfiSupervisorInt $Value.TimeoutMilliseconds 100 60000
@@ -21,7 +27,7 @@ function ConvertTo-TfiMultichannelSettings($Value) {
     Assert-TfiSupervisorInt $Value.PollMilliseconds 50 5000
     Assert-TfiSupervisorInt $Value.MaxBacklog 7 500
     Assert-TfiSupervisorShape $Value.Teams @('InstanceId','Enabled','FromUtc','ProductProfile','Seed','ScenarioIds')
-    if ($Value.Schema -ceq 'TFI.Multichannel/1.2') {
+    if ($Value.Schema -cin @('TFI.Multichannel/1.2','TFI.Multichannel/1.3')) {
         Assert-TfiSupervisorShape $Value.Outlook @('InstanceId','Enabled','FromUtc','SemanticProfile')
         if ($null -ne $Value.Outlook.SemanticProfile) { $null=New-TfiSemanticCandidateProfile $Value.Outlook.SemanticProfile }
     } else { Assert-TfiSupervisorShape $Value.Outlook @('InstanceId','Enabled','FromUtc') }
@@ -29,7 +35,8 @@ function ConvertTo-TfiMultichannelSettings($Value) {
         if ($entry.Enabled -isnot [bool] -or $entry.InstanceId -isnot [string] -or $entry.InstanceId -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9_-]{0,63}\z') { throw 'TFI_MC_CONFIG' }
         $null=Get-TfiOutlookUtc $entry.FromUtc
     }
-    if ($Value.Teams.InstanceId -ieq $Value.Outlook.InstanceId -or (-not $Value.Teams.Enabled -and -not $Value.Outlook.Enabled)) { throw 'TFI_MC_CONFIG' }
+    if ($Value.Teams.InstanceId -ieq $Value.Outlook.InstanceId -or (-not $Value.Teams.Enabled -and -not $Value.Outlook.Enabled -and ($null -eq $calendar -or -not $calendar.Enabled))) { throw 'TFI_MC_CONFIG' }
+    if ($null -ne $calendar -and ($Value.Teams.InstanceId -in @('cal-shared','cal-independent') -or $Value.Outlook.InstanceId -in @('cal-shared','cal-independent'))) { throw 'TFI_MC_CONFIG' }
     $entry=[pscustomobject]@{InstanceId=$Value.Teams.InstanceId;Channel='Teams';Adapter='Synthetic';Enabled=$true;FromUtc=$Value.Teams.FromUtc
         ProductProfile=$Value.Teams.ProductProfile;Seed=$Value.Teams.Seed;ScenarioIds=@($Value.Teams.ScenarioIds);DelayMilliseconds=$teamDelay}
     if ($Value.Teams.ScenarioIds -isnot [array]) { throw 'TFI_MC_CONFIG' }
@@ -38,10 +45,10 @@ function ConvertTo-TfiMultichannelSettings($Value) {
     $validated=ConvertTo-TfiSupervisorSettings $supervisor
     [pscustomobject]@{Schema=$Value.Schema;BatchSize=$Value.BatchSize;PollMilliseconds=$Value.PollMilliseconds;MaxBacklog=$Value.MaxBacklog
         Mode=$mode;Workers=$workers;TimeoutMilliseconds=$timeout;OutlookDelayMilliseconds=$outDelay;OutlookUnavailable=$outUnavailable
-        TeamsEnabled=$Value.Teams.Enabled;TeamsSettings=$validated;Outlook=(ConvertFrom-Json -InputObject (ConvertTo-Json -InputObject $Value.Outlook -Compress))}
+        TeamsEnabled=$Value.Teams.Enabled;TeamsSettings=$validated;Outlook=(ConvertFrom-Json -InputObject (ConvertTo-Json -InputObject $Value.Outlook -Depth 8 -Compress));Calendar=$calendar}
 }
 function Invoke-TfiMultichannel($Store,$Settings,[int]$MaxPolls,[switch]$Interactive,[scriptblock]$Publish=$null) {
-    if ($Settings.Schema -cin @('TFI.Multichannel/1.1','TFI.Multichannel/1.2')) {
+    if ($Settings.Schema -cin @('TFI.Multichannel/1.1','TFI.Multichannel/1.2','TFI.Multichannel/1.3')) {
         return (Invoke-TfiHeterogeneousSupervisor $Store $Settings $MaxPolls -Interactive:$Interactive -Publish $Publish)
     }
     # Validar identidades persistidas antes de inicializar novos canais.
