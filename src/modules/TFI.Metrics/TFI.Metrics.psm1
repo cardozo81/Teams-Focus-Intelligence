@@ -1057,15 +1057,18 @@ function Get-TfiMetricContributions {
         } elseif ($decision -ceq 'Rejected') {
             if ($reason -cnotin @('InvalidRevisionKind','DeliveryConflict','RevisionConflict','IdentityConflict','AfterDeletion')) { return (New-TfiMetricError 'TFI_MET_INTEGRITY' '$.Integrity') }
         } else { return (New-TfiMetricError 'TFI_MET_INTEGRITY' '$.Integrity') }
-        $h2=$null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h2-product-1.0'
+        $h3=$null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h3-product-1.0'
+        $h2=$h3 -or ($null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h2-product-1.0')
         $h1=$h2 -or ($null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h1-product-1.0')
-        $expectedVersion=if ($h2) {'1.2'} elseif ($h1) {'1.1'} else {'1.0'}
-        $expectedLexical=if ($h2) {'LexicalMethodV1_2'} elseif ($h1) {'LexicalMethodV1_1'} else {'LexicalMethodV1'}
-        $expectedRule=if ($h2) {'ClassificationRulesV1_2'} elseif ($h1) {'ClassificationRulesV1_1'} else {'ClassificationRulesV1'}
+        $expectedVersion=if ($h3) {'1.3'} elseif ($h2) {'1.2'} elseif ($h1) {'1.1'} else {'1.0'}
+        $expectedLexical=if ($h3) {'LexicalMethodV1_3'} elseif ($h2) {'LexicalMethodV1_2'} elseif ($h1) {'LexicalMethodV1_1'} else {'LexicalMethodV1'}
+        $expectedRule=if ($h3) {'ClassificationRulesV1_3'} elseif ($h2) {'ClassificationRulesV1_2'} elseif ($h1) {'ClassificationRulesV1_1'} else {'ClassificationRulesV1'}
         $proofMap=@{ExclusiveThanks='ExclusiveThanksProven';ExclusiveFarewell='ExclusiveFarewellProven';SimpleAcknowledgment='SimpleAcknowledgmentProven'}
         $detectedMap=@{ExclusiveThanks='ThanksDetected';ExclusiveFarewell='FarewellDetected';SimpleAcknowledgment='AcknowledgmentDetected'}
         $allowedCategories=@('ExclusiveGreeting','OperationalDemand','Inconclusive')
         if ($h1) { $allowedCategories+=@('ExclusiveThanks','ExclusiveFarewell','SimpleAcknowledgment') }
+        $contentMap=@{Informational='InformationalProven';Mixed='MixedProven';Social='SocialProven';NonWork='NonWorkProven'}
+        if ($h3) { $allowedCategories+=@('Informational','Mixed','Social','NonWork') }
         $eligible=($decision -cin @('Accepted','Correction') -and $e.EventKind -cne 'Deleted')
         if ($eligible) {
             if (-not (Test-TfiMetricShape $a $anlFields) -or -not (TFI.Contracts\Test-TfiContract -Contract MessageAnalysis -Value $a).IsValid -or
@@ -1085,6 +1088,19 @@ function Get-TfiMetricContributions {
                 ($h2 -and (('ImplicitDemandProven' -cin $a.EvidenceCodes) -ne ('ImplicitDemandProven' -cin $c.ReasonCodes) -or
                     ('DemandOptionalAmbiguous' -cin $a.LimitationCodes -and $c.PrimaryCategory -ceq 'OperationalDemand') -or
                     ('ImplicitDemandProven' -cin $a.EvidenceCodes -and ($a.DemandSignal -cne 'Yes' -or $e.ConversationKind -cne 'Direct' -or $e.Direction -cnotin @('Received','Sent') -or $e.FormalMention -cne 'No'))))) { return (New-TfiMetricError 'TFI_MET_METHOD' '$.Derived') }
+            $h3Codes=@('InformationalProven','MixedProven','SocialProven','NonWorkProven')+@('IndependentDemandProven','LexicalMethodV1_3','ClassificationRulesV1_3')
+            if ((-not $h3 -and @(@($a.EvidenceCodes)+@($c.ReasonCodes) | Where-Object { $_ -cin $h3Codes }).Count -gt 0) -or
+                ($h3 -and ('LexicalMethodV1_2' -cin $a.EvidenceCodes -or 'ClassificationRulesV1_2' -cin $c.ReasonCodes -or 'LexicalMethodV1_3' -cnotin $c.ReasonCodes))) { return (New-TfiMetricError 'TFI_MET_METHOD' '$.Derived') }
+            if ($contentMap.ContainsKey($c.PrimaryCategory)) {
+                if (-not $h3 -or $contentMap[$c.PrimaryCategory] -cnotin $a.EvidenceCodes -or $contentMap[$c.PrimaryCategory] -cnotin $c.ReasonCodes -or
+                    @($contentMap.Values | Where-Object { $_ -cin $a.EvidenceCodes }).Count -ne 1 -or @($contentMap.Values | Where-Object { $_ -cin $c.ReasonCodes }).Count -ne 1 -or
+                    @(@($a.EvidenceCodes)+@($c.ReasonCodes) | Where-Object { $_ -cin @('DemandTermMatched','DemandDetected','UrgencyDetected','PersonalAlias','CollectiveReference','RelevantSubject','TechnicalDetected','ExclusiveThanksProven','ExclusiveFarewellProven','SimpleAcknowledgmentProven','ImplicitDemandProven','IndependentDemandProven') }).Count -gt 0 -or $a.DemandSignal -cne 'Unknown' -or $a.ExclusiveGreeting -cne 'No' -or $a.TextReference -cne 'No' -or
+                    $e.TextStatus -cne 'Known' -or $e.FormalMention -cne 'No' -or $e.Direction -cnotin @('Received','Sent') -or $c.Priority -cne 'PX' -or $c.ActionRequired -cne 'Unknown' -or
+                    $c.Method -cne 'RulesOnly' -or 'RuleMatched' -cnotin $c.ReasonCodes -or 'EvidenceConflict' -cin $c.LimitationCodes -or
+                    ($e.Direction -ceq 'Received' -and $n.Decision -cne 'Inconclusive') -or ($e.Direction -ceq 'Sent' -and $n.ReasonCode -cne 'SentCommunication')) { return (New-TfiMetricError 'TFI_MET_METHOD' '$.Derived') }
+            }
+            if ($h3 -and (('IndependentDemandProven' -cin $a.EvidenceCodes) -ne ('IndependentDemandProven' -cin $c.ReasonCodes) -or
+                ('IndependentDemandProven' -cin $a.EvidenceCodes -and ($a.DemandSignal -cne 'Yes' -or $c.Urgency -cne 'Unknown' -or $c.Priority -ceq 'P1' -or $e.ConversationKind -cne 'Direct' -or $e.FormalMention -cne 'No')))) { return (New-TfiMetricError 'TFI_MET_METHOD' '$.Derived') }
             if ($h1 -and $proofMap.ContainsKey($c.PrimaryCategory)) {
                 $proof=$proofMap[$c.PrimaryCategory]; $detected=$detectedMap[$c.PrimaryCategory]
                 if ($proof -cnotin $a.EvidenceCodes -or $proof -cnotin $c.ReasonCodes -or $detected -cnotin $a.EvidenceCodes -or

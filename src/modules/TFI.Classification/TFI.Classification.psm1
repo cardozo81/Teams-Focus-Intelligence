@@ -116,19 +116,23 @@ function Get-TfiMessageClassification {
         if ($at -lt (ConvertTo-TfiClassificationUtc $e.ObservedAtUtc) -or $at -lt (ConvertTo-TfiClassificationUtc $cfg.EffectiveFromUtc) -or
             ($null -ne $cfg.EffectiveUntilUtc -and $at -ge (ConvertTo-TfiClassificationUtc $cfg.EffectiveUntilUtc))) { return (New-TfiClassificationError 'TFI_CLS_VIGENCY' '$.Input') }
 
-        $h2=$null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h2-product-1.0'
+        $h3=$null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h3-product-1.0'
+        $h2=$h3 -or ($null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h2-product-1.0')
         $h1=$h2 -or ($null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h1-product-1.0')
         $proofMap=@{ExclusiveThanks='ExclusiveThanksProven';ExclusiveFarewell='ExclusiveFarewellProven';SimpleAcknowledgment='SimpleAcknowledgmentProven'}
         $detectedMap=@{ExclusiveThanks='ThanksDetected';ExclusiveFarewell='FarewellDetected';SimpleAcknowledgment='AcknowledgmentDetected'}
-        $methodCode=if ($h2) {'LexicalMethodV1_2'} elseif ($h1) {'LexicalMethodV1_1'} else {'LexicalMethodV1'}
-        $ruleCode=if ($h2) {'ClassificationRulesV1_2'} elseif ($h1) {'ClassificationRulesV1_1'} else {'ClassificationRulesV1'}
+        $methodCode=if ($h3) {'LexicalMethodV1_3'} elseif ($h2) {'LexicalMethodV1_2'} elseif ($h1) {'LexicalMethodV1_1'} else {'LexicalMethodV1'}
+        $ruleCode=if ($h3) {'ClassificationRulesV1_3'} elseif ($h2) {'ClassificationRulesV1_2'} elseif ($h1) {'ClassificationRulesV1_1'} else {'ClassificationRulesV1'}
         $allowedResults=@('ExclusiveGreeting','OperationalDemand','Inconclusive')
         if ($h1) { $allowedResults+=@('ExclusiveThanks','ExclusiveFarewell','SimpleAcknowledgment') }
+        $contentMap=@{Informational='InformationalProven';Mixed='MixedProven';Social='SocialProven';NonWork='NonWorkProven'}
+        if ($h3) { $allowedResults+=@('Informational','Mixed','Social','NonWork') }
         # Vocabulário fechado: nunca propagar códigos livres recebidos como texto.
         $allowedEvidence=@($methodCode,'GreetingDetected','NeutralRemainder','NeutralComplementDetected','PersonalAlias','CollectiveReference','DemandTermMatched','DemandDetected','RelevantSubject','UrgencyDetected','TechnicalDetected','FarewellDetected','ThanksDetected','AcknowledgmentDetected')
         if ($h1) { $allowedEvidence+=@('ExclusiveThanksProven','ExclusiveFarewellProven','SimpleAcknowledgmentProven') }
         $allowedLimits=@('LexicalNotSemantic','FormalTargetNotObservable','TextUnknown','TextUnsupported','TextUnavailable','AliasNotIdentity','ReferenceAmbiguous','ReferenceTermsAbsent','DemandContextAmbiguous','DemandAbsenceNotProven','GreetingTermsAbsent','NeutralRemainderNotProven','AddressingUnknown')
         if ($h2) { $allowedEvidence+=@('ImplicitDemandProven'); $allowedLimits+=@('DemandOptionalAmbiguous') }
+        if ($h3) { $allowedEvidence+=@('InformationalProven','MixedProven','SocialProven','NonWorkProven'); $allowedEvidence+=@('IndependentDemandProven') }
         if ($methodCode -cnotin $a.EvidenceCodes -or 'LexicalNotSemantic' -cnotin $a.LimitationCodes) { return (New-TfiClassificationError 'TFI_CLS_METHOD' '$.Analysis') }
         foreach ($c in $a.EvidenceCodes) { if ($c -cnotin $allowedEvidence) { return (New-TfiClassificationError 'TFI_CLS_METHOD' '$.Analysis.EvidenceCodes') } }
         foreach ($c in $a.LimitationCodes) { if ($c -cnotin $allowedLimits) { return (New-TfiClassificationError 'TFI_CLS_METHOD' '$.Analysis.LimitationCodes') } }
@@ -144,6 +148,10 @@ function Get-TfiMessageClassification {
         }
         if ($h2 -and (('DemandOptionalAmbiguous' -cin $a.LimitationCodes -and $a.DemandSignal -cne 'Unknown') -or
             ('ImplicitDemandProven' -cin $a.EvidenceCodes -and ($a.DemandSignal -cne 'Yes' -or $e.ConversationKind -cne 'Direct' -or $e.Direction -cnotin @('Received','Sent') -or $e.FormalMention -cne 'No')))) { $conflict=$true }
+        $contentProven=@()
+        if ($h3) { $contentProven=@($contentMap.Keys | Where-Object { $contentMap[$_] -cin $a.EvidenceCodes }) }
+        if ($contentProven.Count -gt 1 -or ($contentProven.Count -eq 1 -and (-not $known -or $a.DemandSignal -cne 'Unknown' -or $a.ExclusiveGreeting -cne 'No' -or $a.FormalMention -cne 'No' -or $a.TextReference -cne 'No' -or $e.Direction -cnotin @('Received','Sent') -or @($a.EvidenceCodes | Where-Object { $_ -cin @('DemandTermMatched','DemandDetected','UrgencyDetected','PersonalAlias','CollectiveReference','RelevantSubject','TechnicalDetected','ExclusiveThanksProven','ExclusiveFarewellProven','SimpleAcknowledgmentProven','ImplicitDemandProven','IndependentDemandProven') }).Count -gt 0))) { $conflict=$true }
+        if ($h3 -and 'IndependentDemandProven' -cin $a.EvidenceCodes -and ($a.DemandSignal -cne 'Yes' -or $e.ConversationKind -cne 'Direct' -or $e.Direction -cnotin @('Received','Sent') -or $e.FormalMention -cne 'No')) { $conflict=$true }
         $hasDemand='DemandDetected' -cin $a.EvidenceCodes
         $hasRef='PersonalAlias' -cin $a.EvidenceCodes -or 'CollectiveReference' -cin $a.EvidenceCodes
         if ($hasDemand -ne ($a.DemandSignal -ceq 'Yes') -or $hasRef -ne ($a.TextReference -ceq 'Yes') -or
@@ -157,12 +165,17 @@ function Get-TfiMessageClassification {
         }
 
         $categories=@('Greeting','NeutralComplement','PersonalAlias','CollectiveAlias','Interest','Urgency','Farewell','Thanks','Acknowledgment','Technical','Demand')
+        if ($h3) { $categories+=@('Informational','Social','NonWork') }
         $active=@{}
         foreach ($entry in $s.Terms) {
             if (-not (Test-TfiClassificationShape $entry @('Definition','Origin')) -or $entry.Origin -cnotin @('ProductDefault','ChannelDefault','UserGeneral','UserChannel') -or
                 -not (Test-TfiClassificationShape $entry.Definition @('Id','Category','Mode','Pattern','IgnoreCase','IgnoreAccents','IgnorePunctuation','Enabled')) -or
                 $entry.Definition.Category -cnotin $categories -or $entry.Definition.Enabled -isnot [bool]) { return (New-TfiClassificationError 'TFI_CLS_SNAPSHOT' '$.Snapshot.Terms') }
             if ($entry.Definition.Enabled) { $active[$entry.Definition.Category]=$true }
+        }
+        if ($contentProven.Count -eq 1) {
+            $category=$contentProven[0]
+            if (($category -cne 'Mixed' -and -not $active.ContainsKey($category)) -or ($category -ceq 'Mixed' -and -not ($active.ContainsKey('Informational') -or $active.ContainsKey('Social')))) { $conflict=$true }
         }
         $signals=[ordered]@{}
         $map=[ordered]@{GreetingDetected='Greeting';PersonalAlias='PersonalAlias';RelevantSubject='Interest';UrgencyDetected='Urgency';FarewellDetected='Farewell';ThanksDetected='Thanks';AcknowledgmentDetected='Acknowledgment';TechnicalDetected='Technical'}
@@ -188,6 +201,7 @@ function Get-TfiMessageClassification {
         if ($h1 -and $proven.Count -eq 1) {
             $signals['GreetingDetected']='No'; $signals['NeutralRemainder']='No'
         }
+        if ($h3) { foreach ($category in $contentMap.Keys) { $signals[$contentMap[$category]]=if (-not $known) {'Unknown'} elseif ($category -cin $contentProven) {'Yes'} else {'No'} } }
         $signals['DemandDetected']=$a.DemandSignal
         $signals['PersonalMention']='Unknown'; $signals['CollectiveMention']='Unknown'
         if ($a.FormalMention -ceq 'No') { $signals['PersonalMention']='No'; $signals['CollectiveMention']='No' }
@@ -212,6 +226,7 @@ function Get-TfiMessageClassification {
                     if ($name -isnot [string] -or $name -cnotin @($signals.Keys) -or -not $seen.Add($name)) { return (New-TfiClassificationError 'TFI_CLS_RULE' '$.Snapshot.Rules') }
                 }
             }
+            if ($h3 -and $contentMap.ContainsKey($rule.Result) -and $contentMap[$rule.Result] -cnotin $rule.AllOf) { return (New-TfiClassificationError 'TFI_CLS_RULE' '$.Snapshot.Rules') }
             if ($h1 -and $proofMap.ContainsKey($rule.Result)) {
                 if ($proofMap[$rule.Result] -cnotin $rule.AllOf -or @(@('PersonalMention','PersonalAlias','CollectiveMention','RelevantSubject','DemandDetected','UrgencyDetected') | Where-Object { $_ -cnotin $rule.NoneOf }).Count -gt 0) { return (New-TfiClassificationError 'TFI_CLS_RULE' '$.Snapshot.Rules') }
             }
@@ -232,12 +247,13 @@ function Get-TfiMessageClassification {
         elseif ($e.Direction -ceq 'Sent') { $reasons.Add('DirectionSent') }
         else { $reasons.Add('DirectionReceived') }
         if ($hasRef -or $a.FormalMention -ceq 'Yes' -or $e.ConversationKind -ceq 'Direct') { $involvement='Potential' }
-        if ($signals.UrgencyDetected -ceq 'Yes') { $urgency='High' }
+        if ($signals.UrgencyDetected -ceq 'Yes' -and -not ($h3 -and 'IndependentDemandProven' -cin $a.EvidenceCodes)) { $urgency='High' }
         if ($conflict) { $limits.Add('EvidenceConflict') }
         elseif (-not $known) { $limits.Add('ClassificationTextUnavailable') }
         else {
             $selected=$null; $blocked=$false
             foreach ($rule in @($rules.ToArray() | Sort-Object -Property Priority)) {
+                if ($h3 -and $contentProven.Count -eq 1 -and $rule.Result -ceq 'OperationalDemand' -and $a.DemandSignal -ceq 'Unknown') { continue }
                 $truth=Get-TfiRuleTruth $rule $signals
                 if ($truth -ceq 'Unknown') { $blocked=$true; break }
                 if ($truth -ceq 'Yes') { $selected=$rule; break }
@@ -247,11 +263,14 @@ function Get-TfiMessageClassification {
             elseif ($selected.Result -ceq 'Inconclusive') { $reasons.Add('RuleInconclusive') }
             elseif ($selected.Result -ceq 'ExclusiveGreeting' -and $a.ExclusiveGreeting -cne 'Yes') { $limits.Add('ExclusiveGreetingNotProven') }
             elseif ($h1 -and $proofMap.ContainsKey($selected.Result) -and $selected.Result -cnotin $proven) { $limits.Add('ExclusiveProtocolNotProven') }
+            elseif ($h3 -and $contentMap.ContainsKey($selected.Result) -and ($selected.Result -cnotin $contentProven -or $a.DemandSignal -cne 'Unknown')) { $limits.Add('ContentFormNotProven') }
             elseif ($selected.Result -ceq 'OperationalDemand' -and $a.DemandSignal -cne 'Yes') { $limits.Add('DemandNotProven') }
             else {
                 $primary=$selected.Result; $method='RulesOnly'; $reasons.Add('RuleMatched')
                 if ($primary -ceq 'ExclusiveGreeting' -or ($h1 -and $proofMap.ContainsKey($primary))) {
                     $confidence=0.90; $relevance='Low'; $urgency='Low'; $involvement='None'; $action='None'; $priority='P4'
+                } elseif ($h3 -and $contentMap.ContainsKey($primary)) {
+                    $confidence=0.80; $relevance='Inconclusive'; $urgency='Unknown'; $action='Unknown'; $priority='PX'
                 } else {
                     $confidence=0.80; $relevance='Medium'
                     if ($signals.RelevantSubject -ceq 'Yes' -or $hasRef) { $relevance='High' }
@@ -274,7 +293,7 @@ function Get-TfiMessageClassification {
         $row=[ordered]@{}
         foreach ($name in $common) { $row[$name]=$a.$name }
         $row.ProcessedAtUtc=$at.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'",[Globalization.CultureInfo]::InvariantCulture)
-        $row.ClassificationVersion=if ($h2) {'1.2'} elseif ($h1) {'1.1'} else {'1.0'}; $row.PrimaryCategory=$primary; $row.SecondaryCategories=$secondary.ToArray()
+        $row.ClassificationVersion=if ($h3) {'1.3'} elseif ($h2) {'1.2'} elseif ($h1) {'1.1'} else {'1.0'}; $row.PrimaryCategory=$primary; $row.SecondaryCategories=$secondary.ToArray()
         $row.Relevance=$relevance; $row.Urgency=$urgency; $row.Involvement=$involvement; $row.Responsibility='Unknown'
         $row.ActionRequired=$action; $row.Priority=$priority; $row.Method=$method
         $row.EvidenceType=if ($method -ceq 'RulesOnly') {'Inferred'} else {'Unavailable'}

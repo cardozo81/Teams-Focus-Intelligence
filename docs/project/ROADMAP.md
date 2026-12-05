@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## #2 — SEM-03H3 — onda integrada residual candidata
+
+Responsável determinou ondas maiores e reorganização conforme necessário. H2A/B aprovado tecnicamente; continuidade interpretada como aceite para avanço sintético. H3 integra escopo de oração, Informational/Mixed/Social/NonWork declarado, linhagem 1.3, indicadores/HTML e gate único. [Contrato](../engineering/TFI-SEM-03H3-CONTRATO.md) · [Implementação](../engineering/TFI-SEM-03H3-IMPLEMENTACAO.md). 47 contrastes novos, JS 11+15 simulados aprovados; candidato ainda não homologado. Último executável validado b8ce415c71dc46570e82862e0f255a4835d52638. Manter #2 aberta, sem promover default. Ondas sequenciais: núcleo #2; grupos/atenção #8/#7; multicanal #9 e fonte #20/#12 com gates separados; Outlook/agenda #18/#19; IA #1 transversal opcional. Nenhuma nova frente iniciada. REAL-02 NO-GO.
+
 ## #2 — SEM-03H2A/B — gate nativo aprovado tecnicamente
 
 Execução humana pessoal: SHA `b8ce415c71dc46570e82862e0f255a4835d52638`, árvore `6bb671185ddef4ff37872f1f4e2d8ffec50f0e19`; Windows PS5.1 x64, 77 arquivos, parser 14, 38/38 casos, 96/96 verificações, seis observações integradas, JS 11/11, P95 1154,8525 ms, máximo 1560,0471 ms, 99.339 ms, exit 0, workspace preservado. [Parecer técnico](../engineering/TFI-SEM-03H2-ACEITE-TECNICO.md) · [Escopo residual integrado](../engineering/TFI-SEM-03H2-RESIDUAL.md). H2A/B aprovado tecnicamente no contrato 1.2, H2-033 continua limitação conhecida; não repetir gate nem promover default. Próximo lote H2B residual/C–G com prova afirmativa e um gate focal; aceite pelo responsável distinto. #2 aberta, sem mudança executável, REAL-02 NO-GO.

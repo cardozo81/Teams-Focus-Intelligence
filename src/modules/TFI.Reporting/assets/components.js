@@ -9,6 +9,10 @@ const primaryCategories = [
     ['ExclusiveThanks', 'Agradecimento exclusivo', null, '#7866a4'],
     ['ExclusiveFarewell', 'Despedida exclusiva', null, '#a36b24'],
     ['SimpleAcknowledgment', 'Confirmação simples', null, '#ac4e51'],
+    ['Informational', 'Informativa', null, '#247f9d'],
+    ['Mixed', 'Conteúdo misto', null, '#856a42'],
+    ['Social', 'Social', null, '#607e42'],
+    ['NonWork', 'Escopo pessoal declarado', null, '#896e87'],
     ['Inconclusive', 'Inconclusiva', 'INCONCLUSIVE_COUNT', '#8894a4']
 ];
 const priorities = ['P0', 'P1', 'P2', 'P3', 'P4', 'PX'];
@@ -23,8 +27,10 @@ const clock = new Intl.DateTimeFormat('pt-BR', {timeZone: 'America/Sao_Paulo', d
 const rows = model.Rows ?? [];
 const detail = model.Detail ?? [];
 const classificationVersions = new Map((model.ClassificationVersions ?? []).map(v=>[v.Configuration,v.ClassificationVersion]));
-const hasH1 = Array.from(classificationVersions.values()).some(v=>v==='1.1'||v==='1.2') || detail.some(row=>primaryCategories.some(c=>c[2]===null && c[0]===row.Category));
-const categories = primaryCategories.filter(c=>hasH1 || c[2]!==null);
+const h3Categories = new Set(['Informational','Mixed','Social','NonWork']);
+const hasH3 = Array.from(classificationVersions.values()).includes('1.3') || detail.some(row=>h3Categories.has(row.Category));
+const hasH1 = hasH3 || Array.from(classificationVersions.values()).some(v=>v==='1.1'||v==='1.2') || detail.some(row=>primaryCategories.some(c=>c[2]===null && c[0]===row.Category));
+const categories = primaryCategories.filter(c=>(hasH1 || c[2]!==null) && (hasH3 || !h3Categories.has(c[0])));
 const configurations = Array.from(new Set(rows.map(row=>row.Configuration).filter(Boolean))).sort();
 const configurationLabel = id => (classificationVersions.get(id) ? 'Método '+classificationVersions.get(id) : 'Método não identificado')+' · '+id.slice(0,16)+'…'+id.slice(-8);
 const catalog = new Map((model.Catalog ?? []).map(item => [item.Metric, item]));
@@ -303,8 +309,10 @@ function primaryComposition(day) {
     const selected=rangeRows(detail).filter(row=>row.Metric===code && (!day || row.Day===day) && (!category || row.Category===category) && (!priority || row.Priority===priority) && (!group || row.Group===group));
     const combined=measure(selected);
     if (combined.status!=='Observed' || combined.value!==total.value || selected.some(row=>!primaryCategories.some(c=>c[0]===row.Category))) return {total,values:null};
-    const values=categories.map(([key])=>selected.filter(row=>row.Category===key).reduce((n,row)=>n+row.Numerator,0));
-    return {total,values:values.reduce((a,b)=>a+b,0)===total.value?values:null};
+    const version=classificationVersions.get(byId('cfg')?.value || '');
+    const display=hasH3 && ['1.0','1.1','1.2'].includes(version) ? categories.filter(c=>!h3Categories.has(c[0]) && (version!=='1.0' || c[2]!==null)) : categories;
+    const values=display.map(([key])=>selected.filter(row=>row.Category===key).reduce((n,row)=>n+row.Numerator,0));
+    return {total,categories:display,values:values.reduce((a,b)=>a+b,0)===total.value?values:null};
 }
 function ringChart() {
     const composition=primaryComposition();
@@ -317,12 +325,12 @@ function ringChart() {
     const stops = values.map((v,i) => {
         const begin = offset;
         offset += v/total.value*100;
-        return categories[i][3]+' '+begin+'% '+offset+'%';
+        return composition.categories[i][3]+' '+begin+'% '+offset+'%';
     });
     ring.style.backgroundImage = 'conic-gradient('+stops.join(',')+')';
     ring.setAttribute('role','img');
     ring.setAttribute('aria-label','Composição das '+numeric(total.value)+' classificações');
-    const links = categories.map(([key,label,,color], i) => {
+    const links = composition.categories.map(([key,label,,color], i) => {
         const link = action('', () => selectFilter('cat',key));
         const marker = element('i');
         marker.style.backgroundColor = color;

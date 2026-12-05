@@ -139,9 +139,10 @@ function Get-TfiPersistentChanges($Session,$State,$Events) {
             $category=$classification.PrimaryCategory; $priority=$classification.Priority
             $method=$classification.Method; $classificationVersion=$classification.ClassificationVersion
         }
-        $h2=$null -ne $s.Snapshot.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.Snapshot.LayerVersions.ProductDefault -ceq 'sem03h2-product-1.0'
+        $h3=$null -ne $s.Snapshot.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.Snapshot.LayerVersions.ProductDefault -ceq 'sem03h3-product-1.0'
+        $h2=$h3 -or ($null -ne $s.Snapshot.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.Snapshot.LayerVersions.ProductDefault -ceq 'sem03h2-product-1.0')
         $h1=$h2 -or ($null -ne $s.Snapshot.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.Snapshot.LayerVersions.ProductDefault -ceq 'sem03h1-product-1.0')
-        $expectedVersion=if ($h2) {'1.2'} elseif ($h1) {'1.1'} else {'1.0'}
+        $expectedVersion=if ($h3) {'1.3'} elseif ($h2) {'1.2'} elseif ($h1) {'1.1'} else {'1.0'}
         if ($metric.State -ceq 'Available' -and $h1) {
             if ($null -eq $metric.PSObject.Properties['ClassificationVersion'] -or $metric.ClassificationVersion -cne $expectedVersion -or
                 $metric.PrimaryCategory -cne $category -or ($null -ne $classificationVersion -and $classificationVersion -cne $expectedVersion)) { throw 'TFI_PIPELINE_CLASSIFICATION_VERSION' }

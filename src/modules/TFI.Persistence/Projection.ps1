@@ -172,7 +172,7 @@ WHERE r.instance=@instance AND r.seq<=@projected AND d.classification_version IS
 GROUP BY r.configuration ORDER BY r.configuration
 '@ $p Rows $tx
             $classificationVersions=@(foreach ($v in $versionRows) {
-                if ($v.methods -ne 1 -or $v.classification_version -cnotin @('1.0','1.1','1.2')) { throw 'TFI_DB_CLASSIFICATION_VERSION' }
+                if ($v.methods -ne 1 -or $v.classification_version -cnotin @('1.0','1.1','1.2','1.3')) { throw 'TFI_DB_CLASSIFICATION_VERSION' }
                 [pscustomobject]@{Configuration=$v.configuration;ClassificationVersion=$v.classification_version}
             })
             $summary=[pscustomobject](Invoke-TfiSql $db @"

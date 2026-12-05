@@ -26,10 +26,12 @@ function ConvertTo-TfiAnalysisUtc($Value) {
     if ($Value -isnot [string] -or $Value -cnotmatch '\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,7})?Z\z') { throw 'UTC inválido.' }
     return [datetimeoffset]::Parse($Value,[Globalization.CultureInfo]::InvariantCulture,[Globalization.DateTimeStyles]::AssumeUniversal).UtcDateTime
 }
-function Test-TfiAnalysisTerm($Term) {
+function Test-TfiAnalysisTerm($Term,[bool]$H3=$false) {
+    $categories=@('Greeting','Farewell','Thanks','Acknowledgment','Demand','Urgency','PersonalAlias','CollectiveAlias','Interest','Technical','NeutralComplement')
+    if ($H3) { $categories+=@('Informational','Social','NonWork') }
     if (-not (Test-TfiAnalysisShape $Term @('Id','Category','Mode','Pattern','IgnoreCase','IgnoreAccents','IgnorePunctuation','Enabled'))) { return $false }
     if ($Term.Id -isnot [string] -or $Term.Id -cnotmatch '\A[a-z0-9][a-z0-9_.-]{0,95}\z' -or
-        $Term.Category -isnot [string] -or $Term.Category -cnotin @('Greeting','Farewell','Thanks','Acknowledgment','Demand','Urgency','PersonalAlias','CollectiveAlias','Interest','Technical','NeutralComplement') -or
+        $Term.Category -isnot [string] -or $Term.Category -cnotin $categories -or
         $Term.Mode -isnot [string] -or $Term.Mode -cnotin @('Exact','Phrase','Glob') -or
         $Term.Pattern -isnot [string] -or $Term.Pattern.Length -lt 1 -or $Term.Pattern.Length -gt 128 -or
         $Term.Pattern -cne $Term.Pattern.Trim() -or $Term.Pattern -cmatch '[\p{Cc}\p{Cf}]' -or $Term.Pattern -cnotmatch '[\p{L}\p{N}]' -or
@@ -37,6 +39,10 @@ function Test-TfiAnalysisTerm($Term) {
     if ($Term.Mode -ceq 'Glob') {
         if ($Term.Category -cin @('PersonalAlias','CollectiveAlias','NeutralComplement') -or $Term.Pattern -cnotmatch '\A\*?[^*?]+\*?\z' -or -not $Term.Pattern.Contains('*')) { return $false }
     } elseif ($Term.Pattern.Contains('*')) { return $false }
+    if ($Term.Category -cin @('Informational','Social','NonWork') -and ($Term.Mode -cne 'Exact' -or $Term.IgnorePunctuation)) { return $false }
+    if ($Term.Category -ceq 'Informational' -and $Term.Pattern -notmatch '\A(?:o|a) [\p{L}\p{M}]{2,40} (?:está disponível|foi cancelad[ao]|foi publicad[ao])\z') { return $false }
+    if ($Term.Category -ceq 'Social' -and $Term.Pattern -notmatch '\A(?:feliz aniversário|parabéns pelo aniversário)\z') { return $false }
+    if ($Term.Category -ceq 'NonWork' -and $Term.Pattern -notmatch '\Aassunto pessoal: [\p{L}\p{M} ]+\z') { return $false }
     if ($Term.Category -cin @('PersonalAlias','CollectiveAlias') -and $Term.IgnorePunctuation) { return $false }
     return $true
 }
@@ -190,11 +196,14 @@ function Get-TfiMessageAnalysis {
             ($null -ne $cfg.EffectiveUntilUtc -and $at -ge (ConvertTo-TfiAnalysisUtc $cfg.EffectiveUntilUtc))) {
             return (New-TfiAnalysisError 'TFI_ANL_VIGENCY' '$.Input')
         }
+        $h3=$null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h3-product-1.0'
+        $h2=$h3 -or ($null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h2-product-1.0')
+        $h1=$h2 -or ($null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h1-product-1.0')
         $terms=[Collections.Generic.List[object]]::new()
         $ids=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
         foreach ($entry in $s.Terms) {
             if (-not (Test-TfiAnalysisShape $entry @('Definition','Origin')) -or $entry.Origin -cnotin @('ProductDefault','ChannelDefault','UserGeneral','UserChannel') -or
-                -not (Test-TfiAnalysisTerm $entry.Definition) -or -not $ids.Add($entry.Definition.Id)) { return (New-TfiAnalysisError 'TFI_ANL_TERM' '$.Snapshot.Terms') }
+                -not (Test-TfiAnalysisTerm $entry.Definition $h3) -or ($entry.Definition.Category -ceq 'NonWork' -and $entry.Origin -cnotin @('UserGeneral','UserChannel')) -or -not $ids.Add($entry.Definition.Id)) { return (New-TfiAnalysisError 'TFI_ANL_TERM' '$.Snapshot.Terms') }
             if ($entry.Definition.Enabled) { $terms.Add($entry.Definition) }
         }
         if ($d.Decision -cin @('Duplicate','Rejected','Inconclusive')) { return [pscustomobject]@{State=$d.Decision;Analysis=$null;Error=$null} }
@@ -220,9 +229,7 @@ function Get-TfiMessageAnalysis {
             if ($e.EventKind -ceq 'Deleted') { return [pscustomobject]@{State='Deleted';Analysis=$null;Error=$null} }
         } else { return (New-TfiAnalysisError 'TFI_ANL_ELIGIBILITY' '$.Integrity') }
         $evidence=[Collections.Generic.List[string]]::new(); $limits=[Collections.Generic.List[string]]::new()
-        $h2=$null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h2-product-1.0'
-        $h1=$h2 -or ($null -ne $s.LayerVersions.PSObject.Properties['ProductDefault'] -and $s.LayerVersions.ProductDefault -ceq 'sem03h1-product-1.0')
-        $evidence.Add($(if ($h2) {'LexicalMethodV1_2'} elseif ($h1) {'LexicalMethodV1_1'} else {'LexicalMethodV1'})); $limits.Add('LexicalNotSemantic')
+        $evidence.Add($(if ($h3) {'LexicalMethodV1_3'} elseif ($h2) {'LexicalMethodV1_2'} elseif ($h1) {'LexicalMethodV1_1'} else {'LexicalMethodV1'})); $limits.Add('LexicalNotSemantic')
         if ($e.FormalMention -cne 'No') { $limits.Add('FormalTargetNotObservable') }
         $reference='Unknown'; $exclusive='Unknown'; $demand='Unknown'
         if ($e.TextStatus -cne 'Known') {
@@ -235,8 +242,8 @@ function Get-TfiMessageAnalysis {
             $guard=$false; $imperativeGuard=$false
             if ($null -ne $s.LayerVersions) {
                 $productLayer=$s.LayerVersions.PSObject.Properties['ProductDefault']
-                $guard=$null -ne $productLayer -and $productLayer.Value -cin @('sem02-product-1.0','sem03-product-1.0','sem03h1-product-1.0','sem03h2-product-1.0')
-                $imperativeGuard=$null -ne $productLayer -and $productLayer.Value -cin @('sem03-product-1.0','sem03h1-product-1.0','sem03h2-product-1.0')
+                $guard=$null -ne $productLayer -and $productLayer.Value -cin @('sem02-product-1.0','sem03-product-1.0','sem03h1-product-1.0','sem03h2-product-1.0','sem03h3-product-1.0')
+                $imperativeGuard=$null -ne $productLayer -and $productLayer.Value -cin @('sem03-product-1.0','sem03h1-product-1.0','sem03h2-product-1.0','sem03h3-product-1.0')
             }
             $demandOutside=$false; $implicitProven=$false; $optionalH2=$false
             $outsideGroups=@{}
@@ -348,9 +355,30 @@ function Get-TfiMessageAnalysis {
             elseif ($available.ContainsKey('PersonalAlias') -and $available.ContainsKey('CollectiveAlias')) { $reference='No' }
             else { $limits.Add('ReferenceTermsAbsent') }
             if ($hits.ContainsKey('PersonalAlias') -and $hits.ContainsKey('CollectiveAlias')) { $limits.Add('ReferenceAmbiguous') }
+            $scopedDemand=$false
+            if ($h3 -and $optionalH2 -and $hits.ContainsKey('Demand') -and $e.ConversationKind -ceq 'Direct' -and $e.Direction -cin @('Received','Sent') -and $e.FormalMention -ceq 'No' -and
+                $raw -cmatch '\A[\p{L}\p{M} ]+\. [\p{L}\p{M} ]+\.?\z' -and
+                $raw -cnotmatch '(?<![\p{L}\p{M}\p{N}_])(?:não|nao|nunca|sem)(?![\p{L}\p{M}\p{N}_])') {
+                $parts=@([regex]::Split($raw.TrimEnd([char[]]@('.')),'\. '))
+                $optRx=New-TfiAnalysisRegex '\A(?:pode|poderia|consegue) (?:revisar|conferir|enviar|validar)(?: urgente)? (?:se (?:quiser|desejar|preferir)|caso (?:queira|deseje|prefira))\z'
+                $indRx=New-TfiAnalysisRegex '\A(favor (?:verificar|revisar|encaminhar|atualizar)) (?:o|a|os|as) (?!(?:isso|isto|aquilo|nada|tudo|hoje|amanhã|qualquer|outro|outra|urgente)\z)[\p{L}\p{M}]{2,40}\z'
+                if ($parts.Count -eq 2) {
+                    for ($i=0;$i -lt 2;$i++) {
+                        $m=$indRx.Match($parts[$i])
+                        if (-not $m.Success -or -not $optRx.IsMatch($parts[1-$i])) { continue }
+                        foreach ($term in $terms) {
+                            if ($term.Category -ceq 'Demand' -and $term.Mode -ceq 'Phrase' -and
+                                (ConvertTo-TfiAnalysisText $term.Pattern $term) -ceq (ConvertTo-TfiAnalysisText $m.Groups[1].Value $term)) {
+                                $scopedDemand=$true; break
+                            }
+                        }
+                    }
+                }
+            }
             if ($hits.ContainsKey('Demand')) {
                 $negation=New-TfiAnalysisRegex '(?<![\p{L}\p{M}\p{N}_])(?:não|nao|nunca|sem)(?![\p{L}\p{M}\p{N}_])'
-                if ($h2 -and $optionalH2) { $limits.Add('DemandOptionalAmbiguous'); $limits.Add('DemandContextAmbiguous') }
+                if ($h3 -and $scopedDemand) { $demand='Yes'; $evidence.Add('DemandDetected'); $evidence.Add('IndependentDemandProven') }
+                elseif ($h2 -and $optionalH2) { $limits.Add('DemandOptionalAmbiguous'); $limits.Add('DemandContextAmbiguous') }
                 elseif (($guard -and -not $demandOutside) -or $negation.IsMatch($e.Text.Normalize([Text.NormalizationForm]::FormC).ToLowerInvariant())) { $limits.Add('DemandContextAmbiguous') }
                 else { $demand='Yes'; $evidence.Add('DemandDetected'); if ($h2 -and $implicitProven) { $evidence.Add('ImplicitDemandProven') } }
             } else { $limits.Add('DemandAbsenceNotProven') }
@@ -387,6 +415,37 @@ function Get-TfiMessageAnalysis {
                             $proof=@{Thanks='ExclusiveThanksProven';Farewell='ExclusiveFarewellProven';Acknowledgment='SimpleAcknowledgmentProven'}
                             $evidence.Add($proof[$family]); $exclusive='No'; $demand='No'
                             $null=$limits.Remove('DemandAbsenceNotProven'); break
+                        }
+                    }
+                }
+                if ($h3 -and $demand -ceq 'Unknown' -and -not $veto -and $e.Direction -cin @('Received','Sent') -and
+                    -not $optionalH2 -and ($safe -or $raw -cmatch '\Aassunto pessoal: [\p{L}\p{M} ]+[.!]?\z')) {
+                    # Frases integrais, sem consumir resíduos ou usar curinga como prova.
+                    $segments=@([regex]::Split($e.Text.Trim().TrimEnd([char[]]@('.','!')),'[.!] +'))
+                    $contentFamilies=[Collections.Generic.List[string]]::new()
+                    $valid=$segments.Count -ge 1 -and $segments.Count -le 2
+                    if ($valid) {
+                        foreach ($segment in $segments) {
+                            $segmentFamilies=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+                            foreach ($term in $terms) {
+                                if ($term.Category -cnotin @('Informational','Social','NonWork','Greeting','Thanks','Farewell','Acknowledgment') -or $term.Mode -ceq 'Glob') { continue }
+                                if ($term.Category -cin @('Informational','Social','NonWork') -and $term.Mode -cne 'Exact') { continue }
+                                $literal=ConvertTo-TfiAnalysisText $term.Pattern $term
+                                if ((ConvertTo-TfiAnalysisText $segment $term) -ceq $literal) { $null=$segmentFamilies.Add($term.Category) }
+                            }
+                            if ($segmentFamilies.Count -ne 1) { $valid=$false; break }
+                            foreach ($family in $segmentFamilies) { $contentFamilies.Add($family) }
+                        }
+                    }
+                    if ($valid -and $contentFamilies.Count -eq $segments.Count) {
+                        $distinct=@($contentFamilies | Sort-Object -Unique)
+                        $content=$null
+                        if ($distinct.Count -eq 1 -and $distinct[0] -cin @('Informational','Social')) { $content=$distinct[0] }
+                        elseif ($segments.Count -eq 1 -and $distinct[0] -ceq 'NonWork') { $content='NonWork' }
+                        elseif ($distinct.Count -eq 2 -and 'NonWork' -cnotin $distinct -and @($distinct | Where-Object { $_ -cin @('Informational','Social') }).Count -gt 0) { $content='Mixed' }
+                        if ($null -ne $content) {
+                            $contentProof=@{Informational='InformationalProven';Mixed='MixedProven';Social='SocialProven';NonWork='NonWorkProven'}
+                            $evidence.Add($contentProof[$content]); $exclusive='No'
                         }
                     }
                 }

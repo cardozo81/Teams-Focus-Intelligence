@@ -115,9 +115,10 @@ function Save-TfiPersistenceBatch {
         $now=Get-TfiNow
         if ($Changes.Count -gt 0) {
             $cfg=$Snapshot.EffectiveConfiguration
-            $h2=$null -ne $Snapshot.LayerVersions.PSObject.Properties['ProductDefault'] -and $Snapshot.LayerVersions.ProductDefault -ceq 'sem03h2-product-1.0'
+            $h3=$null -ne $Snapshot.LayerVersions.PSObject.Properties['ProductDefault'] -and $Snapshot.LayerVersions.ProductDefault -ceq 'sem03h3-product-1.0'
+            $h2=$h3 -or ($null -ne $Snapshot.LayerVersions.PSObject.Properties['ProductDefault'] -and $Snapshot.LayerVersions.ProductDefault -ceq 'sem03h2-product-1.0')
             $h1=$h2 -or ($null -ne $Snapshot.LayerVersions.PSObject.Properties['ProductDefault'] -and $Snapshot.LayerVersions.ProductDefault -ceq 'sem03h1-product-1.0')
-            $version=if ($h2) {'1.2'} elseif ($h1) {'1.1'} else {'1.0'}
+            $version=if ($h3) {'1.3'} elseif ($h2) {'1.2'} elseif ($h1) {'1.1'} else {'1.0'}
             foreach ($change in $Changes) {
                 if ($change.Values.configuration -cne $cfg.ConfigurationVersion -or
                     ($null -ne $change.Values.classification_version -and $change.Values.classification_version -cne $version)) { throw 'TFI_DB_CLASSIFICATION_VERSION' }
