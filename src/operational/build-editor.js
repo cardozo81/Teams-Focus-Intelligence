@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'../..');
 const dir=path.join(root,'src/operational');
 const read=p=>fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n');
 const hash=s=>crypto.createHash('sha256').update(s,'utf8').digest('base64');
-const script=read(path.join(dir,'editor-model.js'))+'\n'+read(path.join(dir,'editor-ui.js'));
+const script=read(path.join(dir,'editor-model.js'))+'\n'+read(path.join(dir,'editor-fields.js'))+'\n'+read(path.join(dir,'editor-ui.js'));
 const style=read(path.join(dir,'editor.css'));
 const bundle=read(path.join(root,'config/operational.bundle.synthetic.example.json')).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
 if(/<\/script/i.test(script)||/<\/style/i.test(style))throw Error('TFI_OP_BUILD');

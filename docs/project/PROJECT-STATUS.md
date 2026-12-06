@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## Onda 7A — incremento candidato (06/12/2026)
+
+Central offline com 13 áreas, estado de rascunho, 30 helpers, fontes e modos dependentes, conversão São Paulo/UTC. 39 contrastes de engenharia em V8/DOM simulado aprovados. Gate Chrome e expansão guiada permanecem pendentes. REAL-02 NO-GO. [Registro](../engineering/TFI-WAVE-07A.md).
+
 ## Onda 6F — continuidade operacional (06/12/2026)
 
 Retomada governada em laboratórios vinculados, histórico privado de configurações, saúde por fonte e simulação de preferências. Gate seletivo local aprovado em WindowsNative e Chrome com 35 verificações nativas e 17 no navegador. As issues #1, #9, #12, #18, #19 e #20 mantêm critérios próprios. Aceite visual humano em aberto. REAL-02 NO-GO. [Registro](../engineering/TFI-WAVE-06F.md).

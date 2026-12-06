@@ -1,5 +1,9 @@
 # TFI-UX-BASELINE-001 · Rastreabilidade C1
 
+## Onda 7A — Central de Configurações, candidato
+
+Tokens da baseline extraídos sem alterar o original; menu, cards, badges e grids aplicados ao editor. Cobertura estática dos helpers em editor-fields.js e gate focal Test-TfiWave07AChrome.js preparado; aceite visual e controles guiados avançados pendentes. [Registro](../../../engineering/TFI-WAVE-07A.md).
+
 ## #10 — Aceite humano consolidado com ressalvas e transição para #2 (04/12/2026)
 
 O responsável respondeu “recomendações aprovadas” à recomendação explícita de encerramento da onda de reporting mediante aceite consolidado. Registra-se aceite de produto no perímetro sintético pessoal, com as ressalvas documentadas: fidelidade visual e desvios conhecidos (UX-01), evidências e limites da acessibilidade (UX-02), filtros/escalas e dependências de domínio (UX-03), RF-018/UX-06 e aceite específico OBS-04. Não se afirma inspeção humana das 40 capturas nem nova comparação pareada, auditoria assistiva integral ou certificação WCAG; 4 ocorrências não computáveis e 18 alvos pequenos permanecem limitações da avaliação, não violações comprovadas. Aceite não equivale a prova adicional. OBS-03 com identidade de execução não reconfirmada pelo cabeçalho ausente; limites focais atendidos pela evidência humana recebida. Preservar evidências, baseline imutável, ZIP pessoal e runtime; nenhum teste adicional por rotina. Encerrar #10 por aceite com ressalvas, sem reabrir #5/#11; corrigir achados materiais futuros sob escopo específico. Dependências seguem #2/#8/#9/#18/#19/#20/#12/#1. Nenhuma autorização institucional ou transferência corporativa inferida; REAL-02 NO-GO por Entra.

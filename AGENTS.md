@@ -1,5 +1,9 @@
 # Instruções permanentes para agentes — TFI
 
+## Onda 7A — incremento candidato (06/12/2026)
+
+Mandato aprovado da Central de Configurações, escritor exclusivo ChatGPT/GitHub enquanto Codex indisponível. Estado único, helpers e navegação; 39 contrastes V8 com DOM simulado aprovados; Chrome/Windows e controles avançados residuais. Não declarar onda concluída, preservar 6F e REAL-02 NO-GO. [Registro](docs/engineering/TFI-WAVE-07A.md).
+
 ## Onda 6F — continuidade operacional sintética (06/12/2026)
 
 Escritor exclusivo Codex no mandato local. Pacote imutável privado e retomada por nome, identidade SQLite e SHA-256 vinculados. O orçamento por laboratório segue o ciclo da primeira execução e suas retomadas. Gate técnico integrado aprovado com 35 verificações nativas e 17 em Chrome no perímetro sintético. Evidências 6C/6D/6E preservadas. REAL-02 NO-GO. [Procedimento e limites](docs/engineering/TFI-WAVE-06F.md).

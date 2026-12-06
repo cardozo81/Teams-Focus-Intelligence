@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 06/12/2026 — Onda 7A, incremento candidato
+
+- Central offline: 13 áreas, controle de estado, ajuda contextual, canais declarados e edição temporal São Paulo/UTC. Build reproduzível; 39 contrastes V8/DOM simulado aprovados; gate Chrome preparado, não executado. [Registro](docs/engineering/TFI-WAVE-07A.md).
+
 ## 06/12/2026 — Onda 6F, continuidade operacional
 
 - Retomada por identidade de banco e pacote registrado, histórico privado por SHA-256, preservação do orçamento acumulado de IA e saúde multicanal no relatório.

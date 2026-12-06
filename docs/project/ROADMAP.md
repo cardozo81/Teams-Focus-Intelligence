@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## Onda 7A — Central de Configurações (06/12/2026)
+
+Incremento candidato de UX e catálogo de campos; completar controles guiados avançados e evidências nativas/visuais, um gate consolidado seletivo. Não repetir 6F. [Escopo e residuais](../engineering/TFI-WAVE-07A.md).
+
 ## Onda 6F — continuidade operacional (06/12/2026)
 
 Registro privado, retomada vinculada, saúde multicanal e preferências simuladas aprovados no gate técnico sintético. A qualificação de escala representativa, avaliação semântica independente e critérios das fontes reais permanecem em aberto. [Registro](../engineering/TFI-WAVE-06F.md).

@@ -1,0 +1,211 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const {execFileSync,spawn}=require('node:child_process');
+const {createHash}=require('node:crypto');
+const {pathToFileURL}=require('node:url');
+const {setTimeout:delay}=require('node:timers/promises');
+const {trackChrome,ownedProfile,finishChrome,withTeardown}=require('./TfiChromeTeardown');
+
+function verifyCsp(html) {
+    const [,policy]=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
+    assert(policy.includes("connect-src 'none'")&&!policy.includes('unsafe-inline'));
+    assert(!/<iframe\b|<(?:script[^>]+src|link[^>]+href)\s*=/i.test(html));
+    for(const tag of ['script','style']){
+        const [,asset]=html.match(new RegExp('<'+tag+'>([\\s\\S]*?)</'+tag+'>'));
+        assert(policy.includes('sha256-'+createHash('sha256').update(asset).digest('base64')));
+    }
+}
+
+async function run(editor,browser) {
+    const wave='TFI_7A';
+    const editorHtml=fs.readFileSync(editor,'utf8');
+    verifyCsp(editorHtml);
+    const started=Date.now();
+    let phase='conexao';
+    const mark=(event,details='')=>console.log(wave+'_CDP phase='+phase+' event='+event+' ms='+(Date.now()-started)+(details?' '+details:''));
+    const temp=fs.realpathSync(os.tmpdir());
+    const profile=fs.mkdtempSync(path.join(temp,'tfi-editor-7a-'));
+    const remove=ownedProfile(temp,profile);
+    const chrome=spawn(browser,['--headless','--no-first-run','--disable-sync','--disable-background-networking','--no-proxy-server',
+        '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],
+        {windowsHide:true,stdio:['ignore','ignore','pipe']});
+    const process=trackChrome(chrome);
+    chrome.once('exit',(code,signal)=>mark('processo-encerrado','code='+code+' signal='+signal));
+    let socket,browserSocket,browserAddress,seq=0,checks=0;
+    const pending=new Map(),errors=[],http=[];
+    await withTeardown(async ()=>{
+        let stderr='';
+        chrome.stderr.on('data',data=>{
+            if(browserAddress)return;
+            stderr=(stderr+data).slice(-4096);
+            browserAddress=stderr.match(/ws:\/\/127\.0\.0\.1:\d+\/devtools\/browser\/[a-f0-9-]+/)?.[0];
+        });
+        for(let i=0;!browserAddress&&!process.stopped&&i<100;i++)await delay(50);
+        if(process.launchError)throw process.launchError;
+        assert(browserAddress,'endereço local do Chrome');
+        mark('porta-local');
+        const local=new URL(browserAddress);
+        const targets=await (await fetch('http://'+local.host+'/json/list',{signal:AbortSignal.timeout(12000)})).json();
+        socket=new WebSocket(targets.find(target=>target.type==='page').webSocketDebuggerUrl);
+        await new Promise((resolve,reject)=>{
+            const timer=setTimeout(()=>reject(Error('Conexão local com o Chrome indisponível')),12000);
+            socket.onopen=()=>{clearTimeout(timer);resolve();};
+            socket.onerror=()=>{clearTimeout(timer);reject(Error('Falha no canal local do Chrome'));};
+        });
+        socket.onmessage=({data})=>{
+            const reply=JSON.parse(data);
+            if(reply.id){pending.get(reply.id)?.(reply);pending.delete(reply.id);}
+            else if(reply.method==='Runtime.exceptionThrown')errors.push(reply.params.exceptionDetails.exception?.description??reply.params.exceptionDetails.text);
+            else if(reply.method==='Log.entryAdded'&&reply.params.entry.level==='error')errors.push(reply.params.entry.text);
+            else if(reply.method==='Network.requestWillBeSent'&&/^https?:/.test(reply.params.request.url))http.push(reply.params.request.url);
+            else if(reply.method==='Network.requestWillBeSent'&&reply.params.type==='Document')mark('requisicao-documento');
+            else if(reply.method==='Network.responseReceived'&&reply.params.type==='Document')mark('resposta-documento');
+            else if(reply.method==='Page.frameNavigated'&&!reply.params.frame.parentId)mark('documento-navegado');
+            else if(reply.method==='Page.loadEventFired')mark('documento-carregado');
+        };
+        socket.onclose=({code})=>mark('conexao-pagina-fechada','code='+code);
+        mark('conexao-pagina-aberta');
+        const send=(method,params={})=>new Promise((resolve,reject)=>{
+            const id=++seq;
+            const timer=setTimeout(()=>{pending.delete(id);reject(Error(phase+' '+method+' sem resposta CDP'));},10000);
+            pending.set(id,reply=>{clearTimeout(timer);if(reply.error)reject(Error(reply.error.message));else resolve(reply.result);});
+            socket.send(JSON.stringify({id,method,params}));
+        });
+        async function value(expression,awaitPromise=false){
+            const result=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise});
+            if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description??result.exceptionDetails.text);
+            return result.result.value;
+        }
+        async function waitFor(expression){
+            for(let i=0;i<80;i++){if(await value(expression))return;await delay(75);}
+            assert.fail(expression+'\n'+errors.join('\n'));
+        }
+        async function go(label,file,selector){
+            phase=label;
+            await value('window.tfiBeforeNavigation=true');
+            mark('navegacao-enviada');
+            const navigation=await send('Page.navigate',{url:pathToFileURL(path.resolve(file)).href});
+            assert(!navigation.errorText&&!navigation.isDownload,phase+' '+JSON.stringify(navigation));
+            mark('navegacao-confirmada');
+            await waitFor('!window.tfiBeforeNavigation&&document.readyState==="complete"&&!!document.querySelector('+JSON.stringify(selector)+')');
+            mark('javascript-confirmado');
+        }
+        async function click(selector){
+            await value('document.querySelector('+JSON.stringify(selector)+').click()');
+        }
+        async function change(name,newValue){
+            const event='new Event("change",{bubbles:true})';
+            await value('(()=>{const el=document.getElementById('+JSON.stringify(name)+');el.value='+JSON.stringify(newValue)+';el.dispatchEvent('+event+');})()');
+        }
+        async function exactly(expr,expected){
+            assert.deepEqual(await value(expr),expected,expr+'\n'+errors.join('\n'));checks++;
+        }
+        async function contains(expr,expected){
+            assert.match(await value(expr),expected,expr+'\n'+errors.join('\n'));checks++;
+        }
+        for(const domain of ['Page','Runtime','Log','Network'])await send(domain+'.enable');
+        await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+        await go('central',editor,'#draft-state');
+        await waitFor('document.getElementById("summary")?.textContent.includes("1 fonte(s)")');
+        await exactly('document.querySelectorAll("#nav button").length',13);
+        await exactly('document.querySelectorAll("[data-guided]").length',30);
+        await exactly('[...document.querySelectorAll("[data-guided]")].every(e=>document.getElementById("hint_"+e.id)?.textContent&&document.getElementById("meta_"+e.id)?.textContent)',true);
+        for(const page of ['overview','channels','monitor','classification','groups','prefs','agenda','ai','performance','storage','history','security','advanced']){
+            await click('[data-page='+page+']');
+            await exactly('document.querySelector("[data-panel='+page+']").hidden',false);
+            await exactly('document.querySelectorAll("[data-panel]:not([hidden])").length',1);
+        }
+        await click('[data-page=performance]');
+        await exactly('document.getElementById("workers").disabled',true);
+        await change('mode','Concurrent');
+        await exactly('document.getElementById("workers").disabled',false);
+        await click('[data-page=monitor]');
+        await change('polls','');
+        await exactly('document.getElementById("export").disabled',true);
+        await exactly('document.getElementById("polls").getAttribute("aria-invalid")','true');
+        await click('[data-page=performance]');
+        await change('batch','4');
+        await exactly('document.getElementById("polls").value','');
+        await exactly('document.getElementById("batch").value','4');
+        await click('[data-page=monitor]');
+        await change('polls','0');
+        await exactly('document.getElementById("export").disabled',false);
+        await change('teams-from','2026-12-07T09:00:00');
+        await exactly('JSON.parse(document.getElementById("json").value).Configuration.Teams.FromUtc','2026-12-07T12:00:00Z');
+        await click('[data-page=channels]');
+        await exactly('document.getElementById("shared").disabled',true);
+        await exactly('document.getElementById("shared").checked',false);
+        await click('#calendar');
+        await exactly('document.getElementById("shared").checked',true);
+        await click('#shared');
+        await exactly('document.getElementById("summary").textContent.includes("Outlook Agenda")',false);
+        await click('#calendar');await click('#calendar');
+        await exactly('document.getElementById("shared").checked',false);
+        await click('[data-page=prefs]');
+        await click('#prefs-enable');await click('#quiet-enabled');
+        await change('quiet-from','23:00');await change('quiet-to','23:00');
+        await exactly('document.getElementById("export").disabled',true);
+        await change('quiet-to','06:30');
+        await exactly('JSON.parse(document.getElementById("json").value).Preferences.QuietHours.StartMinute',1380);
+        await exactly('document.getElementById("export").disabled',false);
+        await click('[data-page=advanced]');
+        await value('(()=>{const e=document.getElementById("json");e.value="{";e.dispatchEvent(new Event("input"));})()');
+        await click('#apply');await exactly('document.getElementById("export").disabled',true);
+        await value('window.confirm=()=>true');await click('#discard');
+        await exactly('document.getElementById("export").disabled',false);
+        await click('[data-page=overview]');
+        await change('revision','candidate-7a');
+        await value('window.confirm=()=>false');
+        await value('(()=>{const dt=new DataTransfer();dt.items.add(new File([document.getElementById("initial").textContent],"import.json"));const el=document.getElementById("import");el.files=dt.files;el.dispatchEvent(new Event("change"));})()');
+        await waitFor('!document.getElementById("import").disabled');
+        await exactly('document.getElementById("revision").value','candidate-7a');
+        await value('window.confirm=()=>true');
+        await value('(()=>{const dt=new DataTransfer();dt.items.add(new File([document.getElementById("initial").textContent],"import.json"));const el=document.getElementById("import");el.files=dt.files;el.dispatchEvent(new Event("change"));})()');
+        await waitFor('!document.getElementById("import").disabled');
+        await exactly('document.getElementById("revision").value','synthetic-001');
+        await exactly('JSON.parse(document.getElementById("json").value).Schema','TFI.Operational.Bundle/1.0');
+        await click('#toggle-nav');
+        await exactly('document.getElementById("toggle-nav").getAttribute("aria-expanded")','false');
+        await click('#toggle-nav');
+        await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+        await exactly('document.documentElement.scrollWidth<=window.innerWidth',true);
+        await click('[data-page=ai]');
+        await exactly('document.getElementById("ai-routes").rows.length',4);
+        await exactly('document.documentElement.scrollWidth<=window.innerWidth',true);
+        await click('[data-page=performance]');
+        await value('document.querySelector("[data-field=workers] summary").focus()');
+        await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+        await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+        await exactly('document.querySelector("[data-field=workers] details").open',true);
+        assert.deepEqual(errors,[]);
+        assert.deepEqual(http,[]);
+    },async ()=>{
+        phase='encerramento';
+        const requestClose=browserAddress?()=>new Promise((resolve,reject)=>{
+            browserSocket=new WebSocket(browserAddress);
+            browserSocket.onclose=({code})=>mark('conexao-browser-fechada','code='+code);
+            const timer=setTimeout(()=>reject(Error('Canal de encerramento do Chrome indisponível')),2000);
+            browserSocket.onopen=()=>{
+                clearTimeout(timer);
+                try{browserSocket.send(JSON.stringify({id:1,method:'Browser.close'}));mark('browser-close-enviado');resolve();}
+                catch(error){reject(error);}
+            };
+            browserSocket.onerror=()=>{clearTimeout(timer);reject(Error('Canal de encerramento do Chrome falhou'));};
+        }):null;
+        try{await finishChrome(process,requestClose,remove);mark('perfil-removido');}
+        finally{
+            chrome.stderr.destroy();
+            chrome.unref();
+            browserSocket?.close();
+            socket?.close();
+        }
+    },(marker,error)=>console.error(marker.replace('TFI_6B',wave),error));
+    console.log(wave+'_BROWSER_OK checks='+checks+' CSP=ok JS_ERRORS=0 HTTP=0');
+    console.log(wave+'_TEARDOWN_OK');
+}
+const [editor,browser]=process.argv.slice(2);
+if(!editor||!browser||typeof WebSocket==='undefined')throw Error('Uso: node Test-TfiWave07AChrome.js Editor Chrome');
+run(editor,browser).catch(error=>{console.error(error);process.exitCode=1;});
