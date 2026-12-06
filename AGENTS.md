@@ -1,5 +1,9 @@
 # Instruções permanentes para agentes — TFI
 
+## Onda 7A — correção focal do protocolo CDP de teclado (06/12/2026)
+
+Parser nativo e reaproveitamento de bundles aprovados; Chrome chegou ao último assert de teclado e teardown foi confirmado. Corrigido protocolo Enter CDP por reprodução em Chromium/Linux; não alterar produto. Reexecutar somente Chrome e quatro Inspect via -ResidualFrom original. [Registro](docs/engineering/TFI-WAVE-07A-CENTRAL.md). REAL-02 NO-GO.
+
 ## Onda 7A — correção de montagem do executor residual (06/12/2026)
 
 A execução humana de `b49dfc226fc009d465452cfaa6da4dbe621532d4` confirmou sincronização e identidade, mas terminou em ParserError antes de executar qualquer etapa do gate residual. Causa: substituição textual JavaScript interpretou a sequência `$'` da regex de nome do diretório como expansão do sufixo do arquivo; houve duplicação do bloco Chrome/Inspect e perda do fechamento literal. Erro de montagem do hotfix, não do PowerShell nem do produto. Corrigido por concatenação literal de fatias, restaurando a regex ancorada e o sufixo original byte a byte no texto UTF-8. Verificações focais: identificação da duplicação, regex exata, igualdade do sufixo, unicidade dos marcadores, BOM e balanceamento lexical. Sem parser PowerShell nativo neste ambiente; exigir ParseFile sem erros na máquina pessoal antes de executar. Build e 85 contrastes Node da base `4221efc22503f3e20e0e2e79adc60137378a9609` preservados. Nenhuma etapa Chrome ou Inspect executada na tentativa. Usar o mesmo diretório de evidência original, sem repetição de Node/build. REAL-02 NO-GO.

@@ -256,10 +256,25 @@ async function run(editor,browser,evidenceDir) {
         await exactly('document.documentElement.scrollWidth<=window.innerWidth',true);
         await shot('07-mobile-ia');
         await click('[data-page=performance]');
-        await value('document.querySelector("[data-field=workers] summary").focus()');
-        await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
-        await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
-        await exactly('document.querySelector("[data-field=workers] details").open',true);
+        phase='helper-teclado';
+        const helper='document.querySelector("[data-field=workers] details")';
+        const summary='document.querySelector("[data-field=workers] summary")';
+        await exactly(helper+'.open',false);
+        await value(summary+'.focus()');
+        await exactly('document.activeElement==='+summary,true);
+        // CDP keyDown sem text não emite keypress para Enter em summary nativo.
+        const enter={key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13};
+        await send('Input.dispatchKeyEvent',{type:'keyDown',...enter,text:'\r',unmodifiedText:'\r'});
+        await send('Input.dispatchKeyEvent',{type:'keyUp',...enter});
+        await waitFor(helper+'.open===true');
+        await exactly(helper+'.open',true);
+        await exactly('document.activeElement==='+summary,true);
+        const space={key:' ',code:'Space',windowsVirtualKeyCode:32,nativeVirtualKeyCode:32};
+        await send('Input.dispatchKeyEvent',{type:'keyDown',...space});
+        await send('Input.dispatchKeyEvent',{type:'keyUp',...space});
+        await waitFor(helper+'.open===false');
+        await exactly(helper+'.open',false);
+        mark('helper-teclado-ok','Enter=abriu Space=fechou');
         assert.deepEqual(errors,[]);
         assert.deepEqual(http,[]);
     },async ()=>{

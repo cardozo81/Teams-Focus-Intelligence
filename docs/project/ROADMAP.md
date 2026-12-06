@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## Onda 7A — correção focal do protocolo CDP de teclado (06/12/2026)
+
+Retomar Chrome 7A e quatro Inspect; preservar build, Node, parser e evidência anterior. A sessão Chrome precisa concluir asserts globais e teclado. Aceite visual separado.
+
 ## Onda 7A — correção de montagem do executor residual (06/12/2026)
 
 Executar parser nativo focal antes do gate residual corrigido, preservando build e 85 contrastes. Chrome e quatro Inspect ainda pendentes; #21 aberta.

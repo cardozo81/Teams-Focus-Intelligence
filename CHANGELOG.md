@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## Onda 7A — correção focal do protocolo CDP de teclado (06/12/2026)
+
+- Corrige emissão CDP de Enter (text CR) no teste de helper, verifica foco e abertura/fechamento nativos. Sem alteração de produto; gate residual pendente.
+
 ## Onda 7A — correção de montagem do executor residual (06/12/2026)
 
 - Restaura literal da regex e elimina duplicação involuntária do executor residual. Produto e política de limpeza inalterados. Parser nativo e gate residual pendentes.
