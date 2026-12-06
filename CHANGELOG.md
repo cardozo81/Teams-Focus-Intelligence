@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## Onda 7A — correção de montagem do executor residual (06/12/2026)
+
+- Restaura literal da regex e elimina duplicação involuntária do executor residual. Produto e política de limpeza inalterados. Parser nativo e gate residual pendentes.
+
 ## 06/12/2026 — hotfix focal do gate 7A
 
 - Alinha prefixo do perfil temporário do Chrome à política existente; preserva 85 contrastes Node e build com modo residual por hash dos artefatos. Nenhuma mudança funcional de produto. Chrome/Inspect pendentes.

@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## Onda 7A — correção de montagem do executor residual (06/12/2026)
+
+Executar parser nativo focal antes do gate residual corrigido, preservando build e 85 contrastes. Chrome e quatro Inspect ainda pendentes; #21 aberta.
+
 ## Onda 7A — hotfix do gate residual (06/12/2026)
 
 Executar somente Chrome e Inspect via modo residual, após conferir a identidade do hotfix. Não repetir build/Node aprovados nem ondas anteriores. Revisar sete capturas após gate.

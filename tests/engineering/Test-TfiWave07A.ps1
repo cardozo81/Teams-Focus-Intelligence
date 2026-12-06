@@ -31,27 +31,7 @@ if ($ResidualFrom) {
     if (@($changed | Where-Object {$_ -cnotin $allowed}).Count -ne 0) {throw 'TFI_7A_RESIDUAL_EXECUTABLE_CHANGED'}
     $tempRoot=(Get-Item -LiteralPath ([IO.Path]::GetTempPath()) -ErrorAction Stop).FullName.TrimEnd('\')
     $prior=Get-Item -LiteralPath $ResidualFrom -ErrorAction Stop
-    if (-not $prior.PSIsContainer -or ($prior.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $prior.Parent.FullName.TrimEnd('\') -ine $tempRoot -or $prior.Name -cnotmatch '^tfi-wave07a-[a-f0-9]{32}
-& node (Join-Path $PSScriptRoot 'Test-TfiWave07AChrome.js') (Join-Path $root 'src/operational/editor.html') $Chrome $dir
-if ($LASTEXITCODE -ne 0) {throw 'TFI_7A_CHROME'}
-$checks=0
-foreach ($name in @('bundle10.json','bundle11.json','chrome-bundle10.json','chrome-bundle11.json')) {
-    $file=Join-Path $dir $name
-    $plan=& $cli -Action Inspect -Path $file
-    $hash=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
-    $expected=if ($name.EndsWith('11.json')) {'TFI.Operational.Plan/1.1'} else {'TFI.Operational.Plan/1.0'}
-    if ($plan.Fingerprint -cne $hash -or $plan.Schema -cne $expected -or $plan.State -cne 'ValidatedSyntheticConfiguration' -or $plan.RealSources -cne 'Prohibited' -or $plan.Sound -cne 'Disabled' -or @($plan.Channels).Count -ne 4) {throw "TFI_7A_INSPECT $name"}
-    if ($name -ceq 'chrome-bundle11.json' -and (-not $plan.AiEnabled -or $plan.Preferences.GroupCount -ne 1)) {throw 'TFI_7A_CHROME_ROUNDTRIP'}
-    $planPath=Join-Path $dir ($name+'.plan.json')
-    [IO.File]::WriteAllText($planPath,(ConvertTo-Json -InputObject $plan -Depth 20),[Text.UTF8Encoding]::new($false,$true))
-    Write-Host "TFI_7A_INSPECT_OK $name $hash"
-    $checks++
-}
-$after=@(& git -C $root status --porcelain)
-if ($LASTEXITCODE -ne 0 -or $after.Count -ne 0 -or (& git -C $root rev-parse HEAD) -cne $sha) {throw 'TFI_7A_WORKSPACE_CHANGED'}
-Write-Host "TFI_7A_NATIVE_OK checks=$checks"
-Write-Host 'TFI_7A_GATE_OK'
-) {throw 'TFI_7A_RESIDUAL_PATH'}
+    if (-not $prior.PSIsContainer -or ($prior.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $prior.Parent.FullName.TrimEnd('\') -ine $tempRoot -or $prior.Name -cnotmatch '^tfi-wave07a-[a-f0-9]{32}$') {throw 'TFI_7A_RESIDUAL_PATH'}
     $pins=@{
         'bundle10.json'='0d9b62b45b7c99564248c196720b7470467e60ba96d6a4b9b71a7370ceb8e196'
         'bundle11.json'='39745f289a54da4dc1e3b66e746377edbe0f19ec3d367b604feb0eb4fa963764'
