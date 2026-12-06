@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## Onda 6E — configuração operacional, candidato (06/12/2026)
+
+Editor offline e bundle centralizado, Inspect/Compare/Run com pin SHA-256, novo laboratório sem migração, plano declarado no relatório. 25 contrastes V8; gate nativo acumulado pendente. Retomada governada, histórico automático de versões, preferências e áudio residuais. REAL-02 NO-GO. [Registro](../engineering/TFI-WAVE-06E.md).
+
 ## Ondas 6C/6D — candidato acumulado (06/12/2026)
 
 Cadência observada por grupo Teams e projeção de evidência das notificações da agenda, com estado atual do alvo estável. Sem migração ou alterações de motores de captura. 11 contrastes V8 e 15 SQL Linux aprovados; gate nativo único acumulado 6C/6D pendente. Agrupamento temático, semântica avançada e vínculo com revisão de mensagem persistida seguem residuais. [Registro](../engineering/TFI-WAVE-06CD.md). REAL-02 NO-GO.

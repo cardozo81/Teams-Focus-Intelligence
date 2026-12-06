@@ -14,8 +14,8 @@ try {
     if ($PSVersionTable.PSEdition -cne 'Desktop' -or -not [Environment]::Is64BitProcess) { throw 'TFI_6C_POWERSHELL_DESKTOP' }
     $base='c8a1d9440d2760c2abcee06436d15fd01f27f754'
     $sha=git rev-parse HEAD;$tree=git rev-parse 'HEAD^{tree}'
-    if ($sha -cne $ExpectedSha -or $tree -cne $ExpectedTree -or (git rev-parse 'HEAD^') -cne '1eb084101a9fea79eed234fde7c5180cffa5390f' -or (git rev-parse 'HEAD^^') -cne $base -or (git branch --show-current) -cne 'main' -or @(git status --porcelain -uall).Count) { throw 'TFI_6C_IDENTIDADE' }
-    $allowed=@('src/OutlookActionProjection.sql','src/OutlookSemanticPersistent.ps1','src/OutlookActionReporting.ps1','src/MultichannelReporting.ps1','src/modules/TFI.Reporting/assets/multichannel.js','tests/engineering/Test-TfiOutlookAction.py','tests/engineering/Test-TfiOutlookAction.js','tests/engineering/Test-TfiWave06CChrome.js','tests/engineering/Test-TfiWave06C.ps1','src/CalendarNoticeProjection.sql','src/CalendarInsights.ps1','src/CalendarReporting.ps1','src/modules/TFI.Reporting/assets/views.js','tests/engineering/Test-TfiCalendarNotice.py','tests/engineering/Test-TfiGroupCadence.js')
+    if ($sha -cne $ExpectedSha -or $tree -cne $ExpectedTree -or (git rev-parse 'HEAD^') -cne '410d5587ebbb2d3c4c21328b72df1757503741e5' -or (git rev-parse 'HEAD^^') -cne '1eb084101a9fea79eed234fde7c5180cffa5390f' -or (git rev-parse 'HEAD^^^') -cne $base -or (git branch --show-current) -cne 'main' -or @(git status --porcelain -uall).Count) { throw 'TFI_6C_IDENTIDADE' }
+    $allowed=@('src/OutlookActionProjection.sql','src/OutlookSemanticPersistent.ps1','src/OutlookActionReporting.ps1','src/MultichannelReporting.ps1','src/modules/TFI.Reporting/assets/multichannel.js','tests/engineering/Test-TfiOutlookAction.py','tests/engineering/Test-TfiOutlookAction.js','tests/engineering/Test-TfiWave06CChrome.js','tests/engineering/Test-TfiWave06C.ps1','src/CalendarNoticeProjection.sql','src/CalendarInsights.ps1','src/CalendarReporting.ps1','src/modules/TFI.Reporting/assets/views.js','tests/engineering/Test-TfiCalendarNotice.py','tests/engineering/Test-TfiGroupCadence.js','src/OperationalConfiguration.ps1','src/Invoke-TfiOperationalConfiguration.ps1','src/Start-TfiMultichannelMonitor.ps1','src/operational/editor-model.js','src/operational/editor-ui.js','src/operational/editor.css','src/operational/editor.template.html','src/operational/build-editor.js','src/operational/editor.html','tests/engineering/Test-TfiOperationalEditor.js','tests/engineering/Test-TfiOperationalConfiguration.ps1')
     $delta=@(git diff $base --name-only -- src tests)
     if (Compare-Object ($allowed|Sort-Object) ($delta|Sort-Object)) { throw 'TFI_6C_DELTA' }
     foreach ($file in @($delta|Where-Object {$_ -match '\.ps(m)?1$'})) {
@@ -75,7 +75,12 @@ try {
     if ($LASTEXITCODE -ne 0) {throw 'TFI_6C_JS'}
     & node (Join-Path $PSScriptRoot 'Test-TfiGroupCadence.js')
     if ($LASTEXITCODE -ne 0) {throw 'TFI_6C_CADENCE_JS'}
-    & node (Join-Path $PSScriptRoot 'Test-TfiWave06CChrome.js') $report $Chrome
+    & node (Join-Path $PSScriptRoot 'Test-TfiOperationalEditor.js')
+    if ($LASTEXITCODE -ne 0) {throw 'TFI_6E_EDITOR_JS'}
+    & node (Join-Path $root 'src/operational/build-editor.js') --verify
+    if ($LASTEXITCODE -ne 0) {throw 'TFI_6E_BUILD'}
+    & (Join-Path $PSScriptRoot 'Test-TfiOperationalConfiguration.ps1')
+    & node (Join-Path $PSScriptRoot 'Test-TfiWave06CChrome.js') $report $Chrome (Join-Path $root 'src/operational/editor.html')
     if ($LASTEXITCODE -ne 0) {throw 'TFI_6C_CHROME'}
     if (@(git status --porcelain -uall).Count) {throw 'TFI_6C_WORKTREE'}
     $hash=(Get-FileHash -LiteralPath $report -Algorithm SHA256).Hash

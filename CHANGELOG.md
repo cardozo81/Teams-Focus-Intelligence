@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 06/12/2026 — Onda 6E, configuração operacional
+
+- Editor offline, bundle 1.0, validação e comparação de revisões, lançamento sintético com pin SHA-256 e laboratório novo, plano no relatório. 25 contrastes V8 aprovados; gate nativo acumulado pendente.
+
 ## 06/12/2026 — Ondas 6C/6D, candidato acumulado
 
 - Cadência observada dos grupos Teams; evidências de notificações de agenda com distinção de candidatos, histórico e estado atual do alvo. Projeção de leitura aditiva, sem migração. 11 contrastes V8 e 15 SQL Linux aprovados. Gate seletivo acumulado pendente. [Registro](docs/engineering/TFI-WAVE-06CD.md).

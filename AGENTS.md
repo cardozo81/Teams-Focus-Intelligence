@@ -1,5 +1,9 @@
 # Instruções permanentes para agentes — TFI
 
+## Onda 6E — candidato operacional (06/12/2026)
+
+Editor offline, pacote versionável, Inspect/Compare/Run com pin SHA-256 e laboratório novo; relatório com plano declarado. 25 contrastes V8; gate 6C/6D/6E acumulado preparado, não homologado. Não aplicar em banco existente, não usar fontes reais, IA externa ou áudio. [Registro](docs/engineering/TFI-WAVE-06E.md).
+
 ## Ondas 6C/6D — candidato acumulado (06/12/2026)
 
 Escritor exclusivo ChatGPT/GitHub, baixo risco delegado. Incremento de cadência Teams e evidências de notificações da agenda; SQL de leitura e apresentação, sem migração ou acesso real. Gate Test-TfiWave06C.ps1 ampliado para os dois commits não homologados, não executar os gates separadamente. PowerShell Desktop 5.1/WindowsNative/Chrome real pendentes. [Registro](docs/engineering/TFI-WAVE-06CD.md). REAL-02 NO-GO.

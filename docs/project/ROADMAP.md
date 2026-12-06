@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## Onda 6E — candidato operacional (06/12/2026)
+
+Entregue editor offline, pacote centralizado, inspeção, comparação e lançamento em laboratório novo com hash fixado. Gate acumulado 6C/6D/6E pendente. Residuais: retomada governada, preferências e áudio, histórico automático de configurações; 6F escala/qualidade. [Escopo](../engineering/TFI-WAVE-06E.md).
+
 ## Ondas 6C/6D — entrega incremental acumulada (06/12/2026)
 
 6C: cadência observada de grupos integrada ao candidato anterior; tema, taxonomia semântica e avaliação independente residuais. 6D: projeção verificável de notificações e estado do alvo, sem estabelecer correlação com mensagem persistida. Gate único acumulado pendente; não repetir 6B. [Escopo](../engineering/TFI-WAVE-06CD.md).

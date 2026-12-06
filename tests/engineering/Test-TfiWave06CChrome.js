@@ -9,7 +9,7 @@ const {pathToFileURL}=require('node:url');
 const {setTimeout:delay}=require('node:timers/promises');
 const {trackChrome,ownedProfile,finishChrome,withTeardown}=require('./TfiChromeTeardown');
 
-async function run(report,browser) {
+async function run(report,browser,editor) {
     const html=fs.readFileSync(report,'utf8');
     const [,policy]=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
     assert(policy.includes("connect-src 'none'")&&!policy.includes('unsafe-inline'));
@@ -146,6 +146,21 @@ async function run(report,browser) {
         }
         await click('[data-page=outlook]');
         await exactly('document.getElementById("mail-partition").value',legacy);
+        if(editor){
+            await go(editor,'#basic');
+            await waitFor('document.getElementById("summary")?.textContent.includes("1 fonte(s)")');
+            await click('#calendar');
+            await exactly('document.getElementById("summary").textContent.includes("3 fonte(s) física(s)")',true);
+            await click('#shared');
+            await exactly('document.getElementById("summary").textContent.includes("2 fonte(s) física(s)")',true);
+            await exactly('document.getElementById("summary").textContent.includes("Outlook Agenda")',false);
+            await value('(()=>{const e=document.getElementById("json");e.value="{";e.dispatchEvent(new Event("input"));})()');
+            await exactly('document.getElementById("export").disabled',true);
+            await click('#apply');
+            await exactly('document.getElementById("export").disabled',true);
+            await click('#discard');
+            await exactly('document.getElementById("export").disabled',false);
+        }
         assert.deepEqual(errors,[]);
         assert.deepEqual(http,[]);
     },async ()=>{
@@ -170,6 +185,6 @@ async function run(report,browser) {
     console.log('TFI_6C_BROWSER_OK checks='+checks+' CSP=ok HTTP=0');
     console.log('TFI_6C_TEARDOWN_OK');
 }
-const [report,browser]=process.argv.slice(2);
+const [report,browser,editor]=process.argv.slice(2);
 if(!report||!browser||typeof WebSocket==='undefined')throw Error('Uso: node Test-TfiWave06CChrome.js HTML Chrome');
-run(report,browser).catch(error=>{console.error(error);process.exitCode=1;});
+run(report,browser,editor).catch(error=>{console.error(error);process.exitCode=1;});
