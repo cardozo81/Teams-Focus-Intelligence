@@ -8,6 +8,7 @@ const {createHash}=require('node:crypto');
 const {pathToFileURL}=require('node:url');
 const {setTimeout:delay}=require('node:timers/promises');
 const {seed}=require('./Test-TfiAgendaAnalysis');
+const {trackChrome,ownedProfile,finishChrome,withTeardown}=require('./TfiChromeTeardown');
 
 async function run(report,browser,empty,standalone,fallback,screenshot) {
     const html=fs.readFileSync(report,'utf8');
@@ -20,18 +21,25 @@ async function run(report,browser,empty,standalone,fallback,screenshot) {
     }
     const temp=fs.realpathSync(os.tmpdir());
     const profile=fs.mkdtempSync(path.join(temp,'tfi-agenda-'));
+    const remove=ownedProfile(temp,profile);
     const chrome=spawn(browser,['--headless','--no-first-run','--disable-sync','--disable-background-networking',
         '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],
         {windowsHide:true,stdio:['ignore','ignore','pipe']});
-    let socket,port,launchError,seq=0,checks=0;
+    const process=trackChrome(chrome);
+    let socket,browserSocket,browserAddress,seq=0,checks=0;
     const pending=new Map(),errors=[],http=[];
-    try{
-        chrome.on('error',error=>{launchError=error;});
-        chrome.stderr.on('data',data=>{port??=String(data).match(/127\.0\.0\.1:(\d+)\/devtools\/browser/)?.[1];});
-        for(let i=0;!port&&!launchError&&i<100;i++)await delay(50);
-        if(launchError)throw launchError;
-        assert(port,'porta local do Chrome');
-        const targets=await (await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(12000)})).json();
+    await withTeardown(async ()=>{
+        let stderr='';
+        chrome.stderr.on('data',data=>{
+            if(browserAddress)return;
+            stderr=(stderr+data).slice(-4096);
+            browserAddress=stderr.match(/ws:\/\/127\.0\.0\.1:\d+\/devtools\/browser\/[a-f0-9-]+/)?.[0];
+        });
+        for(let i=0;!browserAddress&&!process.stopped&&i<100;i++)await delay(50);
+        if(process.launchError)throw process.launchError;
+        assert(browserAddress,'endereço local do Chrome');
+        const local=new URL(browserAddress);
+        const targets=await (await fetch('http://'+local.host+'/json/list',{signal:AbortSignal.timeout(12000)})).json();
         socket=new WebSocket(targets.find(target=>target.type==='page').webSocketDebuggerUrl);
         await new Promise((resolve,reject)=>{
             const timer=setTimeout(()=>reject(Error('Conexão local com o Chrome indisponível')),12000);
@@ -151,7 +159,8 @@ async function run(report,browser,empty,standalone,fallback,screenshot) {
         await contains('document.getElementById("calendar").textContent',/excede o limite de publicação/);
         await exactly('document.getElementById("agenda-projection")',null);
         await exactly('document.querySelectorAll("#cal-detail tr").length',0);
-        await contains('document.getElementById("cal-cards").textContent',/840.*810.*30/);
+        await contains('document.getElementById("cal-cards").textContent',/Tempo ocupado \(min\)810.*Sobreposição de compromissos \(min\)30/);
+        await contains('document.getElementById("cal-secondary-cards").textContent',/Tempo bruto \(min\)840/);
         await go(empty,'[data-page=calendar]');
         await click('[data-page=calendar]');
         await contains('document.getElementById("calendar").textContent',/não foi disponibilizada/);
@@ -210,15 +219,27 @@ async function run(report,browser,empty,standalone,fallback,screenshot) {
         }
         assert.deepEqual(errors,[]);
         assert.deepEqual(http,[]);
-        console.log('TFI_6B_BROWSER_OK checks='+checks+' CSP=ok HTTP=0');
-    }finally{
-        socket?.close();
-        if(chrome.exitCode===null)chrome.kill();
-        const target=fs.realpathSync(profile);
-        if(path.dirname(target)===temp&&path.basename(target).startsWith('tfi-agenda-')){
-            await fs.promises.rm(target,{recursive:true,force:true,maxRetries:12,retryDelay:150});
+    },async ()=>{
+        const requestClose=browserAddress?()=>new Promise((resolve,reject)=>{
+            browserSocket=new WebSocket(browserAddress);
+            const timer=setTimeout(()=>reject(Error('Canal de encerramento do Chrome indisponível')),2000);
+            browserSocket.onopen=()=>{
+                clearTimeout(timer);
+                try{browserSocket.send(JSON.stringify({id:1,method:'Browser.close'}));resolve();}
+                catch(error){reject(error);}
+            };
+            browserSocket.onerror=()=>{clearTimeout(timer);reject(Error('Canal de encerramento do Chrome falhou'));};
+        }):null;
+        try{await finishChrome(process,requestClose,remove);}
+        finally{
+            chrome.stderr.destroy();
+            chrome.unref();
+            browserSocket?.close();
+            socket?.close();
         }
-    }
+    },(marker,error)=>console.error(marker,error));
+    console.log('TFI_6B_BROWSER_OK checks='+checks+' CSP=ok HTTP=0');
+    console.log('TFI_6B_TEARDOWN_OK');
 }
 const [report,browser,empty,standalone,fallback,screenshot]=process.argv.slice(2);
 if(!report||!browser||!empty||!standalone||!fallback||typeof WebSocket==='undefined')throw Error('Uso: node Test-TfiWave06BChrome.js HTML Chrome HTML-sem-dados HTML-Teams HTML-legado [captura]');
