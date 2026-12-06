@@ -1,6 +1,18 @@
 # TFI — Onda 6B | Agenda analítica e inteligência ocupacional
 
-Em 05/12/2026, o responsável autorizou a entrega sintética na main com escritor exclusivo. A base é **db220bcdb65d2c75a090c56287c780860e86ce99**, árvore **115adfdcb3929e1b3cc42f753c7a3927b8a6ac13**. A revisão multicanal dessa base tem aceite visual humano. A Agenda 6B passa por qualificação de engenharia e tem aceite humano próprio pendente. **REAL-02 NO-GO.**
+Em 05/12/2026, o responsável autorizou a entrega sintética na main com escritor exclusivo. A base é **db220bcdb65d2c75a090c56287c780860e86ce99**, árvore **115adfdcb3929e1b3cc42f753c7a3927b8a6ac13**. A revisão multicanal dessa base tem aceite visual humano. O gate técnico humano da Agenda 6B foi concluído; o aceite visual subjetivo próprio permanece sem evidência. **REAL-02 NO-GO.**
+
+## Encerramento técnico humano — 06/12/2026
+
+O responsável forneceu o resultado residual do SHA `fc9ece03091a4bef47c06335a0d5f2930ffd4b7b`, árvore `106c8ebeb63869df766a2859e03aea29902c06d1`: `TFI_6B_RESIDUAL_ENV` (5 HTMLs, Chrome 158.0.8127.108), `TFI_6B_TEARDOWN_TEST_OK cases=8`, `TFI_6B_BROWSER_OK checks=40 CSP=ok HTTP=0`, `TFI_6B_TEARDOWN_OK`, `TFI_6B_RESIDUAL_OK` e `EXIT RESIDUAL: 0`. HTML SHA-256 `8d894d62d29cceb5f4931da4f7859dbf8af4eb878cba59c7be179e1547fc938f`. O gate anterior no candidato 651baa60a2b82d4e7db0fabedb5e951ff5e0063f registrou 44 verificações do motor; a falha de limpeza do Chrome e a asserção incorreta do fallback foram corrigidas no hotfix. Não repetir esses gates.
+
+| Ocorrências | Motor P50 / P95 (ms), 12 aquecimentos / 60 amostras | Chrome P50 / P95 (ms), 6 aquecimentos / 20 amostras |
+|---:|---:|---:|
+| 34 | 0,3315 / 0,5509 | 14,1 / 20,3 |
+| 120 | 0,5537 / 0,9215 | 14,9 / 19,9 |
+| 400 | 1,6387 / 3,0827 | 20,4 / 28,3 |
+
+Gate técnico humano concluído no perímetro sintético. Aceite visual subjetivo específico 6B não reportado. #19 aberta: recorrência geral, correlação com mensagens persistidas, avaliação independente, tecnologia assistiva, escala e fontes reais. REAL-02 NO-GO.
 
 ## Arquitetura e limites
 

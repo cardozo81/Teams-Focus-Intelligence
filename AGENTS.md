@@ -1,6 +1,10 @@
 # Instruções permanentes para agentes — TFI
 
-## Onda 6B — Agenda analítica no relatório multicanal (05/12/2026)
+## Mandato vigente — Onda 6C (06/12/2026)
+
+Responsável autorizou implementar o máximo possível pelo ChatGPT/GitHub, escritor exclusivo, sem acesso à máquina local ou Codex; decisões de baixo risco aprovadas automaticamente até entrega funcional e teste local indispensável. Não equivale a autorização de REAL-02, provedores externos, migração implícita ou homologação sem teste. Gate técnico humano 6B concluído no SHA `fc9ece03091a4bef47c06335a0d5f2930ffd4b7b` (residual exit 0); aceite visual subjetivo específico sem evidência. Preservar evidências, não repetir gates inalterados. #19 aberta, #2/#8 encerradas no perímetro anterior; reutilizar #9/#18 e #1 para rastreabilidade da 6C. [Evidência](docs/engineering/TFI-WAVE-06B.md).
+
+## Onda 6B — Agenda analítica no relatório multicanal (05/12/2026; histórico)
 
 Base db220bcdb65d2c75a090c56287c780860e86ce99, árvore 115adfdcb3929e1b3cc42f753c7a3927b8a6ac13. Grade e recálculo offline por projeção de leitura TFI.Calendar.Analysis/1.0. As 13 visões, a baseline TFI-UX-BASELINE-001, a aquisição, os motores, as migrações 001–006 e os gates anteriores são preservados. A expansão limitada usa catálogo sintético e mantém projeções fora dos indicadores observados. Reaproveitar as evidências humanas da Onda 5 e da revisão visual anterior. O gate focal da Onda 6B verifica o HTML publicado e os contrastes afetados. Aceite humano próprio pendente. #19 canônica e aberta, com #6 incorporada e #10 encerrada. #1, #9, #18, #12 e #20 mantêm critérios próprios. REAL-02 NO-GO. [Mandato, arquitetura e evidências](docs/engineering/TFI-WAVE-06B.md).
 

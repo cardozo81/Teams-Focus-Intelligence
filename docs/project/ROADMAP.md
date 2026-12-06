@@ -2,7 +2,7 @@
 
 ## Onda 6B e lotes posteriores (05/12/2026)
 
-A Onda 6B atende à Agenda analítica dentro do laboratório sintético, com aceite humano pendente. As propostas posteriores dependem de autorização própria.
+A Onda 6B atende à Agenda analítica no laboratório sintético, com gate técnico humano concluído em 06/12/2026 e aceite visual específico não reportado. O responsável autorizou a Onda 6C sintética em execução contínua, sem Codex/máquina local, com decisões de baixo risco delegadas e um gate humano indispensável ao fim. As demais ondas dependem dos respectivos limites de risco e aceite.
 
 - 6C — Pendências, demandas e agrupamento da comunicação com evidência, revisão e abstenção.
 - 6D — Correlação entre mensagem e agenda, com vínculos contextual e determinístico verificáveis.

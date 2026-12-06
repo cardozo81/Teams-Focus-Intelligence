@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 06/12/2026 — Encerramento técnico humano 6B
+
+- Gate residual humano exit 0, SHA fc9ece03091a4bef47c06335a0d5f2930ffd4b7b; evidências e benchmark registrados. Aceite visual próprio sem evidência; #19 aberta. Nenhuma mudança executável.
+
 ## Onda 6B — Agenda analítica e inteligência ocupacional (05/12/2026)
 
 A Agenda do TFI ganhou grade horária, calendário de mês, detalhe navegável e recálculo em segundos por combinações de filtros. A disponibilidade global usa todos os compromissos elegíveis. Jornada, provisórios e faixas de fragmentação podem ser ajustados offline na aba do relatório. Regras de recorrência sintética produzem uma prévia separada da ocupação observada. O registro de aceite visual da interface anterior foi incorporado. [Onda 6B](docs/engineering/TFI-WAVE-06B.md).
