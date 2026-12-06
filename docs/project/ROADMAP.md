@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## Onda 7A — encerramento do gate técnico humano (06/12/2026)
+
+Gate técnico 7A concluído (85 Node, 77 Chrome, 4 Inspect). Próximo passo: aceite visual específico com capturas existentes, exportação física sintética e cópia de comandos sem execução; não repetir gate. Proposta subsequente sujeita a autorização: lote integrado de qualidade semântica independente, agrupamento temático de comunicação e escala/recuperação sintética, após revisão de issues e dependências. REAL-02 NO-GO.
+
 ## Onda 7A — correção focal do protocolo CDP de teclado (06/12/2026)
 
 Retomar Chrome 7A e quatro Inspect; preservar build, Node, parser e evidência anterior. A sessão Chrome precisa concluir asserts globais e teclado. Aceite visual separado.

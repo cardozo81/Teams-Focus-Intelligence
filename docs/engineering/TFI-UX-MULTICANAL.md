@@ -1,5 +1,9 @@
 # TFI · Revisão de interface multicanal
 
+## Onda 7A — encerramento do gate técnico humano (06/12/2026)
+
+Gate residual aprovado pelo responsável em Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818 x64, SHA `cf536b317a74e403d9b8e5cf18844ffa3a560a88`, árvore `5ce72782fbdac1d6b95d5fc830cfe6aef2fddbe3`. Build e 85 contrastes Node (175 instâncias estruturadas) preservados da base `4221efc22503f3e20e0e2e79adc60137378a9609`; hashes dos dois bundles conferidos. Chrome: 77 verificações, CSP ok, zero erros JS, zero HTTP, Enter abriu e Space fechou, processo exit 0 e perfil removido. Inspect: quatro pacotes aprovados, versões 1.0/1.1. `TFI_7A_GATE_OK`, exit residual 0. Total de contrastes reportados nas três etapas: 166 (85+77+4), não são casos de negócio distintos. Não repetir gates inalterados. Aceite técnico no perímetro sintético; aceite visual humano, download físico e clipboard real não comprovados. #21 permanece aberta para disposição de aceite; tarefas prospectivas e fontes reais não autorizadas. REAL-02 NO-GO.
+
 ## Central de Configurações TFI — candidato 7A
 
 A central é uma interface offline separada do relatório, reutiliza tokens da baseline, 13 áreas de navegação, rascunho único, 20 blocos estruturados e 98 definições configuráveis. Os dados de estado do relatório continuam observacionais; a central opera sobre plano declarado e evidências explicitamente importadas, nunca estado conectado inferido. [Manual e gate](TFI-WAVE-07A-CENTRAL.md).
