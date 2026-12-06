@@ -2,11 +2,12 @@ const tfiChannelExtension = (()=>{
  'use strict';
  const root=document.getElementById('multichannel-views');
  const agenda=typeof TfiAgendaUi==='undefined'?null:TfiAgendaUi;
- const mailIds=new Set(['partition', 'basis', 'direction', 'folder', 'category', 'priority', 'involvement', 'party', 'attention', 'notice', 'from', 'until', 'reset', 'total', 'recap', 'distribution', 'involvement-chart', 'party-chart', 'priority-chart', 'attention-chart', 'notice-chart', 'occurred-day-chart', 'occurred-week-chart', 'occurred-month-chart', 'occurred-hour-chart', 'responsibility-chart', 'deadline-chart', 'response-chart', 'reason-chart', 'outrows', 'lineage', 'chart-basis']);
+ const mailIds=new Set(['partition', 'basis', 'direction', 'folder', 'category', 'priority', 'involvement', 'party', 'attention', 'notice', 'from', 'until', 'reset', 'total', 'recap', 'distribution', 'involvement-chart', 'party-chart', 'priority-chart', 'attention-chart', 'notice-chart', 'occurred-day-chart', 'occurred-week-chart', 'occurred-month-chart', 'occurred-hour-chart', 'responsibility-chart', 'deadline-chart', 'response-chart', 'reason-chart', 'outrows', 'lineage', 'chart-basis', 'action-state', 'action-total', 'action-recap', 'action-state-chart', 'action-deadline-chart', 'action-age-chart']);
  const by=id=>root.querySelector('#'+(mailIds.has(id)?'mail-'+id:id));
  const partition=by('partition'),autoRefresh=byId('auto-refresh');
  const keys=['basis','direction','folder','category','priority','involvement','party','attention','notice','from','until'];
  if(partition)keys.push('partition');
+ const actionKeys=by('action-state')?['action-state']:[];
  const filters=keys.map(by).filter(Boolean);
  const calKeys=['cal-period','cal-category','cal-response','cal-organizer','cal-source','cal-eligibility'].filter(k=>by(k));
  const channelViews=[
@@ -19,7 +20,7 @@ const tfiChannelExtension = (()=>{
  const dimensions={category:'distribution',involvement:'involvement-chart',party:'party-chart',priority:'priority-chart',attention:'attention-chart',notice:'notice-chart'};
  if(partition)Object.assign(dimensions,{occurredDay:'occurred-day-chart',occurredWeek:'occurred-week-chart',occurredMonth:'occurred-month-chart',occurredHour:'occurred-hour-chart',responsibility:'responsibility-chart',deadline:'deadline-chart',response:'response-chart',reason:'reason-chart'});
  const semanticLabels={NotEvaluated:'Não avaliado',NotEstablished:'Não estabelecida',ExplicitRequestEvidence:'Pedido explícito',Date:'Data',Minute:'Data e minuto',Verified:'Vínculo verificado',Unverified:'Vínculo não verificado',Legacy:'Método legado',TextUnknown:'Texto desconhecido',RecipientUnknown:'Destinatário desconhecido',SeparationUncertain:'Separação incerta',Automation:'Automação',MeetingNotice:'Notificação de agenda',Sent:'Enviado',CopyOnly:'Em cópia',NegationOrAmbiguity:'Negação ou ambiguidade',MultipleRecipients:'Vários destinatários',DeadlineUncertain:'Prazo incerto',ExplicitRequest:'Pedido explícito',NoRequest:'Sem padrão reconhecido'};
- Object.assign(labels,semanticLabels);
+ Object.assign(labels,semanticLabels,{PotentialAction:'Ação potencial',ResponseObserved:'Resposta observada',NoActionEvidence:'Sem evidência de ação',RemovedRevision:'Revisão excluída',NoExplicitDeadline:'Sem prazo explícito',PastCivilDay:'Dia do prazo transcorrido',SameCivilDay:'Dia da fronteira',FutureCivilDay:'Dia futuro'});
  function dimensionLabel(id,k){
   if(id==='occurred-day-chart'||id==='occurred-week-chart')return k.split('-').reverse().join('/');
   if(id==='occurred-month-chart')return k.split('-').reverse().join('/');
@@ -96,7 +97,7 @@ const tfiChannelExtension = (()=>{
   currentPage=page;
   const p=new URLSearchParams();
   p.set('view',page);
-  for(const k of keys.concat(calKeys)){const el=by(k);if(el&&validValue(k,el.value))p.set(k,el.value);}
+  for(const k of keys.concat(calKeys,actionKeys)){const el=by(k);if(el&&validValue(k,el.value))p.set(k,el.value);}
   if(autoRefresh)p.set('refresh',autoRefresh.checked?'1':'0');
   const hash='#tfi-v1?'+p.toString();
   if(location.hash!==hash)history.replaceState(history.state,'',hash);
@@ -107,7 +108,7 @@ const tfiChannelExtension = (()=>{
   if(!raw.startsWith('#tfi-v1?')||raw.length>1200)return legacy(raw.slice(1));
   const p=new URLSearchParams(raw.slice(8));
   if(autoRefresh)autoRefresh.checked=p.get('refresh')==='1';
-  for(const k of keys.concat(calKeys)){const v=p.get(k);if(v!==null&&validValue(k,v))by(k).value=v;}
+  for(const k of keys.concat(calKeys,actionKeys)){const v=p.get(k);if(v!==null&&validValue(k,v))by(k).value=v;}
   return p.get('view')||legacy(p.get('channel'));
  }
  function show(page){
@@ -132,6 +133,36 @@ const tfiChannelExtension = (()=>{
   if(value==='Não aferido')number.classList.add('unavailable');
   card.append(heading,number);
   return card;
+ }
+ function renderAction(valid,partitionValid,a,b){
+  const pick=by('action-state');if(!pick)return;
+  const states=new Map(),deadlines=new Map(),ages=new Map();
+  const add=(map,key,n)=>map.set(key,(map.get(key)||0)+n);
+  let total=0,requests=0,past=0;
+  for(const row of document.querySelectorAll('#mail-action-outrows tr')){
+   const d=row.dataset;
+   const show=valid&&partitionValid&&d.basis===by('basis').value&&keys.filter(k=>k!=='basis'&&!isDate(k)).every(k=>!by(k).value||d[k]===by(k).value)&&(!a||d.day>=a)&&(!b||d.day<=b)&&(!pick.value||d.actionState===pick.value);
+   row.hidden=!show;if(!show)continue;
+   const v=Number(d.value);total+=v;add(states,d.actionState,v);
+   if(d.actionState==='PotentialAction'||d.actionState==='ResponseObserved'){
+    requests+=v;add(deadlines,d.deadlineState,v);
+    const age=d.age===''?null:Number(d.age);
+    const band=age===null||!Number.isInteger(age)||age<0?'Desconhecido':age===0?'0 dia':age<=2?'1–2 dias':age<=7?'3–7 dias':age<=30?'8–30 dias':'Mais de 30 dias';
+    add(ages,band,v);
+    if(d.actionState==='PotentialAction'&&d.deadlineState==='PastCivilDay')past+=v;
+   }
+  }
+  const recap=by('action-recap');recap.replaceChildren();
+  const caption=by('basis').value==='Current'?'mensagens vigentes':'revisões históricas';
+  by('action-total').textContent=!valid?'Período inválido.':!partitionValid?'Partição indisponível.':number.format(total)+' '+caption+' no recorte; '+number.format(requests)+' com evidência explícita. Gráficos de prazo e idade usam apenas esse último denominador.';
+  if(valid&&partitionValid){
+   const evaluated=partition?.value.startsWith('outlook-rules-2.0:');
+   const shownCount=key=>evaluated?number.format(states.get(key)||0):'Não avaliado';
+   for(const [label,v] of [['Registros no recorte',number.format(total)],['Ação potencial',shownCount('PotentialAction')],['Resposta observada',shownCount('ResponseObserved')],['Ação potencial com dia do prazo transcorrido',evaluated?number.format(past):'Não avaliado'],['Inconclusivos',shownCount('Inconclusive')],['Não avaliados',number.format(states.get('NotEvaluated')||0)]])recap.append(kpi(label,v));
+  }
+  barChart('action-state-chart',states,total);
+  barChart('action-deadline-chart',deadlines,requests);
+  barChart('action-age-chart',ages,requests);
  }
  function render(){
   if(!by('basis'))return;
@@ -167,6 +198,7 @@ const tfiChannelExtension = (()=>{
    }
   }
   for(const [k,id] of Object.entries(dimensions))barChart(id,groups[k],n);
+  renderAction(valid,partitionValid,a,b);
  }
  function renderCalendar(){
   if(!by('cal-period'))return;
@@ -227,10 +259,10 @@ const tfiChannelExtension = (()=>{
  function initialize(){
   render();renderCalendar();
   agenda?.initialize(rememberTeams);
-  for(const el of filters)el.addEventListener('change',()=>{render();save();});
+  for(const el of filters.concat(actionKeys.map(by)))el.addEventListener('change',()=>{render();save();});
   for(const k of calKeys)by(k).addEventListener('change',()=>{renderCalendar();save();});
   if(by('reset'))by('reset').addEventListener('click',()=>{
-   for(const el of filters){
+   for(const el of filters.concat(actionKeys.map(by))){
     if(el.id==='mail-partition')el.selectedIndex=0;else el.value=el.id==='mail-basis'?'Current':'';
    }
    render();save();

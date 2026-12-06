@@ -85,8 +85,10 @@ function Get-TfiOutlookSemanticPersistentDecision($Session,$Event,$History) {
 }
 
 function Get-TfiOutlookSemanticInsights($Session) {
+    $actionSql=$null
+    try { $actionSql=[IO.File]::ReadAllText((Join-Path $script:tfiSyntheticRoot 'src/OutlookActionProjection.sql'),[Text.UTF8Encoding]::new($false,$true)) } catch { }
     & (Get-Module TFI.Persistence) {
-        param($s,$id)
+        param($s,$id,$actionSql)
         $db=$s.Connection;$p=@{instance=$id};$tx=Begin-TfiDbTransaction $db $false
         try {
             $state=Invoke-TfiSql $db 'SELECT * FROM outlook_instance WHERE instance=@instance' $p Row $tx
@@ -134,9 +136,22 @@ FROM outlook_revision r WHERE instance=@instance GROUP BY method,config_fingerpr
             $typedPartitions=@(foreach ($row in $partitions) {
                 [pscustomobject][ordered]@{Method=$row.method;Configuration=$row.config_fingerprint;Key=($row.method+':'+$row.config_fingerprint);History=$row.history;Current=$row.current_count}
             })
+            $action=[pscustomobject]@{Schema='TFI.Communication.Action/1.0';State='Unavailable';Coverage='Unknown';Reason='QueryUnavailable';Rows=@()}
+            if (-not [string]::IsNullOrWhiteSpace($actionSql)) {
+                try {
+                    $actionRows=Invoke-TfiSql $db $actionSql $p Rows $tx
+                    $action.Rows=@(foreach ($r in $actionRows) {
+                        [pscustomobject][ordered]@{basis=$r.basis;business_day=$r.business_day;direction=$r.direction;folder=$r.folder;involvement=$r.involvement;party_scope=$r.party_scope
+                            category=$r.category;priority=$r.priority;attention=$r.attention;meeting_notice=$r.meeting_notice;method=$r.method;config_fingerprint=$r.config_fingerprint
+                            action_state=$r.action_state;action_deadline=$r.action_deadline;deadline_state=$r.deadline_state;deadline_change=$r.deadline_change;age_days=$r.age_days;as_of_day=$r.as_of_day;value=$r.value}
+                    })
+                    $action.State=if ($action.Rows.Count) {'Available'} else {'Empty'}
+                    $action.Reason='None'
+                } catch { $action.State='Unavailable';$action.Reason='ProjectionFailed';$action.Rows=@() }
+            }
             $tx.Commit()
             [pscustomobject]@{Schema='TFI.Outlook.Insights/1.1';Instance=$id;Method='Partitioned';Availability=$state.availability;Coverage='Unknown'
-                Position=$state.position;Generation=$state.generation;Summary=$typedSummary;Rows=$typedRows;Dispositions=$typedDispositions;Partitions=$typedPartitions}
+                Position=$state.position;Generation=$state.generation;Summary=$typedSummary;Rows=$typedRows;Dispositions=$typedDispositions;Partitions=$typedPartitions;Action=$action}
         } finally { $tx.Dispose() }
-    } $Session.Store $Session.Instance
+    } $Session.Store $Session.Instance $actionSql
 }

@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## Onda 6C — candidato incremental de comunicação acionável (06/12/2026)
+
+Projeção Outlook de leitura, panorama por canal, filtros e indicadores candidatos. 17 contrastes SQL Linux e 14 DOM V8 aprovados; gate Windows/Chrome indispensável ainda não executado. Escopo COM-E01–12 parcialmente entregue; agrupamento temático e avaliação independente residuais. [Detalhes](../engineering/TFI-WAVE-06C.md). REAL-02 NO-GO.
+
 ## Onda 6B — gate técnico humano concluído (06/12/2026)
 
 Residual exit 0 no SHA `fc9ece03091a4bef47c06335a0d5f2930ffd4b7b`, árvore `106c8ebeb63869df766a2859e03aea29902c06d1`; 8 contrastes de teardown, 40 verificações de navegador, CSP ok e zero HTTP. [Evidência e benchmark](../engineering/TFI-WAVE-06B.md). Aceite visual específico não reportado; #19 e REAL-02 mantêm seus limites. O responsável autorizou avanço sintético contínuo da 6C, sem Codex ou máquina pessoal, com aprovações de baixo risco automáticas; execução humana somente no gate indispensável. Não equivale a homologação de novo runtime.

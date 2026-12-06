@@ -1,0 +1,166 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const {spawn}=require('node:child_process');
+const {createHash}=require('node:crypto');
+const {pathToFileURL}=require('node:url');
+const {setTimeout:delay}=require('node:timers/promises');
+const {trackChrome,ownedProfile,finishChrome,withTeardown}=require('./TfiChromeTeardown');
+
+async function run(report,browser) {
+    const html=fs.readFileSync(report,'utf8');
+    const [,policy]=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
+    assert(policy.includes("connect-src 'none'")&&!policy.includes('unsafe-inline'));
+    assert(!/<iframe\b|<(?:script[^>]+src|link[^>]+href)\s*=/i.test(html));
+    for(const tag of ['script','style']){
+        const [,asset]=html.match(new RegExp('<'+tag+'>([\\s\\S]*?)</'+tag+'>'));
+        assert(policy.includes('sha256-'+createHash('sha256').update(asset).digest('base64')));
+    }
+    const temp=fs.realpathSync(os.tmpdir());
+    const profile=fs.mkdtempSync(path.join(temp,'tfi-agenda-'));
+    const remove=ownedProfile(temp,profile);
+    const chrome=spawn(browser,['--headless','--no-first-run','--disable-sync','--disable-background-networking',
+        '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],
+        {windowsHide:true,stdio:['ignore','ignore','pipe']});
+    const process=trackChrome(chrome);
+    let socket,browserSocket,browserAddress,seq=0,checks=0;
+    const pending=new Map(),errors=[],http=[];
+    await withTeardown(async ()=>{
+        let stderr='';
+        chrome.stderr.on('data',data=>{
+            if(browserAddress)return;
+            stderr=(stderr+data).slice(-4096);
+            browserAddress=stderr.match(/ws:\/\/127\.0\.0\.1:\d+\/devtools\/browser\/[a-f0-9-]+/)?.[0];
+        });
+        for(let i=0;!browserAddress&&!process.stopped&&i<100;i++)await delay(50);
+        if(process.launchError)throw process.launchError;
+        assert(browserAddress,'endereço local do Chrome');
+        const local=new URL(browserAddress);
+        const targets=await (await fetch('http://'+local.host+'/json/list',{signal:AbortSignal.timeout(12000)})).json();
+        socket=new WebSocket(targets.find(target=>target.type==='page').webSocketDebuggerUrl);
+        await new Promise((resolve,reject)=>{
+            const timer=setTimeout(()=>reject(Error('Conexão local com o Chrome indisponível')),12000);
+            socket.onopen=()=>{clearTimeout(timer);resolve();};
+            socket.onerror=()=>{clearTimeout(timer);reject(Error('Falha no canal local do Chrome'));};
+        });
+        socket.onmessage=({data})=>{
+            const reply=JSON.parse(data);
+            if(reply.id){pending.get(reply.id)?.(reply);pending.delete(reply.id);}
+            else if(reply.method==='Runtime.exceptionThrown')errors.push(reply.params.exceptionDetails.exception?.description??reply.params.exceptionDetails.text);
+            else if(reply.method==='Log.entryAdded'&&reply.params.entry.level==='error')errors.push(reply.params.entry.text);
+            else if(reply.method==='Network.requestWillBeSent'&&/^https?:/.test(reply.params.request.url))http.push(reply.params.request.url);
+        };
+        const send=(method,params={})=>new Promise((resolve,reject)=>{
+            const id=++seq;
+            const timer=setTimeout(()=>{pending.delete(id);reject(Error(method));},10000);
+            pending.set(id,reply=>{clearTimeout(timer);if(reply.error)reject(Error(reply.error.message));else resolve(reply.result);});
+            socket.send(JSON.stringify({id,method,params}));
+        });
+        async function value(expression,awaitPromise=false){
+            const result=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise});
+            if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description??result.exceptionDetails.text);
+            return result.result.value;
+        }
+        async function waitFor(expression){
+            for(let i=0;i<80;i++){if(await value(expression))return;await delay(75);}
+            assert.fail(expression+'\n'+errors.join('\n'));
+        }
+        async function go(file,selector){
+            await value('window.tfiBeforeNavigation=true');
+            await send('Page.navigate',{url:pathToFileURL(path.resolve(file)).href});
+            await waitFor('!window.tfiBeforeNavigation&&!!document.querySelector('+JSON.stringify(selector)+')');
+        }
+        async function click(selector){
+            await value('document.querySelector('+JSON.stringify(selector)+').click()');
+        }
+        async function change(name,newValue){
+            await value('(()=>{const el=document.getElementById('+JSON.stringify(name)+');el.value='+JSON.stringify(newValue)+';el.dispatchEvent(new Event("change"));})()');
+        }
+        async function exactly(expr,expected){
+            assert.deepEqual(await value(expr),expected,expr+'\n'+errors.join('\n'));checks++;
+        }
+        async function contains(expr,expected){
+            assert.match(await value(expr),expected,expr+'\n'+errors.join('\n'));checks++;
+        }
+        for(const domain of ['Page','Runtime','Log','Network'])await send(domain+'.enable');
+        await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+        await go(report,'#mail-action-state');
+        await exactly('document.querySelectorAll("#nav button").length',13);
+        await exactly('document.querySelectorAll("[id]").length===new Set([...document.querySelectorAll("[id]")].map(e=>e.id)).size',true);
+        await click('[data-page=outlook]');
+        await exactly('document.getElementById("outlook").hidden',false);
+        const sum=selector=>'[...document.querySelectorAll('+JSON.stringify(selector)+')].filter(e=>!e.hidden).reduce((n,e)=>n+Number(e.dataset.value),0)';
+        const actionSum=sum('#mail-action-outrows tr');
+        const mailSum=sum('#mail-outrows tr');
+        const selected=await value('[...document.querySelectorAll("#mail-action-outrows tr")].find(e=>e.dataset.basis==="Current"&&e.dataset.actionState==="PotentialAction")?.dataset.partition');
+        assert(selected,'o corpus aprovado precisa materializar pedido explícito vigente');
+        await change('mail-partition',selected);
+        await exactly(actionSum,await value(mailSum));
+        await contains('document.getElementById("mail-action-total").textContent',/mensagens vigentes no recorte/);
+        if(!await value('document.getElementById("mail-action-details").open'))await click('#mail-action-details summary');
+        await change('mail-action-state','PotentialAction');
+        await exactly('[...document.querySelectorAll("#mail-action-outrows tr")].filter(e=>!e.hidden).every(e=>e.dataset.actionState==="PotentialAction")',true);
+        assert(await value(actionSum)>0);
+        const first=await value('[...document.querySelectorAll("#mail-action-outrows tr")].find(e=>!e.hidden).dataset');
+        await change('mail-priority',first.priority);
+        const date=first.day.split('-').reverse().join('/');
+        await change('mail-from',date);await change('mail-until',date);
+        await exactly('[...document.querySelectorAll("#mail-action-outrows tr")].filter(e=>!e.hidden).every(e=>e.dataset.actionState==="PotentialAction"&&e.dataset.priority==='+JSON.stringify(first.priority)+'&&e.dataset.day==='+JSON.stringify(first.day)+')',true);
+        const before=await value(actionSum);assert(before>0);
+        await value('window.tfiBeforeNavigation=true');await send('Page.reload');
+        await waitFor('!window.tfiBeforeNavigation&&document.querySelector("[aria-current=page]")?.dataset.page==="outlook"');
+        await exactly('document.getElementById("mail-action-state").value','PotentialAction');
+        await exactly('document.getElementById("mail-priority").value',first.priority);
+        await exactly('document.getElementById("mail-from").value',date);
+        await exactly(actionSum,before);
+        await change('mail-from','31/02/2026');
+        await exactly(actionSum,0);
+        await exactly('document.getElementById("mail-action-recap").children.length',0);
+        await contains('document.getElementById("mail-action-total").textContent',/Período inválido/);
+        await click('#mail-reset');
+        await exactly('document.getElementById("mail-action-state").value','');
+        await exactly(actionSum,await value(mailSum));
+        await change('mail-basis','History');
+        await exactly(actionSum,await value(mailSum));
+        await contains('document.getElementById("mail-action-total").textContent',/revisões históricas/);
+        const legacy=await value('[...document.getElementById("mail-partition").options].find(o=>o.value.startsWith("outlook-rules-1.0:"))?.value');
+        assert(legacy,'partição legada do corpus aprovado');
+        await change('mail-partition',legacy);await change('mail-basis','Current');
+        await contains('document.getElementById("mail-action-recap").textContent',/Não avaliado/);
+        await exactly(actionSum,await value(mailSum));
+        await click('[data-page=exec]');
+        await contains('document.getElementById("communication-action-overview").textContent',/Teams Mensagens/);
+        await contains('document.getElementById("communication-action-overview").textContent',/Outlook E-mail/);
+        await click('[data-page=calendar]');
+        await exactly('document.getElementById("calendar").hidden',false);
+        await click('[data-page=outlook]');
+        await exactly('document.getElementById("mail-partition").value',legacy);
+        assert.deepEqual(errors,[]);
+        assert.deepEqual(http,[]);
+    },async ()=>{
+        const requestClose=browserAddress?()=>new Promise((resolve,reject)=>{
+            browserSocket=new WebSocket(browserAddress);
+            const timer=setTimeout(()=>reject(Error('Canal de encerramento do Chrome indisponível')),2000);
+            browserSocket.onopen=()=>{
+                clearTimeout(timer);
+                try{browserSocket.send(JSON.stringify({id:1,method:'Browser.close'}));resolve();}
+                catch(error){reject(error);}
+            };
+            browserSocket.onerror=()=>{clearTimeout(timer);reject(Error('Canal de encerramento do Chrome falhou'));};
+        }):null;
+        try{await finishChrome(process,requestClose,remove);}
+        finally{
+            chrome.stderr.destroy();
+            chrome.unref();
+            browserSocket?.close();
+            socket?.close();
+        }
+    },(marker,error)=>console.error(marker.replace('TFI_6B','TFI_6C'),error));
+    console.log('TFI_6C_BROWSER_OK checks='+checks+' CSP=ok HTTP=0');
+    console.log('TFI_6C_TEARDOWN_OK');
+}
+const [report,browser]=process.argv.slice(2);
+if(!report||!browser||typeof WebSocket==='undefined')throw Error('Uso: node Test-TfiWave06CChrome.js HTML Chrome');
+run(report,browser).catch(error=>{console.error(error);process.exitCode=1;});

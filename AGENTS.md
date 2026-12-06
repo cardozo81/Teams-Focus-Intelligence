@@ -1,5 +1,9 @@
 # Instruções permanentes para agentes — TFI
 
+## Onda 6C — candidato incremental publicado (06/12/2026)
+
+Não confundir publicação com homologação. Gate seletivo Test-TfiWave06C.ps1 preparado; Windows Desktop 5.1 e Chrome ainda não executados. Preservar base e relatórios anteriores; #9/#18 abertas. [Escopo e evidências](docs/engineering/TFI-WAVE-06C.md). REAL-02 NO-GO.
+
 ## Mandato vigente — Onda 6C (06/12/2026)
 
 Responsável autorizou implementar o máximo possível pelo ChatGPT/GitHub, escritor exclusivo, sem acesso à máquina local ou Codex; decisões de baixo risco aprovadas automaticamente até entrega funcional e teste local indispensável. Não equivale a autorização de REAL-02, provedores externos, migração implícita ou homologação sem teste. Gate técnico humano 6B concluído no SHA `fc9ece03091a4bef47c06335a0d5f2930ffd4b7b` (residual exit 0); aceite visual subjetivo específico sem evidência. Preservar evidências, não repetir gates inalterados. #19 aberta, #2/#8 encerradas no perímetro anterior; reutilizar #9/#18 e #1 para rastreabilidade da 6C. [Evidência](docs/engineering/TFI-WAVE-06B.md).

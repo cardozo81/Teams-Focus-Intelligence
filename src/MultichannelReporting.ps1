@@ -2,6 +2,7 @@
 . (Join-Path $PSScriptRoot 'MultisourceReporting.ps1')
 . (Join-Path $PSScriptRoot 'CalendarReporting.ps1')
 . (Join-Path $PSScriptRoot 'AiReporting.ps1')
+. (Join-Path $PSScriptRoot 'OutlookActionReporting.ps1')
 function Get-TfiMultichannelLabel([string]$Value) {
     $labels=@{Disabled='Desabilitado';Pending='Aguardando';Available='Disponível';Completed='Concluído';Unavailable='Indisponível';Failed='Falha';RetryExhausted='Retentativas esgotadas';Backpressure='Admissão bloqueada';Acquiring='Adquirindo';Quarantined='Retorno em quarentena';Timeout='Tempo limite';AcquisitionFailed='Falha de aquisição';ProjectionFailed='Falha de projeção';ProjectionPending='Projeção pendente';StoppedPending='Parado com aquisição descartada';
         Inbox='Caixa de entrada';Sent='Enviados';Archive='Arquivo';Unknown='Desconhecido';Received='Recebido';To='Para';Cc='Cc';Sender='Remetente';
@@ -49,7 +50,7 @@ function ConvertTo-TfiWorkspaceOverview($Teams,$Outlook,$Calendar,$Ai,[string]$T
         $cards.Add((ConvertTo-TfiWorkspaceCard 'Domínio · Confiabilidade' 'Tentativas simuladas de IA' $null 'Não há avaliação de IA nesta publicação.' -EmptyLabel 'Não avaliado'))
     }
     '<section id="workspace-overview" class="workspace-block" hidden><h2>Indicadores por domínio</h2><p class="note">Cada cartão usa sua própria fonte e recorte. Os filtros das visões detalhadas não alteram este resumo.</p><div class="grid workspace-kpis">'+
-        ($cards -join '')+'</div><div class="section"><h2>Análise executiva das mensagens do Teams</h2><span>Os filtros abaixo se aplicam a esta análise.</span></div></section>'
+        ($cards -join '')+'</div>'+(ConvertTo-TfiCommunicationOverview $Teams $Outlook)+'<div class="section"><h2>Análise executiva das mensagens do Teams</h2><span>Os filtros abaixo se aplicam a esta análise.</span></div></section>'
 }
 
 function ConvertTo-TfiMultichannelHtml($Teams,$Outlook,[string]$TeamsState,[string]$OutlookState,[ValidateSet('Sequential','Concurrent')][string]$Mode='Sequential',$Calendar=$null,$Ai=$null) {
@@ -96,6 +97,9 @@ function ConvertTo-TfiMultichannelHtml($Teams,$Outlook,[string]$TeamsState,[stri
         $null=$body.Append('</tbody></table></div><details id="mail-coverage-details"><summary>Qualidade e cobertura dos e-mails</summary><p>Veja como cada observação foi tratada. A cobertura da fonte ainda é desconhecida.</p><table><thead><tr><th>Tratamento da observação</th><th>Quantidade</th></tr></thead><tbody>')
         foreach ($row in $Outlook.Dispositions) { $null=$body.Append(('<tr><td>{0}</td><td>{1}</td></tr>' -f (ConvertTo-TfiMultiHtmlText (Get-TfiMultichannelLabel $row.disposition)),$row.value)) }
         $null=$body.Append('</tbody></table></details>')
+        if ($semantic -and $null -ne $Outlook.PSObject.Properties['Action'] -and $null -ne $Outlook.Action) {
+            $null=$body.Append((ConvertTo-TfiOutlookActionSection $Outlook.Action))
+        }
     } else { $null=$body.Append('<p>Os e-mails do Outlook ainda não estão disponíveis nesta execução.</p>') }
     $null=$body.Append('</section>')
     if ($null -ne $Calendar) { $null=$body.Append((ConvertTo-TfiCalendarSection $Calendar)) }

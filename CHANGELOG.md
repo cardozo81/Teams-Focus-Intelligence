@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 06/12/2026 — Onda 6C, candidato incremental
+
+- Projeção de comunicação acionável Outlook de leitura, panorama separado por canal e painel com filtros, prazos, idade e resposta observada. Sem migração. 17 contrastes SQL e 14 DOM aprovados em ambiente de engenharia; gate nativo pendente. [Escopo](docs/engineering/TFI-WAVE-06C.md).
+
 ## 06/12/2026 — Encerramento técnico humano 6B
 
 - Gate residual humano exit 0, SHA fc9ece03091a4bef47c06335a0d5f2930ffd4b7b; evidências e benchmark registrados. Aceite visual próprio sem evidência; #19 aberta. Nenhuma mudança executável.
