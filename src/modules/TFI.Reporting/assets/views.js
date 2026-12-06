@@ -175,6 +175,43 @@ function partitionView() {
                 {node:action(groupLabel(g.id),()=>{byId('cfg').value=p.id;byId('group').value=g.id;state.groupDetail=null;render();byId('group').focus();}),sort:g.id},tableValue(g.volume),tableValue(g.received),tableValue(g.sent),tableValue(g.demand),tableValue(g.mention),tableValue(g.relevance),tableValue(g.alert),g.preference
             ])):unavailable('Nenhum grupo com identidade materializada neste recorte.'))));
 }
+function groupCadence(item,records) {
+    const unknown={days:null,peak:null,demandDays:null};
+    if(item.volume.status!=='Observed'||!Number.isSafeInteger(item.volume.value)||item.volume.value<=0)return unknown;
+    const summarize=(code,metric)=>{
+        if(metric.status!=='Observed'||!Number.isSafeInteger(metric.value)||metric.value<0)return null;
+        const selected=records.filter(r=>r.Group===item.id&&r.Metric===code);
+        const all=measure(selected);
+        if(all.status!=='Observed'||all.value!==metric.value)return null;
+        const daily=new Map();
+        for(const row of selected){
+            if(!daily.has(row.Day))daily.set(row.Day,[]);
+            daily.get(row.Day).push(row);
+        }
+        let active=0,peak=0,total=0;
+        for(const rr of daily.values()){
+            const d=measure(rr);
+            if(d.status!=='Observed'||!Number.isSafeInteger(d.value)||d.value<0)return null;
+            if(d.value>0)active++;
+            peak=Math.max(peak,d.value);total+=d.value;
+        }
+        return total===metric.value?{active,peak}:null;
+    };
+    const v=summarize(prefix()+'CLASSIFIED_COUNT',item.volume);
+    if(!v)return unknown;
+    const d=summarize(prefix()+'DEMAND_COUNT',item.demand);
+    return {days:v.active,peak:v.peak,demandDays:d&&d.active<=v.active&&item.demand.value<=item.volume.value?d.active:null};
+}
+function groupCadencePanel(items) {
+    const category=byId('cat').value,priority=byId('pri').value;
+    const records=rangeRows(detail).filter(r=>(!category||r.Category===category)&&(!priority||r.Priority===priority));
+    return panel('Cadência observada de acompanhamento','Dias civis com atividade, não frequência recomendada.',
+        note('Somente classificações materializadas no recorte. Dias sem registros não provam ausência de comunicação. Volume ou frequência não demonstram relevância nem responsabilidade; preferências humanas permanecem independentes.'),
+        table(['Grupo','Dias com classificações','Pico diário de classificações','Dias com demandas','Preferência vigente'],items.map(item=>{
+            const c=groupCadence(item,records);
+            return [groupLabel(item.id),c.days===null?'Não aferido':c.days,c.peak===null?'Não aferido':c.peak,c.demandDays===null?'Não aferido':c.demandDays,item.preference];
+        }),'Cadência de grupos observados'));
+}
 function groups() {
     const activity = getGroups();
     const items = activity.items;
@@ -198,6 +235,7 @@ function groups() {
         container('div','grid half',panel('Matriz de volume × demanda','Indicadores conhecidos no mesmo recorte',scatter),
             panel('Pareto de demandas','Participação acumulada na demanda observada dos grupos',pareto)),
         panel('Matriz de volume × relevância lexical','Sinais observados; sem inferência de produtividade',relevanceMatrix(items)),
+        document.body?.classList.contains('multichannel')?groupCadencePanel(items):null,
         section('Inventário de acompanhamento'),panel('Grupos e canais do Teams','A porta atual identifica grupos internos.',groupTable(items),box),
         panel('Preferências pessoais vigentes',model.Followup?'Versão '+model.Followup.Version+' · '+stamp(model.Followup.AsOfUtc)+' · declaradas pelo usuário, não retroativas':'Sem configuração pessoal disponível',
             model.Followup?table(['Grupo','Preferência','Início UTC','Fim UTC'],(model.Followup.Groups??[]).map(g=>[groupLabel(g.Group),groupPreference(g.Group),g.FromUtc,g.UntilUtc??'Sem término'])):unavailable('Preferências não disponíveis.')));

@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## Ondas 6C/6D — entrega incremental acumulada (06/12/2026)
+
+6C: cadência observada de grupos integrada ao candidato anterior; tema, taxonomia semântica e avaliação independente residuais. 6D: projeção verificável de notificações e estado do alvo, sem estabelecer correlação com mensagem persistida. Gate único acumulado pendente; não repetir 6B. [Escopo](../engineering/TFI-WAVE-06CD.md).
+
 ## Onda 6C — incremento funcional candidato (06/12/2026)
 
 Comunicação acionável: projeção Outlook sem migração, estados, prazos, idade, resposta vinculada e panorama separado por canal. Gate seletivo nativo pendente. Taxonomia, agrupamento temático, aprofundamento Teams e avaliação independente permanecem residuais. [Matriz](../engineering/TFI-WAVE-06C.md).

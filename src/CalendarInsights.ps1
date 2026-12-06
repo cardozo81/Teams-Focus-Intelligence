@@ -55,9 +55,11 @@ function Get-TfiCalendarInsights($Store,$Settings) {
     $classification=New-TfiCalendarClassification $Settings.Classification
     $expected=@{};$fingerprints=@{}
     foreach ($id in $ids) { $corpus=Get-TfiCalendarCorpus $id;$expected[$id]=$corpus.Events.Count;$fingerprints[$id]=$corpus.Fingerprint }
+    $noticeSql=$null
+    try { $noticeSql=[IO.File]::ReadAllText((Join-Path $PSScriptRoot 'CalendarNoticeProjection.sql'),[Text.UTF8Encoding]::new($false,$true)) } catch { }
     # Leitura consistente de todas as tabelas da agenda no mesmo snapshot.
     $raw=& (Get-Module TFI.Persistence) {
-        param($s,$ids)
+        param($s,$ids,$noticeSql)
         $db=$s.Connection;$tx=Begin-TfiDbTransaction $db $false
         try {
             # As duas chaves são fixas; parâmetros, nunca SQL oriundo de configuração.
@@ -81,10 +83,18 @@ SELECT kind,change_kind,count(*) AS value FROM cal_revision WHERE calendar_key I
             $relations=Invoke-TfiSql $db 'SELECT evidence,count(*) AS value FROM cal_relation WHERE source IN (@shared,@independent) GROUP BY evidence ORDER BY evidence' $p Rows $tx
             $noticeSources=Invoke-TfiSql $db "SELECT surface,count(*) AS value FROM cal_observation WHERE source IN (@shared,@independent) AND disposition='Notice' GROUP BY surface ORDER BY surface" $p Rows $tx
             $deliveries=Invoke-TfiSql $db 'SELECT count(*) FROM cal_delivery WHERE source IN (@shared,@independent)' $p Scalar $tx
+            $noticeProjection=[pscustomobject]@{Schema='TFI.Calendar.NoticeEvidence/1.0';State='Unavailable';Rows=@()}
+            if (-not [string]::IsNullOrWhiteSpace($noticeSql)) {
+                try {
+                    $nr=Invoke-TfiSql $db $noticeSql $p Rows $tx
+                    $noticeProjection.Rows=@(foreach ($r in $nr) { [pscustomobject][ordered]@{Surface=$r.surface;Nature=$r.nature;Direction=$r.direction;Role=$r.role;Attention=$r.attention;RelationState=$r.relation_state;TargetState=$r.target_state;Notices=[long]$r.notices;Candidates=[long]$r.candidates} })
+                    $noticeProjection.State=if ($noticeProjection.Rows.Count) {'Available'} else {'Empty'}
+                } catch { $noticeProjection.Rows=@();$noticeProjection.State='Unavailable' }
+            }
             $tx.Commit()
-            [pscustomobject]@{States=$states;Current=$current;History=$history;Dispositions=$dispositions;Notices=$notices;Relations=$relations;NoticeSources=$noticeSources;Deliveries=$deliveries}
+            [pscustomobject]@{States=$states;Current=$current;History=$history;Dispositions=$dispositions;Notices=$notices;Relations=$relations;NoticeSources=$noticeSources;Deliveries=$deliveries;NoticeEvidence=$noticeProjection}
         } finally {$tx.Dispose()}
-    } $Store $ids
+    } $Store $ids $noticeSql
     foreach ($state in $raw.States) {
         if ($state.fingerprint -cne $fingerprints[$state.source] -or $state.classification_fingerprint -cne $classification.Fingerprint -or [string]$state.initial_utc -cne [string]$Settings.FromUtc) { throw 'TFI_CAL_CONFIGURATION_CHANGED' }
     }
@@ -224,7 +234,7 @@ SELECT kind,change_kind,count(*) AS value FROM cal_revision WHERE calendar_key I
     }
     [pscustomobject]@{Schema='TFI.Calendar.Insights/1.0';Analysis=$analytics;Method='calendar-rules-1.0';WindowStart=$Settings.WindowStart;WindowEnd=$Settings.WindowEnd
         IncludeTentative=$Settings.IncludeTentative;ClassificationFingerprint=$classification.Fingerprint;Coverage=if ($full) {'ControlledComplete'} else {'Partial'}
-        Summary=$summary;Days=$days;Detail=$detail;Groups=$groups;Sources=$sources
+        Summary=$summary;Days=$days;Detail=$detail;Groups=$groups;Sources=$sources;NoticeEvidence=$raw.NoticeEvidence
         History=@(foreach ($row in $raw.History) {[pscustomobject]@{Kind=$row.kind;Change=$row.change_kind;Value=$row.value}})
         Dispositions=@(foreach ($row in $raw.Dispositions) {[pscustomobject]@{Disposition=$row.disposition;Value=$row.value}})
         Notices=@(foreach ($row in $raw.Notices) {[pscustomobject]@{Nature=$row.nature;Direction=$row.direction;Role=$row.role;Priority=$row.priority;Attention=$row.attention;Value=$row.value}})

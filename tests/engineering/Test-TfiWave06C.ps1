@@ -14,8 +14,8 @@ try {
     if ($PSVersionTable.PSEdition -cne 'Desktop' -or -not [Environment]::Is64BitProcess) { throw 'TFI_6C_POWERSHELL_DESKTOP' }
     $base='c8a1d9440d2760c2abcee06436d15fd01f27f754'
     $sha=git rev-parse HEAD;$tree=git rev-parse 'HEAD^{tree}'
-    if ($sha -cne $ExpectedSha -or $tree -cne $ExpectedTree -or (git rev-parse 'HEAD^') -cne $base -or (git branch --show-current) -cne 'main' -or @(git status --porcelain -uall).Count) { throw 'TFI_6C_IDENTIDADE' }
-    $allowed=@('src/OutlookActionProjection.sql','src/OutlookSemanticPersistent.ps1','src/OutlookActionReporting.ps1','src/MultichannelReporting.ps1','src/modules/TFI.Reporting/assets/multichannel.js','tests/engineering/Test-TfiOutlookAction.py','tests/engineering/Test-TfiOutlookAction.js','tests/engineering/Test-TfiWave06CChrome.js','tests/engineering/Test-TfiWave06C.ps1')
+    if ($sha -cne $ExpectedSha -or $tree -cne $ExpectedTree -or (git rev-parse 'HEAD^') -cne '1eb084101a9fea79eed234fde7c5180cffa5390f' -or (git rev-parse 'HEAD^^') -cne $base -or (git branch --show-current) -cne 'main' -or @(git status --porcelain -uall).Count) { throw 'TFI_6C_IDENTIDADE' }
+    $allowed=@('src/OutlookActionProjection.sql','src/OutlookSemanticPersistent.ps1','src/OutlookActionReporting.ps1','src/MultichannelReporting.ps1','src/modules/TFI.Reporting/assets/multichannel.js','tests/engineering/Test-TfiOutlookAction.py','tests/engineering/Test-TfiOutlookAction.js','tests/engineering/Test-TfiWave06CChrome.js','tests/engineering/Test-TfiWave06C.ps1','src/CalendarNoticeProjection.sql','src/CalendarInsights.ps1','src/CalendarReporting.ps1','src/modules/TFI.Reporting/assets/views.js','tests/engineering/Test-TfiCalendarNotice.py','tests/engineering/Test-TfiGroupCadence.js')
     $delta=@(git diff $base --name-only -- src tests)
     if (Compare-Object ($allowed|Sort-Object) ($delta|Sort-Object)) { throw 'TFI_6C_DELTA' }
     foreach ($file in @($delta|Where-Object {$_ -match '\.ps(m)?1$'})) {
@@ -58,7 +58,14 @@ try {
         $current=($rows|Where-Object basis -CEQ 'Current'|Measure-Object value -Sum).Sum
         $history=($rows|Where-Object basis -CEQ 'History'|Measure-Object value -Sum).Sum
         Assert-6C ($current -eq 43 -and $history -eq 52) 'estoque e historico reconciliados'
-        $file='multichannel-6c-'+[Guid]::NewGuid().ToString('N').Substring(0,12)+'.html'
+        Assert-6C ($cal.NoticeEvidence.Schema -ceq 'TFI.Calendar.NoticeEvidence/1.0' -and $cal.NoticeEvidence.State -ceq 'Available') 'projecao de notificacoes disponivel'
+        $notices=($cal.NoticeEvidence.Rows|Measure-Object Notices -Sum).Sum
+        $candidates=($cal.NoticeEvidence.Rows|Measure-Object Candidates -Sum).Sum
+        Assert-6C ($notices -eq $cal.Summary.Notices -and $notices -eq 9 -and $candidates -eq 9 -and $candidates -eq ($cal.Relations|Measure-Object Value -Sum).Sum) 'notificacoes e candidatos reconciliados sem duplicacao'
+        Assert-6C (($cal.NoticeEvidence.Rows|Where-Object RelationState -CEQ 'StableObserved'|Measure-Object Notices -Sum).Sum -eq 4) 'evidencias historicas estaveis preservadas'
+        Assert-6C (($cal.NoticeEvidence.Rows|Where-Object RelationState -CEQ 'MultipleCandidates'|Measure-Object Notices -Sum).Sum -eq 1) 'multiplicidade de candidatos nao duplica notificacao'
+        Assert-6C ($cal.Summary.GrossMinutes -eq 840 -and $cal.Summary.OccupiedMinutes -eq 810 -and $cal.Summary.ConflictMinutes -eq 30) 'ocupacao anterior preservada'
+        $file='multichannel-6cd-'+[Guid]::NewGuid().ToString('N').Substring(0,12)+'.html'
         $report=Write-TfiMultichannelReport $store $ExistingLab $team $out 'Completed' 'Completed' 'Concurrent' $cal $ai -ReportFile $file
         foreach ($path in $prior.Keys) {
             Assert-6C ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ceq $prior[$path]) 'HTML anterior preservado'
@@ -66,6 +73,8 @@ try {
     } finally {Close-TfiPersistence $store}
     & node (Join-Path $PSScriptRoot 'Test-TfiOutlookAction.js')
     if ($LASTEXITCODE -ne 0) {throw 'TFI_6C_JS'}
+    & node (Join-Path $PSScriptRoot 'Test-TfiGroupCadence.js')
+    if ($LASTEXITCODE -ne 0) {throw 'TFI_6C_CADENCE_JS'}
     & node (Join-Path $PSScriptRoot 'Test-TfiWave06CChrome.js') $report $Chrome
     if ($LASTEXITCODE -ne 0) {throw 'TFI_6C_CHROME'}
     if (@(git status --porcelain -uall).Count) {throw 'TFI_6C_WORKTREE'}

@@ -135,6 +135,15 @@ async function run(report,browser) {
         await contains('document.getElementById("communication-action-overview").textContent',/Outlook E-mail/);
         await click('[data-page=calendar]');
         await exactly('document.getElementById("calendar").hidden',false);
+        await contains('document.getElementById("cal-notice-evidence").textContent',/9 notificações observadas e 9 relações candidatas/);
+        await exactly('[...document.querySelectorAll("#cal-notice-evidence-rows tr")].reduce((n,e)=>n+Number(e.dataset.notices),0)',9);
+        await exactly('[...document.querySelectorAll("#cal-notice-evidence-rows tr")].reduce((n,e)=>n+Number(e.dataset.candidates),0)',9);
+        await click('[data-page=groups]');
+        const groupConfig=await value('[...document.getElementById("cfg").options].find(o=>o.value)?.value');
+        if(groupConfig)await change('cfg',groupConfig);
+        if(await value('document.getElementById("view").textContent.includes("Cadência observada de acompanhamento")')){
+            await contains('document.getElementById("view").textContent',/Dias civis com atividade, não frequência recomendada/);
+        }
         await click('[data-page=outlook]');
         await exactly('document.getElementById("mail-partition").value',legacy);
         assert.deepEqual(errors,[]);

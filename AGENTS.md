@@ -1,5 +1,9 @@
 # Instruções permanentes para agentes — TFI
 
+## Ondas 6C/6D — candidato acumulado (06/12/2026)
+
+Escritor exclusivo ChatGPT/GitHub, baixo risco delegado. Incremento de cadência Teams e evidências de notificações da agenda; SQL de leitura e apresentação, sem migração ou acesso real. Gate Test-TfiWave06C.ps1 ampliado para os dois commits não homologados, não executar os gates separadamente. PowerShell Desktop 5.1/WindowsNative/Chrome real pendentes. [Registro](docs/engineering/TFI-WAVE-06CD.md). REAL-02 NO-GO.
+
 ## Onda 6C — candidato incremental publicado (06/12/2026)
 
 Não confundir publicação com homologação. Gate seletivo Test-TfiWave06C.ps1 preparado; Windows Desktop 5.1 e Chrome ainda não executados. Preservar base e relatórios anteriores; #9/#18 abertas. [Escopo e evidências](docs/engineering/TFI-WAVE-06C.md). REAL-02 NO-GO.

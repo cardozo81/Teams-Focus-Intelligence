@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 06/12/2026 — Ondas 6C/6D, candidato acumulado
+
+- Cadência observada dos grupos Teams; evidências de notificações de agenda com distinção de candidatos, histórico e estado atual do alvo. Projeção de leitura aditiva, sem migração. 11 contrastes V8 e 15 SQL Linux aprovados. Gate seletivo acumulado pendente. [Registro](docs/engineering/TFI-WAVE-06CD.md).
+
 ## 06/12/2026 — Onda 6C, candidato incremental
 
 - Projeção de comunicação acionável Outlook de leitura, panorama separado por canal e painel com filtros, prazos, idade e resposta observada. Sem migração. 17 contrastes SQL e 14 DOM aprovados em ambiente de engenharia; gate nativo pendente. [Escopo](docs/engineering/TFI-WAVE-06C.md).

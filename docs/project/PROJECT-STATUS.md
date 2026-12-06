@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## Ondas 6C/6D — candidato acumulado (06/12/2026)
+
+Cadência observada por grupo Teams e projeção de evidência das notificações da agenda, com estado atual do alvo estável. Sem migração ou alterações de motores de captura. 11 contrastes V8 e 15 SQL Linux aprovados; gate nativo único acumulado 6C/6D pendente. Agrupamento temático, semântica avançada e vínculo com revisão de mensagem persistida seguem residuais. [Registro](../engineering/TFI-WAVE-06CD.md). REAL-02 NO-GO.
+
 ## Onda 6C — candidato incremental de comunicação acionável (06/12/2026)
 
 Projeção Outlook de leitura, panorama por canal, filtros e indicadores candidatos. 17 contrastes SQL Linux e 14 DOM V8 aprovados; gate Windows/Chrome indispensável ainda não executado. Escopo COM-E01–12 parcialmente entregue; agrupamento temático e avaliação independente residuais. [Detalhes](../engineering/TFI-WAVE-06C.md). REAL-02 NO-GO.

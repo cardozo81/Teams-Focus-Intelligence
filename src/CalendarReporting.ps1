@@ -79,6 +79,24 @@ function ConvertTo-TfiCalendarSection($Calendar) {
     $b.ToString()
 }
 
+function ConvertTo-TfiCalendarNoticeEvidence($Projection) {
+    if ($Projection.Schema -cne 'TFI.Calendar.NoticeEvidence/1.0') {throw 'TFI_CAL_NOTICE_PROJECTION_CONTRACT'}
+    if ($Projection.State -ceq 'Unavailable') {return '<p id="cal-notice-evidence" class="note">Projeção de evidências de notificações indisponível.</p>'}
+    $labels=@{NoCandidate='Sem candidato';Contradictory='Evidência contraditória';MultipleCandidates='Múltiplos candidatos';StableObserved='Chave estável observada na captura';ContextualOnly='Contextual, não confirmada';Unknown='Desconhecida';TargetUnknown='Alvo não observado';TargetConflict='Conflito de representação atual';TargetCancelled='Ocorrência cancelada';TargetDeleted='Ocorrência excluída';TargetObserved='Ocorrência observada';NotEstablished='Não estabelecido'}
+    $b=[Text.StringBuilder]::new()
+    $n=0L;$c=0L
+    foreach ($row in $Projection.Rows) {$n+=$row.Notices;$c+=$row.Candidates}
+    $null=$b.Append(('<div id="cal-notice-evidence"><h3>Comunicações de agenda · evidência e estado do alvo</h3><p class="note">Fronteira de captura das fontes selecionadas, independente da janela de ocupação. {0} notificações observadas e {1} relações candidatas; unidades distintas. Chave estável é evidência histórica, não prova confirmação de presença. Nenhuma associação direta com mensagem persistida no Teams ou Outlook foi estabelecida.</p>' -f $n,$c))
+    if ($Projection.State -ceq 'Empty') {$null=$b.Append('<p>Sem notificações materializadas nas fontes selecionadas; cobertura externa não aferida.</p>')}
+    $null=$b.Append('<div class="table" role="region" aria-label="Evidências de notificações por superfície" tabindex="0"><table><thead><tr><th>Superfície</th><th>Natureza</th><th>Direção</th><th>Papel</th><th>Atenção</th><th>Evidência</th><th>Estado atual do alvo</th><th>Notificações</th><th>Candidatos</th></tr></thead><tbody id="cal-notice-evidence-rows">')
+    foreach ($row in $Projection.Rows) {
+        $cells=@((Get-TfiCalLabel $row.Surface),(Get-TfiCalLabel $row.Nature),(Get-TfiCalLabel $row.Direction),(Get-TfiCalLabel $row.Role),(Get-TfiCalLabel $row.Attention),$labels[$row.RelationState],$labels[$row.TargetState],$row.Notices,$row.Candidates)
+        $null=$b.Append(('<tr data-notices="{0}" data-candidates="{1}"><td>{2}</td></tr>' -f $row.Notices,$row.Candidates,(@($cells | ForEach-Object {ConvertTo-TfiMultiHtmlText $_}) -join '</td><td>')))
+    }
+    $null=$b.Append('</tbody></table></div></div>')
+    $b.ToString()
+}
+
 function ConvertTo-TfiCalendarQuality($Calendar,[string]$SummaryCards='') {
     $b=[Text.StringBuilder]::new()
     $null=$b.Append('<details id="cal-coverage-details"><summary>Qualidade e cobertura da agenda</summary>')
@@ -97,7 +115,9 @@ function ConvertTo-TfiCalendarQuality($Calendar,[string]$SummaryCards='') {
         }
         $null=$b.Append('</table></article>')
     }
-    $null=$b.Append('</div><h3>Fronteiras de captura</h3><table><thead><tr><th>Fonte sintética</th><th>Estado</th><th>Posição / corpus</th><th>Observações</th></tr></thead><tbody>')
+    $null=$b.Append('</div>')
+    if ($null -ne $Calendar.PSObject.Properties['NoticeEvidence'] -and $null -ne $Calendar.NoticeEvidence) { $null=$b.Append((ConvertTo-TfiCalendarNoticeEvidence $Calendar.NoticeEvidence)) }
+    $null=$b.Append('<h3>Fronteiras de captura</h3><table><thead><tr><th>Fonte sintética</th><th>Estado</th><th>Posição / corpus</th><th>Observações</th></tr></thead><tbody>')
     foreach ($source in $Calendar.Sources) {
         $name=if ($source.Source -ceq 'cal-shared') {'Compartilhada (Outlook/Teams)'} else {'Independente (Teams)'}
         $null=$b.Append(('<tr><td>{0}</td><td>{1}</td><td>{2}/{3}</td><td>{4}</td></tr>' -f (ConvertTo-TfiMultiHtmlText $name),(ConvertTo-TfiMultiHtmlText (Get-TfiCalLabel $source.State)),$source.Position,$source.Expected,$source.Observations))
