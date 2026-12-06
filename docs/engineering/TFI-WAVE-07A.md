@@ -1,5 +1,9 @@
 # Onda 7A — Central de Configurações, incremento candidato
 
+## Situação atual — expansão funcional integrada
+
+O incremento inicial descrito abaixo foi sucedido pela expansão integrada da própria Onda 7A. O procedimento e gate atuais estão em [TFI-WAVE-07A-CENTRAL.md](TFI-WAVE-07A-CENTRAL.md). As instruções abaixo são histórico do candidato anterior; não executar o antigo gate separadamente. As evidências V8 daquele incremento ficam preservadas; não há aceite Chrome/nativo novo.
+
 Base `b9a761bcf338c98f107a3d3c63f1b4d28cfcc3e4`, árvore `ee282bf38dbb6ad7ff416d75f487632659b657ae`. Escritor exclusivo ChatGPT/GitHub; Codex temporariamente indisponível. Perímetro sintético, REAL-02 NO-GO.
 
 ## Entrega

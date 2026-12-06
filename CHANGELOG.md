@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 06/12/2026 — Onda 7A, expansão funcional integrada candidata
+
+- Edição guiada de IA simulada e prompts, regras/perfis, grupos, agenda, corpus e fontes; 20 blocos e 98 definições configuráveis; temporalidade pt-BR fixa e associação de evidências por hash de bytes, sem execução automática. 82 contrastes V8/DOM simulado aprovados. Gate integrado preparado, não executado. [Registro integrado](docs/engineering/TFI-WAVE-07A-CENTRAL.md).
+
 ## 06/12/2026 — Onda 7A, incremento candidato
 
 - Central offline: 13 áreas, controle de estado, ajuda contextual, canais declarados e edição temporal São Paulo/UTC. Build reproduzível; 39 contrastes V8/DOM simulado aprovados; gate Chrome preparado, não executado. [Registro](docs/engineering/TFI-WAVE-07A.md).

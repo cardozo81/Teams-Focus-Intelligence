@@ -1,5 +1,9 @@
 # Instruções permanentes para agentes — TFI
 
+## Onda 7A — expansão funcional integrada, candidato (06/12/2026)
+
+Expansão aprovada com escritor exclusivo ChatGPT/GitHub sem Codex. 98 definições configuráveis, 20 blocos estruturados e 82 contrastes V8/DOM simulado sobre os ativos candidatos. Gate único Test-TfiWave07A.ps1 preparado, Chrome/Windows e aceite visual pendentes. Preservar motores, contratos, baseline, evidências 6F e REAL-02 NO-GO. [Registro integrado](docs/engineering/TFI-WAVE-07A-CENTRAL.md).
+
 ## Onda 7A — incremento candidato (06/12/2026)
 
 Mandato aprovado da Central de Configurações, escritor exclusivo ChatGPT/GitHub enquanto Codex indisponível. Estado único, helpers e navegação; 39 contrastes V8 com DOM simulado aprovados; Chrome/Windows e controles avançados residuais. Não declarar onda concluída, preservar 6F e REAL-02 NO-GO. [Registro](docs/engineering/TFI-WAVE-07A.md).

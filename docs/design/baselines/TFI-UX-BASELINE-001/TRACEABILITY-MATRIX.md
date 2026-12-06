@@ -1,5 +1,9 @@
 # TFI-UX-BASELINE-001 · Rastreabilidade C1
 
+## Onda 7A — expansão funcional integrada, candidato (06/12/2026)
+
+20 blocos estruturados com divulgação progressiva, ajuda contextual rastreada por metadados, 98 definições configuráveis. Catálogo e seleções de IA, perfis/regras, agenda, grupos, datas e governança vinculados aos contratos nativos. 82 contrastes V8/DOM simulado aprovados; gate Chrome com sete capturas e aceite visual pendentes. Baseline original imutável. [Registro](../../../engineering/TFI-WAVE-07A-CENTRAL.md).
+
 ## Onda 7A — Central de Configurações, candidato
 
 Tokens da baseline extraídos sem alterar o original; menu, cards, badges e grids aplicados ao editor. Cobertura estática dos helpers em editor-fields.js e gate focal Test-TfiWave07AChrome.js preparado; aceite visual e controles guiados avançados pendentes. [Registro](../../../engineering/TFI-WAVE-07A.md).

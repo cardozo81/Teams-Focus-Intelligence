@@ -1,15 +1,18 @@
 (()=>{
 'use strict';
-const $=id=>document.getElementById(id),E=TfiOperationalEditor,F=TfiOperationalFields;
-const original=E.parse($('initial').textContent);
+const $=id=>document.getElementById(id),E=TfiOperationalEditor,F=TfiOperationalFields,S=TfiOperationalStructured,V=TfiOperationalEvidence;
+const check=b=>S.check(E.check(b));
+const original=check(E.parse($('initial').textContent));
 let current=E.clone(original),checkpoint=JSON.stringify(current),checkpointKind='Modelo inicial',jsonDirty=false,invalid=false,loading=false,sourceIntent={},active='overview';
+let payload=null,evidence={};
 const sourceIds=['shared','independent'],channels=['Teams Mensagens','Outlook E-mail','Teams Agenda','Outlook Agenda'];
 const format=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 function localParts(ms){const p=Object.fromEntries(format.formatToParts(new Date(ms)).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute+':'+p.second;}
-function utcToLocal(s){return s===null?'':localParts(Date.parse(s));}
+function utcToLocal(s){if(s==null)return '';const iso=localParts(Date.parse(s));return S.isoToDay(iso.slice(0,10))+' '+iso.slice(11);}
 function localToUtc(raw){
  if(!raw)return null;
- const s=raw.length===16?raw+':00':raw;
+ if(!/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}$/.test(raw))throw Error('Informe dd/MM/yyyy HH:mm:ss.');
+ const s=raw.slice(0,10).split('/').reverse().join('-')+'T'+raw.slice(11);
  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(s))throw Error('Data/hora local inválida.');
  const target=Date.parse(s+'Z');
  if(!Number.isFinite(target)||new Date(target).toISOString().slice(0,19)!==s)throw Error('Data/hora local inválida.');
@@ -32,9 +35,21 @@ function minuteOf(s){if(!/^\d{2}:\d{2}$/.test(s))throw Error('Informe uma hora v
 function text(id,s){$(id).textContent=s;}
 function status(s,error=false){text('status',s);$('status').className=error?'error':'note';}
 function pending(){return invalid||jsonDirty||JSON.stringify(current)!==checkpoint;}
+const structured=S.mount(document,original,validateGuided,{fromUtc:utcToLocal,toUtc:localToUtc});
+function refreshEvidence(){
+ const relevant=payload&&payload.snapshot===JSON.stringify(current)&&!invalid&&!jsonDirty;
+ const m=relevant?V.match(payload,current,evidence):{plan:false,history:false,status:false};
+ text('payload-hash',payload?('SHA-256 dos bytes '+payload.origin+': '+payload.fingerprint+(relevant?'':' · não corresponde ao rascunho atual')):'Nenhum pacote importado ou exportado nesta sessão.');
+ text('native-state',m.plan?'Plano importado declara validação · hash compatível':'Validação nativa não comprovada');
+ text('registered-state',m.status?'Status importado declara vínculo · hash compatível':m.history?'Histórico importado declara registro · hash compatível':'Registro e vínculo não comprovados');
+ $('native-state').className='badge '+(m.plan?'amber':'');
+ $('registered-state').className='badge '+(m.status||m.history?'amber':'');
+ text('evidence-summary',(m.plan?'Plano compatível. ':'Sem plano compatível. ')+(m.history?'Histórico compatível. ':'Sem histórico compatível. ')+(m.status?'Vínculo declarado: '+evidence.status.lab+' / '+evidence.status.databaseId+'. ':'Sem vínculo compatível. ')+'Origem e execução não autenticadas pelo HTML.');
+}
 function controls(){
  const blocked=jsonDirty||loading;
  $('basic').disabled=blocked;
+ structured.setBlocked(blocked);
  $('prefs').disabled=blocked;
  $('prefs-enable').disabled=blocked||invalid;
  $('import').disabled=loading;
@@ -49,7 +64,7 @@ function controls(){
  text('worker-note',$('mode').value==='Sequential'?'Modo sequencial: 1 trabalhador efetivo. O valor configurado é preservado para concorrência.':'Modo concorrente: trabalhadores limitados pela configuração, sem garantia de ganho.');
  text('calendar-note',$('calendar').checked?'Fontes selecionadas compõem o plano declarado da agenda.':'Agenda desabilitada: nenhuma fonte efetiva. Seleções declaradas preservadas: '+sourceIds.filter(id=>sourceIntent[id]).map(id=>F.find(f=>f.id===id).label).join(', ')+'.');
  const state=invalid?'Alteração guiada inválida':jsonDirty?'JSON pendente de aplicação':JSON.stringify(current)!==checkpoint?'Rascunho consistente · não exportado':checkpointKind;
- text('draft-state',state);$('draft-state').className='badge '+(invalid?'red':pending()?'amber':'green');
+ text('draft-state',state);$('draft-state').className='badge '+(invalid?'red':pending()?'amber':'green');refreshEvidence();
 }
 function clearErrors(){for(const f of F){$(f.id).removeAttribute('aria-invalid');text('error_'+f.id,'');}}
 function fieldError(id,msg){$(id).setAttribute('aria-invalid','true');text('error_'+id,msg);}
@@ -64,7 +79,7 @@ function summaries(){
  text('groups-summary',current.Preferences?current.Preferences.Groups.length+' preferências de grupo declaradas (não são grupos observados).':'Preferências ainda não adicionadas (bundle 1.0).');
  text('agenda-summary','Dias úteis declarados: '+JSON.stringify(cal.Workdays??[])+'\nIntervalos: '+JSON.stringify(cal.WorkIntervals??[])+'\nFeriados: '+JSON.stringify(cal.Holidays??[]));
  const rows=$('ai-routes');rows.replaceChildren();
- for(const route of c.Ai.Routing){const row=document.createElement('tr'),p=c.Ai.Profiles.find(x=>x.Id===(route.ExplicitProfile??route.Profile));for(const v of [channels[E.channels.indexOf(route.Channel)]??route.Channel,route.Task,route.PromptVersion,route.Profile,p?String(p.Model)+' / '+String(p.Effort):'Não determinado'])appendCell(row,v);rows.append(row);}
+ for(const route of c.Ai.Routing){const row=document.createElement('tr'),prompt=current.PromptCatalog.Prompts.find(x=>x.Task===route.Task&&x.Version===route.PromptVersion&&x.Locale===c.Ai.PromptLocale),p=c.Ai.Profiles.find(x=>x.Id===(route.ExplicitProfile??route.Profile??prompt?.PreferredProfile??(c.Ai.Providers.length===1?c.Ai.Providers[0].DefaultProfile:null)));for(const v of [channels[E.channels.indexOf(route.Channel)]??route.Channel,route.Task,route.PromptVersion,route.Profile,p?String(p.Model)+' / '+String(p.Effort):'Não determinado'])appendCell(row,v);rows.append(row);}
 }
 function render(){
  clearErrors();invalid=false;jsonDirty=false;
@@ -73,14 +88,15 @@ function render(){
   if(f.type==='source'){sourceIntent[f.id]=v;el.checked=current.Configuration.Calendar.Enabled&&v;}
   else if(['bool','priority','quiet'].includes(f.type))el.checked=!!v;
   else if(f.type==='utc')el.value=utcToLocal(v);
+  else if(f.type==='date')el.value=S.isoToDay(v);
   else if(f.type==='minute')el.value=timeOf(v??(f.id==='quiet-from'?1320:420));
   else el.value=v??'';
  }
  $('prefs-enable').hidden=!!current.Preferences;$('prefs').hidden=!current.Preferences;
- $('json').value=JSON.stringify(current,null,2);summaries();controls();
+ $('json').value=JSON.stringify(current,null,2);structured.render(current);summaries();controls();
 }
 function replace(candidate,kind){
- E.check(candidate);current=E.clone(candidate);
+ check(candidate);current=E.clone(candidate);
  if(kind){checkpoint=JSON.stringify(current);checkpointKind=kind;}
  render();
 }
@@ -97,8 +113,8 @@ function validateGuided(){
    let v;
    if(f.type==='bool')v=el.checked;
    else if(f.type==='number'){if(el.value.trim()===''||el.validity.badInput)throw Error('Informe um número inteiro; vazio não é zero.');v=Number(el.value);if(!Number.isSafeInteger(v)||v<f.min||v>f.max)throw Error('Informe inteiro entre '+f.min+' e '+f.max+'.');}
-   else if(f.type==='utc'){if(el.validity.badInput)throw Error('Data/hora inválida.');v=localToUtc(el.value);}
-   else {v=el.value;if(f.type==='date'&&!v)throw Error('Informe a data.');if(f.id==='revision'&&!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$/.test(v))throw Error('Identificador inválido.');}
+   else if(f.type==='utc'){if(el.validity.badInput)throw Error('Data/hora inválida.');const prev=lookup(current,f);v=el.value===utcToLocal(prev)?prev:localToUtc(el.value);}
+   else {v=el.value;if(f.type==='date')v=S.dayToIso(v);if(f.id==='revision'&&!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$/.test(v))throw Error('Identificador inválido.');}
    assign(b,f,v);
   }catch(e){fail(f.id,e.message);}
  }
@@ -111,6 +127,7 @@ function validateGuided(){
    if(from!==undefined&&to!==undefined){if(from===to)fail('quiet-to','Fim deve ser diferente do início.');b.Preferences.QuietHours={StartMinute:from,EndMinute:to};}
   }else b.Preferences.QuietHours=null;
  }
+ errors.push(...structured.read(b));
  const c=b.Configuration,cal=c.Calendar;
  if(!errors.length){
   if(c.Workers*c.BatchSize>c.MaxBacklog)fail('backlog','Deve comportar trabalhadores × lote ('+c.Workers*c.BatchSize+').');
@@ -119,7 +136,7 @@ function validateGuided(){
   const span=(Date.parse(cal.WindowEnd)-Date.parse(cal.WindowStart))/86400000;
   if(!Number.isInteger(span)||span<1||span>31||![cal.WindowStart,cal.WindowEnd].every(s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&+s.slice(0,4)>=2000&&+s.slice(0,4)<=2100))fail('end','Janela de 1 a 31 dias, anos 2000–2100, fim exclusivo.');
  }
- if(!errors.length){try{E.check(b);}catch(e){errors.push(e.message+' Revise a seção indicada ou o JSON integral.');}}
+ if(!errors.length){try{check(b);}catch(e){errors.push(e.message+' Revise a seção indicada ou o JSON integral.');}}
  invalid=errors.length>0;
  if(invalid){status('Corrija os campos: '+errors.join(' | ')+' As edições guiadas foram preservadas; os resumos exibem o último rascunho consistente.',true);}
  else{current=b;$('json').value=JSON.stringify(current,null,2);summaries();status('Rascunho preliminarmente consistente. Validação nativa ainda necessária.');}
@@ -154,15 +171,26 @@ $('reset').addEventListener('click',()=>{if(!loading&&confirm('Substituir todo o
 $('import').addEventListener('change',async()=>{
  if(loading)return;const f=$('import').files[0];if(!f)return;
  loading=true;controls();
- try{if(f.size>262144)throw Error('Arquivo excede 256 KiB.');const candidate=E.parse(await f.text());if(pending()&&!confirm('Substituir todo o rascunho, incluindo alterações válidas ainda não exportadas e edições pendentes?'))return;replace(candidate,'Pacote importado · preliminar');status('Pacote importado. Validação nativa ainda necessária.');}
+ try{if(f.size>262144)throw Error('Arquivo excede 256 KiB.');const bytes=new Uint8Array(await f.arrayBuffer());if(bytes[0]===239&&bytes[1]===187&&bytes[2]===191)throw Error('Pacote deve ser UTF-8 sem BOM.');const candidate=check(E.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)));if((pending()||checkpointKind.startsWith('Exportação solicitada'))&&!confirm('Substituir todo o rascunho, incluindo alterações válidas ainda não exportadas e edições pendentes?'))return;replace(candidate,'Pacote importado · preliminar');payload={snapshot:JSON.stringify(current),fingerprint:V.digest(bytes),origin:'importados'};status('Pacote importado. Validação nativa ainda necessária.');}
  catch(e){status('Importação recusada; rascunho anterior preservado. '+e.message,true);}
  finally{loading=false;$('import').value='';controls();}
 });
 $('export').addEventListener('click',()=>{
  if(jsonDirty||invalid||loading)return;
  validateGuided();if(invalid)return;
- try{E.check(current);const data=JSON.stringify(current,null,2)+'\n';if(new TextEncoder().encode(data).length>262144)throw Error('Arquivo excede 256 KiB.');const url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='TFI-'+current.Revision+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);checkpoint=JSON.stringify(current);checkpointKind='Exportação solicitada · confirme o arquivo';status('Download solicitado. Confirme o arquivo e execute Inspect. O editor não comprova a gravação no disco.');controls();}catch(e){status('Exportação recusada. '+e.message,true);}
+ try{check(current);const data=JSON.stringify(current,null,2)+'\n';if(new TextEncoder().encode(data).length>262144)throw Error('Arquivo excede 256 KiB.');const url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='TFI-'+current.Revision+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);checkpoint=JSON.stringify(current);checkpointKind='Exportação solicitada · confirme o arquivo';payload={snapshot:checkpoint,fingerprint:V.digest(new TextEncoder().encode(data)),origin:'solicitados para exportação'};status('Download solicitado. Confirme o arquivo e execute Inspect. O editor não comprova a gravação no disco.');controls();}catch(e){status('Exportação recusada. '+e.message,true);}
 });
+const commands=$('commands').textContent.split('\n').filter(Boolean);
+function selectCommand(){const action=$('command-select').value;const cmd=commands.find(c=>c.includes('-Action '+action+' ')||c.endsWith('-Action '+action));$('command-copy').value=cmd??'';text('copy-status','Substitua os marcadores pelos valores verificados.');}
+$('command-select').addEventListener('change',selectCommand);selectCommand();
+$('copy-command').addEventListener('click',async()=>{const box=$('command-copy');try{await navigator.clipboard.writeText(box.value);text('copy-status','Comando copiado. Não foi executado.');}catch(e){box.focus();box.select();text('copy-status','Área selecionada. Use Ctrl+C; acesso automático à área de transferência indisponível.');}});
+let evidenceToken=0;
+$('evidence-file').addEventListener('change',async()=>{const f=$('evidence-file').files[0],kind=$('evidence-kind').value,token=++evidenceToken;if(!f)return;
+ try{if(f.size>262144)throw Error('Evidência excede 256 KiB.');const parsed=V.parse(kind,await f.text());if(token!==evidenceToken)return;evidence[kind]=parsed;text('evidence-result','Evidência importada. Confira a compatibilidade e a origem.');refreshEvidence();}
+ catch(e){if(token===evidenceToken)text('evidence-result','Evidência recusada: '+e.message);}
+ finally{if(token===evidenceToken)$('evidence-file').value='';}
+});
+$('clear-evidence').addEventListener('click',()=>{++evidenceToken;evidence={};$('evidence-file').value='';text('evidence-result','Evidências removidas da sessão.');refreshEvidence();});
 window.addEventListener('beforeunload',event=>{if(pending()){event.preventDefault();event.returnValue='';}});
 render();navigate('overview');status('Modelo sintético carregado. Nenhum acesso real ou execução automática.');
 })();

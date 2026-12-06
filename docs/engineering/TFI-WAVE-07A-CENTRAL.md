@@ -1,0 +1,64 @@
+# Onda 7A — Central de Configurações: expansão funcional integrada
+
+Base da expansão `20cbe758ff2250839d55d2b5dcf2eeb6addfbf93`, árvore `d799f49285b2bd86f9f7384347d2263364e3e890`. Escritor exclusivo ChatGPT/GitHub, sem Codex e sem acesso ao workspace pessoal. Issue #21 canônica para UX operacional; #1, #9, #12, #18, #19 e #20 conservam critérios próprios. REAL-02 NO-GO.
+
+## Entrega e decisões
+
+Central offline em 13 áreas. Mantém rascunho único, contratos 1.0/1.1, edição JSON integral e validadores nativos como autoridade. O catálogo estruturado acrescenta 20 blocos com 68 tipos de controles aos 30 anteriores (98 definições de campos configuráveis). O modelo inicial 1.0 materializa 175 instâncias estruturadas, além dos controles estáticos; o opt-in de preferências e o tamanho das coleções modificam a quantidade efetivamente exibida. Não confundir tipos de campos, instâncias, campos visíveis ou controles fixos de navegação.
+
+| Área | Controles entregues | Contrato / limite |
+|---|---|---|
+| Canais e desempenho | Identidades das fontes, atrasos sintéticos, falhas simuladas Outlook e agenda, seleção física e domínio | Não é estado observado. Fonte compartilhada continua reconciliada; mudanças no plano não afetam um banco existente. |
+| Monitoramento | Fronteiras, ciclos, seed e sequência ordenada do corpus Teams | 25 IDs do catálogo fechado; preserva ordem e repetição. Sem leitura de fontes reais. |
+| Classificação | Seleção de perfil Teams já existente, perfil Outlook candidato opcional com aliases/domínios .invalid, termos de demanda/urgência, categorias e termos literais da agenda | Não há classificação no HTML. Dicionários Teams não são recriados no bundle. |
+| Grupos e acompanhamento | Identidade sintética, Follow/DoNotFollow, vigência inclusiva/exclusiva e recusa de sobreposição | Somente Preferences 1.1, simulação de atenção sem emissão. |
+| Agenda | Jornada, dias úteis, até quatro intervalos ordenados e feriados; janela analítica e provisórios | Dias civis de São Paulo; não equivale a presença/produtividade. |
+| IA | Catálogos de provedores/adaptadores locais, modelos/capacidades, perfis, esforço, temperatura, timeouts, limites, cenários e credenciais simuladas; prompts versionados, idiomas, quatro rotas, sobrescrita de perfil, onze limites de orçamento/cotas/circuito | Compatibilidades verificadas preliminarmente; tarefas executáveis fechadas por tipo de canal, seis tarefas no catálogo, apenas duas semânticas executáveis. Guard, contratos de saída e segurança não são expostos como controles livres ordinários. A IA segue desligada no modelo inicial, exclusivamente simulada. |
+| Governança | Seleção e cópia de comandos (com seleção manual alternativa), SHA-256 de bytes de pacote importado ou solicitado para exportação, associação de evidências de Inspect/Register, History e Status | Nenhuma execução por HTML. Plano de Inspect/Register não distingue registro de validação; History declara registro; Status declara vínculo. Correspondência de hash/esquema/revisão não autentica origem. Não abrir banco nem fazer hot reload. |
+
+Cada instância de campo configurável usa metadados com ajuda resumida, details/summary, caminho, componente/contrato de referência, limites quando comprovados, aplicação prática e referência do modelo sintético (primeiro registro nas coleções, quando existir). Não são recomendações universais de defaults. O editor conserva referências incompatíveis para correção explícita em vez de substituí-las silenciosamente. Campos inválidos de uma coleção bloqueiam exportação e aplicação concorrente de JSON; podem ser corrigidos em conjunto com outras áreas. Duplicar prompt exige nova versão. Renomear identificadores exige ajuste explícito das referências.
+
+Datas de captura e vigência: dd/MM/yyyy HH:mm:ss em America/Sao_Paulo, UTC internamente. Datas civis de janela e feriados: dd/MM/yyyy, representação ISO interna. Horas de jornada/silêncio em HH:mm. Horário inexistente ou ambíguo novo é recusado; preserva UTC original quando uma representação importada permanece inalterada. Multiseleções preservam a ordem importada; lista de cenários pode repetir IDs. Arquivo do pacote: UTF-8 estrito, sem BOM, até 256 KiB. O editor associa o hash aos bytes exatos importados ou solicitados para download, nunca afirma que o download foi gravado. Não usa armazenamento no navegador, serviços externos, credenciais reais, novas migrações ou outro motor semântico.
+
+## Uso operacional
+
+Abra `src/operational/editor.html` localmente na máquina pessoal. Configure as áreas, revise o JSON e exporte. Para aplicar outra configuração, use um laboratório novo; para retomar, preserve o pacote exato e a identidade do banco. Os comandos disponíveis no painel Histórico são modelos com marcadores, nunca execução automática.
+
+Exemplo de exportação de evidência local, partindo da raiz do repositório, em PowerShell Desktop 5.1 x64, sem elevação (apenas ambiente sintético):
+
+```powershell
+$op = '.\src\Invoke-TfiOperationalConfiguration.ps1'
+$package = 'C:\caminho\TFI-synthetic-001.json'
+$plan = & $op -Action Inspect -Path $package
+$plan | ConvertTo-Json -Depth 20 | Out-File 'C:\caminho\inspect.json' -Encoding utf8
+ConvertTo-Json -InputObject @(& $op -Action History) -Depth 20 | Out-File 'C:\caminho\history.json' -Encoding utf8
+# Status somente com nome e identidade já verificados:
+# & $op -Action Status -Lab $lab -ExpectedDatabaseId $databaseId | ConvertTo-Json -Depth 20 | Out-File 'C:\caminho\status.json' -Encoding utf8
+```
+
+Importe o pacote e, separadamente, as evidências correspondentes no HTML. A interface indica declarações compatíveis, não certificados. Para registro efetivo e retomada, siga os comandos nativos da Onda 6F; não transportar evidências privadas ou configurações efetivas ao Git.
+
+## Evidência de engenharia
+
+- 82 contrastes passaram no V8 com DOM simulado sobre os ativos efetivamente candidatos. O teste reproduzível `tests/engineering/Test-TfiWave07AEditor.js` cobre bundles, rejeições de compatibilidade e segurança, 175 instâncias estruturadas, dependências, preservação de rascunho inválido, datas inclusive transições históricas, rotas e versões, orçamento, regras, grupos, jornada, exportação por Blob simulado, associação e invalidação de evidência, importação e navegação.
+- Parser JavaScript dos assets e gates, reprodução exata do HTML candidato, correspondência dos hashes CSP em inspeção estática, vetores SHA-256 conhecidos, build anterior reproduzido antes da integração.
+- O runner Node acrescenta verificação SHA-256 independente pela implementação nativa de crypto, inclusive bytes Unicode e HTML. Essa parte do runner não foi executada em Node neste ambiente.
+- Não houve execução de Chrome real, Windows Desktop 5.1 ou renderização humana. Não atribuir prova de CSP aplicada, acessibilidade, download em disco, desempenho representativo ou homologação nativa a testes simulados.
+
+## Gate consolidado focal — primeira intervenção humana recomendada
+
+Sincronizar a main na máquina pessoal, verificando a identidade publicada e checkout limpo. Executar somente o novo gate:
+
+```powershell
+& .\tests\engineering\Test-TfiWave07A.ps1
+```
+
+Requer Windows PowerShell Desktop 5.1 x64, Node com WebSocket nativo e Chrome local. O gate cria diretório exclusivo de evidências na raiz temporária do usuário, verifica build, executa contrastes JS/Node e Chrome real offline com encerramento cooperativo. Captura sete screenshots e os bytes do Blob exportado em Chrome sem iniciar download para a pasta pessoal. Os cliques e alterações são programáticos em navegador real; teste de teclado focal para helper. Inspect valida quatro pacotes (1.0/1.1 de DOM simulado e de Chrome), hash, esquema, política e projeções. Não cria laboratório, não registra revisão, não abre banco, não ativa fonte real, não chama IA externa. Preserva artefatos para revisão e confere checkout ao fim.
+
+Marcadores esperados: `TFI_7A_ENV`, `TFI_7A_EVIDENCE`, `TFI_7A_JS_OK`, `TFI_7A_BROWSER_OK`, `TFI_7A_TEARDOWN_OK`, `TFI_7A_NATIVE_OK`, `TFI_7A_GATE_OK`. Não repetir gates 6C/6D/6E/6F inalterados.
+
+## Limitações e aceite
+
+Gate preparado, não executado; aceite visual humano separado. Captura do Blob não prova download físico do navegador; validar manualmente ao revisar a interface. Cópia automática depende da permissão local do navegador, com fallback manual. Não há autenticação criptográfica das evidências nativas, apenas associação de conteúdo; importação de arquivos não autoriza operação. Os parâmetros avançados de guarda do prompt e contratos fechados continuam preservados no JSON e sujeitos ao validador nativo. O editor não implementa as tarefas prospectivas, não edita conteúdo dos dicionários Teams externos ao bundle, não consulta histórico ou estado nativo automaticamente. Não há prova de acessibilidade assistiva integral ou de desempenho em escala representativa.
+
+Issue #21 permanece aberta até o gate seletivo, disposição de achados e aceite visual. As evidências 6F continuam a última referência técnica homologada no perímetro sintético. Residuais anteriores: queda abrupta, escala representativa, avaliação semântica independente, fontes reais e aceite visual específico, sem reabrir gates preservados. REAL-02 NO-GO.

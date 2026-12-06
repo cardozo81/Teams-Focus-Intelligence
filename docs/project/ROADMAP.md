@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## Onda 7A — expansão funcional integrada, candidato (06/12/2026)
+
+Escopo funcional guiado ampliado. Próximo passo: executar um único gate integrado 7A em Windows Desktop 5.1 x64 e Chrome, obter evidências visuais, tratar somente achados e disposição de aceite. Não repetir 6F. #21 aberta; REAL-02 NO-GO. [Registro](../engineering/TFI-WAVE-07A-CENTRAL.md).
+
 ## Onda 7A — Central de Configurações (06/12/2026)
 
 Incremento candidato de UX e catálogo de campos; completar controles guiados avançados e evidências nativas/visuais, um gate consolidado seletivo. Não repetir 6F. [Escopo e residuais](../engineering/TFI-WAVE-07A.md).

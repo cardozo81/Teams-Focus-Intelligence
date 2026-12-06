@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## Onda 7A — expansão funcional integrada, candidato (06/12/2026)
+
+Expansão de IA simulada, classificação, grupos, jornada, identidades, corpus, datas fixas e evidência operacional associada a hash de bytes. 98 definições de campos configuráveis, 20 blocos, 82 contrastes V8/DOM simulado aprovados. Gate integrado e aceite visual pendentes; #21 aberta. Sem mudança de motores/contratos. REAL-02 NO-GO. [Registro integrado](../engineering/TFI-WAVE-07A-CENTRAL.md).
+
 ## Onda 7A — incremento candidato (06/12/2026)
 
 Central offline com 13 áreas, estado de rascunho, 30 helpers, fontes e modos dependentes, conversão São Paulo/UTC. 39 contrastes de engenharia em V8/DOM simulado aprovados. Gate Chrome e expansão guiada permanecem pendentes. REAL-02 NO-GO. [Registro](../engineering/TFI-WAVE-07A.md).

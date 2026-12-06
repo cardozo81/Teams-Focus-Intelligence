@@ -1,5 +1,9 @@
 # TFI · Revisão de interface multicanal
 
+## Central de Configurações TFI — candidato 7A
+
+A central é uma interface offline separada do relatório, reutiliza tokens da baseline, 13 áreas de navegação, rascunho único, 20 blocos estruturados e 98 definições configuráveis. Os dados de estado do relatório continuam observacionais; a central opera sobre plano declarado e evidências explicitamente importadas, nunca estado conectado inferido. [Manual e gate](TFI-WAVE-07A-CENTRAL.md).
+
 ## Escopo aprovado e evidências de origem
 
 A revisão parte do candidato da Onda 5 `01599dd1123ec30ad39ae6ae29e90534a6617dfb`, árvore `4ca7fdbf574a1b896534738d87b073bce83706d5`. A execução humana de 05/12/2026 aprovou 45 verificações. Os marcadores `WAVE05_RESULT`, `WAVE05_OK`, `RELATORIO_ACEITE` e `EXIT GATE: 0` foram recuperados da saída enviada pelo responsável. O trecho e os arquivos do laboratório não continham `WAVE05_ENV`. O procedimento indicava Windows PowerShell Desktop 5.1 x64, mas a identidade completa do ambiente humano permanece ausente do log disponível.

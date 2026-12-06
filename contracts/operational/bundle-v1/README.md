@@ -17,3 +17,7 @@ Compare devolve TFI.Operational.Delta/1.0 com os hashes anterior e novo, seçõe
 `TFI.Operational.Health/1.0` expõe fronteiras e tamanho SQLite, estado por fonte, presença de backlog, disponibilidade, cobertura, recursos e latências da sessão. Outlook e agenda confirmam e processam no mesmo fluxo transacional. Valores sem medição ficam nulos, incluindo percentis abaixo da população de referência. A conclusão significa fim do corpus sintético finito.
 
 [Procedimento e limites operacionais](../../../docs/engineering/TFI-WAVE-06F.md).
+
+## Central de Configurações — Onda 7A (candidato)
+
+Nenhuma alteração normativa dos contratos 1.0/1.1. O editor guiado cobre coleções e parâmetros do bundle, mas sua pré-validação não substitui Inspect. Evidência importada de plano, histórico ou status é declaração local associada ao SHA-256 dos bytes do pacote, sem autenticação. O HTML não registra, executa, retoma ou abre bancos. [Manual e gate seletivo](../../../docs/engineering/TFI-WAVE-07A-CENTRAL.md).
