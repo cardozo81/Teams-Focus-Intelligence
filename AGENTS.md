@@ -1,5 +1,9 @@
 # Instruções permanentes para agentes — TFI
 
+## Ondas 6C/6D/6E — gate técnico acumulado concluído (06/12/2026)
+
+Os 67 contrastes reportados pelo responsável foram preservados. O residual no Chrome conferiu os ativos do relatório produzido em `d71d3a8`, passou 37 verificações e encerrou o perfil temporário. O aceite visual humano segue em aberto. O mandato local autoriza a Onda 6F com escritor exclusivo e gate seletivo. [Registro](docs/engineering/TFI-WAVE-06E.md).
+
 ## Onda 6E — candidato operacional (06/12/2026)
 
 Editor offline, pacote versionável, Inspect/Compare/Run com pin SHA-256 e laboratório novo; relatório com plano declarado. 25 contrastes V8; gate 6C/6D/6E acumulado preparado, não homologado. Não aplicar em banco existente, não usar fontes reais, IA externa ou áudio. [Registro](docs/engineering/TFI-WAVE-06E.md).
