@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## Onda 7A — hotfix do gate residual (06/12/2026)
+
+Executar somente Chrome e Inspect via modo residual, após conferir a identidade do hotfix. Não repetir build/Node aprovados nem ondas anteriores. Revisar sete capturas após gate.
+
 ## Onda 7A — expansão funcional integrada, candidato (06/12/2026)
 
 Escopo funcional guiado ampliado. Próximo passo: executar um único gate integrado 7A em Windows Desktop 5.1 x64 e Chrome, obter evidências visuais, tratar somente achados e disposição de aceite. Não repetir 6F. #21 aberta; REAL-02 NO-GO. [Registro](../engineering/TFI-WAVE-07A-CENTRAL.md).

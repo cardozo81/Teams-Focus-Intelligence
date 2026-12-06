@@ -1,5 +1,9 @@
 # Instruções permanentes para agentes — TFI
 
+## Onda 7A — hotfix do gate residual (06/12/2026)
+
+Build e 85 contrastes Node aprovados na execução humana de `4221efc22503f3e20e0e2e79adc60137378a9609`; bloqueio de prefixo de perfil antes de spawn Chrome. Hotfix exclusivo dos gates; usar `Test-TfiWave07A.ps1 -ResidualFrom <diretório da execução original>`. Preservar evidências 6F e 7A; REAL-02 NO-GO. [Registro](docs/engineering/TFI-WAVE-07A-CENTRAL.md).
+
 ## Onda 7A — expansão funcional integrada, candidato (06/12/2026)
 
 Expansão aprovada com escritor exclusivo ChatGPT/GitHub sem Codex. 98 definições configuráveis, 20 blocos estruturados e 82 contrastes V8/DOM simulado sobre os ativos candidatos. Gate único Test-TfiWave07A.ps1 preparado, Chrome/Windows e aceite visual pendentes. Preservar motores, contratos, baseline, evidências 6F e REAL-02 NO-GO. [Registro integrado](docs/engineering/TFI-WAVE-07A-CENTRAL.md).

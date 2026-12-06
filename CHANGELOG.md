@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 06/12/2026 — hotfix focal do gate 7A
+
+- Alinha prefixo do perfil temporário do Chrome à política existente; preserva 85 contrastes Node e build com modo residual por hash dos artefatos. Nenhuma mudança funcional de produto. Chrome/Inspect pendentes.
+
 ## 06/12/2026 — Onda 7A, expansão funcional integrada candidata
 
 - Edição guiada de IA simulada e prompts, regras/perfis, grupos, agenda, corpus e fontes; 20 blocos e 98 definições configuráveis; temporalidade pt-BR fixa e associação de evidências por hash de bytes, sem execução automática. 82 contrastes V8/DOM simulado aprovados. Gate integrado preparado, não executado. [Registro integrado](docs/engineering/TFI-WAVE-07A-CENTRAL.md).

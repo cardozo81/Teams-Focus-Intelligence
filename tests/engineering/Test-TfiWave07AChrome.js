@@ -28,7 +28,7 @@ async function run(editor,browser,evidenceDir) {
     let phase='conexao';
     const mark=(event,details='')=>console.log(wave+'_CDP phase='+phase+' event='+event+' ms='+(Date.now()-started)+(details?' '+details:''));
     const temp=fs.realpathSync(os.tmpdir());
-    const profile=fs.mkdtempSync(path.join(temp,'tfi-editor-7a-'));
+    const profile=fs.mkdtempSync(path.join(temp,'tfi-agenda-7a-'));
     const remove=ownedProfile(temp,profile);
     const chrome=spawn(browser,['--headless','--no-first-run','--disable-sync','--disable-background-networking','--no-proxy-server',
         '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],

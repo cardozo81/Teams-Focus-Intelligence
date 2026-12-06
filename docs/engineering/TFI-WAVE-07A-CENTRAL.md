@@ -1,5 +1,11 @@
 # Onda 7A — Central de Configurações: expansão funcional integrada
 
+## Retomada residual — execução humana e hotfix
+
+Execução humana no SHA `4221efc22503f3e20e0e2e79adc60137378a9609`, árvore `04906c2b1434273285b34dcc6ec1de43d461a22e`, Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818 x64: `TFI_6E_BUILD_OK`; `TFI_7A_JS_OK checks=85 helpersInstancias=175`; exit geral 1. O Chrome não foi iniciado: `ownedProfile` aceita apenas prefixo `tfi-agenda-`, mas o executor 7A criava `tfi-editor-7a-`. Falha do gate, não divergência funcional demonstrada. Corrigido exclusivamente o prefixo para `tfi-agenda-7a-`, sem alterar o helper compartilhado, sua política de raiz/identidade/remoção ou ativos do produto. Nenhum Inspect executado nessa tentativa. O diretório temporário vazio criado antes da falha não será removido automaticamente (identidade não registrada pelo helper).
+
+Preservar build e 85 contrastes Node aprovados. O parâmetro `-ResidualFrom` aceita o diretório temporário de evidência da execução original; confere a árvore-base, delta restrito aos gates/documentos e SHA-256 de cada um dos dois bundles (calculados em engenharia pela reprodução determinística do runner). Copia bytes conferidos em diretório novo, sem alterar o anterior, e executa apenas Chrome e os quatro Inspect pendentes. Se o pin divergir ou os arquivos faltarem, interromper; não inferir aprovação nem regenerar silenciosamente. Marcadores: `TFI_7A_RESIDUAL_ARTIFACT_OK` (dois), `TFI_7A_RESIDUAL_PRESERVED`, `TFI_7A_BROWSER_OK`, `TFI_7A_TEARDOWN_OK`, `TFI_7A_NATIVE_OK`, `TFI_7A_GATE_OK`. Sem parâmetro, o gate integral continua disponível para novas execuções. Seis contrastes focais de engenharia sobre o helper original com filesystem simulado (erro anterior, prefixo aceito, troca de identidade, redirecionamento, escopo da remoção e remoção autorizada) aprovados; sintaxe JS verificada. Não executado Chrome/Windows neste ambiente. Aceite visual e homologação permanecem pendentes.
+
 Base da expansão `20cbe758ff2250839d55d2b5dcf2eeb6addfbf93`, árvore `d799f49285b2bd86f9f7384347d2263364e3e890`. Escritor exclusivo ChatGPT/GitHub, sem Codex e sem acesso ao workspace pessoal. Issue #21 canônica para UX operacional; #1, #9, #12, #18, #19 e #20 conservam critérios próprios. REAL-02 NO-GO.
 
 ## Entrega e decisões

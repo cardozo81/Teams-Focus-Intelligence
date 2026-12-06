@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## Onda 7A — hotfix do gate residual (06/12/2026)
+
+Build e 85 contrastes Node aprovados; falha do executor antes de abrir Chrome por prefixo incompatível com helper. Hotfix focal, gate residual com reaproveitamento de dois bundles por hash. Chrome, quatro Inspect e aceite visual pendentes; #21 aberta, REAL-02 NO-GO.
+
 ## Onda 7A — expansão funcional integrada, candidato (06/12/2026)
 
 Expansão de IA simulada, classificação, grupos, jornada, identidades, corpus, datas fixas e evidência operacional associada a hash de bytes. 98 definições de campos configuráveis, 20 blocos, 82 contrastes V8/DOM simulado aprovados. Gate integrado e aceite visual pendentes; #21 aberta. Sem mudança de motores/contratos. REAL-02 NO-GO. [Registro integrado](../engineering/TFI-WAVE-07A-CENTRAL.md).
