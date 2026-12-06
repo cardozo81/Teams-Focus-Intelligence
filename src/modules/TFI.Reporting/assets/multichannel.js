@@ -114,6 +114,8 @@ const tfiChannelExtension = (()=>{
  function show(page){
   root.hidden=!has(page);
   byId('workspace-overview').hidden=page!=='exec';
+  const health=byId('operational-health');
+  if(health)health.hidden=page!=='ops';
   byId('report-settings').hidden=page!=='ops';
   for(const [id] of channelViews)by(id).hidden=id!==page;
  }

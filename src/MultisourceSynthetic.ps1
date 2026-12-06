@@ -169,11 +169,19 @@ function Add-TfiSupervisorSample($List,[double]$Value) {
     # Limite explícito; amostras além do limite não são apresentadas como universo completo.
     if ($List.Count -lt 10000) { $List.Add($Value) }
 }
-function Measure-TfiSupervisorSamples($List) {
+function Measure-TfiSupervisorSamples($List,[switch]$IncludeP99) {
     $ordered=@($List | Sort-Object)
-    if ($ordered.Count -eq 0) { return [pscustomobject]@{Count=0;P50=$null;P95=$null;Max=$null;LimitReached=$false} }
-    [pscustomobject]@{Count=$ordered.Count;P50=$ordered[[int][Math]::Ceiling($ordered.Count*0.5)-1]
-        P95=$ordered[[int][Math]::Ceiling($ordered.Count*0.95)-1];Max=$ordered[-1];LimitReached=($ordered.Count -eq 10000)}
+    $result=[pscustomobject]@{Count=$ordered.Count;P50=$null;P95=$null;Max=$null;LimitReached=($ordered.Count -eq 10000)}
+    if ($ordered.Count -gt 0) {
+        $result.P50=$ordered[[int][Math]::Ceiling($ordered.Count*0.5)-1]
+        $result.P95=$ordered[[int][Math]::Ceiling($ordered.Count*0.95)-1]
+        $result.Max=$ordered[-1]
+    }
+    if ($IncludeP99) {
+        $p99=if ($ordered.Count -ge 100) {$ordered[[int][Math]::Ceiling($ordered.Count*0.99)-1]}
+        $result | Add-Member -NotePropertyName P99 -NotePropertyValue $p99
+    }
+    $result
 }
 function Get-TfiSupervisorResult($Store,$Settings,$Sources,$Round,$PeakSlots,$PeakCredits,$Elapsed,$Resources) {
     $rows=@(foreach ($source in $Sources) {

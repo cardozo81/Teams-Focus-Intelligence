@@ -1,36 +1,88 @@
 ﻿#requires -Version 5.1
 [CmdletBinding()]
 param([Parameter(Mandatory)][ValidatePattern('\A(?:wave04-[A-Za-z0-9][A-Za-z0-9_-]{0,55}|wave05-ai-[A-Za-z0-9][A-Za-z0-9_-]{0,53})\z')][string]$Name,
-    $Configuration,[ValidateRange(0,10000)][int]$MaxPolls=0,[ValidateRange(32,1024)][int]$MaxDiskMiB=512,$PromptCatalog,$OperationalPlan=$null)
+    $Configuration,[ValidateRange(0,10000)][int]$MaxPolls=0,[ValidateRange(32,1024)][int]$MaxDiskMiB=512,$PromptCatalog,$OperationalPlan=$null,
+    [string]$RegisteredFingerprint,[string]$ExpectedDatabaseId)
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'MultichannelSynthetic.ps1')
 . (Join-Path $PSScriptRoot 'MultichannelReporting.ps1')
+$governed=[bool]$RegisteredFingerprint
+$resume=[bool]$ExpectedDatabaseId
+$preferences=$null
+if ($resume -and -not $governed) {throw 'TFI_OP_RESUME_PIN_REQUIRED'}
+if ($resume -and $ExpectedDatabaseId -cnotmatch '\A[a-f0-9]{32}\z') {throw 'TFI_OP_BINDING'}
+if ($governed) {
+    if ($Name -cnotmatch '\Awave05-ai-[a-f0-9]{32}\z') {throw 'TFI_OP_GOVERNED_OPTIONS'}
+    foreach ($option in @('Configuration','PromptCatalog','OperationalPlan','MaxDiskMiB')) {
+        if ($PSBoundParameters.ContainsKey($option)) {throw 'TFI_OP_GOVERNED_OPTIONS'}
+    }
+    . (Join-Path $PSScriptRoot 'OperationalConfiguration.ps1')
+    . (Join-Path $PSScriptRoot 'OperationalRepository.ps1')
+    if ($resume) { Assert-TfiOperationalBinding $Name $RegisteredFingerprint $ExpectedDatabaseId }
+    $bundle=Read-TfiRegisteredBundle $RegisteredFingerprint
+    $OperationalPlan=New-TfiOperationalPlan $bundle
+    if ($OperationalPlan.Schema -ceq 'TFI.Operational.Plan/1.1') {
+        $preferences=ConvertTo-TfiOperationalPreferences $bundle.Value.Preferences $bundle.Value.Revision
+    }
+    $Configuration=$bundle.Value.Configuration
+    $PromptCatalog=$bundle.Value.PromptCatalog
+    $MaxDiskMiB=$bundle.Value.Runtime.MaxDiskMiB
+    if (-not $PSBoundParameters.ContainsKey('MaxPolls')) {$MaxPolls=$bundle.Value.Runtime.MaxPolls}
+}
 if ($null -eq $Configuration) { $Configuration=Read-TfiSyntheticFixture 'config/multichannel.synthetic.example.json' }
 $settings=ConvertTo-TfiMultichannelSettings $Configuration $PromptCatalog
-if ($null -ne $OperationalPlan -and ($settings.Schema -cne 'TFI.Multichannel/1.4' -or $OperationalPlan.Schema -cne 'TFI.Operational.Plan/1.0' -or $OperationalPlan.Fingerprint -cnotmatch '\A[a-f0-9]{64}\z')) {throw 'TFI_OP_PLAN'}
+if ($null -ne $OperationalPlan -and ($settings.Schema -cne 'TFI.Multichannel/1.4' -or $OperationalPlan.Schema -cnotin @('TFI.Operational.Plan/1.0','TFI.Operational.Plan/1.1') -or $OperationalPlan.Fingerprint -cnotmatch '\A[a-f0-9]{64}\z')) {throw 'TFI_OP_PLAN'}
 $interactive=$MaxPolls -eq 0
 if ($interactive -and ([Console]::IsInputRedirected -or $Host.Name -ne 'ConsoleHost')) { throw 'TFI_MC_INTERACTIVE_REQUIRED' }
 $ai=$settings.Schema -ceq 'TFI.Multichannel/1.4'
 $calendar=$settings.Schema -cin @('TFI.Multichannel/1.3','TFI.Multichannel/1.4')
 $semantic=$settings.Schema -cin @('TFI.Multichannel/1.2','TFI.Multichannel/1.3','TFI.Multichannel/1.4')
-$store=Open-TfiPersistence -Name $Name -Create -Multichannel -OutlookSemantic:$semantic -Calendar:$calendar -Ai:$ai -MaxBatch $settings.BatchSize -MaxBacklog $settings.MaxBacklog -MaxDiskMiB $MaxDiskMiB
+$open=@{Name=$Name;Create=(-not $resume);Multichannel=$true;OutlookSemantic=$semantic;Calendar=$calendar;Ai=$ai
+    MaxBatch=$settings.BatchSize;MaxBacklog=$settings.MaxBacklog;MaxDiskMiB=$MaxDiskMiB;RequireNew=($governed -and -not $resume)}
+if ($resume) {
+    $open.ExpectedDatabaseId=$ExpectedDatabaseId
+    $open.ExpectedOperationalFingerprint=$RegisteredFingerprint
+}
+$store=Open-TfiPersistence @open
 try {
+    $databaseId=$ExpectedDatabaseId
+    if ($governed) {
+        if (-not $resume) {$databaseId=Set-TfiOperationalBinding $store $Name $RegisteredFingerprint}
+        Write-Host ('TFI_OP_LAB '+$Name+' DATABASE='+$databaseId+' SHA256='+$RegisteredFingerprint)
+    }
     $aiLabel=if ($ai -and $settings.Ai.Enabled) {'IA simulada; som desligado'} else {'IA e som desligados'}
     Write-Host ('TFI | Teams + Outlook sintéticos | '+$settings.Mode+' | S encerra | '+$aiLabel)
     $teamQuery=Get-Command Get-TfiSyntheticInsights
     $outQuery=Get-Command Get-TfiOutlookInsights
     $reportCommand=Get-Command Write-TfiMultichannelReport
+    $simulate=if ($null -ne $preferences) {Get-Command Get-TfiOperationalSimulation}
     $publisher={
-        param($team,$out,$teamState,$outState,$cal=$null,$aiInsights=$null)
+        param($team,$out,$teamState,$outState,$cal=$null,$aiInsights=$null,$health=$null)
         $ts=if ($null -ne $team) { & $teamQuery $store $team.Entry.InstanceId } else {$null}
         $os=if ($null -ne $out) { & $outQuery $out } else {$null}
-        & $reportCommand $store $Name $ts $os $teamState $outState $settings.Mode $cal $aiInsights -OperationalPlan $OperationalPlan
+        $simulation=$null;$followup=$null
+        if ($null -ne $simulate -and $null -ne $health) {
+            $simulation=& $simulate $store $preferences $health ([datetime]::UtcNow)
+            $followup=$simulation.Groups
+        }
+        & $reportCommand $store $Name $ts $os $teamState $outState $settings.Mode $cal $aiInsights -OperationalPlan $OperationalPlan -OperationalHealth $health -Simulation $simulation -Followup $followup
     }.GetNewClosure()
-    $result=Invoke-TfiMultichannel $store $settings $MaxPolls -Interactive:$interactive -Publish $publisher
+    $result=Invoke-TfiMultichannel $store $settings $MaxPolls -Interactive:$interactive -Publish $publisher -OperationalRunId $databaseId
     $cal=if ($calendar) {$result.Calendar} else {$null}
     $aiInsights=if ($ai) {$result.Ai} else {$null}
-    $report=Write-TfiMultichannelReport $store $Name $result.Teams $result.Outlook $result.TeamsState $result.OutlookState $settings.Mode $cal $aiInsights -OperationalPlan $OperationalPlan
+    $health=$null;$simulation=$null;$followup=$null
+    if ($governed) {$health=$result.OperationalHealth}
+    if ($null -ne $simulate) {
+        $simulation=Get-TfiOperationalSimulation $store $preferences $health ([datetime]::UtcNow)
+        $followup=$simulation.Groups
+    }
+    $report=Write-TfiMultichannelReport $store $Name $result.Teams $result.Outlook $result.TeamsState $result.OutlookState $settings.Mode $cal $aiInsights -OperationalPlan $OperationalPlan -OperationalHealth $health -Simulation $simulation -Followup $followup
     $result | Add-Member -NotePropertyName ReportPath -NotePropertyValue $report
+    if ($governed) {
+        $result | Add-Member -NotePropertyName DatabaseId -NotePropertyValue $databaseId
+        $result | Add-Member -NotePropertyName OperationalPlan -NotePropertyValue $OperationalPlan
+        if ($null -ne $simulation) {$result | Add-Member -NotePropertyName AlertSimulation -NotePropertyValue ($simulation | Select-Object LocalTime,Quiet,Priorities,Channels)}
+    }
     $result
 } finally { Close-TfiPersistence $store }

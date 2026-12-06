@@ -1,8 +1,12 @@
 # Estado do projeto e continuidade
 
+## Onda 6F — continuidade operacional (06/12/2026)
+
+Retomada governada em laboratórios vinculados, histórico privado de configurações, saúde por fonte e simulação de preferências. Gate seletivo local aprovado em WindowsNative e Chrome com 35 verificações nativas e 17 no navegador. As issues #1, #9, #12, #18, #19 e #20 mantêm critérios próprios. Aceite visual humano em aberto. REAL-02 NO-GO. [Registro](../engineering/TFI-WAVE-06F.md).
+
 ## Onda 6E — configuração operacional, candidato (06/12/2026)
 
-Editor offline e bundle centralizado, Inspect/Compare/Run com pin SHA-256, novo laboratório sem migração, plano declarado no relatório. 25 contrastes V8; gate nativo acumulado pendente. Retomada governada, histórico automático de versões, preferências e áudio residuais. REAL-02 NO-GO. [Registro](../engineering/TFI-WAVE-06E.md).
+Editor offline e bundle centralizado, Inspect/Compare/Run com pin SHA-256, novo laboratório sem migração, plano declarado no relatório. Gate técnico acumulado aprovado após residual de 37 verificações em Chrome. Aceite visual humano específico segue aberto. REAL-02 NO-GO. [Registro](../engineering/TFI-WAVE-06E.md).
 
 ## Ondas 6C/6D — candidato acumulado (06/12/2026)
 

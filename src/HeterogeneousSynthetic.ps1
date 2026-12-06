@@ -1,5 +1,6 @@
 ﻿# Supervisor heterogêneo opt-in. Apenas a aquisição ocorre nos trabalhadores.
 # O domínio e a escrita permanecem no runspace coordenador.
+. (Join-Path $PSScriptRoot 'OperationalHealth.ps1')
 $script:TfiHeterogeneousWorker={
     param([string]$Root,[string]$RequestJson)
     Set-StrictMode -Version Latest
@@ -97,7 +98,12 @@ function Complete-TfiHeterogeneousAcquisition($Store,$Source,$Settings,$Request,
         $reply.Milliseconds -lt 0 -or $reply.Status -cnotin @('Acquired','Unavailable')) { throw 'TFI_HET_STALE' }
     if ($Source.Entry.Channel -ceq 'Teams') {
         if ($reply.Status -cne 'Acquired' -or $null -eq $reply.Batch) { throw 'TFI_HET_STALE' }
+        $priorFailures=$Source.Failures
         Complete-TfiSupervisorAcquisition $Store $Source $Settings.TeamsSettings $Request $Json
+        if ($Source.Failures -eq 0 -and $null -ne $Source.PSObject.Properties['LastSuccessfulAcquisitionUtc']) {
+            $Source.LastSuccessfulAcquisitionUtc=[datetime]::UtcNow
+            if ($priorFailures -gt 0) {$Source.Recoveries++}
+        }
         return
     }
     $isCalendar=$Source.Entry.Channel -ceq 'Calendar'
@@ -124,9 +130,15 @@ function Complete-TfiHeterogeneousAcquisition($Store,$Source,$Settings,$Request,
     if ($result.Observations -gt 0 -and $Source.FirstCommitTick -eq 0) { $Source.FirstCommitTick=[Diagnostics.Stopwatch]::GetTimestamp() }
     $Source.Completed=$result.Complete;$Source.State=$result.State
     if ($result.State -ceq 'Unavailable') { Invoke-TfiSupervisorFailure $Source $Settings.TeamsSettings 'Unavailable' }
-    else { $Source.Failures=0;$Source.NextAt=[datetime]::UtcNow.AddMilliseconds($Settings.PollMilliseconds) }
+    else {
+        if ($null -ne $Source.PSObject.Properties['LastSuccessfulAcquisitionUtc']) {
+            if ($Source.Failures -gt 0) {$Source.Recoveries++}
+            $Source.LastSuccessfulAcquisitionUtc=[datetime]::UtcNow
+        }
+        $Source.Failures=0;$Source.NextAt=[datetime]::UtcNow.AddMilliseconds($Settings.PollMilliseconds)
+    }
 }
-function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[switch]$Interactive,[scriptblock]$Publish=$null,[ValidateRange(1,600)][int]$ReportSeconds=30) {
+function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[switch]$Interactive,[scriptblock]$Publish=$null,[ValidateRange(1,600)][int]$ReportSeconds=30,[string]$OperationalRunId) {
     $teamsId=$Settings.TeamsSettings.Sources[0].InstanceId;$outlookId=$Settings.Outlook.InstanceId
     $schema=if ($Settings.Schema -ceq 'TFI.Multichannel/1.4') {6} elseif ($Settings.Schema -ceq 'TFI.Multichannel/1.3') {5} elseif ($Settings.Schema -ceq 'TFI.Multichannel/1.2') {4} else {3}
     & (Get-Module TFI.Persistence) {
@@ -157,10 +169,16 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
         })
     }
     $sources=@(@($team,$mail)+$calSources | Where-Object { $null -ne $_ })
+    foreach ($source in $sources) {
+        $source | Add-Member -NotePropertyName LastSuccessfulAcquisitionUtc -NotePropertyValue $null
+        $source | Add-Member -NotePropertyName Recoveries -NotePropertyValue ([long]0)
+        $source | Add-Member -NotePropertyName Retries -NotePropertyValue ([long]0)
+        $source | Add-Member -NotePropertyName StoppedReturns -NotePropertyValue ([long]0)
+    }
     $aiRun=$null;$aiState='Disabled';$aiQuality=@()
     if ($schema -eq 6) {
         try {
-            $aiRun=Start-TfiAiLedger $Store $Settings.Ai
+            $aiRun=Start-TfiAiLedger $Store $Settings.Ai $OperationalRunId
             if ($Settings.Ai.Enabled) {
                 $aiState='Simulated'
                 $aiQuality=@(Measure-TfiAiQuality $Settings.Ai)
@@ -170,7 +188,7 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
             try { Stop-TfiAiIntake $Store } catch { Write-Host 'TFI_AI_LEDGER_FAILED' }
         }
     }
-    $pool=$null;$round=0;$peakSlots=0;$peakCredits=0;$stop=$false
+    $pool=$null;$round=0;$peakSlots=0;$peakCredits=0;$stop=$false;$runState='RetryExhausted'
     $watch=[Diagnostics.Stopwatch]::StartNew();$reportClock=[Diagnostics.Stopwatch]::StartNew();$reportFailures=0
     $process=[Diagnostics.Process]::GetCurrentProcess();$cpuStart=$process.TotalProcessorTime.TotalMilliseconds
     $resources=@{CpuMs=0.0;SampledPeakPrivateBytes=0L;SampledPeakWorkingSetBytes=0L;SampledPeakDurableBacklog=0L;SampleFailures=0}
@@ -227,6 +245,7 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
                 $req=New-TfiHeterogeneousRequest $Store $source $Settings
                 $json=ConvertTo-Json -InputObject $req -Depth 8 -Compress
                 $source.State='Acquiring'
+                if ($source.Failures -gt 0) {$source.Retries++}
                 try {
                     if ($null -eq $pool) {
                         $clock=[Diagnostics.Stopwatch]::StartNew()
@@ -248,7 +267,7 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
                 } catch { Invoke-TfiSupervisorFailure $source $Settings.TeamsSettings 'AcquisitionFailed' }
             }
             if ($null -ne $aiRun -and $aiState -ceq 'Simulated') {
-                try { Invoke-TfiAiDrain $Store $Settings.Ai $aiRun }
+                try { Invoke-TfiAiDrain $Store $Settings.Ai $aiRun -Governed:([bool]$OperationalRunId) }
                 catch {
                     $aiState='Unavailable'
                     try { Stop-TfiAiIntake $Store } catch { Write-Host 'TFI_AI_LEDGER_FAILED' }
@@ -270,14 +289,17 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
                         if ($schema -eq 6) {
                             $aiInsights=Get-TfiAiInsights $Store $Settings.Ai $aiState
                             $aiInsights.Quality=$aiQuality
-                            $null=& $Publish $team $out $ts $os $cal $aiInsights
+                            if ($OperationalRunId) {
+                                $health=Get-TfiOperationalHealth $Store $Settings $sources ([pscustomobject]$resources) 'Running' $aiState $peakSlots $peakCredits
+                                $null=& $Publish $team $out $ts $os $cal $aiInsights $health
+                            } else { $null=& $Publish $team $out $ts $os $cal $aiInsights }
                         } else { $null=& $Publish $team $out $ts $os $cal }
                     } else { $null=& $Publish $team $out $ts $os }
                 } catch { $reportFailures++;Write-Host 'TFI_MC_REPORT_FAILED' }
                 $reportClock.Restart()
             }
-            if ($Interactive -and [Console]::KeyAvailable -and [Console]::ReadKey($true).Key -eq 'S') { $stop=$true }
-            if ($MaxPolls -gt 0 -and $round -ge $MaxPolls) { $stop=$true }
+            if ($Interactive -and [Console]::KeyAvailable -and [Console]::ReadKey($true).Key -eq 'S') { $stop=$true;$runState='OperatorStop' }
+            if ($MaxPolls -gt 0 -and $round -ge $MaxPolls) { $stop=$true;$runState='RoundLimit' }
             if (@($sources | Where-Object { -not $_.Completed -and $_.Failures -lt 3 }).Count -eq 0 -and
                 @($sources | Where-Object { $null -ne $_.Job }).Count -eq 0) { $stop=$true }
             if (-not $stop) { Start-Sleep -Milliseconds $Settings.PollMilliseconds }
@@ -287,7 +309,7 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
             if ($null -ne $source.Job) {
                 $source.Sequence++
                 try { $null=$source.Job.PowerShell.EndInvoke($source.Job.Async) } catch { }
-                finally { $source.Job.PowerShell.Dispose();$source.Job=$null;$source.State='StoppedPending' }
+                finally {$source.Job.PowerShell.Dispose();$source.Job=$null;$source.State='StoppedPending';$source.StoppedReturns++}
             }
         }
         if ($null -ne $team) {
@@ -338,6 +360,11 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
         }
         $result.Schema='TFI.Multichannel.Result/1.4'
         $result | Add-Member -NotePropertyName Ai -NotePropertyValue $aiInsights
+        if ($OperationalRunId) {
+            if (@($sources | Where-Object { -not $_.Completed }).Count -eq 0) {$runState='CorpusCompleted'}
+            $health=Get-TfiOperationalHealth $Store $Settings $sources ([pscustomobject]$resources) $runState $aiInsights.State $peakSlots $peakCredits
+            $result | Add-Member -NotePropertyName OperationalHealth -NotePropertyValue $health
+        }
     }
     $result
 }

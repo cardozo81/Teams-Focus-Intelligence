@@ -4,7 +4,9 @@
         [ValidateSet('WindowsNative','Embedded')][string]$Provider='WindowsNative',
         [ValidateSet('WAL','DELETE')][string]$Journal='WAL',
         [string]$VerifiedBackup,[ValidateRange(50,2000)][int]$BusyMs=250,[ValidateRange(7,10000)][int]$MaxBacklog=500,
-        [ValidateRange(32,1024)][int]$MaxDiskMiB=512,[ValidateRange(1,100)][int]$MaxBatch=7,[switch]$Multichannel,[switch]$OutlookSemantic,[switch]$Calendar,[switch]$Ai)
+        [ValidateRange(32,1024)][int]$MaxDiskMiB=512,[ValidateRange(1,100)][int]$MaxBatch=7,[switch]$Multichannel,[switch]$OutlookSemantic,[switch]$Calendar,[switch]$Ai,
+        [switch]$RequireNew,[ValidatePattern('\A[a-f0-9]{32}\z')][string]$ExpectedDatabaseId,
+        [ValidatePattern('\A[a-f0-9]{64}\z')][string]$ExpectedOperationalFingerprint)
     $ErrorActionPreference='Stop'
     if (($Ai -and (-not $Calendar -or $Name -cnotmatch '\Awave05-ai-[A-Za-z0-9][A-Za-z0-9_-]{0,53}\z')) -or
         (-not $Ai -and $Name -like 'wave05-ai-*')) { throw 'TFI_DB_MULTI_SCOPE' }
@@ -12,6 +14,8 @@
     if ($Calendar -and (-not $OutlookSemantic -or -not $Multichannel -or ($Name -cnotmatch '\Awave04-cal-[A-Za-z0-9][A-Za-z0-9_-]{0,51}\z' -and -not $Ai))) { throw 'TFI_DB_MULTI_SCOPE' }
     if ($OutlookSemantic -and -not $Calendar -and (-not $Multichannel -or $Name -cnotmatch '\Awave04-sem-[A-Za-z0-9][A-Za-z0-9_-]{0,51}\z')) { throw 'TFI_DB_MULTI_SCOPE' }
     if ($ReadOnly -and ($Create -or $VerifiedBackup)) { throw 'TFI_DB_READONLY_OPTIONS' }
+    if (($RequireNew -and (-not $Ai -or -not $Create)) -or ($ExpectedDatabaseId -and (-not $Ai -or $Create))) { throw 'TFI_DB_IDENTITY_OPTIONS' }
+    if ($ExpectedOperationalFingerprint -and (-not $ExpectedDatabaseId -or $ReadOnly)) { throw 'TFI_DB_IDENTITY_OPTIONS' }
     $db=$null; $leased=$false; $previousProvider=$null
     try {
         Initialize-TfiProvider $Provider
@@ -21,8 +25,23 @@
         $leased=$true
         $path=Join-Path $directory 'tfi.db'
         Assert-TfiDbFiles $path
+        if ($Ai -and -not $ReadOnly) {
+            $bindingFile=Join-Path $directory 'operational-binding.json'
+            Assert-TfiDbFiles $bindingFile
+            if ([IO.File]::Exists($bindingFile)) {
+                if (-not $ExpectedOperationalFingerprint) { throw 'TFI_DB_OPERATIONAL_PIN_REQUIRED' }
+                $bindingInfo=[IO.FileInfo]::new($bindingFile)
+                if ($bindingInfo.Length -lt 2 -or $bindingInfo.Length -gt 4096) { throw 'TFI_DB_OPERATIONAL_BINDING' }
+                $binding=ConvertFrom-Json -InputObject ([IO.File]::ReadAllText($bindingFile,$script:utf8))
+                if ($binding.Schema -isnot [string] -or $binding.Schema -cne 'TFI.Operational.Binding/1.0' -or
+                    $binding.Name -isnot [string] -or $binding.Name -cne $Name -or
+                    $binding.DatabaseId -isnot [string] -or $binding.DatabaseId -cne $ExpectedDatabaseId -or
+                    $binding.Fingerprint -isnot [string] -or $binding.Fingerprint -cne $ExpectedOperationalFingerprint) { throw 'TFI_DB_OPERATIONAL_BINDING' }
+            } elseif ($ExpectedOperationalFingerprint) { throw 'TFI_DB_OPERATIONAL_BINDING' }
+        }
         $exists=Test-Path -LiteralPath $path -PathType Leaf
         if (-not $exists -and -not $Create) { throw 'TFI_DB_MISSING' }
+        if ($exists -and $RequireNew) { throw 'TFI_DB_ALREADY_EXISTS' }
         if (-not $exists) {
             $reservation=[IO.File]::Open($path,'CreateNew','Write','None')
             $reservation.Dispose()
@@ -36,6 +55,7 @@
                 $version=Get-TfiSchema $probe $migrations
                 if ($Multichannel -and $version -ne $migrations.Count) { throw 'TFI_DB_MULTI_NEW_LAB_REQUIRED' }
                 if ($version -eq $migrations.Count) {
+                    if ($ExpectedDatabaseId -and (Invoke-TfiSql $probe 'SELECT database_id FROM database_identity WHERE singleton=1' @{} Scalar) -cne $ExpectedDatabaseId) { throw 'TFI_DB_IDENTITY' }
                     $previousProvider=Invoke-TfiSql $probe 'SELECT provider FROM database_identity WHERE singleton=1' @{} Scalar
                     if ($previousProvider -cnotin @('WindowsNative','Embedded')) { throw 'TFI_DB_SCHEMA_INCOMPATIBLE' }
                     if ($previousProvider -cne $Provider) {

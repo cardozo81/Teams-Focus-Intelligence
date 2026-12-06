@@ -1,6 +1,6 @@
 # Onda 6E — configuração operacional governada (06/12/2026)
 
-Base 410d5587ebbb2d3c4c21328b72df1757503741e5. Entrega sintética, candidato não homologado. Escritor único, sem máquina pessoal ou Codex. REAL-02 NO-GO.
+Base 410d5587ebbb2d3c4c21328b72df1757503741e5. Entrega sintética publicada antes do encerramento técnico registrado ao fim deste documento. Escritor único na publicação inicial. REAL-02 NO-GO.
 
 ## Entregáveis
 

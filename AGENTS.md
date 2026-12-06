@@ -1,5 +1,9 @@
 # Instruções permanentes para agentes — TFI
 
+## Onda 6F — continuidade operacional sintética (06/12/2026)
+
+Escritor exclusivo Codex no mandato local. Pacote imutável privado e retomada por nome, identidade SQLite e SHA-256 vinculados. O orçamento por laboratório segue o ciclo da primeira execução e suas retomadas. Gate técnico integrado aprovado com 35 verificações nativas e 17 em Chrome no perímetro sintético. Evidências 6C/6D/6E preservadas. REAL-02 NO-GO. [Procedimento e limites](docs/engineering/TFI-WAVE-06F.md).
+
 ## Ondas 6C/6D/6E — gate técnico acumulado concluído (06/12/2026)
 
 Os 67 contrastes reportados pelo responsável foram preservados. O residual no Chrome conferiu os ativos do relatório produzido em `d71d3a8`, passou 37 verificações e encerrou o perfil temporário. O aceite visual humano segue em aberto. O mandato local autoriza a Onda 6F com escritor exclusivo e gate seletivo. [Registro](docs/engineering/TFI-WAVE-06E.md).
@@ -16,7 +20,7 @@ Escritor exclusivo ChatGPT/GitHub, baixo risco delegado. Incremento de cadência
 
 Não confundir publicação com homologação. Gate seletivo Test-TfiWave06C.ps1 preparado; Windows Desktop 5.1 e Chrome ainda não executados. Preservar base e relatórios anteriores; #9/#18 abertas. [Escopo e evidências](docs/engineering/TFI-WAVE-06C.md). REAL-02 NO-GO.
 
-## Mandato vigente — Onda 6C (06/12/2026)
+## Mandato da Onda 6C — histórico (06/12/2026)
 
 Responsável autorizou implementar o máximo possível pelo ChatGPT/GitHub, escritor exclusivo, sem acesso à máquina local ou Codex; decisões de baixo risco aprovadas automaticamente até entrega funcional e teste local indispensável. Não equivale a autorização de REAL-02, provedores externos, migração implícita ou homologação sem teste. Gate técnico humano 6B concluído no SHA `fc9ece03091a4bef47c06335a0d5f2930ffd4b7b` (residual exit 0); aceite visual subjetivo específico sem evidência. Preservar evidências, não repetir gates inalterados. #19 aberta, #2/#8 encerradas no perímetro anterior; reutilizar #9/#18 e #1 para rastreabilidade da 6C. [Evidência](docs/engineering/TFI-WAVE-06B.md).
 

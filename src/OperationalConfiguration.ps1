@@ -1,4 +1,5 @@
-﻿# Onda 6E: validação de configuração operacional, sem abrir banco ou resolver credenciais.
+﻿# Validação de configuração operacional, sem abrir banco ou resolver credenciais.
+. (Join-Path $PSScriptRoot 'OperationalPreferences.ps1')
 function Get-TfiOperationalHash([byte[]]$Bytes) {
     $sha=[Security.Cryptography.SHA256]::Create()
     try { ([BitConverter]::ToString($sha.ComputeHash($Bytes))).Replace('-','').ToLowerInvariant() } finally { $sha.Dispose() }
@@ -23,7 +24,7 @@ function Read-TfiOperationalBundle([string]$Path) {
         if ($code -cnotin @('TFI_OP_SIZE','TFI_OP_ENCODING')) {$code='TFI_OP_READ'}
         throw $code
     }
-    [pscustomobject]@{Value=$value;Fingerprint=(Get-TfiOperationalHash $bytes)}
+    [pscustomobject]@{Value=$value;Fingerprint=(Get-TfiOperationalHash $bytes);Bytes=$bytes}
 }
 function Get-TfiOperationalSectionHash($Value) {
     $json=ConvertTo-Json -InputObject $Value -Depth 20 -Compress
@@ -31,8 +32,13 @@ function Get-TfiOperationalSectionHash($Value) {
 }
 function New-TfiOperationalPlan($Bundle) {
     $v=$Bundle.Value
-    Assert-TfiSupervisorShape $v @('Schema','Revision','Configuration','PromptCatalog','Runtime')
-    if ($v.Schema -cne 'TFI.Operational.Bundle/1.0' -or $v.Revision -isnot [string] -or $v.Revision -cnotmatch '\A[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}\z' -or $Bundle.Fingerprint -cnotmatch '\A[a-f0-9]{64}\z') {throw 'TFI_OP_BUNDLE'}
+    if ($null -eq $v -or $null -eq $v.PSObject.Properties['Schema']) {throw 'TFI_OP_BUNDLE'}
+    $extended=$v.Schema -ceq 'TFI.Operational.Bundle/1.1'
+    $fields=@('Schema','Revision','Configuration','PromptCatalog','Runtime')
+    if ($extended) {$fields+='Preferences'}
+    Assert-TfiSupervisorShape $v $fields
+    if ($v.Schema -cnotin @('TFI.Operational.Bundle/1.0','TFI.Operational.Bundle/1.1') -or $v.Revision -isnot [string] -or $v.Revision -cnotmatch '\A[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}\z' -or $Bundle.Fingerprint -cnotmatch '\A[a-f0-9]{64}\z') {throw 'TFI_OP_BUNDLE'}
+    if ($extended) {$null=ConvertTo-TfiOperationalPreferences $v.Preferences $v.Revision}
     Assert-TfiSupervisorShape $v.Runtime @('MaxDiskMiB','MaxPolls')
     Assert-TfiSupervisorInt $v.Runtime.MaxDiskMiB 32 1024
     Assert-TfiSupervisorInt $v.Runtime.MaxPolls 0 10000
@@ -74,22 +80,37 @@ function New-TfiOperationalPlan($Bundle) {
         Prompts=(Get-TfiOperationalSectionHash $v.PromptCatalog)
         Runtime=(Get-TfiOperationalSectionHash $v.Runtime)
     }
-    [pscustomobject][ordered]@{
-        Schema='TFI.Operational.Plan/1.0';Revision=$v.Revision;Fingerprint=$Bundle.Fingerprint;State='ValidatedSyntheticConfiguration'
+    if ($extended) {$sections.Preferences=Get-TfiOperationalSectionHash $v.Preferences}
+    $plan=[pscustomobject][ordered]@{
+        Schema=if ($extended) {'TFI.Operational.Plan/1.1'} else {'TFI.Operational.Plan/1.0'}
+        Revision=$v.Revision;Fingerprint=$Bundle.Fingerprint;State='ValidatedSyntheticConfiguration'
         Mode=$s.Mode;Workers=$s.Workers;EffectiveWorkers=if ($s.Mode -ceq 'Sequential') {1} else {$s.Workers}
         PhysicalSources=([int]$s.TeamsEnabled+[int]$s.Outlook.Enabled+[int]$sharedOn+[int]$independentOn)
         Channels=$channels;CalendarSources=@($s.Calendar.Sources|Select-Object Id,Enabled,Unavailable)
         CalendarEnabled=$s.Calendar.Enabled;WindowStart=$s.Calendar.WindowStart;WindowEnd=$s.Calendar.WindowEnd
         AiEnabled=$s.Ai.Enabled;AiRoutes=@($s.Ai.Public);AiLimits=$s.Ai.Limits
         MaxDiskMiB=$v.Runtime.MaxDiskMiB;MaxPolls=$v.Runtime.MaxPolls;Warnings=$warnings;Sections=[pscustomobject]$sections
-        RealSources='Prohibited';Sound='Disabled';ResumePolicy='FreshLabOnly'
+        RealSources='Prohibited';Sound='Disabled'
+        ResumePolicy=if ($extended) {'ExactRegisteredBundleAndDatabaseIdentity'} else {'FreshLabOnly'}
     }
+    if ($extended) {
+        $summary=$v.Preferences | Select-Object Channels,Priorities,QuietHours,@{Name='GroupCount';Expression={$_.Groups.Count}}
+        $plan | Add-Member -NotePropertyName Preferences -NotePropertyValue $summary
+    }
+    $plan
 }
 function Compare-TfiOperationalPlan($Previous,$Next) {
     $changes=@(foreach ($name in @('Supervisor','Teams','Outlook','CalendarCapture','CalendarAnalysis','Ai','Prompts','Runtime')) {
         if ($Previous.Sections.$name -cne $Next.Sections.$name) {$name}
     })
-    [pscustomobject]@{Schema='TFI.Operational.Delta/1.0';Previous=$Previous.Fingerprint;Next=$Next.Fingerprint;ChangedSections=$changes
+    $extended=$Previous.Schema -ceq 'TFI.Operational.Plan/1.1' -or $Next.Schema -ceq 'TFI.Operational.Plan/1.1'
+    if ($extended) {
+        $before=$Previous.Sections.PSObject.Properties['Preferences']
+        $after=$Next.Sections.PSObject.Properties['Preferences']
+        if ($null -eq $before -or $null -eq $after -or $before.Value -cne $after.Value) {$changes+='Preferences'}
+    }
+    [pscustomobject]@{Schema=if ($extended) {'TFI.Operational.Delta/1.1'} else {'TFI.Operational.Delta/1.0'}
+        Previous=$Previous.Fingerprint;Next=$Next.Fingerprint;ChangedSections=$changes
         ExactBytesChanged=($Previous.Fingerprint -cne $Next.Fingerprint);RequiresNewLab=$true
         Policy='NoInPlaceApply';Rollback='SelectPreviousBundleAndInspectAgain'}
 }

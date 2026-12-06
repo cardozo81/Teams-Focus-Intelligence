@@ -36,14 +36,16 @@ function candidateEditor(reportHtml) {
     return blob('src/operational/editor.html');
 }
 
-async function run(report,browser,editor) {
-    const reportHtml=fs.readFileSync(report,'utf8');
+async function run(report,browser,editor,wave06f) {
+    const wave=wave06f?'TFI_6F':'TFI_6C';
+    const reportBytes=fs.readFileSync(report);
+    const reportHtml=reportBytes.toString('utf8');
     const editorHtml=editor==='--residual'?candidateEditor(reportHtml):fs.readFileSync(editor,'utf8');
     verifyCsp(reportHtml);
     verifyCsp(editorHtml);
     const started=Date.now();
     let phase='conexao';
-    const mark=(event,details='')=>console.log('TFI_6C_CDP phase='+phase+' event='+event+' ms='+(Date.now()-started)+(details?' '+details:''));
+    const mark=(event,details='')=>console.log(wave+'_CDP phase='+phase+' event='+event+' ms='+(Date.now()-started)+(details?' '+details:''));
     const temp=fs.realpathSync(os.tmpdir());
     const profile=fs.mkdtempSync(path.join(temp,'tfi-agenda-'));
     const remove=ownedProfile(temp,profile);
@@ -55,6 +57,15 @@ async function run(report,browser,editor) {
     let socket,browserSocket,browserAddress,seq=0,checks=0;
     const pending=new Map(),errors=[],http=[];
     await withTeardown(async ()=>{
+        if(wave06f){
+            // Testar os bytes publicados em um caminho fixo do perfil isolado.
+            const copy=path.join(profile,'report-6f.html');
+            fs.writeFileSync(copy,reportBytes,{flag:'wx'});
+            const hash=createHash('sha256').update(reportBytes).digest('hex');
+            assert.equal(createHash('sha256').update(fs.readFileSync(copy)).digest('hex'),hash);
+            console.log(wave+'_ARTIFACT SHA256='+hash+' COPY=match');
+            report=copy;
+        }
         if(editor==='--residual'){
             editor=path.join(profile,'editor-6e.html');
             fs.writeFileSync(editor,editorHtml,{encoding:'utf8',flag:'wx'});
@@ -119,7 +130,8 @@ async function run(report,browser,editor) {
             await value('document.querySelector('+JSON.stringify(selector)+').click()');
         }
         async function change(name,newValue){
-            await value('(()=>{const el=document.getElementById('+JSON.stringify(name)+');el.value='+JSON.stringify(newValue)+';el.dispatchEvent(new Event("change"));})()');
+            const event=wave06f?'new Event("change",{bubbles:true})':'new Event("change")';
+            await value('(()=>{const el=document.getElementById('+JSON.stringify(name)+');el.value='+JSON.stringify(newValue)+';el.dispatchEvent('+event+');})()');
         }
         async function exactly(expr,expected){
             assert.deepEqual(await value(expr),expected,expr+'\n'+errors.join('\n'));checks++;
@@ -129,6 +141,40 @@ async function run(report,browser,editor) {
         }
         for(const domain of ['Page','Runtime','Log','Network'])await send(domain+'.enable');
         await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+        if(wave06f){
+            await go('relatorio-6f',report,'#operational-health');
+            await exactly('document.querySelectorAll("#nav button").length',13);
+            await exactly('document.querySelector("#operational-health").hidden',true);
+            await click('[data-page=ops]');
+            await exactly('document.querySelector("#operational-health").hidden',false);
+            await contains('document.querySelector("#operational-health").textContent',/Corpus sintético concluído/);
+            await contains('document.querySelector("#operational-health").textContent',/Não aferido/);
+            await exactly('document.querySelector("#operational-health [aria-label=\'Saúde por fonte física\'] tbody").rows.length',4);
+            await click('#operational-simulation summary');
+            await exactly('document.querySelector("#operational-simulation").open',true);
+            await contains('document.querySelector("#operational-simulation").textContent',/Nenhum alerta emitido/);
+            await contains('document.querySelector("#operational-health").textContent',/Orçamento de IA do laboratório/);
+            await click('[data-page=exec]');
+            await exactly('document.querySelector("#operational-health").hidden',true);
+            await click('[data-page=groups]');
+            const groupCfg=await value('[...document.querySelector("#cfg").options].find(o=>o.value)?.value');
+            assert(groupCfg,'partição de grupos disponível na onda 6F');
+            await change('cfg',groupCfg);
+            await contains('document.querySelector("#view").textContent',/01\/01\/2026 00:00:00/);
+            await go('editor-6f',editor,'#prefs-enable');
+            await click('#prefs-enable');
+            await exactly('document.querySelector("#prefs").hidden',false);
+            await change('pref-OutlookEmail','Prioritize');
+            await click('#quiet-enabled');
+            await change('quiet-from','23:00');
+            await exactly('JSON.parse(document.querySelector("#json").value).Configuration.Schema','TFI.Multichannel/1.4');
+            await exactly('JSON.parse(document.querySelector("#json").value).Preferences.Channels.OutlookEmail','Prioritize');
+            await exactly('JSON.parse(document.querySelector("#json").value).Preferences.QuietHours.StartMinute',1380);
+            await change('quiet-to','23:00');
+            await exactly('document.querySelector("#export").disabled',true);
+            await change('quiet-to','06:30');
+            await exactly('document.querySelector("#export").disabled',false);
+        }else{
         await go('relatorio',report,'#mail-action-state');
         await exactly('document.querySelectorAll("#nav button").length',13);
         await exactly('document.querySelectorAll("[id]").length===new Set([...document.querySelectorAll("[id]")].map(e=>e.id)).size',true);
@@ -211,6 +257,7 @@ async function run(report,browser,editor) {
             await click('#discard');
             await exactly('document.getElementById("export").disabled',false);
         }
+        }
         assert.deepEqual(errors,[]);
         assert.deepEqual(http,[]);
     },async ()=>{
@@ -233,10 +280,10 @@ async function run(report,browser,editor) {
             browserSocket?.close();
             socket?.close();
         }
-    },(marker,error)=>console.error(marker.replace('TFI_6B','TFI_6C'),error));
-    console.log('TFI_6C_BROWSER_OK checks='+checks+' CSP=ok JS_ERRORS=0 HTTP=0');
-    console.log('TFI_6C_TEARDOWN_OK');
+    },(marker,error)=>console.error(marker.replace('TFI_6B',wave),error));
+    console.log(wave+'_BROWSER_OK checks='+checks+' CSP=ok JS_ERRORS=0 HTTP=0');
+    console.log(wave+'_TEARDOWN_OK');
 }
-const [report,browser,editor]=process.argv.slice(2);
+const [report,browser,editor,mode]=process.argv.slice(2);
 if(!report||!browser||!editor||typeof WebSocket==='undefined')throw Error('Uso: node Test-TfiWave06CChrome.js HTML Chrome Editor');
-run(report,browser,editor).catch(error=>{console.error(error);process.exitCode=1;});
+run(report,browser,editor,mode==='--wave06f').catch(error=>{console.error(error);process.exitCode=1;});

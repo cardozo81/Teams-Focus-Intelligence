@@ -238,7 +238,7 @@ function groups() {
         document.body?.classList.contains('multichannel')?groupCadencePanel(items):null,
         section('Inventário de acompanhamento'),panel('Grupos e canais do Teams','A porta atual identifica grupos internos.',groupTable(items),box),
         panel('Preferências pessoais vigentes',model.Followup?'Versão '+model.Followup.Version+' · '+stamp(model.Followup.AsOfUtc)+' · declaradas pelo usuário, não retroativas':'Sem configuração pessoal disponível',
-            model.Followup?table(['Grupo','Preferência','Início UTC','Fim UTC'],(model.Followup.Groups??[]).map(g=>[groupLabel(g.Group),groupPreference(g.Group),g.FromUtc,g.UntilUtc??'Sem término'])):unavailable('Preferências não disponíveis.')));
+            model.Followup?table(['Grupo','Preferência','Início (SP)','Fim (SP)'],(model.Followup.Groups??[]).map(g=>[groupLabel(g.Group),groupPreference(g.Group),stamp(g.FromUtc),g.UntilUtc?stamp(g.UntilUtc):'Sem término'])):unavailable('Preferências não disponíveis.')));
 }
 function attentionView() {
     const metric = name=>prefix()+'ATTENTION_'+name+'_SIM_COUNT';

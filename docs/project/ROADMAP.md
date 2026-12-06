@@ -1,8 +1,12 @@
 # Roadmap e marcos
 
+## Onda 6F — continuidade operacional (06/12/2026)
+
+Registro privado, retomada vinculada, saúde multicanal e preferências simuladas aprovados no gate técnico sintético. A qualificação de escala representativa, avaliação semântica independente e critérios das fontes reais permanecem em aberto. [Registro](../engineering/TFI-WAVE-06F.md).
+
 ## Onda 6E — candidato operacional (06/12/2026)
 
-Entregue editor offline, pacote centralizado, inspeção, comparação e lançamento em laboratório novo com hash fixado. Gate acumulado 6C/6D/6E pendente. Residuais: retomada governada, preferências e áudio, histórico automático de configurações; 6F escala/qualidade. [Escopo](../engineering/TFI-WAVE-06E.md).
+Entregue editor offline, pacote centralizado, inspeção, comparação e lançamento em laboratório novo com hash fixado. Gate técnico acumulado 6C/6D/6E concluído. Aceite visual específico em aberto. [Escopo](../engineering/TFI-WAVE-06E.md).
 
 ## Ondas 6C/6D — entrega incremental acumulada (06/12/2026)
 

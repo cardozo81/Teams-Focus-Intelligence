@@ -58,9 +58,9 @@ function ConvertTo-TfiMultichannelSettings($Value,$PromptCatalog=$null) {
     if ($null -ne $ai) { $settings | Add-Member -NotePropertyName Ai -NotePropertyValue $ai }
     $settings
 }
-function Invoke-TfiMultichannel($Store,$Settings,[int]$MaxPolls,[switch]$Interactive,[scriptblock]$Publish=$null) {
+function Invoke-TfiMultichannel($Store,$Settings,[int]$MaxPolls,[switch]$Interactive,[scriptblock]$Publish=$null,[string]$OperationalRunId) {
     if ($Settings.Schema -cin @('TFI.Multichannel/1.1','TFI.Multichannel/1.2','TFI.Multichannel/1.3','TFI.Multichannel/1.4')) {
-        return (Invoke-TfiHeterogeneousSupervisor $Store $Settings $MaxPolls -Interactive:$Interactive -Publish $Publish)
+        return (Invoke-TfiHeterogeneousSupervisor $Store $Settings $MaxPolls -Interactive:$Interactive -Publish $Publish -OperationalRunId $OperationalRunId)
     }
     # Validar identidades persistidas antes de inicializar novos canais.
     $teamsId=$Settings.TeamsSettings.Sources[0].InstanceId

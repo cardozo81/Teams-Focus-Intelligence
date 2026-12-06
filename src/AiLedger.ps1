@@ -1,6 +1,6 @@
 ﻿# ENG-11. A fila nasce na transação do domínio, e a reserva precede a chamada.
-function Start-TfiAiLedger($Store,$Configuration) {
-    $runId=[guid]::NewGuid().ToString('N')
+function Start-TfiAiLedger($Store,$Configuration,[string]$RunId) {
+    if (-not $RunId) { $RunId=[guid]::NewGuid().ToString('N') }
     & (Get-Module TFI.Persistence) {
         param($s,$c)
         $db=$s.Connection
@@ -116,12 +116,14 @@ WHERE id=@id AND state='Reserved' AND run_id=@run
     } $Store $p
 }
 
-function Invoke-TfiAiDrain($Store,$Configuration,[string]$RunId) {
+function Invoke-TfiAiDrain($Store,$Configuration,[string]$RunId,[switch]$Governed) {
     if (-not $Configuration.Enabled) { return }
     $rows=& (Get-Module TFI.Persistence) {
-        param($s,$fp)
-        Invoke-TfiSql $s.Connection "SELECT id,channel,task,signal,baseline FROM ai_work WHERE state='Pending' AND configuration=@fp ORDER BY id LIMIT 32" @{fp=$fp} Rows
-    } $Store $Configuration.Fingerprint
+        param($s,$fp,$stable)
+        # A ordem de inserção entre fontes muda quando o supervisor é retomado.
+        $order=if ($stable) {'domain,scope,subject,revision,task'} else {'id'}
+        Invoke-TfiSql $s.Connection "SELECT id,channel,task,signal,baseline FROM ai_work WHERE state='Pending' AND configuration=@fp ORDER BY $order LIMIT 32" @{fp=$fp} Rows
+    } $Store $Configuration.Fingerprint ([bool]$Governed)
     foreach ($row in $rows) {
         $route=$Configuration.Routes[$row.channel]
         if ($null -eq $route -or $route.Task -cne $row.task) { throw 'TFI_AI_STALE' }

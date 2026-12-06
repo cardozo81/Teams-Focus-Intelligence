@@ -1,8 +1,14 @@
 # Histórico de alterações
 
+## 06/12/2026 — Onda 6F, continuidade operacional
+
+- Retomada por identidade de banco e pacote registrado, histórico privado por SHA-256, preservação do orçamento acumulado de IA e saúde multicanal no relatório.
+- Preferências 1.1 no editor e simulação de alertas por canal, prioridade, grupo e horário de silêncio. [Escopo e gate](docs/engineering/TFI-WAVE-06F.md).
+- Gate sintético integrado aprovado em WindowsNative com 35 verificações nativas e 17 em Chrome. As execuções contínua e retomada reconciliaram também o livro de IA.
+
 ## 06/12/2026 — Onda 6E, configuração operacional
 
-- Editor offline, bundle 1.0, validação e comparação de revisões, lançamento sintético com pin SHA-256 e laboratório novo, plano no relatório. 25 contrastes V8 aprovados; gate nativo acumulado pendente.
+- Editor offline, bundle 1.0, validação e comparação de revisões, lançamento sintético com pin SHA-256 e laboratório novo, plano no relatório. Gate acumulado concluído após 37 verificações residuais em Chrome. [Evidência](docs/engineering/TFI-WAVE-06E.md).
 
 ## 06/12/2026 — Ondas 6C/6D, candidato acumulado
 
