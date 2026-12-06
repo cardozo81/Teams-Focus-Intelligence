@@ -1,8 +1,19 @@
 # Roadmap e marcos
 
+## Onda 6B e lotes posteriores (05/12/2026)
+
+A Onda 6B atende à Agenda analítica dentro do laboratório sintético, com aceite humano pendente. As propostas posteriores dependem de autorização própria.
+
+- 6C — Pendências, demandas e agrupamento da comunicação com evidência, revisão e abstenção.
+- 6D — Correlação entre mensagem e agenda, com vínculos contextual e determinístico verificáveis.
+- 6E — Configuração operacional governada por canal.
+- 6F — Escala, desempenho e qualidade com avaliação independente.
+
+Os critérios de fonte e operação corporativa têm gates próprios. REAL-02 NO-GO. [Onda 6B](../engineering/TFI-WAVE-06B.md).
+
 ## Onda 5 — IA opcional e próximo marco (05/12/2026)
 
-Candidato integrado em laboratório sintético, com dois adaptadores simulados, configuração versionada, avaliação dirigida e relatório segregado. Gate humano sintético aprovado. Próximo marco é o aceite da interface revisada e a disposição dos critérios residuais da issue #1. Onda 6 conserva recorrências complexas, correlação com mensagens, grade de calendário, recomputação por filtros, avaliação independente, pendências e agrupamento por assunto, UX, inspeção visual, desempenho representativo e experiência operacional. REAL-02 mantém trilha de autorização própria. [Onda 5](../engineering/TFI-WAVE-05.md).
+Candidato integrado em laboratório sintético, com dois adaptadores simulados, configuração versionada, avaliação dirigida e relatório segregado. Gate humano sintético aprovado. Aceite visual da interface revisada confirmado em 05/12/2026. A agenda em grade e o recálculo da ocupação por recorte são o próximo lote recomendado, sujeito a autorização própria. Os critérios residuais da issue #1 seguem em avaliação. Onda 6 conserva recorrências complexas, correlação com mensagens, grade de calendário, recomputação por filtros, avaliação independente, pendências e agrupamento por assunto, UX, inspeção visual, desempenho representativo e experiência operacional. REAL-02 mantém trilha de autorização própria. [Onda 5](../engineering/TFI-WAVE-05.md).
 
 ## Onda 4B — gate integrado concluído conforme execução humana (05/12/2026)
 

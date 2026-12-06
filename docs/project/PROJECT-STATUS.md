@@ -1,8 +1,12 @@
 # Estado do projeto e continuidade
 
+## Onda 6B — Agenda analítica sintética (05/12/2026)
+
+O TFI analisa ocupação, simultaneidade, composição e disponibilidade no recorte da Agenda. A base aprovada da Onda 5 foi aberta somente para leitura para reconciliar o HTML do publicador. A qualificação de engenharia usa testes seletivos em Windows PowerShell, Node e Chrome. O aceite humano da Agenda 6B está pendente. A #19 segue aberta para recorrência geral, relações com mensagens, qualificação independente e gates reais. REAL-02 NO-GO. [Matriz, valores e aceite](../engineering/TFI-WAVE-06B.md).
+
 ## Onda 5 — gate sintético aprovado e revisão da interface (05/12/2026)
 
-O gate humano aprovou 45 verificações no candidato sintético. A revisão de reporting unifica as 13 visões do TFI e reconcilia indicadores com o laboratório aprovado. O aceite da interface, a qualificação semântica independente e qualquer integração real seguem critérios próprios. #1, #9, #18 e #19 abertas. REAL-02 NO-GO. [Gate da Onda 5](../engineering/TFI-WAVE-05.md) · [Revisão e evidências](../engineering/TFI-UX-MULTICANAL.md).
+O gate humano aprovou 45 verificações no candidato sintético. A revisão de reporting unifica as 13 visões do TFI e reconcilia indicadores com o laboratório aprovado. O responsável aprovou a interface multicanal em 05/12/2026. A qualificação semântica independente e qualquer integração real seguem critérios próprios. #1, #9, #18 e #19 abertas. REAL-02 NO-GO. [Gate da Onda 5](../engineering/TFI-WAVE-05.md) · [Revisão e evidências](../engineering/TFI-UX-MULTICANAL.md).
 
 ## Onda 4B — gate integrado concluído conforme execução humana (05/12/2026)
 

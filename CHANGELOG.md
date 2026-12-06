@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## Onda 6B — Agenda analítica e inteligência ocupacional (05/12/2026)
+
+A Agenda do TFI ganhou grade horária, calendário de mês, detalhe navegável e recálculo em segundos por combinações de filtros. A disponibilidade global usa todos os compromissos elegíveis. Jornada, provisórios e faixas de fragmentação podem ser ajustados offline na aba do relatório. Regras de recorrência sintética produzem uma prévia separada da ocupação observada. O registro de aceite visual da interface anterior foi incorporado. [Onda 6B](docs/engineering/TFI-WAVE-06B.md).
+
 ## Revisão do relatório multicanal (05/12/2026)
 
 Teams Focus Intelligence reúne 13 visões em seis áreas e usa o sistema visual e os componentes do relatório de mensagens. O painel executa offline e restaura o recorte, a navegação e preferências na mesma aba. [Arquitetura, evidências e limites](docs/engineering/TFI-UX-MULTICANAL.md).

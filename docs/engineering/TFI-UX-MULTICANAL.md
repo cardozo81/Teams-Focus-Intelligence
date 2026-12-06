@@ -39,8 +39,12 @@ O Chrome valida os agregados no documento. Para a agenda, o contraste soma as li
 - Escopo do delta em reporting, ativos locais, documentação e teste focal. Engines determinísticos e de IA, persistência, contratos, migrações e gates aprovados ficam no baseline. As últimas versões dos dados sintéticos estão registradas na [Onda 5](TFI-WAVE-05.md).
 - Issues de referência [#1](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/1), [#9](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/9), [#10](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/10), [#18](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/18) e [#19](https://github.com/cardozo81/Teams-Focus-Intelligence/issues/19).
 
+## Aceite visual
+
+Em 05/12/2026, o responsável confirmou no chat: “aceite aprovado”. O registro se refere à revisão publicada em `db220bcdb65d2c75a090c56287c780860e86ce99`, árvore `115adfdcb3929e1b3cc42f753c7a3927b8a6ac13`, e ao HTML `multichannel-ux.html` de SHA-256 `bf9dcfde4862ea6c5be6628637ba88464385448302ce38f50375784a96dd1703`. O aceite se aplica à interface multicanal no laboratório sintético.
+
 ## Limites e próximo lote
 
-O relatório é local e sintético. A validação de teclado e largura é focal e ainda requer aceite visual do responsável e eventual avaliação de tecnologia assistiva. As preferências pertencem à aba. A avaliação independente de qualidade semântica, a verificação com volumetria representativa e as integrações externas continuam pendentes. REAL-02 permanece NO-GO.
+O relatório é local e sintético. A validação de teclado e largura é focal. Uma avaliação específica com tecnologia assistiva permanece possível. As preferências pertencem à aba. A avaliação independente de qualidade semântica, a verificação com volumetria representativa e as integrações externas continuam pendentes. REAL-02 permanece NO-GO.
 
-Para o próximo lote, priorizar a investigação de agenda em grade e um recorte de ocupação recalculado, com contraste explícito entre duração dos compromissos, tempo único e sobreposição. Encaminhar o lote à decisão do responsável após o aceite visual, antes de avançar para correlação entre canais.
+A [Onda 6B](TFI-WAVE-06B.md) evolui a mesma interface com grade e recálculo de ocupação. O aceite de db220bc se mantém registrado para a revisão anterior. A Agenda 6B tem seu próprio roteiro de aceite humano.

@@ -1,5 +1,9 @@
 # Instruções permanentes para agentes — TFI
 
+## Onda 6B — Agenda analítica no relatório multicanal (05/12/2026)
+
+Base db220bcdb65d2c75a090c56287c780860e86ce99, árvore 115adfdcb3929e1b3cc42f753c7a3927b8a6ac13. Grade e recálculo offline por projeção de leitura TFI.Calendar.Analysis/1.0. As 13 visões, a baseline TFI-UX-BASELINE-001, a aquisição, os motores, as migrações 001–006 e os gates anteriores são preservados. A expansão limitada usa catálogo sintético e mantém projeções fora dos indicadores observados. Reaproveitar as evidências humanas da Onda 5 e da revisão visual anterior. O gate focal da Onda 6B verifica o HTML publicado e os contrastes afetados. Aceite humano próprio pendente. #19 canônica e aberta, com #6 incorporada e #10 encerrada. #1, #9, #18, #12 e #20 mantêm critérios próprios. REAL-02 NO-GO. [Mandato, arquitetura e evidências](docs/engineering/TFI-WAVE-06B.md).
+
 ## Onda 5 — candidato de IA multiprovedor (05/12/2026)
 
 Mandato local específico, escritor Codex exclusivo, base c2318ae9d5ccdd4a71691c0a24f0db1aa76c99ca. TFI.Multichannel/1.4 e SQLite 6 apenas opt-in de laboratório novo wave05-ai-* e WindowsNative. IA desligada por padrão. Dois adaptadores locais, quatro canais e duas tarefas prospectivas. Evidência complementar em livro separado com orçamento e cotas persistentes, deduplicação e fallback determinístico. Sem provedores externos, ferramentas, clientes, credenciais ou dados reais. Preservar schemas e contratos anteriores, históricos e gates. Gate humano da Onda 5 aprovado com 45 verificações no candidato 01599dd1123ec30ad39ae6ae29e90534a6617dfb. Navegação e reporting consolidados em revisão própria, sem reabrir esse gate. [Interface multicanal](docs/engineering/TFI-UX-MULTICANAL.md). #1, #9, #18 e #19 abertas, REAL-02 NO-GO. [Onda 5](docs/engineering/TFI-WAVE-05.md).

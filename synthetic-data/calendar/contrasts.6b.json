@@ -1,0 +1,12 @@
+{
+  "Schema": "TFI.Calendar.Contrasts/1.0",
+  "CivilDay": "2026-12-07",
+  "Cases": [
+    {"Name":"sobreposição dupla","Spans":[[0,3600],[1800,5400]],"Expected":[7200,5400,1800,1800,2]},
+    {"Name":"sobreposição tripla","Spans":[[0,3600],[1800,5400],[2700,4500]],"Expected":[9000,5400,2700,3600,3]},
+    {"Name":"adjacência","Spans":[[0,1800],[1800,3600]],"Expected":[3600,3600,0,0,1]},
+    {"Name":"intervalo contido","Spans":[[0,7200],[900,1800]],"Expected":[8100,7200,900,900,2]},
+    {"Name":"vazio","Spans":[],"Expected":[0,0,0,0,0]},
+    {"Name":"corte no segundo","Spans":[[0,61],[60,92]],"Expected":[93,92,1,1,2]}
+  ]
+}

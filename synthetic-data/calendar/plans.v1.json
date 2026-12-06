@@ -1,0 +1,8 @@
+{
+  "Schema": "TFI.Calendar.Plans/1.0",
+  "Rules": [
+    {"Series":"plan-review","Version":1,"Start":"2026-12-07","Time":"08:45","Duration":20,"Frequency":"Daily","Interval":2,"Weekdays":[],"MonthDay":null,"Ordinal":null,"Count":4,"Until":null,"Category":"Routine","Exceptions":[{"Anchor":"2026-12-09","Action":"Cancel","Date":null,"Time":null,"ObservedKey":null}]},
+    {"Series":"plan-project","Version":1,"Start":"2026-12-07","Time":"13:30","Duration":45,"Frequency":"Weekly","Interval":1,"Weekdays":[1,3,5],"MonthDay":null,"Ordinal":null,"Count":null,"Until":"2026-12-18","Category":"Project","Exceptions":[{"Anchor":"2026-12-14","Action":"Move","Date":"2026-12-12","Time":"10:20","ObservedKey":null}]},
+    {"Series":"plan-focus","Version":1,"Start":"2026-12-01","Time":"15:00","Duration":60,"Frequency":"MonthOrdinal","Interval":1,"Weekdays":[2],"MonthDay":null,"Ordinal":2,"Count":null,"Until":"2027-12-31","Category":"Focus","Exceptions":[]}
+  ]
+}

@@ -1,6 +1,7 @@
 const tfiChannelExtension = (()=>{
  'use strict';
  const root=document.getElementById('multichannel-views');
+ const agenda=typeof TfiAgendaUi==='undefined'?null:TfiAgendaUi;
  const mailIds=new Set(['partition', 'basis', 'direction', 'folder', 'category', 'priority', 'involvement', 'party', 'attention', 'notice', 'from', 'until', 'reset', 'total', 'recap', 'distribution', 'involvement-chart', 'party-chart', 'priority-chart', 'attention-chart', 'notice-chart', 'occurred-day-chart', 'occurred-week-chart', 'occurred-month-chart', 'occurred-hour-chart', 'responsibility-chart', 'deadline-chart', 'response-chart', 'reason-chart', 'outrows', 'lineage', 'chart-basis']);
  const by=id=>root.querySelector('#'+(mailIds.has(id)?'mail-'+id:id));
  const partition=by('partition'),autoRefresh=byId('auto-refresh');
@@ -39,6 +40,7 @@ const tfiChannelExtension = (()=>{
    start:byId('start').value,end:byId('end').value,
    filters:Object.fromEntries(Object.keys(fieldNames).map(key=>[key,byId(key).value])),
    preset:state.preset,historyBasis,groupDetail:state.groupDetail,checked:[...state.checked],
+   agenda:agenda?.capture(),
    collapsed:byId('shell').classList.contains('collapsed'),
    details:[...root.querySelectorAll('details[id][open]')].map(el=>el.id)
   };
@@ -71,6 +73,7 @@ const tfiChannelExtension = (()=>{
    if(groupIds.includes(savedWorkspace.groupDetail))state.groupDetail=savedWorkspace.groupDetail;
    if(Array.isArray(savedWorkspace.checked))state.checked=new Set(savedWorkspace.checked.filter(i=>Number.isInteger(i)&&i>=0&&i<checklist.length));
    byId('shell').classList.toggle('collapsed',savedWorkspace.collapsed===true);
+   agenda?.restore(savedWorkspace.agenda);
    if(Array.isArray(savedWorkspace.details)){
     for(const el of root.querySelectorAll('details[id]'))el.open=savedWorkspace.details.includes(el.id);
    }
@@ -223,6 +226,7 @@ const tfiChannelExtension = (()=>{
  }
  function initialize(){
   render();renderCalendar();
+  agenda?.initialize(rememberTeams);
   for(const el of filters)el.addEventListener('change',()=>{render();save();});
   for(const k of calKeys)by(k).addEventListener('change',()=>{renderCalendar();save();});
   if(by('reset'))by('reset').addEventListener('click',()=>{

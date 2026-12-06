@@ -1,4 +1,5 @@
 ﻿# Cálculo de ocupação sobre ocorrências únicas vigentes; não sobre notificações ou revisões.
+. (Join-Path $PSScriptRoot "CalendarPlans.ps1")
 function Get-TfiCalUtcDate([string]$Value) {
     [datetimeoffset]::ParseExact($Value,"yyyy-MM-dd'T'HH:mm:ss'Z'",[Globalization.CultureInfo]::InvariantCulture,[Globalization.DateTimeStyles]::AssumeUniversal).UtcDateTime
 }
@@ -64,7 +65,9 @@ function Get-TfiCalendarInsights($Store,$Settings) {
             $states=Invoke-TfiSql $db 'SELECT * FROM cal_source WHERE source IN (@shared,@independent) ORDER BY source' $p Rows $tx
             $current=Invoke-TfiSql $db @'
 SELECT r.*, CASE WHEN EXISTS(SELECT 1 FROM cal_observation o WHERE o.calendar_key=r.calendar_key AND o.occurrence=r.occurrence AND o.revision=r.revision AND o.disposition='Conflict') THEN 1 ELSE 0 END AS conflicted,
-(SELECT count(DISTINCT surface) FROM cal_observation o WHERE o.calendar_key=r.calendar_key AND o.occurrence=r.occurrence AND o.disposition IN ('Accepted','Correction','LateRevision','OrphanRevision','Duplicate')) AS surfaces
+(SELECT count(DISTINCT surface) FROM cal_observation o WHERE o.calendar_key=r.calendar_key AND o.occurrence=r.occurrence AND o.disposition IN ('Accepted','Correction','LateRevision','OrphanRevision','Duplicate')) AS surfaces,
+(SELECT count(*) FROM cal_observation o WHERE o.calendar_key=r.calendar_key AND o.occurrence=r.occurrence AND o.surface='TeamsAgenda' AND o.disposition IN ('Accepted','Correction','LateRevision','OrphanRevision','Duplicate')) AS teams_surface,
+(SELECT count(*) FROM cal_observation o WHERE o.calendar_key=r.calendar_key AND o.occurrence=r.occurrence AND o.surface='OutlookAgenda' AND o.disposition IN ('Accepted','Correction','LateRevision','OrphanRevision','Duplicate')) AS outlook_surface
 FROM cal_revision r WHERE r.calendar_key IN (SELECT calendar_key FROM cal_source WHERE source IN (@shared,@independent))
 AND r.revision=(SELECT max(revision) FROM cal_revision WHERE calendar_key=r.calendar_key AND occurrence=r.occurrence)
 ORDER BY r.start_utc,r.calendar_key,r.occurrence
@@ -96,24 +99,34 @@ SELECT kind,change_kind,count(*) AS value FROM cal_revision WHERE calendar_key I
     $zone=[TimeZoneInfo]::FindSystemTimeZoneById('E. South America Standard Time')
     $start=Get-TfiCalDay $Settings.WindowStart;$end=Get-TfiCalDay $Settings.WindowEnd
     $windowA=Get-TfiCalLocalBoundary $start 0 $zone;$windowB=Get-TfiCalLocalBoundary $end 0 $zone
-    $events=@(foreach ($row in $raw.Current) {
-        if ($row.kind -cin @('Cancelled','Deleted') -and $row.conflicted -eq 0) { continue }
+    $seriesIndex=@{}
+    $projectionRows=@(foreach ($row in $raw.Current) {
         $a=Get-TfiCalUtcDate $row.start_utc;$b=Get-TfiCalUtcDate $row.end_utc
         if ($b -le $windowA -or $a -ge $windowB) {continue}
         $eligibility=Get-TfiCalEligibility $row $Settings.IncludeTentative
+        $series=$null
+        if ($null -ne $row.series_key) {
+            $key=$row.calendar_key+'|'+$row.series_key
+            if (-not $seriesIndex.ContainsKey($key)) { $seriesIndex[$key]=$seriesIndex.Count+1 }
+            $series=$seriesIndex[$key]
+        }
         [pscustomobject]@{Start=$a;End=$b;Category=$row.category;Availability=$row.availability;Response=$row.response;Role=$row.role
             Organizer=$row.organizer_scope;ParticipantScope=$row.participant_scope;Required=$row.required_count;Optional=$row.optional_count
             Modality=$row.modality;Attention=$row.attention;Recurring=($null -ne $row.series_key);Exception=($row.exception_flag -eq 1)
             AllDay=($row.all_day -eq 1);Eligibility=$eligibility;ConflictEvidence=($row.conflicted -ne 0)
             Source=if ($row.calendar_key -ceq 'shared-calendar') {'Shared'} else {'Independent'}
-            Representations=$row.surfaces}
+            Representations=$row.surfaces;Status=$row.kind;Series=$series;TeamsSeen=($row.teams_surface -gt 0);OutlookSeen=($row.outlook_surface -gt 0)
+            Active=($row.kind -cnotin @('Cancelled','Deleted') -or $row.conflicted -ne 0)
+            Tentative=($row.availability -ceq 'Tentative' -or $row.response -ceq 'Tentative')}
     })
+    $events=@($projectionRows | Where-Object Active)
     $eligible=@($events | Where-Object Eligibility -CEQ 'Eligible')
     $meeting=@($eligible | Where-Object { $_.Modality -cin @('Online','InPerson','Hybrid') })
     $focus=@($eligible | Where-Object Category -CEQ 'Focus')
     $recurring=@($eligible | Where-Object Recurring)
     $unknown=@($events | Where-Object Eligibility -CEQ 'Unknown')
     $conflicting=@($raw.Current | Where-Object {$_.conflicted -ne 0}).Count -gt 0
+    $boundaries=[Collections.Generic.List[object]]::new()
     $days=@(for ($day=$start;$day -lt $end;$day=$day.AddDays(1)) {
         $iso=$day.ToString('yyyy-MM-dd',[Globalization.CultureInfo]::InvariantCulture)
         $a=Get-TfiCalLocalBoundary $day 0 $zone;$b=Get-TfiCalLocalBoundary ($day.AddDays(1)) 0 $zone
@@ -122,11 +135,15 @@ SELECT kind,change_kind,count(*) AS value FROM cal_revision WHERE calendar_key I
         $protected=Measure-TfiCalIntervals $focus $a $b
         $recur=Measure-TfiCalIntervals $recurring $a $b
         $dayUnknown=@($unknown | Where-Object { $_.Start -lt $b -and $_.End -gt $a }).Count
+        $dayWork=[Collections.Generic.List[object]]::new()
+        $hourEdges=[Collections.Generic.List[long]]::new()
+        $hourEdges.Add(([DateTimeOffset]$a).ToUnixTimeSeconds())
         $workSeconds=0.0;$within=0.0;$freeBlocks=[Collections.Generic.List[double]]::new()
         if ([int]$day.DayOfWeek -in $Settings.Workdays -and $iso -cnotin $Settings.Holidays) {
             foreach ($interval in $Settings.WorkIntervals) {
                 $wa=Get-TfiCalLocalBoundary $day (Get-TfiCalMinute $interval.Start) $zone
                 $wb=Get-TfiCalLocalBoundary $day (Get-TfiCalMinute $interval.End) $zone
+                $dayWork.Add(@(([DateTimeOffset]$wa).ToUnixTimeSeconds(),([DateTimeOffset]$wb).ToUnixTimeSeconds()))
                 $measure=Measure-TfiCalIntervals $eligible $wa $wb
                 $workSeconds+=($wb-$wa).TotalSeconds;$within+=$measure.Unique
                 foreach ($length in $measure.FreeBlocks) { $freeBlocks.Add($length) }
@@ -135,8 +152,12 @@ SELECT kind,change_kind,count(*) AS value FROM cal_revision WHERE calendar_key I
         $known=$complete -and -not $conflicting -and $dayUnknown -eq 0
         $hours=@(for ($h=0;$h -lt 24;$h++) {
             $ha=Get-TfiCalLocalBoundary $day ($h*60) $zone;$hb=Get-TfiCalLocalBoundary $day (($h+1)*60) $zone
+            $hourEdges.Add(([DateTimeOffset]$hb).ToUnixTimeSeconds())
             (Measure-TfiCalIntervals $eligible $ha $hb).Unique/60.0
         })
+        $boundaries.Add([pscustomobject]@{Day=$iso;Week=$day.AddDays(-(([int]$day.DayOfWeek+6)%7)).ToString('yyyy-MM-dd');Month=$day.ToString('yyyy-MM')
+            Hours=$hourEdges.ToArray();Work=$dayWork.ToArray();Weekday=[int]$day.DayOfWeek
+            Holiday=($iso -cin $Settings.Holidays);SourceComplete=$complete;RepresentationConflict=$conflicting})
         [pscustomobject]@{Day=$iso;Week=$day.AddDays(-(([int]$day.DayOfWeek+6)%7)).ToString('yyyy-MM-dd');Month=$day.ToString('yyyy-MM');GrossMinutes=$overall.Gross/60.0;OccupiedMinutes=$overall.Unique/60.0;ConflictMinutes=$overall.Conflict/60.0
             MeetingGrossMinutes=$meet.Gross/60.0;MeetingOccupiedMinutes=$meet.Unique/60.0;MeetingConflictMinutes=$meet.Conflict/60.0
             FocusProtectedMinutes=$protected.Unique/60.0;RecurringMinutes=$recur.Unique/60.0;WorkMinutes=$workSeconds/60.0
@@ -182,7 +203,26 @@ SELECT kind,change_kind,count(*) AS value FROM cal_revision WHERE calendar_key I
             [pscustomobject]@{Dimension=$dimension;Value=$group.Name;Count=$group.Count}
         }
     })
-    [pscustomobject]@{Schema='TFI.Calendar.Insights/1.0';Method='calendar-rules-1.0';WindowStart=$Settings.WindowStart;WindowEnd=$Settings.WindowEnd
+    $analytics=$null
+    if ($projectionRows.Count -le 400) {
+        $payload=@(foreach ($e in $projectionRows) {
+            [pscustomobject]@{Start=([DateTimeOffset]$e.Start).ToUnixTimeSeconds();End=([DateTimeOffset]$e.End).ToUnixTimeSeconds()
+                Category=$e.Category;Response=$e.Response;Organizer=$e.Organizer;Source=$e.Source;Eligibility=$e.Eligibility
+                Modality=$e.Modality;Role=$e.Role;ParticipantScope=$e.ParticipantScope;Recurring=$e.Recurring;Exception=$e.Exception
+                Series=$e.Series;Status=$e.Status;AllDay=$e.AllDay;Active=$e.Active;Tentative=$e.Tentative;Availability=$e.Availability
+                RepresentationConflict=$e.ConflictEvidence;TeamsSeen=$e.TeamsSeen;OutlookSeen=$e.OutlookSeen}
+        })
+        $planState='Available'
+        try { $plans=Get-TfiCalendarPlanProjection $start $end $zone }
+        catch {
+            $planState='Unavailable'
+            $plans=[pscustomobject]@{Events=@();Unresolved=0}
+        }
+        $analytics=[pscustomobject]@{Schema='TFI.Calendar.Analysis/1.0';Zone='America/Sao_Paulo';Days=$boundaries.ToArray()
+            Events=$payload;Projection=$plans.Events;ProjectionUnresolved=$plans.Unresolved;ProjectionState=$planState;IncludeTentative=$Settings.IncludeTentative
+            Workdays=@($Settings.Workdays);WorkIntervals=@($Settings.WorkIntervals)}
+    }
+    [pscustomobject]@{Schema='TFI.Calendar.Insights/1.0';Analysis=$analytics;Method='calendar-rules-1.0';WindowStart=$Settings.WindowStart;WindowEnd=$Settings.WindowEnd
         IncludeTentative=$Settings.IncludeTentative;ClassificationFingerprint=$classification.Fingerprint;Coverage=if ($full) {'ControlledComplete'} else {'Partial'}
         Summary=$summary;Days=$days;Detail=$detail;Groups=$groups;Sources=$sources
         History=@(foreach ($row in $raw.History) {[pscustomobject]@{Kind=$row.kind;Change=$row.change_kind;Value=$row.value}})

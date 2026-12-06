@@ -1,5 +1,18 @@
 # Requisitos e rastreabilidade inicial
 
+## Agenda analítica sintética — Onda 6B (#19, 05/12/2026)
+
+| Critérios | Escopo rastreado |
+| --- | --- |
+| CAL-E01, E08 | Grade dia/semana/mês, lista e detalhe acessíveis, navegação integrada, estado por aba e HTML offline. |
+| CAL-E02, E03 | Projeção imutável e versionada, filtros combináveis, recorte em segundos, união, sobreposição, pico e multiplicidade. |
+| CAL-E04, E06 | Expansão controlada de recorrências, séries/exceções observadas e concentração por período. |
+| CAL-E05, E09 | Jornada, feriados, provisórios, disponibilidade global e fragmentação configurável com cobertura suficiente. |
+| CAL-E07 | Composição com denominadores, identidade canônica e superfícies observadas. |
+| CAL-E10 | Reconciliação PS5.1/JS/HTML, Chrome offline e volumetria sintética de 31 dias. |
+
+A extensão de apresentação é [TFI.Calendar.Analysis/1.0](../../contracts/calendar/analysis-v1/README.md). A matriz e os limites de aceite estão no [registro da Onda 6B](../engineering/TFI-WAVE-06B.md). CAL-01/03/06 reais, vínculos contextuais da #6 incorporados à #19 e avaliação independente seguem em trilhas próprias.
+
 ## Pacotes corporativos de validação — não produção (04/12/2026)
 
 Decisão do responsável em 04/12/2026: a máquina corporativa receberá somente pacotes ZIP mínimos de validação, delimitados à atividade autorizada, sem clonar ou transportar o repositório completo. Esses artefatos são candidatos de engenharia para diagnóstico, prova de conceito e homologação controlada, não releases nem versões de produção. A identificação por marco, tentativa, SHA de origem e SHA-256 do pacote/arquivos é rastreabilidade técnica, não numeração de versão comercial. Exemplo futuro: TFI-REAL-02-TESTE-<sha-curto>.zip. Não criar tags, GitHub Releases, instaladores ou atualizadores de produção nesta fase. Não incluir Git, Codex, histórico, suítes de desenvolvimento ou dados desnecessários. Incluir apenas dependências transitivas estritamente necessárias à atividade, ponto de entrada quando aplicável, instruções, manifesto de integridade e configurações exemplificativas sem segredos. Separar código do banco, relatórios e parâmetros pessoais em raiz própria autorizada; preservar dados e configurações nas substituições de candidatos compatíveis, com procedimento de reversão revisado e sem migração implícita. Validar integridade e execução em ambiente pessoal antes de propor teste corporativo; autorização institucional específica permanece obrigatória para transferência, execução e tratamento. Nenhum pacote executável de coleta real está liberado: REAL-01B permanece pendente e REAL-02 depende de gate próprio. Não alterar runtime neste registro.
