@@ -1,5 +1,9 @@
 # Instruções permanentes para agentes — TFI
 
+## 07/12/2026 — ALT-03/04: inspeção declarativa candidata
+
+OOM registrado, conexão ativa MK_E_UNAVAILABLE; processo exato inconclusivo e nenhuma coleta comprovada. Não insistir em diagnósticos humanos repetitivos. Inspeção de configuração por quatro superfícies, estados separados e catálogo de hints, sem habilitar aquisição. Gate focal preparado, Windows pendente. [Registro](docs/engineering/TFI-REAL-ALT-03-04-INSPECT.md). REAL-02 NO-GO.
+
 ## 07/12/2026 — ALT-02: candidato OOM de laboratório
 
 #22 P0. Pesquisa oficial diferencia Outlook clássico (OOM), novo Outlook (web add-ins/Graph), Teams mensagens (Graph/Export; acesso via APIs de e-mail não suportado) e Teams Agenda (possível origem Exchange, identidade não provada). Módulo nativo restrito a PST fictício e pasta ativa selecionada, somente leitura, snapshot limitado, comparação conservadora, sem integração analítica ou autorização corporativa. Gate focal pessoal preparado; execução Windows pendente. ALT-001/7E.3 preservados. REAL-02 NO-GO. [Registro e gate](docs/engineering/TFI-REAL-ALT-02.md).

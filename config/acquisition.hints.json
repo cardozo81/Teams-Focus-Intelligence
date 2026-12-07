@@ -1,0 +1,23 @@
+{
+  "Schema": "TFI.Acquisition.Hints/1.0",
+  "Fields": {
+    "hint_Enabled": "Habilita a intenção de uso da superfície; não autoriza leitura. Padrão: falso.",
+    "hint_Mode": "Auto seleciona Local quando os dois identificadores estão vazios; Graph quando ambos são UUIDs válidos. Local e Graph explícitos não executam fallback. Synthetic somente laboratório.",
+    "hint_TenantId": "Identificador do tenant do aplicativo aprovado, fornecido pela TI. Não é senha. Deixe vazio com ClientId se não houver configuração Graph.",
+    "hint_ClientId": "Identificador do aplicativo aprovado, obtido junto à TI. Deve acompanhar TenantId; não informe segredo.",
+    "hint_InstanceId": "Identidade estável da origem no escopo do canal. Alterações exigem revisão de linhagem; coincidência entre canais não comprova identidade física compartilhada.",
+    "hint_LocalDirectory": "Diretório explicitamente qualificado para a origem. Não selecione raiz do perfil, cache interno ou dados corporativos não autorizados.",
+    "hint_LocalFormat": "Unspecified não qualifica leitura; ApprovedFeed exige fonte documentada e liberação; NativePending indica interface ainda não qualificada. Nenhum valor concede autorização."
+  },
+  "States": {
+    "Disabled": "Intenção de uso desligada.",
+    "NeedsConfiguration": "Dados obrigatórios ainda ausentes.",
+    "GraphApprovalRequired": "Gate institucional necessário.",
+    "NativeDecoderUnqualified": "Interface nativa ainda não comprovada.",
+    "LocalApprovalRequired": "Liberação da fonte ainda necessária.",
+    "SyntheticExplicit": "Modo fictício explícito; não representa operação real.",
+    "Invalid": "Configuração inválida.",
+    "NotProbed": "Disponibilidade ainda não observada.",
+    "Unknown": "Cobertura desconhecida; não interpretar como zero."
+  }
+}
