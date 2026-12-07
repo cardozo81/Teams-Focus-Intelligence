@@ -1,5 +1,11 @@
 # Onda 7B — inteligência de atuação, temas e qualidade analítica
 
+## Aceite visual 7A/7B/7C e autorização 7D — 07/12/2026
+
+O responsável aprovou expressamente o aceite visual e autorizou nova grande onda em 07/12/2026. A disposição refere-se à Central 7A e aos relatórios 7B/7C indicados no parecer imediatamente anterior. Não é nova execução de testes nem comprovação de download físico, clipboard real ou acessibilidade assistiva integral. Preservar evidências e SHAs técnicos anteriores; não repetir gates. #21 permanece aberta para os residuais próprios e integração governada do perfil de demandas. REAL-02 NO-GO. O Codex local será escritor exclusivo após este encerramento documental.
+
+[Mandato 7D](TFI-WAVE-07D.md). As referências anteriores de pendência são históricas.
+
 ## Encerramento técnico sintético — 07/12/2026
 
 Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818 x64, SQLite WindowsNative, Node 24.17.0 e Chrome 158.0.8127.108. A referência `c5b34ffa5bf12d1feebd34f53470a15ba88b776d`, árvore `39d999e198a998068e47016c368bc3547d0974a8`, passou o parser nativo. A avaliação selecionava múltiplas rotas de estudo. A correção usa a rota Outlook efetiva e validada, preservando o motor e o corpus.

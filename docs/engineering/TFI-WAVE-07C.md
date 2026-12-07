@@ -1,5 +1,11 @@
 # Onda 7C — inteligência de demandas e entidades de trabalho
 
+## Aceite visual 7A/7B/7C e autorização 7D — 07/12/2026
+
+O responsável aprovou expressamente o aceite visual e autorizou nova grande onda em 07/12/2026. A disposição refere-se à Central 7A e aos relatórios 7B/7C indicados no parecer imediatamente anterior. Não é nova execução de testes nem comprovação de download físico, clipboard real ou acessibilidade assistiva integral. Preservar evidências e SHAs técnicos anteriores; não repetir gates. #21 permanece aberta para os residuais próprios e integração governada do perfil de demandas. REAL-02 NO-GO. O Codex local será escritor exclusivo após este encerramento documental.
+
+[Mandato 7D](TFI-WAVE-07D.md). As referências anteriores de pendência são históricas.
+
 ## Encerramento técnico sintético — 07/12/2026
 
 Candidato funcional `8a635a7202d946b6a7930d03897f0409043ffdad`, árvore `4c9c3a39f3d46b99104697f9bb3ea35e0075f690`. A entrada normal rodou em PowerShell Desktop 5.1.26100.9818 x64, SQLite WindowsNative, com Teams, Outlook e as duas fontes físicas de agenda. Seu HTML foi conferido pelo SHA-256 `efdb799ed7fd11d91033f1fe5c3e42e8ef490f6552a904d7c8961cd23085a0d4`. O gate reutilizou essa execução por nome, identidade SQLite e hash do HTML. `TFI_7C_GATE_OK`, exit 0. 25 verificações nativas, entre elas 16 contrastes focais do motor e do perfil, seguidas de payload reconciliado e 10 verificações no Chrome. O arquivo `evidence.json` com projeção, identidade e hash tem SHA-256 `3d43f6494294ff91dfa78bd919db26e2c2d89f344f1f67fa4e2e8b89aa98ec52`.

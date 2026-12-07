@@ -1,5 +1,11 @@
 # Instruções permanentes para agentes — TFI
 
+## Aceite visual 7A/7B/7C e autorização 7D — 07/12/2026
+
+O responsável aprovou expressamente o aceite visual e autorizou nova grande onda em 07/12/2026. A disposição refere-se à Central 7A e aos relatórios 7B/7C indicados no parecer imediatamente anterior. Não é nova execução de testes nem comprovação de download físico, clipboard real ou acessibilidade assistiva integral. Preservar evidências e SHAs técnicos anteriores; não repetir gates. #21 permanece aberta para os residuais próprios e integração governada do perfil de demandas. REAL-02 NO-GO. O Codex local será escritor exclusivo após este encerramento documental.
+
+[Mandato 7D](docs/engineering/TFI-WAVE-07D.md). As referências anteriores de pendência são históricas.
+
 ## Onda 7C — entidades de trabalho e acompanhamento (07/12/2026)
 
 Entidades de trabalho por revisão verificada, associação conservadora entre quatro canais, ciclo de vida observável, temas Teams e painel integrado com perfil analítico nativo separado. Gate 7C passou 25 verificações nativas, interrupção e recuperação de leitura, payload real e Chrome. Residual visual passou 11 verificações com CSP e zero HTTP observado. Aceite visual humano pendente. REAL-02 NO-GO. [Registro](docs/engineering/TFI-WAVE-07C.md).
