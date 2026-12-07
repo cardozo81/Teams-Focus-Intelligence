@@ -1,15 +1,22 @@
 # TFI — matriz de liberação para homologação
 
-Referência técnica: ALT-04 aprovada e publicada; ALT-05 candidato de integração. A aprovação de laboratório não é autorização de produção.
+## 07/12/2026 — ALT-05: gate integrado aprovado
 
-| Frente | Evidência requerida | Situação antes do gate ALT-05 |
+Execução humana reportada no candidato `81836206a9a358d7f24ad441d5e4e8cce275807a`, árvore `060853ad4215a0d857d65f7f45ab6be93d9297a1`, PowerShell Desktop 5.1.26100.9818: TFI_ALT05_GATE_OK checks=50 elapsedMs=66228 records=106 real=NO_GO, exit 0. Parser/BOM focal, 8 streams e 4 domínios, publicação incremental, bloqueio isolado, rollback Teams/Outlook, confirmação perdida Teams/agenda, recuperação, truncamento sem rewind, reinício em novo processo, fronteiras e projeções drenadas, 16 conjuntos SQL canônicos equivalentes à referência direta e paridade de ocupação. Janela inicial futura avançou cursor sem observações históricas. Relatório HTML sanitizado gerado; aceite visual humano não comprovado. Tempos Recovery 34.943 ms, Reference 46.614 ms, total 66.228 ms são marcos do gate, não benchmark de produção. Os 770 contrastes do modelo JS anteriores não constituem execução nativa adicional. Workspace preservado conforme relato; arquivos de evidência locais não recebidos.
+
+Aceite técnico sintético integrado no perímetro de 106 registros. Publicação por fast-forward com fechamento exclusivamente documental e blobs executáveis preservados. Liberar homologação funcional sintética, sem repetir ALT-05 ou suites homologadas sem impacto. Não liberar aquisição real, não generalizar escala integrada 250/1000, não equiparar laboratório fechado a supervisão real. REAL-02 NO-GO. P0: qualificação de aquisição contínua por interface autorizada de Novo Outlook, Teams e agendas; OOM clássico e exportação EML de cliente não comprovados. Aceite visual/semântico humano residual separado. Matriz de homologação atualizada; issues relacionadas permanecem abertas. Não criar novo motor sintético apenas para repetir a equivalência já aprovada.
+
+
+Referência técnica: ALT-04 aprovada e publicada; ALT-05 aprovada no perímetro técnico sintético integrado. A aprovação de laboratório não é autorização de produção.
+
+| Frente | Evidência requerida | Situação após o gate ALT-05 |
 |---|---|---|
 | Configuração/UX multiprovedor | Gate ALT-04 preservado | Aprovada no perímetro técnico |
 | Preferência Outlook | Ambos detectados, Auto=New; seleção explícita | Aprovada |
 | Motores de análise e projeções | Gates anteriores preservados | Aprovados em seus perímetros sintéticos |
-| Aquisição incremental via feed fictício | Gate ALT-05, fronteiras transacionais, recuperação, paridade nativa | Candidato |
-| Agenda lógica/física | Paridade de registros e ocupação no corpus, sem contagem dupla | Gate ALT-05 pendente |
-| Relatório | HTML ALT-05, CSP, indicadores e aceite visual | Candidato; aceite humano pendente |
+| Aquisição incremental via feed fictício | Gate ALT-05, fronteiras transacionais, recuperação, paridade nativa | Aprovado: 106 registros, 50 verificações, exit 0 |
+| Agenda lógica/física | Paridade de registros e ocupação no corpus, sem contagem dupla | Aprovado no corpus: paridade de ocupação e conjuntos SQL |
+| Relatório | HTML ALT-05, CSP, indicadores e aceite visual | HTML sanitizado gerado; aceite visual humano pendente |
 | Escala integrada | Medidas comparáveis, sem aumentar limites não provados | 250/1000 integrados residuais de 7E |
 | Novo Outlook / Teams / agendas | Interface documentada, autorização, chegada/alteração/exclusão, fronteira e recuperação reais | Não comprovadas |
 | Outlook clássico | Gate OOM em perfil exclusivo fictício, depois autorização aplicável | Não executado |
@@ -18,7 +25,7 @@ Referência técnica: ALT-04 aprovada e publicada; ALT-05 candidato de integraç
 
 ## Gate de liberação técnica sintética
 
-Executar apenas Test-TfiWaveAlt05.ps1 com SHA/árvore do candidato em worktree isolada, Windows PowerShell Desktop 5.1 x64, usuário não elevado, SQLite WindowsNative. Esperar TFI_ALT05_GATE_OK e exit 0; não repetir ALT-04/ALT-001/7E. A evidência de referência é a execução nativa reportada, não a revisão estática. Após sucesso, publicação fast-forward com fechamento documental e sem modificar blobs executáveis testados. O candidato não habilita fontes reais.
+Gate executado e aprovado. Para reprodução focal motivada por impacto, executar Test-TfiWaveAlt05.ps1 com SHA/árvore do candidato em worktree isolada, Windows PowerShell Desktop 5.1 x64, usuário não elevado, SQLite WindowsNative. Esperar TFI_ALT05_GATE_OK e exit 0; não repetir ALT-04/ALT-001/7E. A evidência de referência é a execução nativa reportada, não a revisão estática. Após sucesso, publicação fast-forward com fechamento documental e sem modificar blobs executáveis testados. O candidato não habilita fontes reais.
 
 ## Gate de homologação real
 

@@ -1,5 +1,12 @@
 # Instruções permanentes para agentes — TFI
 
+## 07/12/2026 — ALT-05: gate integrado aprovado
+
+Execução humana reportada no candidato `81836206a9a358d7f24ad441d5e4e8cce275807a`, árvore `060853ad4215a0d857d65f7f45ab6be93d9297a1`, PowerShell Desktop 5.1.26100.9818: TFI_ALT05_GATE_OK checks=50 elapsedMs=66228 records=106 real=NO_GO, exit 0. Parser/BOM focal, 8 streams e 4 domínios, publicação incremental, bloqueio isolado, rollback Teams/Outlook, confirmação perdida Teams/agenda, recuperação, truncamento sem rewind, reinício em novo processo, fronteiras e projeções drenadas, 16 conjuntos SQL canônicos equivalentes à referência direta e paridade de ocupação. Janela inicial futura avançou cursor sem observações históricas. Relatório HTML sanitizado gerado; aceite visual humano não comprovado. Tempos Recovery 34.943 ms, Reference 46.614 ms, total 66.228 ms são marcos do gate, não benchmark de produção. Os 770 contrastes do modelo JS anteriores não constituem execução nativa adicional. Workspace preservado conforme relato; arquivos de evidência locais não recebidos.
+
+Aceite técnico sintético integrado no perímetro de 106 registros. Publicação por fast-forward com fechamento exclusivamente documental e blobs executáveis preservados. Liberar homologação funcional sintética, sem repetir ALT-05 ou suites homologadas sem impacto. Não liberar aquisição real, não generalizar escala integrada 250/1000, não equiparar laboratório fechado a supervisão real. REAL-02 NO-GO. P0: qualificação de aquisição contínua por interface autorizada de Novo Outlook, Teams e agendas; OOM clássico e exportação EML de cliente não comprovados. Aceite visual/semântico humano residual separado. Matriz de homologação atualizada; issues relacionadas permanecem abertas. Não criar novo motor sintético apenas para repetir a equivalência já aprovada.
+
+
 ## 07/12/2026 — ALT-05: candidato integrado de aquisição incremental
 
 Composição ALT-001 com motores e transações SQLite schema 5 existentes, 4 superfícies, 4 domínios físicos e 8 streams de corpus fechado (106 registros). Sem migração, sem nova persistência, sem rotas reais. Checkpoints nativos, rollback/retomada, isolamento por domínio, configuração pinada, HTML com indicadores existentes, cadência/orçamento cooperativos. Gate seletivo preparado, execução Windows pendente; não repetir ALT-04 ou suites homologadas. Homologação real segue bloqueada por qualificação de interfaces/autorização. REAL-02 NO-GO. [Registro](docs/engineering/TFI-REAL-ALT-05.md).
