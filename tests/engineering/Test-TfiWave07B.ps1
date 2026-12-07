@@ -137,8 +137,8 @@ ORDER BY message,revision LIMIT 301
             $fp=Get-TfiOutlookHash ('TFI.Outlook.Synthetic/2.0|'+$id+'|'+$corpus.Fingerprint)
             Assert-7B ($null -ne $team -and $team.confirmed -gt 0 -and $team.confirmed -eq $team.projected -and
                 $mail.Frontier.fingerprint -ceq $fp -and $mail.Frontier.position -eq $corpus.Events.Count -and
-                $calendar.Coverage -ceq 'ControlledComplete') 'fronteiras do laboratorio concluido preservadas'
-            $session=[pscustomobject]@{Store=$store;Instance=$id}
+                $calendar.Sources.Count -eq 2 -and @($calendar.Sources | Where-Object { -not $_.Complete }).Count -eq 0) 'fronteiras do laboratorio concluido preservadas'
+            $session=[pscustomobject]@{Store=$store;Instance=$id;Variant='2.0'}
             $run=[pscustomobject]@{Teams=(Get-TfiSyntheticInsights $store $team.instance);Outlook=(Get-TfiOutlookInsights $session)
                 Calendar=$calendar;TeamsState='Available';OutlookState='Available';Ai=(Get-TfiAiInsights $store $settings.Ai 'Disabled')}
         } else {
