@@ -1,5 +1,11 @@
 # Instruções permanentes para agentes — TFI
 
+## Onda 7E.2 — gate funcional concluído com ressalva de capacidade — 07/12/2026
+
+Gate nativo residual `ResidualAll` reportado pelo responsável em Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818 x64, candidato `88568851a46f769815069351e6bdc8f816b67236`, árvore `9cbc46f032c439b2588279384e28e7a862a2be56`: exit 0, 22 verificações residuais e 202 casos preservados. Contracts=ResidualComplete, Scale=Complete, Pipeline=TimeBudget, Supervisor=Complete. Aquisição isolada 25.000/25.000 em 84,591 s; pipeline pareado 70/70 com hash canônico idêntico, 112,352 s base e 112,239 s candidato; 250 limitado a 98 em 312,207 s; 1.000 não executado. Supervisor sequencial 342 observações, 36 rodadas, HTML efetivo com hash conferido. Aceite técnico funcional no perímetro verificado, não homologação de capacidade integrada. Limites 6.000 revisões/4 MiB preservados; REAL-02 NO-GO; aceite visual 7D e revisão cega pendentes. Próxima onda 7E.3 autorizada: perfil causal por motor, otimização incremental, heartbeat, avanço por fonte, diagnóstico de estagnação e orçamento cooperativo efetivo do supervisor, sem interromper transações nem inventar progresso. Não repetir testes sem impacto.
+
+[Registro e evidências](docs/engineering/TFI-WAVE-07E2.md).
+
 ## Onda 7E.2 — grandes ciclos autorizados (07/12/2026)
 
 Responsável autorizou sucessivos ciclos de engenharia de grande porte e decisões recomendadas de baixo risco, sem aprovações intermediárias. Intervenção humana somente para risco, acesso externo, validação nativa necessária ou evidência/aceite realmente humano. Candidato isolado de eficiência de aquisição, coleta e normalização e qualificação progressiva do pipeline; baseline 7E.1 preservada. Gate seletivo único com fases independentes, sem repetição de ondas anteriores. Codex indisponível na última informação; ChatGPT/GitHub escritor exclusivo até transferência explícita. REAL-02 NO-GO, nenhuma migração de banco existente. [Mandato e critérios](docs/engineering/TFI-WAVE-07E2.md).

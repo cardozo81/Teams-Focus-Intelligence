@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## Onda 7E.2 — gate funcional concluído com ressalva de capacidade — 07/12/2026
+
+Gate nativo residual `ResidualAll` reportado pelo responsável em Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818 x64, candidato `88568851a46f769815069351e6bdc8f816b67236`, árvore `9cbc46f032c439b2588279384e28e7a862a2be56`: exit 0, 22 verificações residuais e 202 casos preservados. Contracts=ResidualComplete, Scale=Complete, Pipeline=TimeBudget, Supervisor=Complete. Aquisição isolada 25.000/25.000 em 84,591 s; pipeline pareado 70/70 com hash canônico idêntico, 112,352 s base e 112,239 s candidato; 250 limitado a 98 em 312,207 s; 1.000 não executado. Supervisor sequencial 342 observações, 36 rodadas, HTML efetivo com hash conferido. Aceite técnico funcional no perímetro verificado, não homologação de capacidade integrada. Limites 6.000 revisões/4 MiB preservados; REAL-02 NO-GO; aceite visual 7D e revisão cega pendentes. Próxima onda 7E.3 autorizada: perfil causal por motor, otimização incremental, heartbeat, avanço por fonte, diagnóstico de estagnação e orçamento cooperativo efetivo do supervisor, sem interromper transações nem inventar progresso. Não repetir testes sem impacto.
+
+[Registro e evidências](docs/engineering/TFI-WAVE-07E2.md).
+
 ## Onda 7E.1 — gate focal de aquisição aprovado — 07/12/2026
 
 Gate nativo do candidato `0fe06870c5d487c00b1b7f98aad3ae1fd2b747e1`, árvore `27e7ce496af510999aa31e444e175adaa740fe9d`, aprovado pelo responsável em Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818 x64: 50 casos da suíte diretamente afetada, 30 contrastes focais, 1.000/1.000 revisões e entregas em 21,446 s e 5.000/5.000 em 94,753 s, orçamento 120 s por perfil, `TFI_7E_GATE_OK phase=All`, exit 0. Validação em lote SourceRows preserva contratos v1 e fronteira MetricRows. A execução isolada do adaptador Teams SIM-024 não prova desempenho do pipeline. 10k/25k de aquisição, perfil causal e carga integrada seguem em aberto; não ampliar limites do monitor sem prova. Aceite visual 7D e revisão cega pendentes; REAL-02 NO-GO. Não repetir os contrastes aprovados sem impacto.

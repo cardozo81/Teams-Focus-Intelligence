@@ -1,5 +1,33 @@
 # Onda 7E.2 — eficiência de fronteiras e qualificação progressiva do pipeline
 
+## Encerramento técnico 7E.2 — 07/12/2026
+
+Gate nativo residual `ResidualAll` reportado pelo responsável em Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818 x64, candidato `88568851a46f769815069351e6bdc8f816b67236`, árvore `9cbc46f032c439b2588279384e28e7a862a2be56`: exit 0, 22 verificações residuais e 202 casos preservados. Contracts=ResidualComplete, Scale=Complete, Pipeline=TimeBudget, Supervisor=Complete. Aquisição isolada 25.000/25.000 em 84,591 s; pipeline pareado 70/70 com hash canônico idêntico, 112,352 s base e 112,239 s candidato; 250 limitado a 98 em 312,207 s; 1.000 não executado. Supervisor sequencial 342 observações, 36 rodadas, HTML efetivo com hash conferido. Aceite técnico funcional no perímetro verificado, não homologação de capacidade integrada. Limites 6.000 revisões/4 MiB preservados; REAL-02 NO-GO; aceite visual 7D e revisão cega pendentes. Próxima onda 7E.3 autorizada: perfil causal por motor, otimização incremental, heartbeat, avanço por fonte, diagnóstico de estagnação e orçamento cooperativo efetivo do supervisor, sem interromper transações nem inventar progresso. Não repetir testes sem impacto.
+
+| Perfil | Base (s) | Candidato (s) | Estado |
+|---|---:|---:|---|
+| Aquisição 1.000 | 4,526 | 4,049 | Complete |
+| Aquisição 5.000 | Não pareado | 17,432 | Complete |
+| Aquisição 10.000 | Não pareado | 34,003 | Complete |
+| Aquisição 25.000 | Não pareado | 84,591 | Complete |
+| Pipeline 70 | 112,352 | 112,239 | Complete |
+| Pipeline 250 | Não pareado | 312,207 | TimeBudget: 98/250 |
+| Pipeline 1.000 | Não executado | Não executado | Não aferido |
+
+Aquisição sem duplicação, P95 por lote de 100: 399,319 ms (5k), 363,547 ms (10k), 371,013 ms (25k); 1k não aferido (10 amostras). Ganho pareado de 10,54% em aquisição 1k e 0,10% no pipeline 70; comparação histórica 7E.1 não é causal. Medianas em ms base → candidato, cinco amostras: lote 3 adaptador 36,046 → 28,090, coleta 49,907 → 53,097, normalização 88,389 → 96,399; lote 7 adaptador 43,082 → 40,092, coleta 74,160 → 63,939, normalização 140,560 → 138,081. Não alegar ganho universal. Hash canônico dos dois pipelines 70: `beb1ad477f784b6a01073f531f57fa1bbed402fadb280d2da911a74e90b6ff0d`.
+
+Evidências locais reportadas pelo responsável (arquivos não acessados pelo agente), diretório `%TEMP%/tfi-wave07e2-19f3ea45f9e54a399b6640e869f5ce42`:
+
+- prior-validation.json: DF70690BA1B6F7EB4A14CAAEEA1F3398CD0F332455717709E75A08FFA5D755F8
+- boundary-timings.json: A3F2239D63AA0212BEE22EB0B88EA2E45CDE2E521EB516049BE99CD02EFB3316
+- acquisition-summary.json: 1DE7F419F6F9858B2284023867A5DCABBCB7797331A2DF867F3E9A67D71AE60B
+- pipeline-summary.json: B9ADC1840EC5418543C674F1EA9CC849F523BFFBAEE6690CC910F570A5947711
+- supervisor-candidate.json: BD352FCABC6BEE104CC0EA4F4F1D0F3842FB3FA44B42E0BDF5F7BED811697A98
+- gate-summary.json: 7338BE7966805BD56E5A768ED13711EE6013ED465A916620AAC013DFD45EB818
+- HTML multichannel.html: E362BFBDC27AF22C0F14D46F10ABC5768E8915945ECFA9BBC7B3426EF17F5A68
+
+Durante o supervisor, o responsável confirmou a identidade do filho pelo modo Supervisor e CPU acumulada de 527,89 → 569,23 s; posteriormente o gate concluiu. Não há duração total do supervisor no trecho de log. O parâmetro BudgetSeconds não limita diretamente essa fase no probe; MaxPolls não é deadline de tempo. Corrigir observabilidade e orçamento na 7E.3 sem reduzir a cobertura nem tratar CPU como prova de avanço. Solicitar somente os artefatos já produzidos quando necessários ao diagnóstico causal, não nova execução 7E.2. O fechamento documental não altera executáveis.
+
 ## Mandato e estado
 
 O responsável autorizou ciclos grandes sucessivos, com autonomia para decisões de baixo risco, intervenção humana somente quando a segurança ou a evidência exigir. Codex indisponível na última informação recebida; escritor exclusivo ChatGPT/GitHub. Base funcional 7E.1 aprovada `68772a5995ec362b4dac7e32baa6290a7710e71e`, árvore `8d459a2d5504c598ad1f92da383e2290c6bb237e`. Candidato separado, sem promoção à main antes de evidência nativa. REAL-02 NO-GO. Não reabrir ondas homologadas sem impacto.
