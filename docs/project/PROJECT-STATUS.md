@@ -1,5 +1,10 @@
 # Estado do projeto e continuidade
 
+## 07/12/2026 — ALT-02: candidato OOM de laboratório
+
+#22 P0. Pesquisa oficial diferencia Outlook clássico (OOM), novo Outlook (web add-ins/Graph), Teams mensagens (Graph/Export; acesso via APIs de e-mail não suportado) e Teams Agenda (possível origem Exchange, identidade não provada). Módulo nativo restrito a PST fictício e pasta ativa selecionada, somente leitura, snapshot limitado, comparação conservadora, sem integração analítica ou autorização corporativa. Gate focal pessoal preparado; execução Windows pendente. ALT-001/7E.3 preservados. REAL-02 NO-GO. [Registro e gate](../engineering/TFI-REAL-ALT-02.md).
+
+
 ## 07/12/2026 — encerramento técnico 7E.3 e ALT-001 (fundação)
 
 Execução humana Windows PowerShell Desktop 5.1.26100.9818, Windows 10.0.26300.0, dois candidatos em worktrees independentes: ALT `087dc518d61605b82958847801300a4dc4b4c40b` árvore `1ec6a7624742cea96862ba4222c9279d2239ce5b` (59 checks, exit 0, 11,14 s); PERF `53f8d5c87dee6668d1b8727e6f975aac862741b2` árvore `4456d2879bd014d1f16873bfd0e92a649233b23c` (Metrics 41/41, Consolidation 48/48, gate 37 checks, exit 0, 281,50 s). 224 verificações anteriores preservadas. Integração Git por merge de deltas disjuntos, sem alteração dos blobs executáveis testados. Não afirmar execução nativa da árvore combinada, nem somar checks como casos únicos.

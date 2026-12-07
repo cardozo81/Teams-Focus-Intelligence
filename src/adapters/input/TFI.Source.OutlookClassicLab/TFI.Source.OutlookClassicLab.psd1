@@ -1,0 +1,11 @@
+﻿@{
+    RootModule='TFI.Source.OutlookClassicLab.psm1'
+    ModuleVersion='0.1.0'
+    GUID='54733e7c-7ae2-48a8-a685-9465eaeb180e'
+    PowerShellVersion='5.1'
+    CompatiblePSEditions=@('Desktop')
+    FunctionsToExport=@('Get-TfiOutlookClassicLabSnapshot','Compare-TfiOutlookClassicLabSnapshot')
+    CmdletsToExport=@()
+    VariablesToExport=@()
+    AliasesToExport=@()
+}
