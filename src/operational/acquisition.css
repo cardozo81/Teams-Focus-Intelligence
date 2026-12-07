@@ -1,0 +1,7 @@
+/* Aquisição prospectiva — extensão local, sem modificar a Central aprovada. */
+#acq-hash-config,#acq-hash-policy{overflow-wrap:anywhere;font-family:Consolas,monospace;font-size:12px}
+#acq-fields input[type=checkbox]{width:20px;height:20px}
+#acq-routes td{min-width:88px}
+#acq-fields .field,.topbar>div{min-width:0}
+.topbar a:focus-visible{outline:3px solid #b57724;outline-offset:2px}
+@media(max-width:720px){.topbar .crumb{overflow-wrap:anywhere}}

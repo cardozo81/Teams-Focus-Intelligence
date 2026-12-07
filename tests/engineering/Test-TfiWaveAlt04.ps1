@@ -2,7 +2,8 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][ValidatePattern('\A[a-f0-9]{40}\z')][string]$ExpectedSha,
       [Parameter(Mandatory)][ValidatePattern('\A[a-f0-9]{40}\z')][string]$ExpectedTree,
-      [string]$LabEmlPath='',[switch]$AuthorizedFictionalLab)
+      [string]$LabEmlPath='',[switch]$AuthorizedFictionalLab,
+      [string]$Chrome=(Join-Path $env:ProgramFiles 'Google/Chrome/Application/chrome.exe'))
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
@@ -22,6 +23,7 @@ try {
         $PSVersionTable.PSVersion.Minor -ne 1 -or -not [Environment]::Is64BitProcess -or
         $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {throw 'TFI_ALT04_ENV'}
     Assert-AltIdentity
+    if (-not [IO.File]::Exists($Chrome)) {throw 'TFI_ALT04_CHROME_MISSING'}
     if ($LabEmlPath.Length -and -not $AuthorizedFictionalLab) {throw 'TFI_ALT04_AUTHORIZATION'}
     Write-Host "TFI_ALT04_ENV SHA=$ExpectedSha TREE=$ExpectedTree PS=$($PSVersionTable.PSVersion)"
     $base='3666a31b22471b76c7ddebb6012c24442de532ed'
@@ -51,6 +53,7 @@ try {
     $null=[IO.Directory]::CreateDirectory($evidence)
     [IO.File]::WriteAllText((Join-Path $evidence 'inspection.json'),(ConvertTo-Json -InputObject $inspection -Depth 12),[Text.UTF8Encoding]::new($false,$true))
     Write-Host "TFI_ALT04_EVIDENCE_DIR $evidence"
+    Invoke-NodeGate 'tests/engineering/Test-TfiAcquisitionChrome.js' @((Join-Path $root 'src/operational/editor.html'),$Chrome,$evidence)
     if ($LabEmlPath.Length) {
         Invoke-NodeGate 'src/adapters/input/TFI.Source.OutlookExportLab/inspect-eml-lab.js' @('--authorized-fictional-lab',$LabEmlPath)
     } else {Write-Host 'TFI_ALT04_EXPORT_NOT_RUN'}

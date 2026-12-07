@@ -4,7 +4,7 @@ const dir=__dirname,root=path.resolve(dir,'../..');
 const read=p=>fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n');
 const hash=s=>crypto.createHash('sha256').update(s,'utf8').digest('base64');
 const script=['editor-evidence.js','acquisition-model.js','acquisition-ui.js'].map(p=>read(path.join(dir,p))).join('\n');
-const style=read(path.join(dir,'editor.css'));
+const style=['editor.css','acquisition.css'].map(p=>read(path.join(dir,p))).join('\n');
 const json=p=>read(path.join(root,'config',p)).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const hints=json('acquisition.hints.json');
