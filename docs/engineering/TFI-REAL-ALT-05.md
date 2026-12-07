@@ -1,0 +1,7 @@
+# ALT-05 — aquisição local incremental integrada (laboratório fechado)
+
+Composição ALT-001 JSONL com motores existentes Teams, Outlook semântico e agenda schema 5, em laboratório novo wave04-cal-alt05-<guid N>. Um escritor SQLite WindowsNative; sem nova migração, sem banco paralelo. Quatro superfícies lógicas; agenda compartilhada e independente são domínios físicos. Avisos Teams/Outlook são streams distintos de evidência da agenda. A ordem física é recomposta. Nenhuma dedução de identidade física pelo texto.
+
+Somente corpora fechados do repositório. Teams SIM-024 com 14 registros, Outlook semântico e dois calendários. Prefixos/payloads comparados ao corpus; vínculo privado de plano, FromUtc, streams e database_id. Initialize cria laboratório; Publish acrescenta prefixo sem reescrita; Run usa rodadas limitadas e orçamento cooperativo; Status relê fronteira; Report gera HTML privado. Teams usa Collection e transação de cursor nativa; Outlook/agenda usam posição nativa transacional e reconstituem prefixo por stream. Ausência de lote não avança cursor, não significa exclusão. Agenda não soma superfícies como ocupação. Nenhuma fonte real, cache, conta, token ou Graph. OOM não exercitado. Não é sandbox adversarial; somente laboratório exclusivo e conteúdo fictício do repositório. REAL-02 NO-GO.
+
+Gate seletivo a preparar: integração e equivalência contra portas nativas, indisponibilidade e recuperação, rollback e retomada. Sem repetição de suites aprovadas. Homologação real condicionada à interface contínua, autorização institucional e aceite humano.
