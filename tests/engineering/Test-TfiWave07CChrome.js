@@ -118,6 +118,10 @@ async function run(report,chromePath,evidenceDir){
         await wait('document.querySelector("#demand-results .kpi .value").textContent==='+JSON.stringify(String(team.entities.length)));
         await js('document.querySelector("#demand-reset").click()');
         await wait('document.querySelector("#demand-results .kpi .value").textContent==='+JSON.stringify(String(summary.entities.length)));
+        const px=summarize(projection,{...all,priority:'PX'}).entities.length;
+        await js('(()=>{const s=document.querySelector("#demand-priority");s.value="PX";s.dispatchEvent(new Event("change",{bubbles:true}));})()');
+        await wait('document.querySelector("#demand-priority").value==="PX"&&document.querySelector("#demand-results .kpi .value").textContent==='+JSON.stringify(String(px)));
+        await js('document.querySelector("#demand-reset").click()');
         await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
         await wait('(()=>{const p=document.querySelector("#demand-panel");return p.scrollWidth<=p.clientWidth+1})()');
         await js('document.querySelector("#demand-panel").scrollIntoView({block:"start"})');

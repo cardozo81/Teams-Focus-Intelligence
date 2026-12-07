@@ -16,7 +16,7 @@
         ExcludedNature:'Natureza excluída',UnverifiedRevision:'Revisão não verificada',Unclassified:'Sem termo reconhecido',
         Direct:'Conversa direta',Group:'Grupo',Channel:'Canal',Email:'E-mail',Proven:'Comprovado no corpus',
         Candidate:'Candidato',Multiple:'Múltiplas relações',Contradictory:'Contradição',Association:'Associação',SameWork:'Mesmo trabalho',
-        Recurrence:'Recorrência',Created:'Criação',Edited:'Edição',Moved:'Movimentação',Deleted:'Exclusão',None:'Sem classificação de demanda'
+        Recurrence:'Recorrência',Created:'Criação',Edited:'Edição',Moved:'Movimentação',Deleted:'Exclusão',None:'Sem classificação de demanda',PX:'Inconclusiva'
     };
     const dateFmt=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',
         hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
@@ -47,7 +47,8 @@
             body.replaceChildren();
             for(const row of rows.slice(page*size,(page+1)*size)){
                 const line=element('tr');
-                for(const value of row){const td=element('td');if(value instanceof Node)td.append(value);else td.textContent=fmt(value);line.append(td);}
+                const cells=typeof row==='function'?row():row;
+                for(const value of cells){const td=element('td');if(value instanceof Node)td.append(value);else td.textContent=fmt(value);line.append(td);}
                 body.append(line);
             }
             prev.disabled=page===0;next.disabled=(page+1)*size>=rows.length;
@@ -62,6 +63,8 @@
     }
     function detail(row){
         const box=element('details');box.append(element('summary','Evidências de '+row.Id));
+        box.append(element('p','Abertura em '+timestamp(row.Opened)+' · '+fmt(row.AgeSeconds/86400)+' dias de idade · '+fmt(row.SinceLastSeconds/3600)+' h desde a última evidência.'));
+        if(row.LinkedOccurrences)box.append(element('p',fmt(row.LinkedOccurrences)+(row.LinkedOccurrences===1?' ocorrência vinculada na agenda.':' ocorrências vinculadas na agenda.')));
         box.append(table('Revisões e respostas',['Canal','Revisão','Ocorrência','Data e hora','Evidência'],
             row.History.map(r=>[r.Channel,r.Revision,r.Kind,timestamp(r.At),r.Role])));
         box.append(table('Associações',['Origem','Tipo','Estado','Revisão','Data e hora'],
@@ -91,19 +94,20 @@
             status.textContent=timestamp(p.AsOf)+' · Perfil '+p.ProfileVersion+' · janela de '+p.WindowDays+' dias · triagem após '+p.FollowUpHours+' h.';
             output.append(cards(v));
             const avg=v.responseAverage==null?'Não aferido':fmt(v.responseAverage/60)+' min';
-            output.append(element('p','Tempo médio de resposta vinculada: '+avg+' · '+v.responseCount+' vínculos no recorte.'));
-            const rows=v.entities.map(row=>{
-                const inspect=element('button','Ver evidências');inspect.type='button';inspect.setAttribute('aria-label','Ver evidências de '+row.Id);
+            output.append(element('p','Tempo médio de resposta vinculada · '+avg+' · '+v.responseCount+(v.responseCount===1?' vínculo no recorte.':' vínculos no recorte.')));
+            const rows=v.entities.map(row=>()=>{
+                const inspect=element('button',row.Id);inspect.type='button';inspect.setAttribute('aria-label','Ver evidências de '+row.Id);
                 inspect.addEventListener('click',()=>{
                     const target=by('detail');target.replaceChildren(detail(row));target.firstElementChild.open=true;
                     target.firstElementChild.querySelector('summary').focus();target.scrollIntoView({block:'nearest'});
                 });
-                return [row.Id,row.Channels.map(fmt).join(' · '),row.Phase,row.Priority,timestamp(row.Opened),timestamp(row.Last),
-                    row.AgeSeconds/86400,row.SinceLastSeconds/3600,row.Deadline??'Sem prazo observado',row.DeadlineElapsed,
-                    row.LinkedOccurrences,inspect];
+                return [inspect,row.Channels.map(fmt).join(' · '),row.Phase,row.Priority,timestamp(row.Last),
+                    row.Deadline??'Sem prazo observado',row.DeadlineElapsed,row.FollowUp];
             });
             const selected=element('div');selected.id='demand-detail';
-            output.append(table('Entidades e pendências',['Entidade','Canais','Situação','Prioridade','Abertura','Última evidência','Idade (dias)','Sem nova evidência (h)','Prazo em São Paulo','Prazo transcorrido','Ocorrências vinculadas','Detalhes'],rows),selected,
+            const listing=table('Entidades e pendências',['Entidade','Canais','Situação','Prioridade','Última evidência','Prazo em São Paulo','Prazo transcorrido','Acompanhar'],rows);
+            listing.classList.add('demand-entities');
+            output.append(listing,selected,
                 table('Evolução de aberturas',['Início do período','Entidades'],v.periods.map(r=>[date(r[0]),r[1]])),
                 table('Distribuição por prioridade',['Prioridade','Entidades'],v.priorities),
                 table('Temas por canal',['Dia','Canal','Contexto','Grupo ou canal no snapshot','Tema ou abstenção','Partição','Mensagens'],v.topics.map(r=>[date(r.Day),r.Channel,r.Context,r.Group,r.Topic,r.Partition,r.Count])),

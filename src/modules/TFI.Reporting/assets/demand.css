@@ -5,9 +5,13 @@
 #demand-panel label {display:flex;flex-direction:column;gap:4px;min-width:0;color:var(--muted);font-weight:650}
 #demand-panel small {font-size:11px;font-weight:400}
 #demand-panel input,#demand-panel select {width:100%;min-width:0}
+#demand-panel #demand-reset {align-self:start;justify-self:start}
 #demand-panel #demand-results {display:grid;gap:10px;min-width:0}
 #demand-panel .demand-cards {grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
 #demand-panel .card,#demand-panel .table {min-width:0;max-width:100%}
 #demand-panel .table {overflow:auto}
+#demand-panel .demand-entities table {min-width:760px}
+#demand-panel .demand-entities td {overflow-wrap:normal}
+#demand-panel .demand-entities td:first-child button {white-space:nowrap}
 #demand-panel .demand-pages {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
 #demand-panel dd {margin:0 0 8px;color:var(--muted)}
