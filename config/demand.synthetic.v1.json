@@ -1,0 +1,9 @@
+{
+  "Schema": "TFI.Demand.Profile/1.0",
+  "Version": "synthetic-1.0",
+  "WindowDays": 90,
+  "FollowUpHours": 72,
+  "DefaultPeriod": "Week",
+  "ShowReview": true,
+  "TeamsTopics": ["Reports", "Documents", "Deliveries", "Data", "Projects", "Incidents", "Finance", "Coordination"]
+}

@@ -1,0 +1,145 @@
+{
+  "Schema": "TFI.Demand.SyntheticEvidence/1.0",
+  "Topics": [
+    {
+      "Ref": {
+        "Channel": "TeamsMessage",
+        "Scope": "wave04-teams",
+        "Item": "e-0625b49b6032dc8a6f01eb58e9e31d8372b72c3fec435ad05ca43fe8895440cb-1-n0",
+        "Revision": 1,
+        "Fingerprint": "e8356be42bb0196c04542097703b9423e8604eba22023cdeda487847f7459ef9"
+      },
+      "Topic": "Coordination"
+    },
+    {
+      "Ref": {
+        "Channel": "TeamsMessage",
+        "Scope": "wave04-teams",
+        "Item": "e-0625b49b6032dc8a6f01eb58e9e31d8372b72c3fec435ad05ca43fe8895440cb-2-n1",
+        "Revision": 1,
+        "Fingerprint": "ebb53ce381458a0244c0a5e4a62faede41acaae6e2bd2084cd1fd585f0963592"
+      },
+      "Topic": "Coordination"
+    },
+    {
+      "Ref": {
+        "Channel": "TeamsMessage",
+        "Scope": "wave04-teams",
+        "Item": "e-0625b49b6032dc8a6f01eb58e9e31d8372b72c3fec435ad05ca43fe8895440cb-2-n1",
+        "Revision": 1,
+        "Fingerprint": "ebb53ce381458a0244c0a5e4a62faede41acaae6e2bd2084cd1fd585f0963592"
+      },
+      "Topic": "Projects"
+    }
+  ],
+  "Links": [
+    {
+      "Source": {
+        "Channel": "TeamsMessage",
+        "Scope": "wave04-teams",
+        "Item": "e-0625b49b6032dc8a6f01eb58e9e31d8372b72c3fec435ad05ca43fe8895440cb-1-n0",
+        "Revision": 1,
+        "Fingerprint": "e8356be42bb0196c04542097703b9423e8604eba22023cdeda487847f7459ef9"
+      },
+      "Target": {
+        "Channel": "OutlookEmail",
+        "Scope": "wave04-outlook",
+        "Item": "s-m01",
+        "Revision": 1,
+        "Fingerprint": "ca610e1616bdc87c6bd39eba3a9db8f5d1fcf8bafa76c44ec3d5838056346be3"
+      },
+      "Kind": "SameWork",
+      "Proof": "Explicit"
+    },
+    {
+      "Source": {
+        "Channel": "OutlookEmail",
+        "Scope": "wave04-outlook",
+        "Item": "s-m07",
+        "Revision": 1,
+        "Fingerprint": "b50f0085537c25fbaf82da9eb8fb91aa190728f6748cd1df34cddf1eeb08062d"
+      },
+      "Target": {
+        "Channel": "OutlookEmail",
+        "Scope": "wave04-outlook",
+        "Item": "s-m01",
+        "Revision": 1,
+        "Fingerprint": "ca610e1616bdc87c6bd39eba3a9db8f5d1fcf8bafa76c44ec3d5838056346be3"
+      },
+      "Kind": "Recurrence",
+      "Proof": "Explicit"
+    },
+    {
+      "Source": {
+        "Channel": "TeamsAgenda",
+        "Scope": "independent-calendar",
+        "Item": "edge",
+        "Revision": 1,
+        "Fingerprint": "1bb0f2ecf2b92d3dc744aa82238b4dadd2af5f1ca01de571163aab7e37179f1b"
+      },
+      "Target": {
+        "Channel": "OutlookEmail",
+        "Scope": "wave04-outlook",
+        "Item": "s-m01",
+        "Revision": 1,
+        "Fingerprint": "ca610e1616bdc87c6bd39eba3a9db8f5d1fcf8bafa76c44ec3d5838056346be3"
+      },
+      "Kind": "Association",
+      "Proof": "Explicit"
+    },
+    {
+      "Source": {
+        "Channel": "OutlookAgenda",
+        "Scope": "shared-calendar",
+        "Item": "r1",
+        "Revision": 1,
+        "Fingerprint": "043e096eee2f50eaf473d0aad4d622fb5b2f7a9388d6a68b97c7b6a616114acc"
+      },
+      "Target": {
+        "Channel": "OutlookEmail",
+        "Scope": "wave04-outlook",
+        "Item": "s-m02",
+        "Revision": 1,
+        "Fingerprint": "e31e6c611a035b2d10f8671e2f8eaf0cd9cf11b032e937c7a00a46268e03cc58"
+      },
+      "Kind": "Association",
+      "Proof": "Contextual"
+    },
+    {
+      "Source": {
+        "Channel": "OutlookAgenda",
+        "Scope": "shared-calendar",
+        "Item": "r1",
+        "Revision": 1,
+        "Fingerprint": "043e096eee2f50eaf473d0aad4d622fb5b2f7a9388d6a68b97c7b6a616114acc"
+      },
+      "Target": {
+        "Channel": "OutlookEmail",
+        "Scope": "wave04-outlook",
+        "Item": "s-m07",
+        "Revision": 1,
+        "Fingerprint": "b50f0085537c25fbaf82da9eb8fb91aa190728f6748cd1df34cddf1eeb08062d"
+      },
+      "Kind": "Association",
+      "Proof": "Contextual"
+    },
+    {
+      "Source": {
+        "Channel": "OutlookAgenda",
+        "Scope": "shared-calendar",
+        "Item": "b",
+        "Revision": 1,
+        "Fingerprint": "33507cc3c674bef86ba9f96f7d70a45829ff0b7d502901cc9c0f088efbbeea9b"
+      },
+      "Target": {
+        "Channel": "OutlookEmail",
+        "Scope": "wave04-outlook",
+        "Item": "s-m07",
+        "Revision": 1,
+        "Fingerprint": "b50f0085537c25fbaf82da9eb8fb91aa190728f6748cd1df34cddf1eeb08062d"
+      },
+      "Kind": "Association",
+      "Proof": "Contradictory"
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 . (Join-Path $PSScriptRoot 'OutlookActionReporting.ps1')
 . (Join-Path $PSScriptRoot 'OperationalReporting.ps1')
 . (Join-Path $PSScriptRoot 'WorkstreamReporting.ps1')
+. (Join-Path $PSScriptRoot 'DemandReporting.ps1')
 function Get-TfiMultichannelLabel([string]$Value) {
     $labels=@{Disabled='Desabilitado';Pending='Aguardando';Available='Disponível';Completed='Concluído';Unavailable='Indisponível';Failed='Falha';RetryExhausted='Retentativas esgotadas';Backpressure='Admissão bloqueada';Acquiring='Adquirindo';Quarantined='Retorno em quarentena';Timeout='Tempo limite';AcquisitionFailed='Falha de aquisição';ProjectionFailed='Falha de projeção';ProjectionPending='Projeção pendente';StoppedPending='Parado com aquisição descartada';
         Inbox='Caixa de entrada';Sent='Enviados';Archive='Arquivo';Unknown='Desconhecido';Received='Recebido';To='Para';Cc='Cc';Sender='Remetente';
@@ -41,7 +42,7 @@ function ConvertTo-TfiOperationalSummary($Plan) {
     $null=$b.Append('</tbody></table></div><p>As duas superfícies de agenda compartilham uma fonte quando configuradas dessa forma. As fronteiras de captura e a janela de análise são distintas. Alterações de pacote exigem laboratório novo. A retomada governada exige o pacote e o banco vinculados.</p></details>')
     $b.ToString()
 }
-function ConvertTo-TfiWorkspaceOverview($Teams,$Outlook,$Calendar,$Ai,[string]$TeamsState,[string]$OutlookState,$OperationalPlan=$null) {
+function ConvertTo-TfiWorkspaceOverview($Teams,$Outlook,$Calendar,$Ai,[string]$TeamsState,[string]$OutlookState,$OperationalPlan=$null,$Demand=$null) {
     $cards=[Collections.Generic.List[string]]::new()
     $teamsReady=$null -ne $Teams -and $Teams.State -cne 'Unavailable' -and $null -ne $Teams.Summary
     $cards.Add((ConvertTo-TfiWorkspaceCard 'Canal · Teams Mensagens' 'Observações de mensagens' $(if ($teamsReady) {$Teams.Summary.Observations}) $(if ($teamsReady) {
@@ -71,10 +72,10 @@ function ConvertTo-TfiWorkspaceOverview($Teams,$Outlook,$Calendar,$Ai,[string]$T
         $cards.Add((ConvertTo-TfiWorkspaceCard 'Domínio · Confiabilidade' 'Tentativas simuladas de IA' $null 'Não há avaliação de IA nesta publicação.' -EmptyLabel 'Não avaliado'))
     }
     '<section id="workspace-overview" class="workspace-block" hidden><h2>Indicadores por domínio</h2><p class="note">Cada cartão usa sua própria fonte e recorte. Os filtros das visões detalhadas não alteram este resumo.</p><div class="grid workspace-kpis">'+
-        ($cards -join '')+'</div>'+(ConvertTo-TfiOperationalSummary $OperationalPlan)+(ConvertTo-TfiCommunicationOverview $Teams $Outlook)+(ConvertTo-TfiWorkstreamSection $Teams $Outlook $Calendar)+'<div class="section"><h2>Análise executiva das mensagens do Teams</h2><span>Os filtros abaixo se aplicam a esta análise.</span></div></section>'
+        ($cards -join '')+'</div>'+(ConvertTo-TfiOperationalSummary $OperationalPlan)+(ConvertTo-TfiCommunicationOverview $Teams $Outlook)+(ConvertTo-TfiWorkstreamSection $Teams $Outlook $Calendar)+(ConvertTo-TfiDemandSection $Demand)+'<div class="section"><h2>Análise executiva das mensagens do Teams</h2><span>Os filtros abaixo se aplicam a esta análise.</span></div></section>'
 }
 
-function ConvertTo-TfiMultichannelHtml($Teams,$Outlook,[string]$TeamsState,[string]$OutlookState,[ValidateSet('Sequential','Concurrent')][string]$Mode='Sequential',$Calendar=$null,$Ai=$null,$OperationalPlan=$null,$OperationalHealth=$null,$Simulation=$null,$Followup=$null) {
+function ConvertTo-TfiMultichannelHtml($Teams,$Outlook,[string]$TeamsState,[string]$OutlookState,[ValidateSet('Sequential','Concurrent')][string]$Mode='Sequential',$Calendar=$null,$Ai=$null,$OperationalPlan=$null,$OperationalHealth=$null,$Simulation=$null,$Followup=$null,$Demand=$null) {
     $semantic=$null -ne $Outlook -and $Outlook.Schema -ceq 'TFI.Outlook.Insights/1.1'
     $body=[Text.StringBuilder]::new()
     $null=$body.Append('<section id="outlook" hidden><p>As contagens refletem os e-mails observados na base sintética até esta publicação.</p>')
@@ -128,7 +129,7 @@ function ConvertTo-TfiMultichannelHtml($Teams,$Outlook,[string]$TeamsState,[stri
     if ($null -ne $Ai) { $null=$body.Append((ConvertTo-TfiAiSection $Ai)) }
     else { $null=$body.Append('<section id="complementary-ai" hidden><p class="empty">Não há avaliação de IA nesta publicação.</p></section>') }
     $null=$body.Append((ConvertTo-TfiOperationalHealthSection $OperationalHealth $OperationalPlan $Simulation))
-    $overview=ConvertTo-TfiWorkspaceOverview $Teams $Outlook $Calendar $Ai $TeamsState $OutlookState $OperationalPlan
+    $overview=ConvertTo-TfiWorkspaceOverview $Teams $Outlook $Calendar $Ai $TeamsState $OutlookState $OperationalPlan $Demand
     if ($null -eq $Teams) { $Teams=[pscustomobject]@{Schema='TFI.Insights/1.0';State='Unavailable'} }
     $modeLabel=if ($Mode -ceq 'Concurrent') {'AQUISIÇÃO CONCORRENTE'} else {'SEQUENCIAL'}
     $status=$modeLabel
@@ -137,8 +138,8 @@ function ConvertTo-TfiMultichannelHtml($Teams,$Outlook,[string]$TeamsState,[stri
 
 function Write-TfiMultichannelReport($Store,[string]$Name,$Teams,$Outlook,[string]$TeamsState,[string]$OutlookState,
     [ValidateSet('Sequential','Concurrent')][string]$Mode='Sequential',$Calendar=$null,$Ai=$null,
-    [ValidatePattern('\A[A-Za-z0-9][A-Za-z0-9_-]{0,47}\.html\z')][string]$ReportFile='multichannel.html',$OperationalPlan=$null,$OperationalHealth=$null,$Simulation=$null,$Followup=$null) {
-    $html=ConvertTo-TfiMultichannelHtml $Teams $Outlook $TeamsState $OutlookState $Mode $Calendar $Ai $OperationalPlan $OperationalHealth $Simulation $Followup
+    [ValidatePattern('\A[A-Za-z0-9][A-Za-z0-9_-]{0,47}\.html\z')][string]$ReportFile='multichannel.html',$OperationalPlan=$null,$OperationalHealth=$null,$Simulation=$null,$Followup=$null,$Demand=$null) {
+    $html=ConvertTo-TfiMultichannelHtml $Teams $Outlook $TeamsState $OutlookState $Mode $Calendar $Ai $OperationalPlan $OperationalHealth $Simulation $Followup $Demand
     & (Get-Module TFI.Persistence) {
         param($lab,$expected,$document,$reportFile)
         $directory=Get-TfiDbRoot $lab $false

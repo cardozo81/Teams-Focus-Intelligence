@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][ValidatePattern('\A(?:wave04-[A-Za-z0-9][A-Za-z0-9_-]{0,55}|wave05-ai-[A-Za-z0-9][A-Za-z0-9_-]{0,53})\z')][string]$Name,
     $Configuration,[ValidateRange(0,10000)][int]$MaxPolls=0,[ValidateRange(32,1024)][int]$MaxDiskMiB=512,$PromptCatalog,$OperationalPlan=$null,
-    [string]$RegisteredFingerprint,[string]$ExpectedDatabaseId)
+    [string]$RegisteredFingerprint,[string]$ExpectedDatabaseId,$DemandProfile)
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'MultichannelSynthetic.ps1')
@@ -38,8 +38,15 @@ if ($interactive -and ([Console]::IsInputRedirected -or $Host.Name -ne 'ConsoleH
 $ai=$settings.Schema -ceq 'TFI.Multichannel/1.4'
 $calendar=$settings.Schema -cin @('TFI.Multichannel/1.3','TFI.Multichannel/1.4')
 $semantic=$settings.Schema -cin @('TFI.Multichannel/1.2','TFI.Multichannel/1.3','TFI.Multichannel/1.4')
+$demandSettings=$null;$demandEvidence=$null
+if ($PSBoundParameters.ContainsKey('DemandProfile')) {
+    if (-not $ai -or $settings.Ai.Enabled -or $interactive) {throw 'TFI_DEMAND_OPT_IN_FINITE_SYNTHETIC'}
+    . (Join-Path $PSScriptRoot 'DemandIntelligence.ps1')
+    $demandSettings=ConvertTo-TfiDemandProfile $DemandProfile
+    $demandEvidence=ConvertTo-TfiDemandEvidence (Read-TfiSyntheticFixture 'synthetic-data/demand/evidence.v1.json')
+}
 $open=@{Name=$Name;Create=(-not $resume);Multichannel=$true;OutlookSemantic=$semantic;Calendar=$calendar;Ai=$ai
-    MaxBatch=$settings.BatchSize;MaxBacklog=$settings.MaxBacklog;MaxDiskMiB=$MaxDiskMiB;RequireNew=($governed -and -not $resume)}
+    MaxBatch=$settings.BatchSize;MaxBacklog=$settings.MaxBacklog;MaxDiskMiB=$MaxDiskMiB;RequireNew=(($governed -or $null -ne $demandSettings) -and -not $resume)}
 if ($resume) {
     $open.ExpectedDatabaseId=$ExpectedDatabaseId
     $open.ExpectedOperationalFingerprint=$RegisteredFingerprint
@@ -77,7 +84,12 @@ try {
         $simulation=Get-TfiOperationalSimulation $store $preferences $health ([datetime]::UtcNow)
         $followup=$simulation.Groups
     }
-    $report=Write-TfiMultichannelReport $store $Name $result.Teams $result.Outlook $result.TeamsState $result.OutlookState $settings.Mode $cal $aiInsights -OperationalPlan $OperationalPlan -OperationalHealth $health -Simulation $simulation -Followup $followup
+    $demand=$null
+    if ($null -ne $demandSettings) {
+        $snapshot=Read-TfiDemandSnapshot $store $settings
+        $demand=New-TfiDemandProjection $snapshot $demandSettings $demandEvidence $cal $result.Outlook ([datetime]::UtcNow)
+    }
+    $report=Write-TfiMultichannelReport $store $Name $result.Teams $result.Outlook $result.TeamsState $result.OutlookState $settings.Mode $cal $aiInsights -OperationalPlan $OperationalPlan -OperationalHealth $health -Simulation $simulation -Followup $followup -Demand $demand
     $result | Add-Member -NotePropertyName ReportPath -NotePropertyValue $report
     if ($governed) {
         $result | Add-Member -NotePropertyName DatabaseId -NotePropertyValue $databaseId
