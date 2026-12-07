@@ -169,7 +169,7 @@ async function main(report,editor,review,pages,dir,chrome){
             browser.send(JSON.stringify({id:1,method:'Browser.close'}));
         }:null;
         try {await finishChrome(tracked,close,remove);}finally{tab?.close();browser?.close();}
-    });
+    },(event,error)=>console.error(event.replace('TFI_6B','TFI_7D'),label,error));
     console.log('TFI_7D_BROWSER_OK checks='+checks+' CSP=ok JS_ERRORS=0 HTTP=0');
     console.log('TFI_7D_TEARDOWN_OK');
 }

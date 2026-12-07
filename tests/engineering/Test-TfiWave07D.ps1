@@ -4,6 +4,7 @@ param([Parameter(Mandatory)][ValidatePattern('\A[a-f0-9]{40}\z')][string]$Expect
     [Parameter(Mandatory)][ValidatePattern('\A[a-f0-9]{40}\z')][string]$ExpectedTree,
     [string]$VerifiedArtifacts,[ValidatePattern('\A[A-Fa-f0-9]{64}\z')][string]$ArtifactsSha256,
     [string]$QualityArtifact,[ValidatePattern('\A[A-Fa-f0-9]{64}\z')][string]$QualitySha256,
+    [string]$GovernanceArtifact,[ValidatePattern('\A[A-Fa-f0-9]{64}\z')][string]$GovernanceSha256,
     [string]$ReviewA,[string]$ReviewB,[string]$Chrome=(Join-Path $env:ProgramFiles 'Google/Chrome/Application/chrome.exe'))
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -135,7 +136,17 @@ try {
     Assert-TfiOperationalBinding $proof.Lab $proof.Configuration $proof.DatabaseId
     $after=Read-7DRecoveryState $proof.Lab $proof.DatabaseId
     Assert-7D ((Get-TfiOutlookHash $after.Canonical) -ceq $proof.CanonicalSha256) 'fronteiras e projeção pós-recuperação conferidas'
-    $governance=Invoke-7DReviewGovernance $proof $profile
+    $governance=if ($GovernanceArtifact -or $GovernanceSha256) {
+        $prior=Read-7DJson (Get-7DArtifact $GovernanceArtifact $GovernanceSha256)
+        $binding=Read-TfiOperationalBinding $proof.ControlLab
+        $store=Open-TfiPersistence -Name $proof.ControlLab -ReadOnly -Multichannel -OutlookSemantic -Calendar -Ai -ExpectedDatabaseId $binding.DatabaseId
+        try {
+            $records=@(Read-TfiDemandReviewRecords $store)
+            Assert-7D ($records.Count -eq $prior.SyntheticRecords -and $records[-1].Hash -ceq $prior.Head -and
+                $records[-1].Record.Origin -ceq 'SyntheticTest' -and $prior.Human -ceq 'Pending') 'encadeamento sintético da governança preservado'
+            $prior
+        } finally {Close-TfiPersistence $store}
+    } else {Invoke-7DReviewGovernance $proof $profile}
     Write-7DJson $governance (Join-Path $evidence 'decisions-synthetic.json')
     $report=Join-Path $evidence 'multichannel-7d.html'
     [IO.File]::Copy($proof.Report,$report,$false)
