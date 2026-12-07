@@ -119,8 +119,24 @@ try {
         $full.Analytics.Outlook.Observations -eq 58 -and $full.Analytics.Calendar.Observations -eq 34) 'native analytic counts'
     Assert-Alt05 ($full.Analytics.Calendar.OccupiedMinutes -le $full.Analytics.Calendar.GrossMinutes -and $full.RealSources -ceq 'Prohibited' -and
         @($full.Surfaces | Where-Object {$_.CanAcquireReal -or $_.RealCoverage -cne 'Unknown'}).Count -eq 0) 'real coverage not inferred'
+    # Fault injection strictly inside the newly created fictional feed. Restore exact bytes before continuing.
+    $feedPath=Join-Path $plan.Streams['teams'].Directory 'tfi-feed.jsonl'
+    Assert-TfiAlt05Feed $plan.Streams['teams']
+    $original=[IO.File]::ReadAllBytes($feedPath)
+    try {
+        [IO.File]::WriteAllText($feedPath,(Get-TfiAlt05Prefix $plan.Streams['teams'] 13),[Text.UTF8Encoding]::new($false,$true))
+        $truncated=Invoke-TfiAlt05Lab -Action Run @p -Rounds 1
+        Assert-Alt05 ((Get-Front $truncated teams).State -ceq 'Unavailable' -and (Get-Front $truncated teams).Position -eq 14 -and
+            (Get-Front $truncated teams).Confirmed -eq 14 -and $truncated.RunState -cne 'FixtureComplete') 'truncated confirmed prefix blocks without rewind'
+    } finally {[IO.File]::WriteAllBytes($feedPath,$original)}
     $again=Invoke-TfiAlt05Lab -Action Run @p -Rounds 2
     Assert-Alt05 ($again.RunState -ceq 'FixtureComplete' -and @($again.Domains | Where-Object {$_.Confirmed -ne $_.Expected}).Count -eq 0) 'completed restart no extra observations'
+    $runner=Join-Path $root 'src/Invoke-TfiAcquisitionLab.ps1'
+    $childOutput=@(& powershell.exe -NoProfile -STA -File $runner -Action Status -LabId $id -AuthorizedFictionalLab -AsJson -WarningAction SilentlyContinue)
+    Assert-Alt05 ($LASTEXITCODE -eq 0) 'fresh process status exit'
+    $child=ConvertFrom-Json -InputObject ($childOutput -join [Environment]::NewLine)
+    Assert-Alt05 ($child.Schema -ceq 'TFI.Acquisition.LabStatus/1.0' -and $child.FixtureFrontiersComplete -and
+        @($child.Domains | Where-Object {$_.Position -ne $_.Expected -or $_.Confirmed -ne $_.Expected}).Count -eq 0) 'fresh process durable resume identity'
     $report=[IO.File]::ReadAllText($full.ReportPath,[Text.UTF8Encoding]::new($false,$true))
     Assert-Alt05 ($report.Contains('Laboratório fictício') -and $report.Contains('Indicadores do corpus confirmado') -and
         $report.Contains('sha256-') -and -not $report.Contains('unsafe-inline') -and $report -notmatch '(?i)<script|https?://|tfi-feed.jsonl') 'offline sanitized report'

@@ -115,6 +115,7 @@ function Write-TfiAlt05Feed($Stream,[int]$Through,[switch]$Create) {
         $file.Write($append,0,$append.Length);$file.Flush($true)
     } finally {$file.Dispose()}
     Assert-TfiAlt05Feed $Stream
+    $end
 }
 function Read-TfiAlt05Slice($Stream,[int]$Position,[int]$Count) {
     if ($Count -lt 0 -or $Count -gt 7 -or $Position+$Count -gt $Stream.Events.Count) {throw 'TFI_ALT05_SLICE'}
@@ -329,9 +330,10 @@ function Invoke-TfiAlt05Lab {
         [ValidateSet('teams','outlook','cal-shared','cal-independent')][string]$FaultDomain='teams',[switch]$Report)
     $ErrorActionPreference='Stop'
     if (-not $AuthorizedFictionalLab) {throw 'TFI_ALT05_AUTHORIZATION'}
+    if ($Action -cnotin @('Initialize','Publish','Run','Status') -or $Fault -cnotin @('None','BeforeCommit','AfterCommit') -or $FaultDomain -cnotin @('teams','outlook','cal-shared','cal-independent')) {throw 'TFI_ALT05_OPTION'}
     if ($Fault -cne 'None' -and ($Action -cne 'Run' -or $Rounds -ne 1)) {throw 'TFI_ALT05_FAULT_SCOPE'}
     $plan=New-TfiAlt05Plan $LabId $FromUtc
-    if ($Stream -cne 'All' -and -not $plan.Streams.Contains($Stream)) {throw 'TFI_ALT05_STREAM'}
+    if ($Stream -cne 'All' -and $Stream -cnotin @($plan.Streams.Keys)) {throw 'TFI_ALT05_STREAM'}
     if ($Action -ceq 'Initialize' -and $Stream -cne 'All') {throw 'TFI_ALT05_STREAM'}
     if ($Action -ceq 'Initialize') {
         $target=Join-Path (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'TFI-PERSIST-02') $plan.Name
@@ -340,11 +342,15 @@ function Invoke-TfiAlt05Lab {
     }
     $store=Open-TfiPersistence -Name $plan.Name -Create:($Action -ceq 'Initialize') -Multichannel -OutlookSemantic -Calendar -MaxBatch 7
     try {
+        $publication=[Collections.Generic.List[object]]::new()
         $binding=Join-Path $store.Directory 'alt05-binding.json';$identity=Get-TfiAlt05DatabaseId $store
         $expected=ConvertTo-TfiAlt05Json ([ordered]@{Schema='TFI.ALT05.Binding/1.0';LabId=$LabId;DatabaseId=$identity;Fingerprint=$plan.Fingerprint})
         if ($Action -ceq 'Initialize') {
             if (Test-Path -LiteralPath $binding) {throw 'TFI_ALT05_LAB_EXISTS'}
-            foreach ($s in $plan.Streams.Values) {Write-TfiAlt05Feed $s $Through -Create}
+            foreach ($s in $plan.Streams.Values) {
+                $written=Write-TfiAlt05Feed $s $Through -Create
+                $publication.Add([pscustomobject]@{Stream=$s.Key;PublishedThrough=$written})
+            }
             $sessions=New-TfiAlt05Sessions $store $plan;Assert-TfiAlt05Partitions $store
             $file=[IO.File]::Open($binding,'CreateNew','Write','None')
             try {$bytes=$script:alt05Encoding.GetBytes($expected);$file.Write($bytes,0,$bytes.Length);$file.Flush($true)} finally {$file.Dispose()}
@@ -355,7 +361,12 @@ function Invoke-TfiAlt05Lab {
             Assert-TfiAlt05Partitions $store;$sessions=New-TfiAlt05Sessions $store $plan
         }
         if ($Action -ceq 'Publish') {
-            foreach ($s in $plan.Streams.Values) {if ($Stream -ceq 'All' -or $Stream -ceq $s.Key) {Write-TfiAlt05Feed $s $Through}}
+            foreach ($s in $plan.Streams.Values) {
+                if ($Stream -ceq 'All' -or $Stream -ceq $s.Key) {
+                    $written=Write-TfiAlt05Feed $s $Through
+                    $publication.Add([pscustomobject]@{Stream=$s.Key;PublishedThrough=$written})
+                }
+            }
         }
         $last=@{};$clock=[Diagnostics.Stopwatch]::StartNew();$done=0;$runState=$Action
         if ($Action -ceq 'Run') {
@@ -386,6 +397,7 @@ function Invoke-TfiAlt05Lab {
             }
         }
         $snapshot=Get-TfiAlt05Snapshot $store $plan $sessions $last $done $runState $clock.Elapsed.TotalMilliseconds
+        $snapshot | Add-Member -NotePropertyName Publication -NotePropertyValue $publication.ToArray()
         if ($Report) {
             $snapshot | Add-Member -NotePropertyName Analytics -NotePropertyValue (Get-TfiAlt05Analytics $store $plan $sessions)
             $snapshot | Add-Member -NotePropertyName ReportPath -NotePropertyValue (Write-TfiAlt05Report $store $snapshot)

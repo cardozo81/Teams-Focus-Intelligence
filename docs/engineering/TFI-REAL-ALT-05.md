@@ -19,3 +19,7 @@ Após aprovação do gate, usar Invoke-TfiAcquisitionLab.ps1 com Action Initiali
 ## Disposição para homologação
 
 Gate sintético de integração, equivalência e recuperação é pré-condição técnica, não homologação real. Permanecem sem prova: interface local contínua Novo Outlook, Teams e agendas; OOM clássico em ambiente adequado; EML de cliente; escopo e autorização de coleta; piloto, cobertura e recuperação real; aceite visual 7D/ALT-04 e revisão cega. Graph REAL-02 NO-GO. Nenhum acesso a dados reais autorizado.
+
+## Verificação de engenharia e refinamento
+
+Prova independente da volumetria e recomposição do mapa por dados versionados: 770 combinações de posição/tamanho (1–7) sobre os quatro domínios, 106 registros, 8 streams. Para Teams, apenas posição e tamanho da rajada SIM-024 declarada no catálogo, não execução do adaptador. Para Outlook e agenda, registros dos corpora JSON. Modelo JS independente, não execução PowerShell/SQLite. Gate nativo também inclui truncamento do prefixo confirmado, restauração exata do fixture e leitura da fronteira em novo processo PowerShell via opção AsJson. Status/Run distinguem registros percorridos, observações confirmadas e publicação de prefixo. Opções são fechadas e chaves exatas. O relatório usa hash CSP; não foi aberto em navegador neste ambiente.
