@@ -138,7 +138,11 @@ function Complete-TfiHeterogeneousAcquisition($Store,$Source,$Settings,$Request,
         $Source.Failures=0;$Source.NextAt=[datetime]::UtcNow.AddMilliseconds($Settings.PollMilliseconds)
     }
 }
-function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[switch]$Interactive,[scriptblock]$Publish=$null,[ValidateRange(1,600)][int]$ReportSeconds=30,[string]$OperationalRunId) {
+function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[switch]$Interactive,[scriptblock]$Publish=$null,[ValidateRange(1,600)][int]$ReportSeconds=30,[string]$OperationalRunId,
+    [switch]$EngineeringProgress,[ValidateRange(0,3600)][int]$EngineeringBudgetSeconds=0) {
+    if (($EngineeringProgress -or $EngineeringBudgetSeconds -gt 0) -and
+        ($OperationalRunId -or $Interactive -or $MaxPolls -le 0 -or $Settings.Schema -cne 'TFI.Multichannel/1.4' -or
+        $Settings.Mode -cne 'Sequential' -or $Settings.Ai.Enabled)) {throw 'TFI_ENG_FINITE_SYNTHETIC_ONLY'}
     $teamsId=$Settings.TeamsSettings.Sources[0].InstanceId;$outlookId=$Settings.Outlook.InstanceId
     $schema=if ($Settings.Schema -ceq 'TFI.Multichannel/1.4') {6} elseif ($Settings.Schema -ceq 'TFI.Multichannel/1.3') {5} elseif ($Settings.Schema -ceq 'TFI.Multichannel/1.2') {4} else {3}
     & (Get-Module TFI.Persistence) {
@@ -193,9 +197,13 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
     $process=[Diagnostics.Process]::GetCurrentProcess();$cpuStart=$process.TotalProcessorTime.TotalMilliseconds
     $resources=@{CpuMs=0.0;SampledPeakPrivateBytes=0L;SampledPeakWorkingSetBytes=0L;SampledPeakDurableBacklog=0L;SampleFailures=0}
     $root=$script:tfiSyntheticRoot
+    $budgetReached=$false
+    $lastAdvanceMs=0.0;$lastObservations=0L
+    if ($EngineeringProgress) {Write-Host 'TFI_7E3_PROGRESS stage=SupervisorStart'}
     try {
         if ($Settings.Mode -ceq 'Concurrent') { $pool=[runspacefactory]::CreateRunspacePool(1,[int]$Settings.Workers);$pool.Open() }
         while (-not $stop) {
+            if ($EngineeringBudgetSeconds -gt 0 -and $watch.Elapsed.TotalSeconds -ge $EngineeringBudgetSeconds) {$budgetReached=$true;$stop=$true;break}
             $round++
             if ($null -ne $team) {
                 try { Invoke-TfiSupervisorDrain $Store $team $Settings.TeamsSettings }
@@ -232,6 +240,7 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
                 finally { $job.PowerShell.Dispose();$source.Job=$null }
             }
             for ($offset=0;$offset -lt $sources.Count;$offset++) {
+                if ($EngineeringBudgetSeconds -gt 0 -and $watch.Elapsed.TotalSeconds -ge $EngineeringBudgetSeconds) {$budgetReached=$true;$stop=$true;break}
                 $source=$sources[($round-1+$offset)%$sources.Count]
                 if ($null -ne $source.Job -or $source.Completed -or $source.Failures -ge 3 -or $source.NextAt -gt [datetime]::UtcNow) { continue }
                 if ($source.Entry.Channel -ceq 'Teams') {
@@ -244,8 +253,10 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
                 if (-not (Test-TfiSupervisorCredit $Store $reserved $Settings.BatchSize)) { $source.State='Backpressure';$source.BlockedRounds++;continue }
                 $req=New-TfiHeterogeneousRequest $Store $source $Settings
                 $json=ConvertTo-Json -InputObject $req -Depth 8 -Compress
+                if ($EngineeringBudgetSeconds -gt 0 -and $watch.Elapsed.TotalSeconds -ge $EngineeringBudgetSeconds) {$budgetReached=$true;$stop=$true;break}
                 $source.State='Acquiring'
                 if ($source.Failures -gt 0) {$source.Retries++}
+                if ($EngineeringProgress) {Write-Host ('TFI_7E3_PROGRESS stage=Dispatch round={0} source={1} instance={2} observations={3} elapsedMs={4:F0}' -f $round,$source.Entry.Channel,$source.Entry.InstanceId,$source.Observations,$watch.Elapsed.TotalMilliseconds)}
                 try {
                     if ($null -eq $pool) {
                         $clock=[Diagnostics.Stopwatch]::StartNew()
@@ -265,7 +276,14 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
                         } finally { if ($null -ne $ps) { $ps.Dispose() } }
                     }
                 } catch { Invoke-TfiSupervisorFailure $source $Settings.TeamsSettings 'AcquisitionFailed' }
+                if ($EngineeringProgress) {
+                    $totalNow=[long](($sources | Measure-Object -Property Observations -Sum).Sum)
+                    if ($totalNow -gt $lastObservations) {$lastAdvanceMs=$watch.Elapsed.TotalMilliseconds;$lastObservations=$totalNow}
+                    $noAdvanceMs=$watch.Elapsed.TotalMilliseconds-$lastAdvanceMs
+                    Write-Host ('TFI_7E3_PROGRESS stage=Return round={0} source={1} observations={2} total={3} elapsedMs={4:F0} noObservationMs={5:F0} state={6}' -f $round,$source.Entry.InstanceId,$source.Observations,$totalNow,$watch.Elapsed.TotalMilliseconds,$noAdvanceMs,$source.State)
+                }
             }
+            if ($stop) {break}
             if ($null -ne $aiRun -and $aiState -ceq 'Simulated') {
                 try { Invoke-TfiAiDrain $Store $Settings.Ai $aiRun -Governed:([bool]$OperationalRunId) }
                 catch {
@@ -302,9 +320,11 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
             if ($MaxPolls -gt 0 -and $round -ge $MaxPolls) { $stop=$true;$runState='RoundLimit' }
             if (@($sources | Where-Object { -not $_.Completed -and $_.Failures -lt 3 }).Count -eq 0 -and
                 @($sources | Where-Object { $null -ne $_.Job }).Count -eq 0) { $stop=$true }
+            if (-not $stop -and $EngineeringBudgetSeconds -gt 0 -and $watch.Elapsed.TotalSeconds -ge $EngineeringBudgetSeconds) {$budgetReached=$true;$stop=$true}
             if (-not $stop) { Start-Sleep -Milliseconds $Settings.PollMilliseconds }
         }
     } finally {
+        if ($EngineeringProgress) {Write-Host ('TFI_7E3_PROGRESS stage=Drain budgetReached='+$budgetReached)}
         foreach ($source in $sources) {
             if ($null -ne $source.Job) {
                 $source.Sequence++
@@ -365,6 +385,11 @@ function Invoke-TfiHeterogeneousSupervisor($Store,$Settings,[int]$MaxPolls,[swit
             $health=Get-TfiOperationalHealth $Store $Settings $sources ([pscustomobject]$resources) $runState $aiInsights.State $peakSlots $peakCredits
             $result | Add-Member -NotePropertyName OperationalHealth -NotePropertyValue $health
         }
+    }
+    if ($EngineeringProgress -or $EngineeringBudgetSeconds -gt 0) {
+        $result | Add-Member -NotePropertyName EngineeringExecution -NotePropertyValue ([pscustomobject]@{
+            State=if ($budgetReached) {'TimeBudget'} elseif ($EngineeringBudgetSeconds -gt 0) {'NotReached'} else {'NotRequested'}
+            BudgetSeconds=$EngineeringBudgetSeconds;LoopAndDrainMs=$watch.Elapsed.TotalMilliseconds;Scope='AdmissionAtSafeBoundary'})
     }
     $result
 }

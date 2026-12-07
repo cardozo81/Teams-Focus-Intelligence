@@ -58,10 +58,11 @@ function ConvertTo-TfiMultichannelSettings($Value,$PromptCatalog=$null) {
     if ($null -ne $ai) { $settings | Add-Member -NotePropertyName Ai -NotePropertyValue $ai }
     $settings
 }
-function Invoke-TfiMultichannel($Store,$Settings,[int]$MaxPolls,[switch]$Interactive,[scriptblock]$Publish=$null,[string]$OperationalRunId) {
+function Invoke-TfiMultichannel($Store,$Settings,[int]$MaxPolls,[switch]$Interactive,[scriptblock]$Publish=$null,[string]$OperationalRunId,[switch]$EngineeringProgress,[ValidateRange(0,3600)][int]$EngineeringBudgetSeconds=0) {
     if ($Settings.Schema -cin @('TFI.Multichannel/1.1','TFI.Multichannel/1.2','TFI.Multichannel/1.3','TFI.Multichannel/1.4')) {
-        return (Invoke-TfiHeterogeneousSupervisor $Store $Settings $MaxPolls -Interactive:$Interactive -Publish $Publish -OperationalRunId $OperationalRunId)
+        return (Invoke-TfiHeterogeneousSupervisor $Store $Settings $MaxPolls -Interactive:$Interactive -Publish $Publish -OperationalRunId $OperationalRunId -EngineeringProgress:$EngineeringProgress -EngineeringBudgetSeconds $EngineeringBudgetSeconds)
     }
+    if ($EngineeringProgress -or $EngineeringBudgetSeconds -gt 0) {throw 'TFI_ENG_FINITE_SYNTHETIC_ONLY'}
     # Validar identidades persistidas antes de inicializar novos canais.
     $teamsId=$Settings.TeamsSettings.Sources[0].InstanceId
     $outlookId=$Settings.Outlook.InstanceId

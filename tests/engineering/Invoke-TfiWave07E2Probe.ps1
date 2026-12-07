@@ -7,7 +7,8 @@ param(
     [Parameter(Mandatory)][ValidateSet('Parity','Acquisition','Pipeline','Supervisor')][string]$Mode,
     [Parameter(Mandatory)][string]$Output,
     [ValidateSet(70,250,1000,5000,10000,25000)][int]$Size=1000,
-    [ValidateRange(30,600)][int]$BudgetSeconds=120
+    [ValidateRange(30,600)][int]$BudgetSeconds=120,
+    [switch]$ProfileStages,[ValidateRange(0,3600)][int]$SupervisorBudgetSeconds=0
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -170,19 +171,22 @@ try {
             $samples=[Collections.Generic.List[double]]::new()
             $critical=[Collections.Generic.List[double]]::new()
             $projection=[Collections.Generic.List[double]]::new()
+            $stageProfile=if ($ProfileStages) {@{}} else {$null}
             $store=Open-TfiPersistence -Name $lab -Create -RequireNew -Multichannel -OutlookSemantic -Calendar -Ai -MaxBatch 7 -MaxBacklog 14
             try {
                 $s=New-TfiSyntheticPersistenceSession -Store $store -SourceConfiguration $cfg -ProductProfile 'sem03h3-product-1.0'
                 $state='Complete';$done=$false;$total=0L
                 while (-not $done) {
                     if ($clock.Elapsed.TotalSeconds -ge $BudgetSeconds) {$state='TimeBudget';break}
-                    $r=Invoke-TfiPersistentBatch -Session $s -ProcessedAtUtc '2026-12-03T12:00:00Z' -BatchSize 7
+                    if ($ProfileStages) {Write-Host "TFI_7E3_PROGRESS stage=PipelineBatchStart revisions=$total requested=$Size"}
+                    $r=Invoke-TfiPersistentBatch -Session $s -ProcessedAtUtc '2026-12-03T12:00:00Z' -BatchSize 7 -StageProfile $stageProfile
                     Assert-7E2 ($r.Observations -gt 0 -and $r.State -cin @('Available','Completed')) 'native pipeline progress'
                     $samples.Add($r.TotalMs);$critical.Add($r.CriticalMs);$total+=$r.Observations
                     $p=Invoke-TfiPersistenceProjection $store $cfg.InstanceId -Limit 7
                     $projection.Add($p.Milliseconds)
                     Assert-7E2 ($p.Projected -eq $total -and $p.Backlog -eq 0) 'projection frontier and queue'
                     $done=$r.Complete
+                    if ($ProfileStages) {Write-Host "TFI_7E3_PROGRESS stage=PipelineBatchComplete revisions=$total requested=$Size"}
                     Assert-7E2 ($total -le $Size) 'pipeline bound'
                 }
                 $read=& (Get-Module TFI.Persistence) {
@@ -212,6 +216,12 @@ try {
                     Lab=$lab;DatabaseId=$read.DatabaseId;Canonical=(Get-7E2Hash $read.Rows);BatchSize=7;BudgetSeconds=$BudgetSeconds
                     ProcessingIncludingAcquisition=(Get-7E2Stats $samples.ToArray());Commit=(Get-7E2Stats $critical.ToArray())
                     Projection=(Get-7E2Stats $projection.ToArray())}
+                if ($ProfileStages) {
+                    $stages=@(foreach ($key in @($stageProfile.Keys | Sort-Object)) {
+                        $v=$stageProfile[$key];[pscustomobject]@{Stage=$key;Count=$v.Count;TotalMs=$v.TotalMs;MaxMs=$v.MaxMs}
+                    })
+                    $result | Add-Member -NotePropertyName StageProfile -NotePropertyValue $stages
+                }
             } finally {Close-TfiPersistence $store}
         } else {
             . (Join-Path $root 'src/MultichannelSynthetic.ps1')
@@ -221,13 +231,22 @@ try {
             $cfg.BatchSize=7;$cfg.MaxBacklog=14;$cfg.PollMilliseconds=50;$cfg.Mode='Sequential';$cfg.Workers=1
             $profile=Read-TfiSyntheticFixture 'config/demand.synthetic.v1.json'
             $lab='wave05-ai-'+[guid]::NewGuid().ToString('N')
-            $r=& (Join-Path $root 'src/Start-TfiMultichannelMonitor.ps1') -Name $lab -Configuration $cfg -MaxPolls 180 -DemandProfile $profile
-            Assert-7E2 ($r.TeamsComplete -and $r.OutlookComplete -and $r.CalendarComplete -and $r.ReportFailures -eq 0) 'supervisor complete'
+            $opts=@{}
+            if ($SupervisorBudgetSeconds -gt 0) {$opts.EngineeringProgress=$true;$opts.EngineeringBudgetSeconds=$SupervisorBudgetSeconds}
+            $r=& (Join-Path $root 'src/Start-TfiMultichannelMonitor.ps1') -Name $lab -Configuration $cfg -MaxPolls 180 -DemandProfile $profile @opts
             $observed=($r.Sources|Measure-Object -Property Observations -Sum).Sum
-            Assert-7E2 ($observed -eq 342 -and @($r.Sources|Where-Object {$_.Failures -gt 0 -or $_.Timeouts -gt 0}).Count -eq 0) '250 Teams + 58 Outlook + 34 Calendar'
-            $result=[pscustomobject]@{State='Complete';Lab=$lab;Observations=$observed;Rounds=$r.Rounds;Sources=$r.Sources
+            $state='Complete'
+            if ($SupervisorBudgetSeconds -gt 0) {
+                Assert-7E2 ($r.EngineeringExecution.State -ceq 'TimeBudget' -and $observed -lt 342 -and $r.DemandReportTelemetry.Operations.Pending -eq 0) 'cooperative budget and drained queue'
+                $state='TimeBudget'
+            } else {
+                Assert-7E2 ($r.TeamsComplete -and $r.OutlookComplete -and $r.CalendarComplete -and $observed -eq 342) 'supervisor complete'
+            }
+            Assert-7E2 ($r.ReportFailures -eq 0 -and @($r.Sources|Where-Object {$_.Failures -gt 0 -or $_.Timeouts -gt 0}).Count -eq 0) 'supervisor no failures'
+            $result=[pscustomobject]@{State=$state;Lab=$lab;Observations=$observed;Rounds=$r.Rounds;Sources=$r.Sources
                 Resources=$r.Resources;Demand=$r.DemandReportTelemetry;Report=$r.ReportPath
                 ReportSHA256=(Get-FileHash -LiteralPath $r.ReportPath -Algorithm SHA256).Hash}
+            if ($SupervisorBudgetSeconds -gt 0) {$result | Add-Member -NotePropertyName EngineeringExecution -NotePropertyValue $r.EngineeringExecution}
         }
         $clock.Stop();$proc.Refresh()
         $record=[pscustomobject]@{Schema='TFI.Wave07E2.Probe/1.0';Mode=$Mode;SHA=$ExpectedSha;Tree=$ExpectedTree
