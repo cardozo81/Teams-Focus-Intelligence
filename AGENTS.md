@@ -1,5 +1,9 @@
 # Instruções permanentes para agentes — TFI
 
+## 07/12/2026 — ALT-03C: seleção de família Outlook
+
+Decisão do responsável: Auto prefere Novo Outlook detectado; clássico opcional explícito ou automático somente se novo não detectado e clássico presente. Inventário sem acesso a dados, política independente, inspector 1.1 opt-in, helper e gate preparados. Uma seleção compartilhada pelas duas superfícies locais Outlook. Sem fallback por falha; sem aquisição ou alteração de sistema. Main preservada; Windows pendente; REAL-02 NO-GO. [Registro](docs/engineering/TFI-REAL-ALT-03C.md).
+
 ## 07/12/2026 — ALT-03/04: inspeção declarativa candidata
 
 OOM registrado, conexão ativa MK_E_UNAVAILABLE; processo exato inconclusivo e nenhuma coleta comprovada. Não insistir em diagnósticos humanos repetitivos. Inspeção de configuração por quatro superfícies, estados separados e catálogo de hints, sem habilitar aquisição. Gate focal preparado, Windows pendente. [Registro](docs/engineering/TFI-REAL-ALT-03-04-INSPECT.md). REAL-02 NO-GO.

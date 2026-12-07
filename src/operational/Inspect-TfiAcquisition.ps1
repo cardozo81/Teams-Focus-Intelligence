@@ -1,6 +1,7 @@
 ﻿#requires -Version 5.1
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$ConfigurationPath)
+param([Parameter(Mandatory)][string]$ConfigurationPath,
+      [string]$OutlookPolicyPath='',[switch]$ProbeOutlookEnvironment)
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 # Inspeção declarativa; não abre fonte, cliente, rede ou banco.
@@ -18,6 +19,25 @@ try {
         $config.Schema -cne 'TFI.Acquisition.Config/1.0' -or $config.Sources -isnot [array] -or
         $config.Sources.Count -ne 4) {throw 'TFI_ACQ_CONFIG_SHAPE'}
     Import-Module (Join-Path $root 'adapters/input/TFI.Source.Local/TFI.Source.Local.psd1') -ErrorAction Stop
+    $selection=$null
+    if ($OutlookPolicyPath.Length -or $ProbeOutlookEnvironment) {
+        $preference='Auto'
+        if ($OutlookPolicyPath.Length) {
+            $policyFile=[IO.FileInfo]::new([IO.Path]::GetFullPath($OutlookPolicyPath))
+            if (-not $policyFile.Exists -or $policyFile.Length -lt 1 -or $policyFile.Length -gt 4096) {throw 'TFI_ACQ_OUTLOOK_POLICY'}
+            $policyBytes=[IO.File]::ReadAllBytes($policyFile.FullName)
+            if ($policyBytes.Length -gt 4096) {throw 'TFI_ACQ_OUTLOOK_POLICY'}
+            $policy=ConvertFrom-Json -InputObject ($utf8.GetString($policyBytes))
+            if ($policy -isnot [pscustomobject] -or @($policy.PSObject.Properties).Count -ne 2 -or
+                @($policy.PSObject.Properties | Where-Object {$_.Name -cnotin @('Schema','Preference')}).Count -ne 0 -or
+                $policy.Schema -cne 'TFI.OutlookClient.Policy/1.0' -or $policy.Preference -cnotin @('Auto','New','Classic')) {throw 'TFI_ACQ_OUTLOOK_POLICY'}
+            $preference=$policy.Preference
+        }
+        Import-Module (Join-Path $root 'adapters/input/TFI.Source.OutlookClient/TFI.Source.OutlookClient.psd1') -ErrorAction Stop
+        $inventory=if ($ProbeOutlookEnvironment) {TFI.Source.OutlookClient\Get-TfiOutlookClientInventory}
+            else {[pscustomobject]@{Schema='TFI.OutlookClient.Inventory/1.0';New='Unknown';Classic='Unknown';NewRunning=$null;ClassicRunning=$null}}
+        $selection=TFI.Source.OutlookClient\Resolve-TfiOutlookClient -Preference $preference -Inventory $inventory
+    }
     $result=[Collections.Generic.List[object]]::new()
     foreach ($surface in $surfaces) {
         $matching=@($config.Sources | Where-Object {$_ -is [pscustomobject] -and $_.PSObject.Properties['Surface'] -and $_.Surface -ceq $surface})
@@ -40,9 +60,21 @@ try {
                 Coverage='Unknown';CanAcquire=$false;FallbackOnDenied=$false;Error=$code})
         }
     }
-    [pscustomobject]@{Schema='TFI.Acquisition.Inspection/1.0'
+    $report=[pscustomobject]@{Schema='TFI.Acquisition.Inspection/1.0'
         ConfigurationValid=(@($result | Where-Object {$null -ne $_.Error}).Count -eq 0)
         OperationalReady=$false;Sources=$result.ToArray();Error=$null}
+    if ($null -ne $selection) {
+        $report.Schema='TFI.Acquisition.Inspection/1.1'
+        $report | Add-Member -NotePropertyName OutlookClient -NotePropertyValue $selection
+        foreach ($row in $report.Sources) {
+            if ($row.Surface -cin @('OutlookEmail','OutlookAgenda') -and $row.SelectedMode -ceq 'Local') {
+                $row.Qualification=$selection.Qualification
+                $row | Add-Member -NotePropertyName SelectedClient -NotePropertyValue $selection.SelectedClient
+                $row | Add-Member -NotePropertyName ClientSelectionState -NotePropertyValue $selection.State
+            }
+        }
+    }
+    $report
 } catch {
     $code=$_.Exception.Message
     if ($code -cnotmatch '\ATFI_ACQ_[A-Z_]+\z') {$code='TFI_ACQ_CONFIG_INVALID'}

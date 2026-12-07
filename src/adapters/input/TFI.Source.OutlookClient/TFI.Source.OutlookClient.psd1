@@ -1,0 +1,11 @@
+﻿@{
+    RootModule='TFI.Source.OutlookClient.psm1'
+    ModuleVersion='0.1.0'
+    GUID='165d453c-5b99-478f-9b22-753a3b1eb0d5'
+    PowerShellVersion='5.1'
+    CompatiblePSEditions=@('Desktop')
+    FunctionsToExport=@('Get-TfiOutlookClientInventory','Resolve-TfiOutlookClient')
+    CmdletsToExport=@()
+    VariablesToExport=@()
+    AliasesToExport=@()
+}

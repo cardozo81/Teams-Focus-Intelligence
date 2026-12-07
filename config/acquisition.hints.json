@@ -7,7 +7,8 @@
     "hint_ClientId": "Identificador do aplicativo aprovado, obtido junto à TI. Deve acompanhar TenantId; não informe segredo.",
     "hint_InstanceId": "Identidade estável da origem no escopo do canal. Alterações exigem revisão de linhagem; coincidência entre canais não comprova identidade física compartilhada.",
     "hint_LocalDirectory": "Diretório explicitamente qualificado para a origem. Não selecione raiz do perfil, cache interno ou dados corporativos não autorizados.",
-    "hint_LocalFormat": "Unspecified não qualifica leitura; ApprovedFeed exige fonte documentada e liberação; NativePending indica interface ainda não qualificada. Nenhum valor concede autorização."
+    "hint_LocalFormat": "Unspecified não qualifica leitura; ApprovedFeed exige fonte documentada e liberação; NativePending indica interface ainda não qualificada. Nenhum valor concede autorização.",
+    "hint_OutlookClientPreference": "Auto (padrão): prefere Novo Outlook detectado; utiliza Clássico somente quando Novo não foi detectado e Clássico foi detectado. Novo ou Clássico: escolha explícita compartilhada por E-mail e Agenda no modo Local. Não muda aplicativo padrão do Windows, não abre cliente e não alterna automaticamente por falha. A seleção não comprova autorização, cobertura ou capacidade."
   },
   "States": {
     "Disabled": "Intenção de uso desligada.",
