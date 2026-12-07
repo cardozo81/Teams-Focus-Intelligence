@@ -132,18 +132,21 @@ function ConvertTo-TfiReportHtml {
     $json=ConvertTo-Json -InputObject $model -Depth 9 -Compress
     $json=$json.Replace('&','\u0026').Replace('<','\u003c').Replace('>','\u003e').Replace([string][char]0x2028,'\u2028').Replace([string][char]0x2029,'\u2029')
     $agenda=$ChannelContent -cmatch 'id="agenda-projection"'
+    $workstream=$WorkspaceOverview -cmatch 'id="workstream-projection"'
     $js=(@(
         Get-TfiReportAsset 'components.js'
         Get-TfiReportAsset 'views.js'
         if ($RefreshSeconds -gt 0) { 'const tfiRefreshSaved = window.history.state;' }
         if ($agenda) { Get-TfiReportAsset 'agenda-analysis.js'; Get-TfiReportAsset 'agenda-ui.js' }
         if ($ChannelContent) { Get-TfiReportAsset 'multichannel.js' }
+        if ($workstream) { Get-TfiReportAsset 'workstream-analysis.js'; Get-TfiReportAsset 'workstream-ui.js' }
         Get-TfiReportAsset 'navigation.js'
         if ($RefreshSeconds -gt 0) { Get-TfiReportAsset 'refresh.js' }
     ) -join [char]10)
     $css=Get-TfiReportAsset 'report.css'
     if ($ChannelContent) { $css+=[char]10+(Get-TfiReportAsset 'multichannel.css') }
     if ($agenda) { $css+=[char]10+(Get-TfiReportAsset 'agenda.css') }
+    if ($workstream) { $css+=[char]10+(Get-TfiReportAsset 'workstream.css') }
     if ($js -match '</script' -or $css -match '</style') { throw 'TFI_REPORT_TEMPLATE' }
     $template=Get-TfiReportAsset 'shell.html'
     $parts=@{

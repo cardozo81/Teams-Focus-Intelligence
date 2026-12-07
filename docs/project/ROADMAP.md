@@ -1,5 +1,10 @@
 # Roadmap e marcos
 
+## Onda 7B — atuação, temas e qualidade analítica (06/12/2026)
+
+Candidato sintético integrado autorizado pelo responsável, sem Codex e sem acesso à máquina pessoal. Painel aditivo com 5 cartões, 11 tabelas, 6 controles locais com helpers, agrupamentos por partição, estados de atuação, temas Outlook por revisão sintética verificada, coexistência civil com agenda e evidências de relação. Catálogo temático fechado, sem inferência de tarefa ou vínculo entre canais. Corpus de referência separado: 24 e-mails, 18 finalidades de agenda, 24 temas; medição dos motores nativos e simulador de IA sobre subconjunto elegível preparada, ainda não executada. Engenharia V8: 58 contrastes de análise e 17 de DOM simulado aprovados, estresse de 36.000 linhas de projeção (não benchmark de aquisição/SQLite). Gate Windows/Chrome único preparado, com recuperação abrupta de filho próprio após commit Outlook e comparação integral do domínio; não executado. Não repetir 7A nem gates anteriores. #21 permanece no aceite visual. REAL-02 NO-GO.
+Próximo gate: exclusivamente Test-TfiWave07B.ps1 quando ambiente pessoal estiver disponível; não antecipar conclusão de temas Teams, vínculo multicanal ou recuperação integral. [Registro](../engineering/TFI-WAVE-07B.md).
+
 ## Onda 7A — encerramento do gate técnico humano (06/12/2026)
 
 Gate técnico 7A concluído (85 Node, 77 Chrome, 4 Inspect). Próximo passo: aceite visual específico com capturas existentes, exportação física sintética e cópia de comandos sem execução; não repetir gate. Proposta subsequente sujeita a autorização: lote integrado de qualidade semântica independente, agrupamento temático de comunicação e escala/recuperação sintética, após revisão de issues e dependências. REAL-02 NO-GO.

@@ -1,6 +1,7 @@
 ﻿# Extensão 4A.3: somente corpus fechado, linhagem por revisão e evidências derivadas.
 # Nenhum corpo, endereço, thread ou assunto é escrito na base ou no HTML.
 . (Join-Path $PSScriptRoot 'OutlookSemanticCandidate.ps1')
+. (Join-Path $PSScriptRoot 'OutlookTopicProjection.ps1')
 function Get-TfiOutlookSemanticCorpus {
     $base=Get-TfiOutlookCorpus
     $raw=[IO.File]::ReadAllText((Join-Path $script:tfiSyntheticRoot 'synthetic-data/outlook/stream.v2.json'),[Text.UTF8Encoding]::new($false,$true))
@@ -87,7 +88,7 @@ function Get-TfiOutlookSemanticPersistentDecision($Session,$Event,$History) {
 function Get-TfiOutlookSemanticInsights($Session) {
     $actionSql=$null
     try { $actionSql=[IO.File]::ReadAllText((Join-Path $script:tfiSyntheticRoot 'src/OutlookActionProjection.sql'),[Text.UTF8Encoding]::new($false,$true)) } catch { }
-    & (Get-Module TFI.Persistence) {
+    $snapshot=& (Get-Module TFI.Persistence) {
         param($s,$id,$actionSql)
         $db=$s.Connection;$p=@{instance=$id};$tx=Begin-TfiDbTransaction $db $false
         try {
@@ -149,9 +150,26 @@ FROM outlook_revision r WHERE instance=@instance GROUP BY method,config_fingerpr
                     $action.Reason='None'
                 } catch { $action.State='Unavailable';$action.Reason='ProjectionFailed';$action.Rows=@() }
             }
+            # Mesma transação de leitura da projeção Action; somente metadados de revisão.
+            # Falha acessória não impede as projeções anteriores.
+            $topicRows=$null
+            try {
+                if ($summary.CurrentMessages -le 300) {
+                    $topicRows=Invoke-TfiSql $db @'
+SELECT message,revision,fingerprint,kind,business_day,method,config_fingerprint,category
+FROM outlook_revision r WHERE instance=@instance AND kind<>'Deleted'
+ AND revision=(SELECT max(revision) FROM outlook_revision WHERE instance=r.instance AND message=r.message)
+ORDER BY message,revision LIMIT 301
+'@ $p Rows $tx
+                }
+            } catch { }
             $tx.Commit()
-            [pscustomobject]@{Schema='TFI.Outlook.Insights/1.1';Instance=$id;Method='Partitioned';Availability=$state.availability;Coverage='Unknown'
+            $public=[pscustomobject]@{Schema='TFI.Outlook.Insights/1.1';Instance=$id;Method='Partitioned';Availability=$state.availability;Coverage='Unknown'
                 Position=$state.position;Generation=$state.generation;Summary=$typedSummary;Rows=$typedRows;Dispositions=$typedDispositions;Partitions=$typedPartitions;Action=$action}
+            [pscustomobject]@{Public=$public;TopicRows=$topicRows;Frontier=$state}
         } finally { $tx.Dispose() }
     } $Session.Store $Session.Instance $actionSql
+    $topics=Get-TfiOutlookTopicProjection $Session.Instance $snapshot.Frontier $snapshot.TopicRows $snapshot.Public.Summary.CurrentMessages
+    $snapshot.Public | Add-Member -NotePropertyName Topics -NotePropertyValue $topics
+    $snapshot.Public
 }

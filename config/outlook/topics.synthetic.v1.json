@@ -1,0 +1,59 @@
+{
+  "Schema": "TFI.Outlook.TopicProfile/1.0",
+  "Version": "synthetic-topics-1.0",
+  "Rules": [
+    {
+      "Topic": "Reports",
+      "Phrases": [
+        "relatório",
+        "relatórios",
+        "relatorio",
+        "relatorios"
+      ]
+    },
+    {
+      "Topic": "Documents",
+      "Phrases": [
+        "documento",
+        "documentos"
+      ]
+    },
+    {
+      "Topic": "Deliveries",
+      "Phrases": [
+        "entrega",
+        "entregas"
+      ]
+    },
+    {
+      "Topic": "Data",
+      "Phrases": [
+        "dados",
+        "base de dados"
+      ]
+    },
+    {
+      "Topic": "Projects",
+      "Phrases": [
+        "projeto",
+        "projetos"
+      ]
+    },
+    {
+      "Topic": "Incidents",
+      "Phrases": [
+        "incidente",
+        "incidentes"
+      ]
+    },
+    {
+      "Topic": "Finance",
+      "Phrases": [
+        "financeiro",
+        "financeira",
+        "orçamento",
+        "orcamento"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+/* Somente o painel de atuação. Reutiliza tokens visuais da baseline. */
+#workstream-panel {margin:14px 0;min-width:0;max-width:100%;overflow-wrap:anywhere}
+#workstream-panel summary {cursor:pointer;font-weight:680;color:var(--blue)}
+#workstream-panel[open]>summary {margin-bottom:10px}
+#workstream-panel .filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;align-items:start;margin:12px 0}
+#workstream-panel label {display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12px;font-weight:650;color:var(--muted)}
+#workstream-panel input,#workstream-panel select {min-width:0;max-width:100%;width:100%}
+#workstream-panel small {font-size:11px;font-weight:400}
+#workstream-panel #ws-reset {align-self:center;max-width:100%}
+#workstream-panel #ws-results {display:grid;gap:10px;min-width:0}
+#workstream-panel .ws-cards {grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+#workstream-panel .table {min-width:0;max-width:100%;overflow:auto}
+#workstream-panel .actions {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
+#workstream-panel #ws-results details {box-shadow:none;min-width:0}
+@media(max-width:520px){#workstream-panel .filters{grid-template-columns:minmax(0,1fr)}}

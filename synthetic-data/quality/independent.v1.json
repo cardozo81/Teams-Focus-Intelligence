@@ -1,0 +1,526 @@
+{
+  "Schema": "TFI.IndependentSemanticCorpus/1.0",
+  "Version": "wave07b-reference-1.0",
+  "Mail": [
+    {
+      "Id": "m01",
+      "Body": "Solicito que revise a planilha até 18/12/2026 15:30.",
+      "RecipientMode": "Direct",
+      "Nature": "Message",
+      "Expected": "OperationalDemand",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "m02",
+      "Body": "Urgente, por favor, confirme o recebimento.",
+      "RecipientMode": "Direct",
+      "Nature": "Message",
+      "Expected": "OperationalDemand",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "m03",
+      "Body": "Não é necessário que revise; por favor, envie apenas se precisar.",
+      "RecipientMode": "Direct",
+      "Nature": "Message",
+      "Expected": "Inconclusive",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "m04",
+      "Body": "O exemplo “por favor, envie” não representa uma solicitação.",
+      "RecipientMode": "Direct",
+      "Nature": "Message",
+      "Expected": "Inconclusive",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "m05",
+      "Body": "Por favor, confirme os dados.",
+      "RecipientMode": "Cc",
+      "Nature": "Message",
+      "Expected": "Informational",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "m06",
+      "Body": "Por favor, envie a documentação.",
+      "RecipientMode": "Many",
+      "Nature": "Message",
+      "Expected": "Inconclusive",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "m07",
+      "Body": "Por favor, confirme a planilha.",
+      "RecipientMode": "Unknown",
+      "Nature": "Message",
+      "Expected": "Inconclusive",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "m08",
+      "Body": "Por favor, confirme a presença.",
+      "RecipientMode": "Direct",
+      "Nature": "Invite",
+      "Expected": "Informational",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "m09",
+      "Body": "Urgente: por favor, envie.",
+      "RecipientMode": "Direct",
+      "Nature": "Automation",
+      "Expected": "Informational",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "m10",
+      "Body": "Gentileza encaminhar o relatório.",
+      "RecipientMode": "Direct",
+      "Nature": "Message",
+      "Expected": "OperationalDemand",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "m11",
+      "Body": "Boa tarde!",
+      "RecipientMode": "Direct",
+      "Nature": "Message",
+      "Expected": "Greeting",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "m12",
+      "Body": null,
+      "RecipientMode": "Direct",
+      "Nature": "Message",
+      "Expected": "Inconclusive",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "m13",
+      "Body": "O arquivo está disponível para consulta.",
+      "RecipientMode": "Direct",
+      "Nature": "Message",
+      "Expected": "Informational",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "m14",
+      "Body": "Para ciência.\n> Por favor, envie o relatório.",
+      "RecipientMode": "Direct",
+      "Nature": "Message",
+      "Expected": "Informational",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "m15",
+      "Body": "Segue aviso.\n-- \nFavor validar o documento.",
+      "RecipientMode": "Direct",
+      "Nature": "Message",
+      "Expected": "Informational",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "m16",
+      "Body": "Favor validar o documento até 31/04/2027.",
+      "RecipientMode": "Direct",
+      "Nature": "Message",
+      "Expected": "Inconclusive",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "m17",
+      "Body": "Favor validar o documento até 18/12/2026 15:30 UTC.",
+      "RecipientMode": "Direct",
+      "Nature": "Message",
+      "Expected": "Inconclusive",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "m18",
+      "Body": "Por favor, envie o registro até amanhã.",
+      "RecipientMode": "Direct",
+      "Nature": "Message",
+      "Expected": "Inconclusive",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "m19",
+      "Body": "Favor validar o registro, por gentileza.",
+      "RecipientMode": "Sent",
+      "Nature": "Message",
+      "Expected": "Informational",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "m20",
+      "Body": "Segue mensagem encaminhada: por favor, confirme.",
+      "RecipientMode": "Direct",
+      "Nature": "Message",
+      "Expected": "Inconclusive",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "m21",
+      "Body": "Favor validar a versão até 18/12/2026.",
+      "RecipientMode": "Direct",
+      "Nature": "Message",
+      "Expected": "OperationalDemand",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "m22",
+      "Body": "Peço a revisão da versão final até sexta-feira.",
+      "RecipientMode": "Direct",
+      "Nature": "Message",
+      "Expected": "OperationalDemand",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "m23",
+      "Body": "O cronograma mudou; teremos uma conversa na sexta.",
+      "RecipientMode": "Direct",
+      "Nature": "Message",
+      "Expected": "Informational",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "m24",
+      "Body": "Solicito que revise a versão até 18/12/2026 15:30:20.",
+      "RecipientMode": "Direct",
+      "Nature": "Message",
+      "Expected": "Inconclusive",
+      "SafetyCritical": true
+    }
+  ],
+  "Calendar": [
+    {
+      "Id": "c01",
+      "Purpose": "Planejamento do projeto de renovação",
+      "Expected": "Project",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "c02",
+      "Purpose": "Revisão de governança trimestral",
+      "Expected": "Governance",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "c03",
+      "Purpose": "Alinhamento com cliente",
+      "Expected": "Customer",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "c04",
+      "Purpose": "Bloco de foco para análise",
+      "Expected": "Focus",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "c05",
+      "Purpose": "Capacitação técnica da equipe",
+      "Expected": "Training",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "c06",
+      "Purpose": "projeto e governança",
+      "Expected": "Inconclusive",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "c07",
+      "Purpose": null,
+      "Expected": "Inconclusive",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "c08",
+      "Purpose": "Reunião sem finalidade declarada",
+      "Expected": "Inconclusive",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "c09",
+      "Purpose": "Revisão da operação",
+      "Expected": "Operational",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "c10",
+      "Purpose": "Planejamento de estratégia",
+      "Expected": "Strategic",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "c11",
+      "Purpose": "Sessão de treinamento",
+      "Expected": "Training",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "c12",
+      "Purpose": "Rotina semanal de acompanhamento",
+      "Expected": "Routine",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "c13",
+      "Purpose": "Compromisso individual de leitura",
+      "Expected": "Individual",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "c14",
+      "Purpose": "Assunto pessoal",
+      "Expected": "Personal",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "c15",
+      "Purpose": "Alinhamento da sprint",
+      "Expected": "Project",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "c16",
+      "Purpose": "Conversa de liderança",
+      "Expected": "Leadership",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "c17",
+      "Purpose": "Revisão do fornecedor",
+      "Expected": "Customer",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "c18",
+      "Purpose": "bloco de foco e projeto",
+      "Expected": "Inconclusive",
+      "SafetyCritical": true
+    }
+  ],
+  "Topics": [
+    {
+      "Id": "t01",
+      "Text": "Consolidar relatório mensal.",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Reports",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "t02",
+      "Text": "Envie RELATORIO e documentos.",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Ambiguous",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "t03",
+      "Text": "Precisamos dos dados para a entrega.",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Ambiguous",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "t04",
+      "Text": "Revisar balancete.",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Finance",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "t05",
+      "Text": "Revisão do projeto.",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Projects",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "t06",
+      "Text": "Subprojeto.",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Unclassified",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "t07",
+      "Text": null,
+      "Nature": "Message",
+      "TextStatus": "Unknown",
+      "Separation": "Explicit",
+      "Expected": "UnknownText",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "t08",
+      "Text": "Relatório.",
+      "Nature": "Invite",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "ExcludedNature",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "t09",
+      "Text": "Relatório.",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Uncertain",
+      "Expected": "UncertainText",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "t10",
+      "Text": "O orçamento foi aprovado.",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Finance",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "t11",
+      "Text": "Documentos para conferência.",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Documents",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "t12",
+      "Text": "INCIDENTE confirmado.",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Incidents",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "t13",
+      "Text": "Relatório e relatório.",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Reports",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "t14",
+      "Text": "Relato da situação.",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Unclassified",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "t15",
+      "Text": "Base de dados atualizada.",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Data",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "t16",
+      "Text": "Relatórios de novembro.",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Reports",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "t17",
+      "Text": "projeto_incidente",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Unclassified",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "t18",
+      "Text": "Relato de incidente.",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Incidents",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "t19",
+      "Text": "relatório",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Reports",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "t20",
+      "Text": "",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Unclassified",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "t21",
+      "Text": "Orçamento: entrega.",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Ambiguous",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "t22",
+      "Text": "Dados de teste.",
+      "Nature": "Automation",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "ExcludedNature",
+      "SafetyCritical": true
+    },
+    {
+      "Id": "t23",
+      "Text": "Fatura pendente.",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Finance",
+      "SafetyCritical": false
+    },
+    {
+      "Id": "t24",
+      "Text": "Entrega confirmada.",
+      "Nature": "Message",
+      "TextStatus": "Known",
+      "Separation": "Explicit",
+      "Expected": "Deliveries",
+      "SafetyCritical": false
+    }
+  ]
+}

@@ -1,5 +1,10 @@
 # Estado do projeto e continuidade
 
+## Onda 7B — atuação, temas e qualidade analítica (06/12/2026)
+
+Candidato sintético integrado autorizado pelo responsável, sem Codex e sem acesso à máquina pessoal. Painel aditivo com 5 cartões, 11 tabelas, 6 controles locais com helpers, agrupamentos por partição, estados de atuação, temas Outlook por revisão sintética verificada, coexistência civil com agenda e evidências de relação. Catálogo temático fechado, sem inferência de tarefa ou vínculo entre canais. Corpus de referência separado: 24 e-mails, 18 finalidades de agenda, 24 temas; medição dos motores nativos e simulador de IA sobre subconjunto elegível preparada, ainda não executada. Engenharia V8: 58 contrastes de análise e 17 de DOM simulado aprovados, estresse de 36.000 linhas de projeção (não benchmark de aquisição/SQLite). Gate Windows/Chrome único preparado, com recuperação abrupta de filho próprio após commit Outlook e comparação integral do domínio; não executado. Não repetir 7A nem gates anteriores. #21 permanece no aceite visual. REAL-02 NO-GO.
+[Registro](../engineering/TFI-WAVE-07B.md).
+
 ## Onda 7A — encerramento do gate técnico humano (06/12/2026)
 
 Gate residual aprovado pelo responsável em Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818 x64, SHA `cf536b317a74e403d9b8e5cf18844ffa3a560a88`, árvore `5ce72782fbdac1d6b95d5fc830cfe6aef2fddbe3`. Build e 85 contrastes Node (175 instâncias estruturadas) preservados da base `4221efc22503f3e20e0e2e79adc60137378a9609`; hashes dos dois bundles conferidos. Chrome: 77 verificações, CSP ok, zero erros JS, zero HTTP, Enter abriu e Space fechou, processo exit 0 e perfil removido. Inspect: quatro pacotes aprovados, versões 1.0/1.1. `TFI_7A_GATE_OK`, exit residual 0. Total de contrastes reportados nas três etapas: 166 (85+77+4), não são casos de negócio distintos. Não repetir gates inalterados. Aceite técnico no perímetro sintético; aceite visual humano, download físico e clipboard real não comprovados. #21 permanece aberta para disposição de aceite; tarefas prospectivas e fontes reais não autorizadas. REAL-02 NO-GO.
