@@ -1,5 +1,11 @@
 # Estado do projeto e continuidade
 
+## Onda 7E.1 — gate focal de aquisição aprovado — 07/12/2026
+
+Gate nativo do candidato `0fe06870c5d487c00b1b7f98aad3ae1fd2b747e1`, árvore `27e7ce496af510999aa31e444e175adaa740fe9d`, aprovado pelo responsável em Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818 x64: 50 casos da suíte diretamente afetada, 30 contrastes focais, 1.000/1.000 revisões e entregas em 21,446 s e 5.000/5.000 em 94,753 s, orçamento 120 s por perfil, `TFI_7E_GATE_OK phase=All`, exit 0. Validação em lote SourceRows preserva contratos v1 e fronteira MetricRows. A execução isolada do adaptador Teams SIM-024 não prova desempenho do pipeline. 10k/25k de aquisição, perfil causal e carga integrada seguem em aberto; não ampliar limites do monitor sem prova. Aceite visual 7D e revisão cega pendentes; REAL-02 NO-GO. Não repetir os contrastes aprovados sem impacto.
+
+[Registro](../engineering/TFI-WAVE-07E-ACQUISITION.md).
+
 ## Onda 7D — entregas técnicas verificadas — 07/12/2026
 
 Entregas verificadas de otimização, rollback antes do commit Outlook, retomada governada multicanal, referência sintética, instrumento cego, decisões privadas, Central e relatório. Motor e SQLite a 25.000 revisões em laboratório, HTML de escala até 10.000 e degradação explícita a 25.000. Aquisição qualificada em 1.000, com perfil 5.000 interrompido no orçamento. Aceite visual 7D e revisão humana pendentes. REAL-02 NO-GO. [Registro](../engineering/TFI-WAVE-07D.md).

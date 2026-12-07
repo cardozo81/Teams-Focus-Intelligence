@@ -1,5 +1,24 @@
 # Onda 7E — aquisição sintética em escala (candidato de engenharia)
 
+## Onda 7E.1 — gate focal de aquisição aprovado — 07/12/2026
+
+Gate nativo do candidato `0fe06870c5d487c00b1b7f98aad3ae1fd2b747e1`, árvore `27e7ce496af510999aa31e444e175adaa740fe9d`, aprovado pelo responsável em Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818 x64: 50 casos da suíte diretamente afetada, 30 contrastes focais, 1.000/1.000 revisões e entregas em 21,446 s e 5.000/5.000 em 94,753 s, orçamento 120 s por perfil, `TFI_7E_GATE_OK phase=All`, exit 0. Validação em lote SourceRows preserva contratos v1 e fronteira MetricRows. A execução isolada do adaptador Teams SIM-024 não prova desempenho do pipeline. 10k/25k de aquisição, perfil causal e carga integrada seguem em aberto; não ampliar limites do monitor sem prova. Aceite visual 7D e revisão cega pendentes; REAL-02 NO-GO. Não repetir os contrastes aprovados sem impacto.
+
+| Perfil | Revisões / entregas | Lotes | P50 lote (ms) | P95 lote (ms) | Tempo total (ms) | CPU (ms) | Memória privada final (bytes) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1k | 1000 / 1000 | 10 | 2099,2862 | Não aferido | 21446,4672 | 16828,125 | 110432256 |
+| 5k | 5000 / 5000 | 50 | 1937,2193 | 2297,9388 | 94752,7562 | 77453,125 | 100442112 |
+
+O perfil de 1k na 7D levou 29,52 s; comparação histórica indica redução aproximada de 27,3% do tempo, sem pareamento controlado. Na 7D, 5k foi interrompido em 3.200/120 s; agora completou 5.000 em 94,753 s. Não há baseline completa de 5k ou valor de P95 comparável em 1k. Não atribuir causalidade exclusiva ao validador sem analisar o JSON de perfil escalar/lote, cujos valores não foram fornecidos.
+
+Evidências reportadas pelo responsável no diretório temporário `tfi-wave07e-8fe93b4c2d954e01ba608b22f85e33e1`, worktree destacado preservado. Hashes informados no log (arquivos locais não acessados neste chat):
+
+- validation-profile.json: F86444CE6C407AC9A2796BDABF58199C558A51F80671F14BCE8D2F1F61E0CAD6
+- acquisition-1000.json: 36A098A28350CCCB3BCA26917DA85BBAFED08AA24B425DDB39CAF65EA4287819
+- acquisition-5000.json: E9AF59A944D105CDC5F55229FAA928EA898E1202C6A3B0BD3E71B800FE6D0AC6
+
+O erro de `else` digitado isoladamente ocorreu no prompt depois do exit 0 e da mensagem de aprovação, não no gate. Não invalida a execução. Próxima etapa: aproveitar perfil existente, isolar custo restante por etapa (geração, validação, importação e leitura do catálogo), dimensionar perfil de 10k, e preparar benchmark focal do pipeline com carga incremental compatível com os limites reais. Não repetir 1k/5k nem suite anterior por rotina. Gate original permanece fixado no commit candidato e seu pai; documentação posterior não é alvo daquele gate.
+
 Base 7D verificada `4c8ce40bc32929c8a7187be8a9a9978e10d6179d`, árvore `dbb27a92b5dd9a85e33b1ed836c6aa45dfa117ec`. Codex indisponível; candidato isolado, sem promover à main antes do gate nativo. Aceite visual 7D e revisão cega humana permanecem pendentes. REAL-02 NO-GO.
 
 ## Diagnóstico estático e hipótese
