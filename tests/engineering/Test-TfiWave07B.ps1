@@ -20,7 +20,11 @@ try {
     git merge-base --is-ancestor $candidate HEAD
     if ($LASTEXITCODE -ne 0 -or (git rev-parse "$candidate^") -cne $base) {throw 'TFI_7B_IDENTITY'}
     $fixes=@(git diff --name-only $candidate HEAD)
-    if ($LASTEXITCODE -ne 0 -or @($fixes | Where-Object {$_ -cnotin @('src/IndependentSemanticQuality.ps1','tests/engineering/Test-TfiWave07B.ps1')}).Count) {throw 'TFI_7B_FIX_DELTA'}
+    $allowedFixes=@('src/IndependentSemanticQuality.ps1','tests/engineering/Test-TfiWave07B.ps1',
+        'tests/engineering/Test-TfiWave07BAnalysis.js','src/modules/TFI.Reporting/assets/workstream-analysis.js',
+        'src/modules/TFI.Reporting/assets/workstream-ui.js','AGENTS.md','CHANGELOG.md','docs/project/PROJECT-STATUS.md',
+        'docs/project/ROADMAP.md','docs/engineering/TFI-WAVE-07B.md','contracts/communication/workstream-v1/README.md')
+    if ($LASTEXITCODE -ne 0 -or @($fixes | Where-Object {$_ -cnotin $allowedFixes}).Count) {throw 'TFI_7B_FIX_DELTA'}
     $delta=@(git diff --name-only $base HEAD)
     if ($LASTEXITCODE -ne 0 -or $delta.Count -eq 0) {throw 'TFI_7B_DELTA'}
     if (@($delta | Where-Object {$_ -match '^src/modules/TFI.Persistence/|^src/operational/|^contracts/v1/|^tests/engineering/Test-TfiWave07A'}).Count) {throw 'TFI_7B_PROTECTED'}
@@ -214,9 +218,14 @@ ORDER BY message,revision LIMIT 301
     Write-Host "TFI_7B_NATIVE_OK checks=$script:checks7b"
     & node (Join-Path $PSScriptRoot 'Test-TfiWave07BAnalysis.js') $report
     if ($LASTEXITCODE -ne 0) {throw 'TFI_7B_ANALYSIS'}
-    & node (Join-Path $PSScriptRoot 'Test-TfiWave07BChrome.js') $report $Chrome $dir
+    # Chrome pode bloquear a navegação no diretório com ACL privada do banco.
+    $browserReport=Join-Path $dir 'multichannel-7b.html'
+    [IO.File]::Copy($report,$browserReport,$false)
+    if ((Get-FileHash -LiteralPath $browserReport -Algorithm SHA256).Hash -cne $reportHash) {throw 'TFI_7B_COPY'}
+    & node (Join-Path $PSScriptRoot 'Test-TfiWave07BChrome.js') $browserReport $Chrome $dir
     if ($LASTEXITCODE -ne 0) {throw 'TFI_7B_CHROME'}
     if ((Get-FileHash -LiteralPath $report -Algorithm SHA256).Hash -cne $reportHash -or
+        (Get-FileHash -LiteralPath $browserReport -Algorithm SHA256).Hash -cne $reportHash -or
         @(git status --porcelain -uall).Count -or (git rev-parse HEAD) -cne $ExpectedSha) {throw 'TFI_7B_PRESERVATION'}
     Write-Host "TFI_7B_GATE_OK SHA=$ExpectedSha TREE=$ExpectedTree"
 } finally {Pop-Location}

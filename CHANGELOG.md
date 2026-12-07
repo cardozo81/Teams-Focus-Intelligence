@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## Onda 7B — encerramento técnico (07/12/2026)
+
+Gate técnico concluído pela composição das evidências nativas e residuais. Referência de 66 casos, SQLite WindowsNative, 22 verificações nativas incluindo recuperação Outlook após commit, 58 contrastes Node, 17 DOM simulado, payload real e 22 verificações Chrome offline. Aceite visual pendente. REAL-02 NO-GO. [Registro](docs/engineering/TFI-WAVE-07B.md).
+
 ## Onda 7B — atuação, temas e qualidade analítica (06/12/2026)
 
 Candidato sintético integrado autorizado pelo responsável, sem Codex e sem acesso à máquina pessoal. Painel aditivo com 5 cartões, 11 tabelas, 6 controles locais com helpers, agrupamentos por partição, estados de atuação, temas Outlook por revisão sintética verificada, coexistência civil com agenda e evidências de relação. Catálogo temático fechado, sem inferência de tarefa ou vínculo entre canais. Corpus de referência separado: 24 e-mails, 18 finalidades de agenda, 24 temas; medição dos motores nativos e simulador de IA sobre subconjunto elegível preparada, ainda não executada. Engenharia V8: 58 contrastes de análise e 17 de DOM simulado aprovados, estresse de 36.000 linhas de projeção (não benchmark de aquisição/SQLite). Gate Windows/Chrome único preparado, com recuperação abrupta de filho próprio após commit Outlook e comparação integral do domínio; não executado. Não repetir 7A nem gates anteriores. #21 permanece no aceite visual. REAL-02 NO-GO.

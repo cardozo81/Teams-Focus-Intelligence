@@ -1,5 +1,24 @@
 # Onda 7B — inteligência de atuação, temas e qualidade analítica
 
+## Encerramento técnico sintético — 07/12/2026
+
+Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818 x64, SQLite WindowsNative, Node 24.17.0 e Chrome 158.0.8127.108. A referência `c5b34ffa5bf12d1feebd34f53470a15ba88b776d`, árvore `39d999e198a998068e47016c368bc3547d0974a8`, passou o parser nativo. A avaliação selecionava múltiplas rotas de estudo. A correção usa a rota Outlook efetiva e validada, preservando o motor e o corpus.
+
+| Avaliação | Acertos | Abstenções | Violações críticas |
+|---|---:|---:|---:|
+| Outlook | 22/24 | 10 | 0 |
+| Agenda | 16/18 | 6 | 0 |
+| Temas | 22/24 | 13 | 0 |
+| Outlook elegível, núcleo e simulação | 13/13 em cada | 10 em cada | 0 |
+
+A simulação não acrescentou acertos e não regrediu nesse subconjunto. Os rótulos são de referência sintética separada produzida nesta engenharia. JSON `quality-7b.json` preservado por SHA-256 `3f9ced3ac91a927e13085d78c3f493998c9d473b1323a98b9700539337ef9ed6`.
+
+- `1f9e77c5b1fd4be1664877cd2fc5ecef0ae601e6` / `f8efe97939e5db7834e901afa547617b2af33027`: avaliação e laboratório integrado concluídos. Teams 8/8, Outlook 58 posições e fontes físicas de agenda 28/6. A etapa parou ao copiar as linhas retornadas como dicionários pelo SQLite.
+- `34309c9f166de4768ce1355e7915ce3ff85c3a67` / `c8b493a73f1482486c90c96da0fbd5f1145a298a`: residual preservou a coleta e o JSON. `TFI_7B_NATIVE_OK checks=22`. A recuperação reabriu o banco pela identidade após interrupção do filho próprio no commit 7/7. Passaram a integridade SQLite, fronteira e igualdade de revisões, entregas, observações e temas com a execução contínua. Prova após commit Outlook. Marcador `recovery-ready.json` SHA-256 `29582478aa06c853a13058d5ad6d511971b752946a6737ef17e6f1eefac105ec`. Node aprovou 58 contrastes e 17 de DOM simulado, 36.000 linhas em 123 ms no contraste de análise em memória.
+- `a8a37adfa547b7770df5169f7308817c8ef5ea8d` / `8a4866de5dbfa0a528911914339940a029fb505b`: o payload real expôs notificações com origem Outlook E-mail e Teams Mensagens. O consumidor passou a reconhecer as quatro superfícies válidas, preservando estados, cardinalidades e CSP. `TFI_7B_PAYLOAD_OK` confirmou uma partição Teams, duas Outlook, nove dias e dois grupos no recorte. Chrome passou 22 verificações, responsividade, CSP, teclado, zero erros JavaScript e zero HTTP observados. Exit 0 e remoção do perfil confirmados. O Chrome navegou uma cópia byte a byte no diretório temporário após timeout de navegação no diretório privado. HTML SHA-256 `6c25b9bc3edf7be7d207a1bbcc8f446f4b8f674b15c91723986f429f39f84475`.
+
+Evidências locais preservadas em `%TEMP%`: `tfi-wave07b-7a5d647fec4d452bb5ea8b1e04cde765` (qualidade), `tfi-wave07b-c046acbddcb049f8a0f2d6fbd858b6e1` (recuperação), `tfi-wave07b-5de3b0d96f2e49498d51c3775a513bc6` (HTML, três PNGs e log Chrome). Encerramento pela composição dos estágios identificados acima. A execução consolidada inicial não emitiu `TFI_7B_GATE_OK`. O executor consolida o mesmo procedimento de cópia verificada para futuras execuções. Aceite visual humano pendente. #1, #9, #18, #19 e #21 abertas. REAL-02 NO-GO.
+
 ## Estado e limites de autorização
 
 Implementação candidata sobre `f22cd56fee769233eb80cb0b3b88683d42a27815`, árvore `8b61a813761074c0403dd67d4ea71f9d1d6d5a23` (encerramento documental 7A). Responsável autorizou lote grande, decisões de baixo risco e desenvolvimento contínuo sem Codex ou acesso à máquina pessoal. Escritor exclusivo ChatGPT/GitHub. Nenhum banco, fonte real, provedor externo, credencial, som ou migração foi acessado. As migrações 001–006, motores críticos, bundle 1.0/1.1, editor 7A, gates anteriores e baseline visual são preservados. **REAL-02 NO-GO.**
