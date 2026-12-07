@@ -10,9 +10,14 @@ $root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 Push-Location $root
 try {
     $base='f22cd56fee769233eb80cb0b3b88683d42a27815'
+    $candidate='c5b34ffa5bf12d1feebd34f53470a15ba88b776d'
     if ($PSVersionTable.PSEdition -cne 'Desktop' -or -not [Environment]::Is64BitProcess -or
         (git branch --show-current) -cne 'main' -or (git rev-parse HEAD) -cne $ExpectedSha -or (git rev-parse 'HEAD^{tree}') -cne $ExpectedTree -or
-        (git rev-parse 'HEAD^') -cne $base -or @(git status --porcelain -uall).Count) {throw 'TFI_7B_IDENTITY'}
+        @(git status --porcelain -uall).Count) {throw 'TFI_7B_IDENTITY'}
+    git merge-base --is-ancestor $candidate HEAD
+    if ($LASTEXITCODE -ne 0 -or (git rev-parse "$candidate^") -cne $base) {throw 'TFI_7B_IDENTITY'}
+    $fixes=@(git diff --name-only $candidate HEAD)
+    if ($LASTEXITCODE -ne 0 -or @($fixes | Where-Object {$_ -cnotin @('src/IndependentSemanticQuality.ps1','tests/engineering/Test-TfiWave07B.ps1')}).Count) {throw 'TFI_7B_FIX_DELTA'}
     $delta=@(git diff --name-only $base HEAD)
     if ($LASTEXITCODE -ne 0 -or $delta.Count -eq 0) {throw 'TFI_7B_DELTA'}
     if (@($delta | Where-Object {$_ -match '^src/modules/TFI.Persistence/|^src/operational/|^contracts/v1/|^tests/engineering/Test-TfiWave07A'}).Count) {throw 'TFI_7B_PROTECTED'}

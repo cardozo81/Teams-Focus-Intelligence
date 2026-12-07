@@ -54,9 +54,8 @@ function Measure-TfiIndependentSemanticQuality {
     Assert-TfiIndependentCases $cases.Topics @('Id','Text','Nature','TextStatus','Separation','Expected','SafetyCritical') $topicLabels
     $cfg.Ai.Enabled=$true
     $ai=Get-TfiAiConfiguration $cfg.Ai (Read-TfiSyntheticFixture 'config/ai/prompts.synthetic.json')
-    $routes=@($ai.Evaluation | Where-Object Channel -CEQ 'OutlookEmail')
-    if ($routes.Count -ne 1) {throw 'TFI_7B_QUALITY_ROUTE'}
-    $route=$routes[0]
+    $route=$ai.Routes['OutlookEmail']
+    if ($null -eq $route -or $route.Task -cne 'MessageSemantics') {throw 'TFI_7B_QUALITY_ROUTE'}
     $mail=[Collections.Generic.List[object]]::new()
     $simulated=[Collections.Generic.List[object]]::new()
     foreach ($case in $cases.Mail) {
