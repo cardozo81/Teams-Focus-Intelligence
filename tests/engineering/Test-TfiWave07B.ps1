@@ -2,7 +2,10 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][ValidatePattern('\A[a-f0-9]{40}\z')][string]$ExpectedSha,
       [Parameter(Mandatory)][ValidatePattern('\A[a-f0-9]{40}\z')][string]$ExpectedTree,
-      [string]$Chrome=(Join-Path $env:ProgramFiles 'Google/Chrome/Application/chrome.exe'))
+      [string]$Chrome=(Join-Path $env:ProgramFiles 'Google/Chrome/Application/chrome.exe'),
+      [string]$ResidualFrom,[ValidatePattern('\Awave05-ai-[a-f0-9]{32}\z')][string]$ResumeLab,
+      [ValidatePattern('\A[a-f0-9]{32}\z')][string]$DatabaseId,
+      [ValidatePattern('\A[A-Fa-f0-9]{64}\z')][string]$QualitySha256)
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
@@ -89,8 +92,25 @@ ORDER BY message,revision LIMIT 301
         } $Store $Instance
     }
     # Avaliação separada: erros de qualidade não críticos são medidos, não ocultados.
-    $quality=Measure-TfiIndependentSemanticQuality
-    Write-7BJson $quality (Join-Path $dir 'quality-7b.json')
+    if ([bool]$ResidualFrom -ne [bool]($ResumeLab -and $DatabaseId -and $QualitySha256) -or
+        (-not $ResidualFrom -and ($ResumeLab -or $DatabaseId -or $QualitySha256))) {throw 'TFI_7B_RESIDUAL_OPTIONS'}
+    if ($ResidualFrom) {
+        $prior=Get-Item -LiteralPath $ResidualFrom
+        $temp=(Get-Item -LiteralPath ([IO.Path]::GetTempPath())).FullName.TrimEnd('\')
+        if (-not $prior.PSIsContainer -or ($prior.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+            $prior.Parent.FullName.TrimEnd('\') -ine $temp -or $prior.Name -cnotmatch '\Atfi-wave07b-[a-f0-9]{32}\z') {throw 'TFI_7B_RESIDUAL_PATH'}
+        $qualityFile=Join-Path $prior.FullName 'quality-7b.json'
+        if ((Get-Item -LiteralPath $qualityFile).Attributes -band [IO.FileAttributes]::ReparsePoint) {throw 'TFI_7B_RESIDUAL_PATH'}
+        $qualityBytes=[IO.File]::ReadAllBytes($qualityFile)
+        $sha256=[Security.Cryptography.SHA256]::Create()
+        try {$actual=[BitConverter]::ToString($sha256.ComputeHash($qualityBytes)).Replace('-','')} finally {$sha256.Dispose()}
+        if ($actual -ine $QualitySha256) {throw 'TFI_7B_RESIDUAL_HASH'}
+        $quality=ConvertFrom-Json -InputObject ($utf8.GetString($qualityBytes))
+        Write-Host "TFI_7B_PRESERVED_QUALITY $qualityFile SHA256=$actual"
+    } else {
+        $quality=Measure-TfiIndependentSemanticQuality
+        Write-7BJson $quality (Join-Path $dir 'quality-7b.json')
+    }
     foreach ($section in @($quality.Outlook,$quality.Calendar,$quality.Topics,$quality.AiSimulation.Core,$quality.AiSimulation.Assisted)) {
         Assert-7B ($section.Samples -gt 0 -and $section.CriticalViolations -eq 0 -and
             ($section.Matrix | Measure-Object Count -Sum).Sum -eq $section.Samples) 'referencia, matriz e guardas de qualidade'
@@ -103,18 +123,35 @@ ORDER BY message,revision LIMIT 301
     $cfg.Outlook.Enabled=$true;$cfg.Calendar.Enabled=$true;$cfg.Ai.Enabled=$false
     $cfg.BatchSize=7;$cfg.MaxBacklog=14;$cfg.PollMilliseconds=50;$cfg.Mode='Sequential';$cfg.Workers=1
     $settings=ConvertTo-TfiMultichannelSettings $cfg
-    $lab='wave05-ai-'+[guid]::NewGuid().ToString('N')
-    $store=Open-TfiPersistence -Name $lab -Create -RequireNew -Multichannel -OutlookSemantic -Calendar -Ai -MaxBatch 7 -MaxBacklog 14
+    $lab=if ($ResidualFrom) {$ResumeLab} else {'wave05-ai-'+[guid]::NewGuid().ToString('N')}
+    $open=@{Name=$lab;Multichannel=$true;OutlookSemantic=$true;Calendar=$true;Ai=$true;MaxBatch=7;MaxBacklog=14}
+    if ($ResidualFrom) {$open.ReadOnly=$true;$open.ExpectedDatabaseId=$DatabaseId} else {$open.Create=$true;$open.RequireNew=$true}
+    $store=Open-TfiPersistence @open
     try {
-        $run=Invoke-TfiMultichannel $store $settings 180
-        Assert-7B ($run.TeamsComplete -and $run.OutlookComplete -and $run.CalendarComplete -and $run.ReportFailures -eq 0) 'laboratorio sintético integrado concluido'
+        if ($ResidualFrom) {
+            $id=$settings.Outlook.InstanceId
+            $corpus=Get-TfiOutlookCorpus -Semantic
+            $mail=Get-7BTopicInput $store $id
+            $team=Get-TfiPersistenceState $store $settings.TeamsSettings.Sources[0].InstanceId
+            $calendar=Get-TfiCalendarInsights $store $settings.Calendar
+            $fp=Get-TfiOutlookHash ('TFI.Outlook.Synthetic/2.0|'+$id+'|'+$corpus.Fingerprint)
+            Assert-7B ($null -ne $team -and $team.confirmed -gt 0 -and $team.confirmed -eq $team.projected -and
+                $mail.Frontier.fingerprint -ceq $fp -and $mail.Frontier.position -eq $corpus.Events.Count -and
+                $calendar.Coverage -ceq 'ControlledComplete') 'fronteiras do laboratorio concluido preservadas'
+            $session=[pscustomobject]@{Store=$store;Instance=$id}
+            $run=[pscustomobject]@{Teams=(Get-TfiSyntheticInsights $store $team.instance);Outlook=(Get-TfiOutlookInsights $session)
+                Calendar=$calendar;TeamsState='Available';OutlookState='Available';Ai=(Get-TfiAiInsights $store $settings.Ai 'Disabled')}
+        } else {
+            $run=Invoke-TfiMultichannel $store $settings 180
+            Assert-7B ($run.TeamsComplete -and $run.OutlookComplete -and $run.CalendarComplete -and $run.ReportFailures -eq 0) 'laboratorio sintético integrado concluido'
+        }
         $before=Get-7BMailCanonical $store
         $topics=$run.Outlook.Topics
         Assert-7B ($topics.State -ceq 'Available' -and $topics.Coverage -ceq 'Unknown' -and ($topics.Rows | Measure-Object Count -Sum).Sum -eq $run.Outlook.Summary.CurrentMessages) 'temas reconciliados com estoque'
         Assert-7B (@($topics.Rows|Where-Object State -CEQ 'Candidate').Count -gt 0 -and @($topics.Rows|Where-Object State -CEQ 'UnverifiedRevision').Count -eq 0) 'corpus e hashes das revisoes verificados'
         Assert-7B (@($topics.Rows | Where-Object {@($_.PSObject.Properties.Name|Where-Object {$_ -cnotin @('Day','Partition','State','Topic','Count','Demand')}).Count}).Count -eq 0) 'projecao sem corpo, thread ou identidade de mensagem'
         $topicInput=Get-7BTopicInput $store $settings.Outlook.InstanceId
-        $changed=@(ConvertFrom-Json -InputObject (ConvertTo-Json -InputObject $topicInput.Rows -Depth 5 -Compress))
+        $changed=@($topicInput.Rows | Select-Object *)
         $changed[0].fingerprint=('0'*64)
         $bad=Get-TfiOutlookTopicProjection $settings.Outlook.InstanceId $topicInput.Frontier $changed $changed.Count
         Assert-7B ($bad.State -ceq 'Available' -and ($bad.Rows|Where-Object State -CEQ 'UnverifiedRevision'|Measure-Object Count -Sum).Sum -eq 1) 'hash de revisao divergente nao autoriza tema'
