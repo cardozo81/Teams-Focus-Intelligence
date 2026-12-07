@@ -4,11 +4,12 @@ const root=path.resolve(__dirname,'../..');
 const dir=path.join(root,'src/operational');
 const read=p=>fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n');
 const hash=s=>crypto.createHash('sha256').update(s,'utf8').digest('base64');
-const script=read(path.join(dir,'editor-model.js'))+'\n'+read(path.join(dir,'editor-fields.js'))+'\n'+read(path.join(dir,'editor-structured-fields.js'))+'\n'+read(path.join(dir,'editor-structured.js'))+'\n'+read(path.join(dir,'editor-evidence.js'))+'\n'+read(path.join(dir,'editor-ui.js'));
+const script=['editor-model.js','editor-fields.js','editor-structured-fields.js','editor-structured.js','editor-evidence.js','editor-ui.js','editor-demand.js'].map(f=>read(path.join(dir,f))).join('\n');
 const style=read(path.join(dir,'editor.css'));
 const bundle=read(path.join(root,'config/operational.bundle.synthetic.example.json')).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
+const demand=read(path.join(root,'config/demand.synthetic.v1.json')).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
 if(/<\/script/i.test(script)||/<\/style/i.test(style))throw Error('TFI_OP_BUILD');
-const html=read(path.join(dir,'editor.template.html')).replace(/@@(SCRIPT_HASH|STYLE_HASH|STYLE|BUNDLE|SCRIPT)@@/g,(_,k)=>({SCRIPT_HASH:hash(script),STYLE_HASH:hash(style),STYLE:style,BUNDLE:bundle,SCRIPT:script})[k]);
+const html=read(path.join(dir,'editor.template.html')).replace(/@@(SCRIPT_HASH|STYLE_HASH|STYLE|BUNDLE|SCRIPT|DEMAND_PROFILE)@@/g,(_,k)=>({SCRIPT_HASH:hash(script),STYLE_HASH:hash(style),STYLE:style,BUNDLE:bundle,SCRIPT:script,DEMAND_PROFILE:demand})[k]);
 const target=path.join(dir,'editor.html');
 if(process.argv[2]==='--verify'){
  if(read(target)!==html)throw Error('Editor fora do build reproduzível.');

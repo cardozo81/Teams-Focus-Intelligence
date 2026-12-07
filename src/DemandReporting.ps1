@@ -1,4 +1,29 @@
-﻿function ConvertTo-TfiDemandSection($Projection) {
+﻿function Get-TfiDemandDiagnostics($Store,$Run,$Snapshot,$Projection,$Review,$Publications,[double]$ReadMs,[double]$AnalysisMs) {
+    $capacity=& (Get-Module TFI.Persistence) {
+        param($s)
+        $pending=Invoke-TfiSql $s.Connection 'SELECT coalesce(sum(confirmed-projected),0) FROM channel_instance' @{} Scalar
+        Get-TfiCapacity $s $pending
+    } $Store
+    $sources=@(foreach ($source in $Run.Sources) {
+        $channel=$source.Channel
+        if ($channel -ceq 'Calendar') {$channel=if ($source.Instance -ceq 'cal-shared') {'SharedCalendar'} else {'IndependentCalendar'}}
+        $times=@(foreach ($p in $source.Latency.PSObject.Properties) {
+            $t=$p.Value
+            [pscustomobject]@{Stage=$p.Name;Samples=$t.Count;P50Ms=if ($t.Count -ge 2) {$t.P50};
+                P95Ms=if ($t.Count -ge 20) {$t.P95}}
+        })
+        [pscustomobject]@{Source=$channel;State=$source.State;Acquisitions=$source.Acquisitions;Observations=$source.Observations
+            Failures=$source.Failures;Timeouts=$source.Timeouts;BlockedRounds=$source.BlockedRounds;Stages=$times}
+    })
+    [pscustomobject]@{Schema='TFI.Demand.Operations/1.0';Rows=if ($Snapshot.Rows.Count -le 6000) {$Snapshot.Rows.Count};
+        RevisionLimit=6000;PayloadLimitBytes=4MB;Degradation=if ($Projection.State -cne 'Available') {$Projection.State} else {'None'}
+        SqliteReadMs=[math]::Round($ReadMs,2);AnalysisMs=[math]::Round($AnalysisMs,2)
+        PriorPublicationCount=$Publications.Count;PriorPublicationMs=if ($Publications.Count) {[math]::Round($Publications[$Publications.Count-1],2)};
+        DatabaseBytes=$capacity.DatabaseBytes;WalBytes=$capacity.WalBytes;Pending=$capacity.PendingObservations
+        AdmissionBlocked=$capacity.AdmissionBlocked;PrivateBytes=$Run.Resources.SampledPeakPrivateBytes
+        Sources=$sources;HumanReview=$Review;ReferenceQuality='SeparateSyntheticReference'}
+}
+function ConvertTo-TfiDemandSection($Projection) {
     if ($null -eq $Projection) {return ''}
     $json=ConvertTo-Json -InputObject $Projection -Depth 9 -Compress
     $json=$json.Replace('&','\u0026').Replace('<','\u003c').Replace('>','\u003e').Replace([string][char]0x2028,'\u2028').Replace([string][char]0x2029,'\u2029')

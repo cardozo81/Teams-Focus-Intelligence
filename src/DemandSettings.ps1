@@ -20,6 +20,16 @@ function ConvertTo-TfiDemandProfile($Value) {
 function Get-TfiDemandKey($Row) {
     '{0}|{1}|{2}|{3}' -f $Row.Channel,$Row.Scope,$Row.Item,$Row.Revision
 }
+function Read-TfiDemandProfile([string]$Path,[string]$ExpectedFingerprint) {
+    $file=Get-Item -LiteralPath $Path
+    if ($file.PSIsContainer -or $file.Length -lt 2 -or $file.Length -gt 4096 -or
+        ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) {throw 'TFI_DEMAND_PROFILE_FILE'}
+    $text=[IO.File]::ReadAllText($file.FullName,[Text.UTF8Encoding]::new($false,$true))
+    $value=ConvertFrom-Json -InputObject $text
+    $profile=ConvertTo-TfiDemandProfile $value
+    if ($ExpectedFingerprint -and $profile.Fingerprint -cne $ExpectedFingerprint) {throw 'TFI_DEMAND_PROFILE_PIN'}
+    [pscustomobject]@{Value=$value;Profile=$profile}
+}
 function ConvertTo-TfiDemandEvidence($Value) {
     Assert-TfiOutlookFields $Value @('Schema','Topics','Links')
     if ($Value.Schema -cne 'TFI.Demand.SyntheticEvidence/1.0' -or $Value.Topics -isnot [array] -or $Value.Topics.Count -gt 512 -or

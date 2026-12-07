@@ -1,13 +1,15 @@
 ﻿#requires -Version 5.1
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('Inspect','Compare','Run','Register','History','Status','Resume')][string]$Action,
+    [Parameter(Mandatory)][ValidateSet('Inspect','Compare','Run','Register','History','Status','Resume','InspectDemandProfile')][string]$Action,
     [string]$Path,
     [string]$PreviousPath,
     [ValidatePattern('\A[a-f0-9]{64}\z')][string]$ExpectedFingerprint,
     [ValidatePattern('\Awave05-ai-[a-f0-9]{32}\z')][string]$Lab,
     [ValidatePattern('\A[a-f0-9]{32}\z')][string]$ExpectedDatabaseId,
-    [ValidateRange(0,10000)][int]$MaxPolls
+    [ValidateRange(0,10000)][int]$MaxPolls,
+    [string]$DemandProfilePath,
+    [ValidatePattern('\A[a-f0-9]{64}\z')][string]$ExpectedDemandProfileHash
 )
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
@@ -25,6 +27,14 @@ if ($Action -cin @('Resume','Status') -and -not $Lab) {throw 'TFI_OP_LAB_REQUIRE
 $monitor=Join-Path $PSScriptRoot 'Start-TfiMultichannelMonitor.ps1'
 $options=@{}
 if ($PSBoundParameters.ContainsKey('MaxPolls')) {$options.MaxPolls=$MaxPolls}
+if ($DemandProfilePath -or $ExpectedDemandProfileHash -or $Action -ceq 'InspectDemandProfile') {
+    if (-not $DemandProfilePath -or $Action -cnotin @('InspectDemandProfile','Run','Resume') -or
+        ($Action -cne 'InspectDemandProfile' -and -not $ExpectedDemandProfileHash)) {throw 'TFI_DEMAND_PROFILE_OPTIONS'}
+    . (Join-Path $PSScriptRoot 'DemandSettings.ps1')
+    $demand=Read-TfiDemandProfile $DemandProfilePath $ExpectedDemandProfileHash
+    if ($Action -ceq 'InspectDemandProfile') {return $demand.Profile}
+    $options.DemandProfile=$demand.Value
+}
 if ($Action -ceq 'Status') {
     $binding=Read-TfiOperationalBinding $Lab
     if ($ExpectedDatabaseId -and $binding.DatabaseId -cne $ExpectedDatabaseId) {throw 'TFI_OP_BINDING_MISMATCH'}

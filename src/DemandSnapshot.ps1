@@ -1,4 +1,4 @@
-﻿function Read-TfiDemandSnapshot($Store,$Settings) {
+﻿function Read-TfiDemandSnapshot($Store,$Settings,[ValidateRange(1,25000)][int]$RevisionLimit=6000) {
     if ($Store.Closed -or $Settings.Schema -cne 'TFI.Multichannel/1.4') {throw 'TFI_DEMAND_SCOPE'}
     $teams=if ($Settings.TeamsEnabled) {$Settings.TeamsSettings.Sources[0].InstanceId} else {''}
     $mail=if ($Settings.Outlook.Enabled) {$Settings.Outlook.InstanceId} else {''}
@@ -28,7 +28,7 @@ SELECT 'OutlookAgenda', availability, NULL,
             $tx.Commit()
             [pscustomobject]@{Rows=$rows;Coverage=$coverage}
         } finally {$tx.Dispose()}
-    } $Store $evidenceSql @{teams=[string]$teams;mail=[string]$mail
+    } $Store $evidenceSql @{teams=[string]$teams;mail=[string]$mail;limit=1+$RevisionLimit
         shared=$(if ('cal-shared' -cin $sources) {'cal-shared'} else {''})
         independent=$(if ('cal-independent' -cin $sources) {'cal-independent'} else {''})}
 }

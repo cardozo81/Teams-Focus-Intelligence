@@ -84,7 +84,8 @@ function Get-TfiDemandTopics($Items,$Revisions,$Marks,$Profile,$Outlook,$Zone) {
         }
     }
 }
-function New-TfiDemandProjection($Snapshot,$Profile,$Evidence,$Calendar,$Outlook,[datetime]$AsOf) {
+function New-TfiDemandProjection($Snapshot,$Profile,$Evidence,$Calendar,$Outlook,[datetime]$AsOf,
+    [ValidateRange(1,25000)][int]$RevisionLimit=6000) {
     if ($AsOf.Kind -ne [DateTimeKind]::Utc) {throw 'TFI_DEMAND_CLOCK'}
     $zone=[TimeZoneInfo]::FindSystemTimeZoneById('E. South America Standard Time')
     $cut=[TimeZoneInfo]::ConvertTimeFromUtc($AsOf,$zone).Date.AddDays(1-$Profile.WindowDays)
@@ -92,7 +93,7 @@ function New-TfiDemandProjection($Snapshot,$Profile,$Evidence,$Calendar,$Outlook
         Profile=$Profile.Fingerprint;ProfileVersion=$Profile.Version;TeamsTopics=$Profile.TeamsTopics;WindowDays=$Profile.WindowDays;FollowUpHours=$Profile.FollowUpHours
         Period=$Profile.DefaultPeriod;ShowReview=$Profile.ShowReview;State='Available';Coverage=@();Entities=@();Topics=@();Relations=@()
         CalendarDays=@();InconclusiveMessages=0;ExcludedTimes=0;Review=@()}
-    if ($Snapshot.Rows.Count -gt 6000) {$result.State='Capacity';return [pscustomobject]$result}
+    if ($Snapshot.Rows.Count -gt $RevisionLimit) {$result.State='Capacity';return [pscustomobject]$result}
     $revisions=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
     $items=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
     $orderedItems=[Collections.Generic.List[object]]::new()
@@ -100,8 +101,8 @@ function New-TfiDemandProjection($Snapshot,$Profile,$Evidence,$Calendar,$Outlook
         if (-not $row.AtUtc) {$result.ExcludedTimes++;continue}
         $at=[datetimeoffset]::Parse($row.AtUtc,[Globalization.CultureInfo]::InvariantCulture).UtcDateTime
         if ($at -gt $AsOf) {$result.ExcludedTimes++;continue}
-        $key=Get-TfiDemandKey $row
         $item='{0}|{1}|{2}' -f $row.Channel,$row.Scope,$row.Item
+        $key=$item+'|'+$row.Revision
         $r=[pscustomobject]@{Row=$row;At=$at;Item=$item;Key=$key}
         $revisions.Add($key,$r)
         if (-not $items.ContainsKey($item)) {
@@ -112,14 +113,20 @@ function New-TfiDemandProjection($Snapshot,$Profile,$Evidence,$Calendar,$Outlook
         if ($row.Revision -gt $entry.Head.Row.Revision) {$entry.Head=$r}
         if ($row.Role -cin @('Identified','Potential') -and ($null -eq $entry.First -or $row.Revision -lt $entry.First.Row.Revision)) {$entry.First=$r}
     }
+    $population=@{};$inconclusive=@{}
+    foreach ($entry in $orderedItems) {
+        $head=$entry.Head.Row
+        if ($head.Kind -ceq 'Deleted') {continue}
+        $population[$head.Channel]=1+[int]$population[$head.Channel]
+        if ($head.Role -ceq 'Inconclusive') {$inconclusive[$head.Channel]=1+[int]$inconclusive[$head.Channel]}
+    }
     $result.Coverage=@(foreach ($channel in @('TeamsMessage','OutlookEmail','TeamsAgenda','OutlookAgenda')) {
         $c=@($Snapshot.Coverage | Where-Object Channel -CEQ $channel)
         $state=if ($c.Count) {$c[0]} else {@{Availability='Unavailable';Coverage='Unknown';Frontier=$null;Observations=$null}}
-        $heads=@($orderedItems | Where-Object {$_.Head.Row.Channel -ceq $channel -and $_.Head.Row.Kind -cne 'Deleted'})
-        $unknown=@($heads | Where-Object {$_.Head.Row.Role -ceq 'Inconclusive'}).Count
+        $unknown=[int]$inconclusive[$channel]
         $result.InconclusiveMessages+=$unknown
         [pscustomobject]@{Channel=$channel;Availability=$state.Availability;Coverage=$state.Coverage;Frontier=$state.Frontier;Observations=$state.Observations
-            Messages=if ($channel -cnotlike '*Agenda' -and $c.Count) {$heads.Count} else {$null}
+            Messages=if ($channel -cnotlike '*Agenda' -and $c.Count) {[int]$population[$channel]} else {$null}
             Inconclusive=if ($channel -cnotlike '*Agenda' -and $c.Count) {$unknown} else {$null}}
     })
     $result.Topics=@(Get-TfiDemandTopics $orderedItems $revisions $Evidence.Topics $Profile $Outlook $zone)
@@ -170,11 +177,12 @@ function New-TfiDemandProjection($Snapshot,$Profile,$Evidence,$Calendar,$Outlook
     $result.Entities=@(foreach ($e in $orderedEntities) {
         $head=$e.Root.Head.Row;$first=$e.Root.First.At;$last=$first
         $history=[Collections.Generic.List[object]]::new()
-        $members=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        $primaryChannel=$head.Channel
+        $secondaryChannel=$null
         $changed=$false
         foreach ($member in $e.Entries) {
             $changed=$changed -or $member.History.Count -gt 1
-            $null=$members.Add($member.Head.Row.Channel)
+            if ($member.Head.Row.Channel -cne $primaryChannel) {$secondaryChannel=$member.Head.Row.Channel}
             if ($member.First.At -lt $first) {$first=$member.First.At}
             foreach ($r in $member.History) {
                 if ($r.At -gt $last) {$last=$r.At}
@@ -187,7 +195,7 @@ function New-TfiDemandProjection($Snapshot,$Profile,$Evidence,$Calendar,$Outlook
             [long]$r.Row.ResponseSeconds
         })
         $complete=$false;$completionDisputed=$false;$recurs=$false;$review=$false
-        $calendarKeys=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        $calendarKeys=$null
         foreach ($l in $e.Links) {
             if ($l.State -cne 'Proven') {
                 $review=$true
@@ -195,24 +203,29 @@ function New-TfiDemandProjection($Snapshot,$Profile,$Evidence,$Calendar,$Outlook
                 continue
             }
             if ($l.From.At -gt $last) {$last=$l.From.At}
-            if ($l.From.Row.Channel -clike '*Agenda') {$null=$calendarKeys.Add($l.From.Row.Scope+'|'+$l.From.Row.Item)}
+            if ($l.From.Row.Channel -clike '*Agenda') {
+                if ($null -eq $calendarKeys) {$calendarKeys=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)}
+                $null=$calendarKeys.Add($l.From.Row.Scope+'|'+$l.From.Row.Item)
+            }
             if ($l.Kind -ceq 'Completion' -and $items[$l.From.Item].Head.Key -ceq $l.From.Key) {$complete=$true}
             if ($l.Kind -ceq 'Recurrence' -and $l.From.Row.Role -cin @('Identified','Potential') -and
                 $l.From.Item -cne $e.Root.Key -and (-not $merge.ContainsKey($l.From.Item) -or $merge[$l.From.Item] -cne $e.Root.Key)) {$recurs=$true}
         }
-        if ([TimeZoneInfo]::ConvertTimeFromUtc($last,$zone) -lt $cut) {continue}
+        $lastLocal=[TimeZoneInfo]::ConvertTimeFromUtc($last,$zone)
+        if ($lastLocal -lt $cut) {continue}
         $inactive=$head.Kind -ceq 'Deleted' -or $head.Role -cnotin @('Identified','Potential')
         $complete=$complete -and -not ($inactive -or $completionDisputed)
-        $deadline=Get-TfiDemandDeadlineUtc $head $zone
+        $deadline=if ($head.Deadline) {Get-TfiDemandDeadlineUtc $head $zone}
         $elapsed=$null -ne $deadline -and $deadline -le $AsOf
         $phase=if ($inactive -or $review) {'Inconclusive'} elseif ($complete) {'CompletedEvidence'} else {$head.Role}
-        [pscustomobject]@{Id=$e.Id;Phase=$phase;Channels=@($members | Sort-Object);Priority=$head.Priority
-            Day=[TimeZoneInfo]::ConvertTimeFromUtc($first,$zone).ToString('yyyy-MM-dd');LastDay=[TimeZoneInfo]::ConvertTimeFromUtc($last,$zone).ToString('yyyy-MM-dd')
+        $channels=if ($secondaryChannel) {@($primaryChannel,$secondaryChannel | Sort-Object)} else {$primaryChannel}
+        [pscustomobject]@{Id=$e.Id;Phase=$phase;Channels=@($channels);Priority=$head.Priority
+            Day=[TimeZoneInfo]::ConvertTimeFromUtc($first,$zone).ToString('yyyy-MM-dd');LastDay=$lastLocal.ToString('yyyy-MM-dd')
             Opened=$first.ToString('o');Last=$last.ToString('o')
             AgeSeconds=[long]($AsOf-$first).TotalSeconds;SinceLastSeconds=[long]($AsOf-$last).TotalSeconds
             FollowUp=(-not $complete -and -not $inactive -and ($elapsed -or ($AsOf-$last).TotalHours -ge $Profile.FollowUpHours))
             Response=$response.Count -gt 0;ResponseSeconds=$response;Changed=$changed;Deadline=$head.Deadline;Precision=$head.Precision;DeadlineElapsed=$elapsed
-            Completion=$complete;Recurring=$recurs;Review=$review -or $inactive;LinkedOccurrences=$calendarKeys.Count;History=$history.ToArray()
+            Completion=$complete;Recurring=$recurs;Review=$review -or $inactive;LinkedOccurrences=if ($null -ne $calendarKeys) {$calendarKeys.Count} else {0};History=$history.ToArray()
             Evidence=@(foreach ($l in $e.Links) {
                 [pscustomobject]@{Channel=$l.From.Row.Channel;Kind=$l.Kind;State=$l.State;Revision=$l.From.Row.Revision;At=$l.From.At.ToString('o')}
             })}

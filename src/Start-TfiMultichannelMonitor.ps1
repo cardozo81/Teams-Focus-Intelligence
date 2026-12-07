@@ -64,6 +64,7 @@ try {
     $outQuery=Get-Command Get-TfiOutlookInsights
     $reportCommand=Get-Command Write-TfiMultichannelReport
     $simulate=if ($null -ne $preferences) {Get-Command Get-TfiOperationalSimulation}
+    $publications=[Collections.Generic.List[double]]::new()
     $publisher={
         param($team,$out,$teamState,$outState,$cal=$null,$aiInsights=$null,$health=$null)
         $ts=if ($null -ne $team) { & $teamQuery $store $team.Entry.InstanceId } else {$null}
@@ -73,7 +74,9 @@ try {
             $simulation=& $simulate $store $preferences $health ([datetime]::UtcNow)
             $followup=$simulation.Groups
         }
+        $renderTimer=[Diagnostics.Stopwatch]::StartNew()
         & $reportCommand $store $Name $ts $os $teamState $outState $settings.Mode $cal $aiInsights -OperationalPlan $OperationalPlan -OperationalHealth $health -Simulation $simulation -Followup $followup
+        if ($publications.Count -lt 40) {$publications.Add($renderTimer.Elapsed.TotalMilliseconds)}
     }.GetNewClosure()
     $result=Invoke-TfiMultichannel $store $settings $MaxPolls -Interactive:$interactive -Publish $publisher -OperationalRunId $databaseId
     $cal=if ($calendar) {$result.Calendar} else {$null}
@@ -86,10 +89,33 @@ try {
     }
     $demand=$null
     if ($null -ne $demandSettings) {
+        $analysisTimer=[Diagnostics.Stopwatch]::StartNew()
         $snapshot=Read-TfiDemandSnapshot $store $settings
+        $readMs=$analysisTimer.Elapsed.TotalMilliseconds
+        $analysisTimer.Restart()
         $demand=New-TfiDemandProjection $snapshot $demandSettings $demandEvidence $cal $result.Outlook ([datetime]::UtcNow)
+        $analysisMs=$analysisTimer.Elapsed.TotalMilliseconds
+        $review=$null
+        if ($governed) {
+            . (Join-Path $PSScriptRoot 'DemandReview.ps1')
+            $records=@(Read-TfiDemandReviewRecords $store)
+            $context=$null
+            if (@($records | Where-Object {$_.Record.Origin -ceq 'Human'}).Count) {
+                $catalogHash=(Get-FileHash -LiteralPath (Join-Path $script:tfiSyntheticRoot 'synthetic-data/demand/evidence.v1.json')).Hash.ToLowerInvariant()
+                $context=Get-TfiDemandReviewContext $snapshot $demandSettings $demandEvidence $databaseId $RegisteredFingerprint $catalogHash
+            }
+            $review=Get-TfiDemandReviewSummary $records $context
+        }
+        $diagnostics=Get-TfiDemandDiagnostics $store $result $snapshot $demand $review $publications $readMs $analysisMs
+        $demand | Add-Member -NotePropertyName Operations -NotePropertyValue $diagnostics
     }
+    $finalReportTimer=[Diagnostics.Stopwatch]::StartNew()
     $report=Write-TfiMultichannelReport $store $Name $result.Teams $result.Outlook $result.TeamsState $result.OutlookState $settings.Mode $cal $aiInsights -OperationalPlan $OperationalPlan -OperationalHealth $health -Simulation $simulation -Followup $followup -Demand $demand
+    if ($null -ne $demand) {
+        $result | Add-Member -NotePropertyName DemandReportTelemetry -NotePropertyValue ([pscustomobject]@{
+            Operations=$diagnostics;PublicationMs=[math]::Round($finalReportTimer.Elapsed.TotalMilliseconds,2)
+            Bytes=([IO.FileInfo]::new($report)).Length})
+    }
     $result | Add-Member -NotePropertyName ReportPath -NotePropertyValue $report
     if ($governed) {
         $result | Add-Member -NotePropertyName DatabaseId -NotePropertyValue $databaseId

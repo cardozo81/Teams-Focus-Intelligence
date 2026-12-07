@@ -1,0 +1,78 @@
+{
+  "Schema": "TFI.Demand.BlindCases/1.0",
+  "Version": "wave07d-heldout-1",
+  "Cases": [
+    {
+      "Id": "D01",
+      "Evidence": "Duas solicitações têm a mesma referência inequívoca de trabalho. As duas revisões citadas foram observadas e os hashes conferem."
+    },
+    {
+      "Id": "D02",
+      "Evidence": "Uma mensagem Teams e um e-mail Outlook têm o mesmo título, horário e fragmento de assunto. As origens são distintas. Nenhuma delas contém referência compartilhada de trabalho."
+    },
+    {
+      "Id": "D03",
+      "Evidence": "Um compromisso menciona a mesma frente que o pedido de e-mail. Há relação contextual, sem referência exata de trabalho."
+    },
+    {
+      "Id": "D04",
+      "Evidence": "Uma mensagem cita duas solicitações possíveis. Ambas foram observadas. Nenhum dado escolhe entre os dois alvos."
+    },
+    {
+      "Id": "D05",
+      "Evidence": "Um vínculo aponta para uma revisão conhecida, mas o hash observado para o extremo de origem diverge do hash declarado."
+    },
+    {
+      "Id": "D06",
+      "Evidence": "A declara identidade com B, e B declara identidade com A. As duas solicitações foram observadas. Nenhuma foi designada âncora."
+    },
+    {
+      "Id": "D07",
+      "Evidence": "A aponta para B e B aponta para C como mesmo trabalho. Os três pedidos foram observados. Nenhum documento declara A diretamente ligado a C."
+    },
+    {
+      "Id": "D08",
+      "Evidence": "A origem foi observada e declara relação com uma revisão de alvo ausente da fronteira de coleta."
+    },
+    {
+      "Id": "D09",
+      "Evidence": "O alvo está presente, mas a suposta revisão de origem está além da fronteira disponível."
+    },
+    {
+      "Id": "D10",
+      "Evidence": "Duas solicitações observadas citam a mesma recorrência de forma explícita. A segunda solicitação representa um ciclo novo."
+    },
+    {
+      "Id": "D11",
+      "Evidence": "Uma revisão vigente posterior à solicitação declara de forma explícita a conclusão daquele trabalho. Os extremos conferem."
+    },
+    {
+      "Id": "D12",
+      "Evidence": "Um registro inequívoco de conclusão aponta para uma solicitação posterior ao seu próprio horário. O relógio controlado é a única referência temporal."
+    },
+    {
+      "Id": "D13",
+      "Evidence": "A revisão anterior de uma mensagem continha conclusão explícita vinculada, mas uma revisão posterior a substituiu e não sustenta a conclusão vigente."
+    },
+    {
+      "Id": "D14",
+      "Evidence": "Uma ocorrência tem uma representação conhecida, porém outra entrega registrou conflito material na mesma revisão."
+    },
+    {
+      "Id": "D15",
+      "Evidence": "Teams Agenda e Outlook Agenda mostram duas representações exatas da mesma ocorrência compartilhada, vinculada à mesma solicitação. As duas referências foram verificadas."
+    },
+    {
+      "Id": "D16",
+      "Evidence": "A resposta observada está vinculada à revisão da solicitação. O texto apenas encaminha retorno. Não há declaração separada de associação ou conclusão."
+    },
+    {
+      "Id": "D17",
+      "Evidence": "Uma declaração afirma conclusão e outra contesta explicitamente a mesma associação. Ambas resolvem para as revisões observadas."
+    },
+    {
+      "Id": "D18",
+      "Evidence": "O identificador da revisão coincide em dois canais diferentes. É um namespace independente e inexiste declaração de identidade."
+    }
+  ]
+}

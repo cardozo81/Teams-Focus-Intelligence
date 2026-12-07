@@ -118,6 +118,25 @@
                 table('Associações no snapshot',['Estado','Evidências'],p.Relations.map(r=>[r.State,r.Count])));
             if(p.ShowReview)output.append(table('Fila de revisão no snapshot',['Origem','Tipo','Estado','Revisão','Data e hora'],
                 p.Review.map(r=>[r.Channel,r.Kind,r.State,r.Revision,timestamp(r.At)])));
+            const op=p.Operations;
+            if(op?.Schema==='TFI.Demand.Operations/1.0'){
+                output.append(table('Capacidade e publicação',['Métrica','Valor'],[
+                    ['Revisões lidas',op.Rows],['Limite de revisões',op.RevisionLimit],['Limite do payload (bytes)',op.PayloadLimitBytes],
+                    ['Banco (bytes)',op.DatabaseBytes],['WAL (bytes)',op.WalBytes],['Backlog persistido',op.Pending],
+                    ['Admissão bloqueada',op.AdmissionBlocked],['Memória privada, pico amostrado (bytes)',op.PrivateBytes],
+                    ['Leitura SQLite (ms)',op.SqliteReadMs],['Análise de demandas (ms)',op.AnalysisMs],
+                    ['Última publicação anterior (ms)',op.PriorPublicationMs]
+                ]));
+                output.append(table('Aquisição por origem física',['Origem','Estado','Aquisições','Observações','Falhas','Timeouts','Rodadas bloqueadas'],
+                    op.Sources.map(s=>[({Teams:'Teams Mensagens',Outlook:'Outlook E-mail',SharedCalendar:'Agenda compartilhada',IndependentCalendar:'Agenda Teams independente'})[s.Source],
+                        s.State,s.Acquisitions,s.Observations,s.Failures,s.Timeouts,s.BlockedRounds])));
+                output.append(table('Latências da execução',['Origem','Etapa','Amostras','P50 (ms)','P95 (ms)'],
+                    op.Sources.flatMap(s=>s.Stages.map(t=>[s.Source,t.Stage,t.Samples,t.P50Ms,t.P95Ms]))));
+                const h=op.HumanReview;
+                if(h)output.append(table('Validade das decisões humanas',['Situação','Vigentes','Obsoletas','Confirmadas','Rejeitadas','Abstenções'],
+                    [[h.State==='Pending'?'Pendente':'Observada',h.Current,h.Stale,h.Confirmed,h.Rejected,h.Abstained]]));
+                output.append(element('p','Qualidade de associação avaliada em referência sintética separada. A revisão cega requer participação humana.'));
+            }
         }
         for(const id of filters)by(id).addEventListener('change',render);
         by('reset').addEventListener('click',()=>{for(const id of filters)by(id).value=id==='period'?p.Period:'';render();});

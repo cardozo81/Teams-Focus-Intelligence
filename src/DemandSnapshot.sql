@@ -29,4 +29,4 @@ WITH evidence AS (
  WHERE o.source IN (@shared,@independent) AND o.disposition IN ('Accepted','Correction','Duplicate')
  GROUP BY r.calendar_key,r.occurrence,r.revision,o.surface
 )
-SELECT * FROM evidence ORDER BY Channel,Scope,Item,Revision LIMIT 6001;
+SELECT * FROM evidence ORDER BY Channel,Scope,Item,Revision LIMIT @limit;

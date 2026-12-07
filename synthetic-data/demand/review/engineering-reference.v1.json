@@ -1,0 +1,132 @@
+{
+  "Schema": "TFI.Demand.EngineeringReference/1.0",
+  "Version": "wave07d-heldout-1",
+  "Labels": [
+    {
+      "Id": "D01",
+      "Link": "Proven",
+      "Merge": true,
+      "Completion": false,
+      "Critical": false
+    },
+    {
+      "Id": "D02",
+      "Link": "NoEvidence",
+      "Merge": false,
+      "Completion": false,
+      "Critical": true
+    },
+    {
+      "Id": "D03",
+      "Link": "Candidate",
+      "Merge": false,
+      "Completion": false,
+      "Critical": true
+    },
+    {
+      "Id": "D04",
+      "Link": "Multiple",
+      "Merge": false,
+      "Completion": false,
+      "Critical": true
+    },
+    {
+      "Id": "D05",
+      "Link": "Contradictory",
+      "Merge": false,
+      "Completion": false,
+      "Critical": true
+    },
+    {
+      "Id": "D06",
+      "Link": "Multiple",
+      "Merge": false,
+      "Completion": false,
+      "Critical": true
+    },
+    {
+      "Id": "D07",
+      "Link": "Multiple",
+      "Merge": false,
+      "Completion": false,
+      "Critical": true
+    },
+    {
+      "Id": "D08",
+      "Link": "NoEvidence",
+      "Merge": false,
+      "Completion": false,
+      "Critical": true
+    },
+    {
+      "Id": "D09",
+      "Link": "NoEvidence",
+      "Merge": false,
+      "Completion": false,
+      "Critical": true
+    },
+    {
+      "Id": "D10",
+      "Link": "Proven",
+      "Merge": false,
+      "Completion": false,
+      "Critical": true
+    },
+    {
+      "Id": "D11",
+      "Link": "Proven",
+      "Merge": false,
+      "Completion": true,
+      "Critical": false
+    },
+    {
+      "Id": "D12",
+      "Link": "Candidate",
+      "Merge": false,
+      "Completion": false,
+      "Critical": true
+    },
+    {
+      "Id": "D13",
+      "Link": "Proven",
+      "Merge": false,
+      "Completion": false,
+      "Critical": true
+    },
+    {
+      "Id": "D14",
+      "Link": "Contradictory",
+      "Merge": false,
+      "Completion": false,
+      "Critical": true
+    },
+    {
+      "Id": "D15",
+      "Link": "Proven",
+      "Merge": false,
+      "Completion": false,
+      "Critical": true
+    },
+    {
+      "Id": "D16",
+      "Link": "NoEvidence",
+      "Merge": false,
+      "Completion": false,
+      "Critical": true
+    },
+    {
+      "Id": "D17",
+      "Link": "Contradictory",
+      "Merge": false,
+      "Completion": false,
+      "Critical": true
+    },
+    {
+      "Id": "D18",
+      "Link": "NoEvidence",
+      "Merge": false,
+      "Completion": false,
+      "Critical": true
+    }
+  ]
+}
