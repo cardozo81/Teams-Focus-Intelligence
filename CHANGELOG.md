@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 07/12/2026 — ALT-04A/B: Central multiprovedor e prova EML
+
+Candidato acumulado: página offline ligada à Central, preferência Novo Outlook por padrão, quatro superfícies, helpers, exportação/importação de configuração e associação de inventário nativo por SHA-256; inspector 1.2 opt-in. Prova EML explícita fictícia com parser MIME limitado, saída sanitizada, sem COM/Graph/cache; 100 contrastes UI e 24 contrastes EML em V8, sem Windows/Chrome real. Gate consolidado seletivo preparado; monitoramento passivo, agenda real, integração/persistência ainda pendentes. Não repetir testes aprovados. REAL-02 NO-GO. [Central](docs/engineering/TFI-REAL-ALT-04A.md) · [Exportação](docs/engineering/TFI-REAL-ALT-04B.md).
+
 ## 07/12/2026 — ALT-03C: seleção de família Outlook
 
 Decisão do responsável: Auto prefere Novo Outlook detectado; clássico opcional explícito ou automático somente se novo não detectado e clássico presente. Inventário sem acesso a dados, política independente, inspector 1.1 opt-in, helper e gate preparados. Uma seleção compartilhada pelas duas superfícies locais Outlook. Sem fallback por falha; sem aquisição ou alteração de sistema. Main preservada; Windows pendente; REAL-02 NO-GO. [Registro](docs/engineering/TFI-REAL-ALT-03C.md).
