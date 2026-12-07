@@ -49,7 +49,7 @@ function validate(p){
  }
  need(['Available','Empty','Unavailable','Capacity'].includes(p.Calendar.NoticeState));
  for(const r of rows(p.Calendar.Notices)){
-  need(['TeamsAgenda','OutlookAgenda'].includes(r.Surface)&&relations.includes(r.Relation)&&targets.includes(r.Target)&&count(r.Notices)&&r.Notices>0&&count(r.Candidates));
+   need(['TeamsMessage','OutlookEmail','TeamsAgenda','OutlookAgenda'].includes(r.Surface)&&relations.includes(r.Relation)&&targets.includes(r.Target)&&count(r.Notices)&&r.Notices>0&&count(r.Candidates));
   if(r.Relation==='StableObserved')need(r.Candidates===r.Notices&&r.Target!=='NotEstablished');
   else need(r.Target==='NotEstablished');
   if(r.Relation==='NoCandidate')need(r.Candidates===0);

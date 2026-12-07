@@ -141,7 +141,9 @@ function verifyPublishedHtml(E,file){
  assert(v.Topics.Rows.some(r=>r.State==='Candidate'),'known lexical topics');
  console.log('TFI_7B_PAYLOAD_OK teamsPartitions='+parts.Teams.length+' outlookPartitions='+parts.Outlook.length+' days='+v.Daily.length+' groups='+v.Groups.length);
 }
-if(require.main===module){
+if(require.main===module&&process.argv[2]==='--payload-only'){
+ verifyPublishedHtml(engine,process.argv[3]);
+}else if(require.main===module){
  const r=runTests(engine);
  const ui=fs.readFileSync(path.resolve(__dirname,'../../src/modules/TFI.Reporting/assets/workstream-ui.js'),'utf8');
  const uiChecks=runUiTests(engine,ui,r.fixture);
