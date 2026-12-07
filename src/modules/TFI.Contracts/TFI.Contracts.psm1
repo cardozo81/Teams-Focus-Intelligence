@@ -297,16 +297,44 @@ function Test-TfiMetricBatch([string]$Contract,[object[]]$Rows,[switch]$SourceBa
     [pscustomobject]@{IsValid=($errors.Count -eq 0);Errors=$errors.ToArray();InvalidIndex=$invalid}
 }
 
+# Apenas uma prova positiva em dados ordinários. Nunca avaliar ScriptProperty,
+# AliasProperty ou valores não escalares para antecipar a validação de outra linha.
+# O consumidor usa o percurso escalar original quando a prova não é possível.
+function Test-TfiOrdinarySourceRows([object[]]$Rows) {
+    if ($Rows.Count -lt 1 -or $Rows.Count -gt 100) {return $false}
+    foreach ($row in $Rows) {
+        if ($row -isnot [pscustomobject] -or $row -is [Collections.IDictionary]) {return $false}
+        $members=@($row.PSObject.Properties)
+        if ($members.Count -ne 19) {return $false}
+        foreach ($member in $members) {
+            if ($member.MemberType -ne [Management.Automation.PSMemberTypes]::NoteProperty) {return $false}
+            $v=$member.Value
+            if ($null -eq $v -or $v -is [int] -or $v -is [long]) {continue}
+            if ($v -is [string] -and $v.PSObject.Properties['Length'].MemberType -eq 'Property') {continue}
+            return $false
+        }
+    }
+    return $true
+}
+
 function Test-TfiContract {
     [CmdletBinding(DefaultParameterSetName='Single')]
     param(
         [Parameter(Mandatory,Position=0)][string]$Contract,
         [Parameter(Mandatory,Position=1,ParameterSetName='Single')][AllowNull()][AllowEmptyCollection()]$Value,
         [Parameter(Mandatory,ParameterSetName='Batch')][AllowEmptyCollection()][object[]]$MetricRows,
-        [Parameter(Mandatory,ParameterSetName='SourceBatch')][AllowEmptyCollection()][object[]]$SourceRows
+        [Parameter(Mandatory,ParameterSetName='SourceBatch')][AllowEmptyCollection()][object[]]$SourceRows,
+        [Parameter(ParameterSetName='SourceBatch')][switch]$OrdinaryProof
     )
     if ($PSCmdlet.ParameterSetName -eq 'Batch') { return (Test-TfiMetricBatch $Contract $MetricRows) }
-    if ($PSCmdlet.ParameterSetName -eq 'SourceBatch') { return (Test-TfiMetricBatch $Contract $SourceRows -SourceBatch) }
+    if ($PSCmdlet.ParameterSetName -eq 'SourceBatch') {
+        if ($OrdinaryProof) {
+            $eligible=$false
+            try {$eligible=$Contract -ceq 'SourceEvent' -and (Test-TfiOrdinarySourceRows $SourceRows)} catch {$eligible=$false}
+            if (-not $eligible) {return [pscustomobject]@{IsValid=$false;Errors=@();InvalidIndex=$null}}
+        }
+        return (Test-TfiMetricBatch $Contract $SourceRows -SourceBatch)
+    }
     $errors = [System.Collections.Generic.List[object]]::new()
     try {
         $catalog = Get-TfiValidationCatalog

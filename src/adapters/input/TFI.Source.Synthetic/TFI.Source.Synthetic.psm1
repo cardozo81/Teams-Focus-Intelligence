@@ -1,21 +1,45 @@
 ﻿Set-StrictMode -Version Latest
 
-function Read-TfiSyntheticJson {
+$script:syntheticCatalogText=$null
+$script:syntheticCatalogSnapshot=$null
+
+function Read-TfiSyntheticText {
     param([string]$Path)
     $bytes = [IO.File]::ReadAllBytes($Path)
     if ($bytes.Length -gt 65536) { throw 'Limite de catálogo/configuração.' }
     $s = [Text.UTF8Encoding]::new($false,$true).GetString($bytes)
     if ($s.Length -eq 0 -or $s[0] -eq [char]0xFEFF) { throw 'Codificação inválida.' }
+    return $s
+}
+function ConvertFrom-TfiSyntheticText([string]$s) {
     if ((Get-Command ConvertFrom-Json).Parameters.ContainsKey('DateKind')) {
         return (ConvertFrom-Json -InputObject $s -DateKind String -ErrorAction Stop)
     }
     return (ConvertFrom-Json -InputObject $s -ErrorAction Stop)
+}
+function Read-TfiSyntheticJson([string]$Path) {
+    ConvertFrom-TfiSyntheticText (Read-TfiSyntheticText $Path)
 }
 function Get-TfiSyntheticHash {
     param([string]$Value)
     $sha = [Security.Cryptography.SHA256]::Create()
     try { return ([BitConverter]::ToString($sha.ComputeHash([Text.UTF8Encoding]::new($false,$true).GetBytes($Value))).Replace('-','').ToLowerInvariant()) }
     finally { $sha.Dispose() }
+}
+# Uma leitura estrita por abertura; cache privado apenas de texto integral idêntico.
+# O hash e o catálogo representam exatamente a mesma leitura. Nunca devolver cache
+# anterior quando a leitura ou a desserialização atual falhar.
+function Get-TfiSyntheticCatalogSnapshot([string]$Path) {
+    $text=Read-TfiSyntheticText $Path
+    if ($null -ne $script:syntheticCatalogSnapshot -and
+        [string]::Equals($text,$script:syntheticCatalogText,[StringComparison]::Ordinal)) {
+        return $script:syntheticCatalogSnapshot
+    }
+    $parsed=ConvertFrom-TfiSyntheticText $text
+    $snapshot=[pscustomobject]@{Catalog=$parsed;Hash=(Get-TfiSyntheticHash $text);Text=$text}
+    $script:syntheticCatalogText=$text
+    $script:syntheticCatalogSnapshot=$snapshot
+    return $snapshot
 }
 function Get-TfiSyntheticField {
     param($Step,[string]$Name,$Default)
@@ -41,7 +65,9 @@ function Get-TfiSyntheticBatch {
     try {
         $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../..'))
         Import-Module (Join-Path $root 'src/modules/TFI.Contracts/TFI.Contracts.psd1') -Scope Local -ErrorAction Stop
-        $catalog = Read-TfiSyntheticJson (Join-Path $root 'synthetic-data/scenarios/catalog.v1.json')
+        $catalogPath=Join-Path $root 'synthetic-data/scenarios/catalog.v1.json'
+        $catalogSnapshot=Get-TfiSyntheticCatalogSnapshot $catalogPath
+        $catalog=$catalogSnapshot.Catalog
         if (-not $PSBoundParameters.ContainsKey('Configuration')) {
             $Configuration = Read-TfiSyntheticJson (Join-Path $root 'config/synthetic.example.json')
         }
@@ -84,7 +110,7 @@ function Get-TfiSyntheticBatch {
         }
         $total = $perCycle * $c.Cycles
         if ($total -gt 10000) { return (New-TfiSyntheticFailure 'TFI_SYN_VOLUME' '$.Configuration') }
-        $catalogHash = Get-TfiSyntheticHash ([IO.File]::ReadAllText((Join-Path $root 'synthetic-data/scenarios/catalog.v1.json'),[Text.UTF8Encoding]::new($false,$true)))
+        $catalogHash = $catalogSnapshot.Hash
         $fingerprint = Get-TfiSyntheticHash (@('0.1.0',$catalogHash,$c.InstanceId,$c.Seed,$c.StartUtc,$c.IntervalSeconds,$c.Cycles,$c.BurstCount,($c.ScenarioIds -join ',')) -join '|')
         $offset = 0
         if ($Cursor -isnot [string]) { return (New-TfiSyntheticFailure 'TFI_SYN_CURSOR' '$.Cursor') }
@@ -124,30 +150,45 @@ function Get-TfiSyntheticBatch {
                     }
                     $count = 1
                     if ($action -ceq 'Burst') { $count = $c.BurstCount }
+                    $stepPlan=$null
                     for ($b = 0; $b -lt $count -and $position -lt $limit; $b++) {
                         $n = $position
                         $position++
                         # Só o último evento pode ser referenciado pelo próximo passo Repeat.
                         if ($position -lt $offset -and $b -lt $count-1) { continue }
-                        $observed = $start.AddSeconds($n * $c.IntervalSeconds)
-                        if ($action -ceq 'Burst') { $observed = $groupTime }
-                        $occurred = $observed.AddSeconds([int](Get-TfiSyntheticField $step 'OccurredDelta' 0) * $c.IntervalSeconds).UtcDateTime.ToString($format,$culture)
-                        if (Get-TfiSyntheticField $step 'UnknownTime' $false) { $occurred = $null }
-                        $key = Get-TfiSyntheticField $step 'Key' ('n' + $n)
+                        # Só preparar depois do salto de prefixo. Uma rajada compartilha
+                        # relógio e campos literais, mas cada evento/entrega continua único.
+                        if ($null -eq $stepPlan) {
+                            $observed = if ($action -ceq 'Burst') {$groupTime} else {$start.AddSeconds($n * $c.IntervalSeconds)}
+                            $occurred = $observed.AddSeconds([int](Get-TfiSyntheticField $step 'OccurredDelta' 0) * $c.IntervalSeconds).UtcDateTime.ToString($format,$culture)
+                            if (Get-TfiSyntheticField $step 'UnknownTime' $false) { $occurred = $null }
+                            $stepPlan=[pscustomobject]@{
+                                KeyProperty=$step.PSObject.Properties['Key']
+                                Revision=[int](Get-TfiSyntheticField $step 'Revision' 1)
+                                Occurred=$occurred;Observed=$observed.UtcDateTime.ToString($format,$culture)
+                                Direction=(Get-TfiSyntheticField $step 'Direction' 'Received')
+                                ConversationKind=(Get-TfiSyntheticField $step 'ConversationKind' 'Direct')
+                                EventKind=(Get-TfiSyntheticField $step 'EventKind' 'Created')
+                                FormalMention=(Get-TfiSyntheticField $step 'FormalMention' 'No')
+                                TextStatus=(Get-TfiSyntheticField $step 'TextStatus' 'Known')
+                                Text=(Get-TfiSyntheticField $step 'Text' $null)
+                            }
+                        }
+                        $key = if ($null -ne $stepPlan.KeyProperty) {$stepPlan.KeyProperty.Value} else {'n'+$n}
                         $event = [pscustomobject]@{
                             SchemaVersion='1.0'; CommunicationChannel='Teams'; SourceMode='Synthetic'
                             InstanceId=$c.InstanceId; SourceAdapterId='Synthetic'; SourceAdapterVersion='0.1.0'; ClientSurface='Synthetic'
                             EventId=('e-' + $fingerprint + '-' + $group + '-' + $key)
-                            EventRevision=[int](Get-TfiSyntheticField $step 'Revision' 1)
+                            EventRevision=$stepPlan.Revision
                             DeliveryId=('d-' + $fingerprint + '-' + $n)
-                            OccurredAtUtc=$occurred; ObservedAtUtc=$observed.UtcDateTime.ToString($format,$culture)
-                            Direction=(Get-TfiSyntheticField $step 'Direction' 'Received')
-                            ConversationKind=(Get-TfiSyntheticField $step 'ConversationKind' 'Direct')
+                            OccurredAtUtc=$stepPlan.Occurred; ObservedAtUtc=$stepPlan.Observed
+                            Direction=$stepPlan.Direction
+                            ConversationKind=$stepPlan.ConversationKind
                             ConversationId=('c-' + $fingerprint + '-' + $group)
-                            EventKind=(Get-TfiSyntheticField $step 'EventKind' 'Created')
-                            FormalMention=(Get-TfiSyntheticField $step 'FormalMention' 'No')
-                            TextStatus=(Get-TfiSyntheticField $step 'TextStatus' 'Known')
-                            Text=(Get-TfiSyntheticField $step 'Text' $null)
+                            EventKind=$stepPlan.EventKind
+                            FormalMention=$stepPlan.FormalMention
+                            TextStatus=$stepPlan.TextStatus
+                            Text=$stepPlan.Text
                         }
                         if ($n -ge $offset) { $sequence.Add($event) }
                         $last = $event
@@ -184,6 +225,9 @@ function Get-TfiSyntheticBatch {
             SupportsResume=$true; ReadOnly=$true; RequiresAuthorization=$false; CoverageStatus=$coverage; LimitationCodes=@('SyntheticOnly')
         }
         if (-not (TFI.Contracts\Test-TfiContract -Contract SourceCapabilities -Value $cap).IsValid) { return (New-TfiSyntheticFailure 'TFI_SYN_CONTRACT' '$.Capabilities') }
+        if (-not [string]::Equals($catalogSnapshot.Text,(Read-TfiSyntheticText $catalogPath),[StringComparison]::Ordinal)) {
+            return (New-TfiSyntheticFailure 'TFI_SYN_INTERNAL' '$')
+        }
         return [pscustomobject]@{ State=$state; Capabilities=$cap; Events=$events.ToArray(); NextCursor=($fingerprint + ':' + $i); IsComplete=$complete; Error=$null }
     }
     catch {

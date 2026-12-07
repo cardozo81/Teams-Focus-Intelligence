@@ -121,8 +121,19 @@ function Get-TfiCollectionBatch {
                 return (New-TfiCollectionFailure 'TFI_COL_STATE' '$.Batch')
             }
         }
+        # Prova independente nesta fronteira, não confiar na validação do adaptador.
+        # Somente sucesso integral de dados ordinários abre o percurso abreviado.
+        # Na ausência de prova, a ordem escalar original preserva diagnósticos de linhagem.
+        $sourceProof=$false
+        if ($batch.Events.Count -ge 3 -and $batch.Events.Count -le 100) {
+            $proof=TFI.Contracts\Test-TfiContract -Contract SourceEvent -SourceRows $batch.Events -OrdinaryProof
+            if (-not $proof.IsValid -and @($proof.Errors|Where-Object Code -CEQ 'TFI_VALIDATOR').Count) {
+                return (New-TfiCollectionFailure 'TFI_COL_CONTRACT' '$.Batch.Events')
+            }
+            $sourceProof=$proof.IsValid
+        }
         foreach ($event in $batch.Events) {
-            if (-not (TFI.Contracts\Test-TfiContract -Contract SourceEvent -Value $event).IsValid) {
+            if (-not $sourceProof -and -not (TFI.Contracts\Test-TfiContract -Contract SourceEvent -Value $event).IsValid) {
                 return (New-TfiCollectionFailure 'TFI_COL_CONTRACT' '$.Batch.Events')
             }
             foreach ($name in @('CommunicationChannel','SourceMode','InstanceId','SourceAdapterId','SourceAdapterVersion','ClientSurface')) {

@@ -119,9 +119,19 @@ function ConvertTo-TfiCanonicalBatch {
         if ($SourceEvents.Count -gt $app.MaxBatchSize) { return (New-TfiNormalizationFailure 'TFI_NRM_BATCH' '$.SourceEvents') }
         $fields=@('SchemaVersion','CommunicationChannel','SourceMode','InstanceId','SourceAdapterId','SourceAdapterVersion','ClientSurface','EventId','EventRevision','DeliveryId','OccurredAtUtc','ObservedAtUtc','Direction','ConversationKind','ConversationId','EventKind','FormalMention','TextStatus','Text')
         $events=[Collections.Generic.List[object]]::new()
+        # Prova local por lote, jamais transferida da coleta. Forma, linhagem,
+        # capacidades, relógios e CanonicalEvent continuam validados por evento.
+        $sourceProof=$false
+        if ($SourceEvents.Count -ge 3 -and $SourceEvents.Count -le 100) {
+            $proof=TFI.Contracts\Test-TfiContract -Contract SourceEvent -SourceRows $SourceEvents -OrdinaryProof
+            if (-not $proof.IsValid -and @($proof.Errors|Where-Object Code -CEQ 'TFI_VALIDATOR').Count) {
+                return (New-TfiNormalizationFailure 'TFI_NRM_CONTRACT' '$.SourceEvents')
+            }
+            $sourceProof=$proof.IsValid
+        }
         foreach ($event in $SourceEvents) {
             if (-not (Test-TfiNormalizationShape $event $fields) -or
-                -not (TFI.Contracts\Test-TfiContract -Contract SourceEvent -Value $event).IsValid) {
+                (-not $sourceProof -and -not (TFI.Contracts\Test-TfiContract -Contract SourceEvent -Value $event).IsValid)) {
                 return (New-TfiNormalizationFailure 'TFI_NRM_CONTRACT' '$.SourceEvents')
             }
             foreach ($name in $lineage) {

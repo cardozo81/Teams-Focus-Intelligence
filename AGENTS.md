@@ -1,5 +1,9 @@
 # Instruções permanentes para agentes — TFI
 
+## Onda 7E.2 — grandes ciclos autorizados (07/12/2026)
+
+Responsável autorizou sucessivos ciclos de engenharia de grande porte e decisões recomendadas de baixo risco, sem aprovações intermediárias. Intervenção humana somente para risco, acesso externo, validação nativa necessária ou evidência/aceite realmente humano. Candidato isolado de eficiência de aquisição, coleta e normalização e qualificação progressiva do pipeline; baseline 7E.1 preservada. Gate seletivo único com fases independentes, sem repetição de ondas anteriores. Codex indisponível na última informação; ChatGPT/GitHub escritor exclusivo até transferência explícita. REAL-02 NO-GO, nenhuma migração de banco existente. [Mandato e critérios](docs/engineering/TFI-WAVE-07E2.md).
+
 ## Onda 7E.1 — gate focal de aquisição aprovado — 07/12/2026
 
 Gate nativo do candidato `0fe06870c5d487c00b1b7f98aad3ae1fd2b747e1`, árvore `27e7ce496af510999aa31e444e175adaa740fe9d`, aprovado pelo responsável em Windows 10.0.26300.0, PowerShell Desktop 5.1.26100.9818 x64: 50 casos da suíte diretamente afetada, 30 contrastes focais, 1.000/1.000 revisões e entregas em 21,446 s e 5.000/5.000 em 94,753 s, orçamento 120 s por perfil, `TFI_7E_GATE_OK phase=All`, exit 0. Validação em lote SourceRows preserva contratos v1 e fronteira MetricRows. A execução isolada do adaptador Teams SIM-024 não prova desempenho do pipeline. 10k/25k de aquisição, perfil causal e carga integrada seguem em aberto; não ampliar limites do monitor sem prova. Aceite visual 7D e revisão cega pendentes; REAL-02 NO-GO. Não repetir os contrastes aprovados sem impacto.
