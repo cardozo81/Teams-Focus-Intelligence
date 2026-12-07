@@ -79,6 +79,12 @@ function Test-TfiCurrentDemandDecision($Record,$Context) {
         (Get-TfiDemandKey $candidate[0].Target) -ceq (Get-TfiDemandKey $Record.Target) -and
         $candidate[0].Source.Fingerprint -ceq $Record.Source.Fingerprint -and $candidate[0].Target.Fingerprint -ceq $Record.Target.Fingerprint
 }
+function Get-TfiDemandReviewSourceIdentity($Reference) {
+    if ($Reference.Channel -clike '*Agenda') {
+        return ('Agenda|{0}|{1}|{2}' -f $Reference.Scope,$Reference.Item,$Reference.Revision)
+    }
+    Get-TfiDemandKey $Reference
+}
 function Save-TfiDemandReviewDecision($Store,$Context,[string]$Association,[string]$ExpectedHead,[string]$Decision,
     [string]$Reason,[string]$Reviewer,[ValidateSet('Human','SyntheticTest')][string]$Origin='Human') {
     if (-not $Store.ReadOnly -or $null -eq $Context -or $ExpectedHead -cnotmatch '\A[a-f0-9]{64}\z' -or $Association -cnotmatch '\A[a-f0-9]{64}\z' -or
@@ -93,11 +99,12 @@ function Save-TfiDemandReviewDecision($Store,$Context,[string]$Association,[stri
     if ($prior.Count -and $Reason -cne 'Correction') {throw 'TFI_REVIEW_CORRECTION_REQUIRED'}
     if (-not $prior.Count -and $Reason -ceq 'Correction') {throw 'TFI_REVIEW_CORRECTION_WITHOUT_PRIOR'}
     if ($Decision -ceq 'Confirm') {
-        $origin=Get-TfiDemandKey $candidate[0].Source
+        $sourceIdentity=Get-TfiDemandReviewSourceIdentity $candidate[0].Source
         $heads=@($history | Where-Object {$_.Record.Origin -ceq $Origin} | Group-Object {$_.Record.Association} | ForEach-Object {$_.Group[-1]})
         foreach ($other in $heads) {
             if ($other.Record.Association -cne $Association -and $other.Record.Decision -ceq 'Confirm' -and
-                (Get-TfiDemandKey $other.Record.Source) -ceq $origin -and (Test-TfiCurrentDemandDecision $other.Record $Context)) {throw 'TFI_REVIEW_COMPETING_CONFIRMATION'}
+                (Get-TfiDemandReviewSourceIdentity $other.Record.Source) -ceq $sourceIdentity -and
+                (Test-TfiCurrentDemandDecision $other.Record $Context)) {throw 'TFI_REVIEW_COMPETING_CONFIRMATION'}
         }
     }
     $next=[ordered]@{Schema='TFI.Demand.ReviewDecision/1.0';Sequence=$history.Count+1;Previous=$head
