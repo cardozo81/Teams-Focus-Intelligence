@@ -1,5 +1,9 @@
 # Estado do projeto e continuidade
 
+## 07/12/2026 — ALT-05: candidato integrado de aquisição incremental
+
+Composição ALT-001 com motores e transações SQLite schema 5 existentes, 4 superfícies, 4 domínios físicos e 8 streams de corpus fechado (106 registros). Sem migração, sem nova persistência, sem rotas reais. Checkpoints nativos, rollback/retomada, isolamento por domínio, configuração pinada, HTML com indicadores existentes, cadência/orçamento cooperativos. Gate seletivo preparado, execução Windows pendente; não repetir ALT-04 ou suites homologadas. Homologação real segue bloqueada por qualificação de interfaces/autorização. REAL-02 NO-GO. [Registro](../engineering/TFI-REAL-ALT-05.md).
+
 ## 07/12/2026 — ALT-04: encerramento técnico do perímetro validado
 
 Execução humana reportada em PowerShell Desktop 5.1.26100.9818, candidato `d85936adb798267a379821e725ebbac80117d813`, árvore `2c311aabe0e6c9d91d3ca3db18e3f421aa180e11`: parser focal, ambos builds, modelo de aquisição 100/100, parser EML 24/24, inspetor 8/8, seleção Outlook 53/53, Chrome 20/20, CSP ok, JS_ERRORS=0, HTTP=0, TFI_ALT04_GATE_OK, exit 0. Total de 205 contrastes reportados (não necessariamente casos únicos); preservar evidências anteriores, não somar V8 e Node como casos distintos. Inventário New=Present Classic=Present Selected=New State=Selected confirma a preferência Auto no ambiente pessoal por sinais de instalação; não comprova funcionamento OOM, acesso a caixa/agenda ou disponibilidade de fonte. Chrome: Browser.close solicitado, WebSockets 1006, processo encerrado com signal=SIGTERM/code=null aos 11.549 ms, perfil removido aos 11.598 ms, TFI_ALT04_TEARDOWN_OK; não afirmar encerramento cooperativo nem exit 0 do processo Chrome. Workspace preservado conforme relato. Evidência local e capturas não recebidas; não afirmar aceite visual humano, download físico ou autenticação da evidência.

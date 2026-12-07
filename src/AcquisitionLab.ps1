@@ -52,11 +52,19 @@ function New-TfiAlt05Plan([string]$LabId,$FromUtc=$null) {
     }
     $fingerprints=@(foreach ($stream in $streams.Values) {
         [ordered]@{Key=$stream.Key;Surface=$stream.Surface;Count=$stream.Events.Count
-            Hash=(Get-TfiOutlookHash (($stream.Lines.ToArray() -join $script:alt05LF)+$script:alt05LF))}
+            DirectoryHash=(Get-TfiOutlookHash $stream.Directory);Hash=(Get-TfiOutlookHash (($stream.Lines.ToArray() -join $script:alt05LF)+$script:alt05LF))}
+    })
+    $maps=@(foreach ($domain in $domains.Values) {
+        [ordered]@{Domain=$domain.Key;Hash=(Get-TfiOutlookHash (ConvertTo-TfiAlt05Json $domain.Map))}
+    })
+    $engineConfig=@(foreach ($rel in @('config/application.example.json','config/channel-profiles/teams.synthetic.json',
+        'config/dictionaries/product.sem03h3.synthetic.json','config/dictionaries/teams.default.json',
+        'config/dictionaries/personal.general.example.json','config/dictionaries/personal.teams.example.json')) {
+        [ordered]@{Path=$rel;Hash=(Get-FileHash -LiteralPath (Join-Path $script:tfiSyntheticRoot $rel) -Algorithm SHA256).Hash.ToLowerInvariant()}
     })
     $pin=Get-TfiOutlookHash (ConvertTo-TfiAlt05Json ([ordered]@{Schema='TFI.ALT05.Plan/1.0';LabId=$LabId;FromUtc=$FromUtc
         TeamsConfiguration=$cfg;ProductProfile='sem03h3-product-1.0';Outlook=$settings.Outlook;OutlookCorpus=$mail.Fingerprint
-        Calendar=$calendar;Streams=$fingerprints}))
+        Calendar=$calendar;Streams=$fingerprints;DomainMaps=$maps;EngineConfiguration=$engineConfig}))
     [pscustomobject]@{Name=('wave04-cal-alt05-'+$LabId);LabId=$LabId;FromUtc=$FromUtc;Fingerprint=$pin
         TeamsConfiguration=$cfg;TeamsReference=$teams;Outlook=$settings.Outlook;Calendar=$calendar;Streams=$streams;Domains=$domains}
 }
@@ -250,6 +258,15 @@ function Get-TfiAlt05Snapshot($Store,$Plan,$Sessions,$Last,[int]$Rounds,[string]
             AcquisitionMs=if ($null -eq $l) {$null} else {$l.AcquisitionMs}
             TotalMs=if ($null -eq $l) {$null} else {$l.TotalMs}}
     })
+    $streams=@(foreach ($key in $Plan.Streams.Keys) {
+        $stream=$Plan.Streams[$key];$count=0
+        foreach ($domain in $domains) {
+            $map=$Plan.Domains[$domain.Domain].Map
+            for ($i=0;$i -lt $domain.Position;$i++) {if ($map[$i].Stream -ceq $key) {$count++}}
+        }
+        $role=if ($key -cin @('teams','outlook')) {'Message'} elseif ($stream.Surface -cin @('TeamsAgenda','OutlookAgenda')) {'CalendarOccurrence'} else {'CalendarNotice'}
+        [pscustomobject]@{Key=$key;Surface=$stream.Surface;Role=$role;Traversed=$count;Expected=$stream.Events.Count}
+    })
     $logical=@(foreach ($surface in @('TeamsMessages','OutlookEmail','TeamsAgenda','OutlookAgenda')) {
         $count=0;$expected=0
         foreach ($domain in $domains) {
@@ -261,8 +278,20 @@ function Get-TfiAlt05Snapshot($Store,$Plan,$Sessions,$Last,[int]$Rounds,[string]
         [pscustomobject]@{Surface=$surface;ConfirmedFixtureRecords=$count;ExpectedFixtureRecords=$expected;RealCoverage='Unknown';CanAcquireReal=$false}
     })
     [pscustomobject]@{Schema='TFI.Acquisition.LabStatus/1.0';Mode='SyntheticLab';RealSources='Prohibited';RealCoverage='Unknown'
-        RunState=$RunState;Rounds=$Rounds;ElapsedMs=$Elapsed;ObservedUtc=[datetime]::UtcNow.ToString('o');Domains=$domains;Surfaces=$logical
+        RunState=$RunState;Rounds=$Rounds;ElapsedMs=$Elapsed;ObservedUtc=[datetime]::UtcNow.ToString('o');Domains=$domains;Surfaces=$logical;Streams=$streams
         FixtureFrontiersComplete=(@($domains | Where-Object {$_.Position -ne $_.Expected -or $_.Projected -ne $_.Confirmed}).Count -eq 0)}
+}
+function Get-TfiAlt05Analytics($Store,$Plan,$Sessions) {
+    $team=Get-TfiPersistenceIndicators -Store $Store -Instance $Plan.TeamsConfiguration.InstanceId -SnapshotSummary
+    $mail=Get-TfiOutlookInsights $Sessions.Outlook
+    $agenda=Get-TfiCalendarInsights $Store $Plan.Calendar
+    [pscustomobject]@{Schema='TFI.Acquisition.LabAnalytics/1.0';Mode='SyntheticLab'
+        Teams=[pscustomobject]@{Observations=$team.Summary.Observations;Deliveries=$team.Summary.Deliveries;Revisions=$team.Summary.Revisions;Identities=$team.Summary.Identities;Backlog=$team.Backlog}
+        Outlook=$mail.Summary
+        Calendar=[pscustomobject]@{Observations=$agenda.Summary.Observations;Deliveries=$agenda.Summary.Deliveries;Coverage=$agenda.Coverage
+            GrossMinutes=$agenda.Summary.GrossMinutes;OccupiedMinutes=$agenda.Summary.OccupiedMinutes;MeetingOccupiedMinutes=$agenda.Summary.MeetingOccupiedMinutes
+            OccupancyPercent=$agenda.Summary.OccupancyPercent}
+        RealCoverage='Unknown'}
 }
 function Write-TfiAlt05Report($Store,$Snapshot) {
     $enc={param($v) [Net.WebUtility]::HtmlEncode([string]$v)}
@@ -273,6 +302,17 @@ function Write-TfiAlt05Report($Store,$Snapshot) {
         '<tr><td>'+(& $enc $s.Surface)+'</td><td>'+(& $enc $s.ConfirmedFixtureRecords)+' / '+(& $enc $s.ExpectedFixtureRecords)+'</td><td>Desconhecida</td><td>Bloqueada</td></tr>'
     }) -join ''
     $html='<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src ''none''; style-src ''unsafe-inline''; form-action ''none''; base-uri ''none''"><title>TFI | Aquisição — laboratório</title><style>body{font:14px/1.5 Segoe UI,Arial,sans-serif;background:#f5f6f8;color:#202b38;margin:0}main{max-width:1200px;margin:auto;padding:24px}h1{font-size:26px}.card{background:white;border:1px solid #e1e5e9;border-radius:11px;padding:16px;margin:16px 0;overflow:auto}.notice{background:#fff7e8;border-left:3px solid #b88740;padding:12px}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px;border-bottom:1px solid #e1e5e9}small{color:#596775}</style><main><h1>TFI — Monitor de aquisição</h1><p class="notice">Laboratório fictício. Não há cobertura ou aquisição real comprovada. Registros de agenda por superfície não são reuniões únicas nem minutos de ocupação.</p><div class="card"><h2>Estado do ciclo</h2><p>'+(& $enc $Snapshot.RunState)+'</p><small>'+(& $enc $Snapshot.ObservedUtc)+' | '+(& $enc $Snapshot.Rounds)+' rodada(s)</small></div><div class="card"><h2>Fronteiras duráveis por domínio físico</h2><table><thead><tr><th>Domínio</th><th>Estado observado</th><th>Posição</th><th>Observações</th><th>Projetadas</th><th>Stream bloqueado</th></tr></thead><tbody>'+$rows+'</tbody></table></div><div class="card"><h2>Superfícies lógicas</h2><table><thead><tr><th>Superfície</th><th>Registros fictícios</th><th>Cobertura real</th><th>Aquisição real</th></tr></thead><tbody>'+$logical+'</tbody></table></div></main></html>'
+    $streamRows=@(foreach ($s in $Snapshot.Streams) {
+        '<tr><td>'+(& $enc $s.Surface)+'</td><td>'+(& $enc $s.Role)+'</td><td>'+(& $enc $s.Traversed)+' / '+(& $enc $s.Expected)+'</td></tr>'
+    }) -join ''
+    $a=$Snapshot.Analytics
+    $metrics='<div class="card"><h2>Indicadores do corpus confirmado</h2><p>Teams: '+(& $enc $a.Teams.Observations)+' observações; '+(& $enc $a.Teams.Identities)+' identidades.</p><p>Outlook: '+(& $enc $a.Outlook.Observations)+' observações; '+(& $enc $a.Outlook.CurrentMessages)+' mensagens atuais.</p><p>Agenda: '+(& $enc $a.Calendar.Observations)+' observações; '+(& $enc $a.Calendar.OccupiedMinutes)+' minutos de ocupação única no recorte do corpus; cobertura do corpus: '+(& $enc $a.Calendar.Coverage)+'.</p><p>Estes números são sintéticos e relativos ao estoque confirmado, não à operação real.</p></div><div class="card"><h2>Streams por função</h2><table><thead><tr><th>Superfície</th><th>Função</th><th>Registros percorridos</th></tr></thead><tbody>'+$streamRows+'</tbody></table></div>'
+    $html=$html.Replace('</main>',$metrics+'</main>')
+    $style=[regex]::Match($html,'<style>([\s\S]*?)</style>').Groups[1].Value
+    $sha=[Security.Cryptography.SHA256]::Create()
+    try {$styleHash=[Convert]::ToBase64String($sha.ComputeHash($script:alt05Encoding.GetBytes($style)))}
+    finally {$sha.Dispose()}
+    $html=$html.Replace("style-src 'unsafe-inline'","style-src 'sha256-"+$styleHash+"'")
     $file=Join-Path $Store.Directory ('alt05-status-'+[guid]::NewGuid().ToString('N')+'.html')
     $bytes=$script:alt05Encoding.GetBytes($html);$handle=[IO.File]::Open($file,'CreateNew','Write','None')
     try {$handle.Write($bytes,0,$bytes.Length);$handle.Flush($true)} finally {$handle.Dispose()}
@@ -326,6 +366,7 @@ function Invoke-TfiAlt05Lab {
                     if ($clock.Elapsed.TotalSeconds -ge $BudgetSeconds) {$runState='CooperativeBudget';break}
                     $f=if ($key -ceq $FaultDomain) {$Fault} else {'None'}
                     $last[$key]=Invoke-TfiAlt05Domain $store $plan $sessions $key $BatchSize $f
+                    Write-Verbose ('ALT05 round='+$round+' domain='+$key+' state='+$last[$key].State+' position='+$last[$key].Position)
                     if ($key -ceq 'teams') {
                         $front=Get-TfiAlt05Frontier $store $plan $sessions $key
                         while ($front.Projected -lt $front.Confirmed) {
@@ -345,7 +386,10 @@ function Invoke-TfiAlt05Lab {
             }
         }
         $snapshot=Get-TfiAlt05Snapshot $store $plan $sessions $last $done $runState $clock.Elapsed.TotalMilliseconds
-        if ($Report) {$snapshot | Add-Member -NotePropertyName ReportPath -NotePropertyValue (Write-TfiAlt05Report $store $snapshot)}
+        if ($Report) {
+            $snapshot | Add-Member -NotePropertyName Analytics -NotePropertyValue (Get-TfiAlt05Analytics $store $plan $sessions)
+            $snapshot | Add-Member -NotePropertyName ReportPath -NotePropertyValue (Write-TfiAlt05Report $store $snapshot)
+        }
         $snapshot
     } finally {Close-TfiPersistence $store}
 }
