@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zhVOAOvXqmN2xlSHamYgM+F+6+WP/Du5lnX0WC/djBc='; style-src 'sha256-QnpEJHAbyyM9USa8NyP8QFsKcd8e3wZUgo9asfF9eCM='; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>TFI | Aquisição multiprovedor</title><style>:root{--ink:#202b38;--muted:#596775;--line:#e1e5e9;--bg:#f5f6f8;--white:#fff;--nav:#202c3c;--blue:#466a9b;--teal:#397d70;--purple:#7866a4;--amber:#a36b24;--red:#ac4e51;--gray:#8894a4;--shadow:0 3px 12px #172b4310}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);font:14px/1.5 'Segoe UI',Arial,sans-serif;color:var(--ink)}button,input,select,textarea{font:inherit}button,input:not([type=checkbox]),select,textarea{border:1px solid #a9b6c3;border-radius:7px;background:white;color:var(--ink);padding:8px 10px}button{cursor:pointer}button:hover{border-color:var(--blue);background:#f0f5fa}button:disabled,input:disabled,select:disabled,textarea:disabled{cursor:not-allowed;opacity:.65}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #b57724;outline-offset:2px}.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}.shell.compact{grid-template-columns:68px minmax(0,1fr)}.compact .navtext,.compact .foot{display:none}.sidebar{position:sticky;top:0;height:100vh;background:var(--nav);color:#e9eef4;padding:23px 14px;display:flex;flex-direction:column;overflow:auto}.brand{display:flex;gap:12px;align-items:center;margin:0 0 20px}.mark{width:40px;height:40px;flex:none;border-radius:12px;background:#dce8f4;color:#263d5b;display:grid;place-items:center;font-weight:800;font-size:16px}.brand strong{display:block;font-size:17px;letter-spacing:.6px}.brand small,.foot{color:#c1cedc;font-size:11px}.sidebar #toggle-nav{align-self:flex-start;margin-bottom:12px}.nav{border:0;background:none;color:#e0e7ee;text-align:left;padding:10px 11px;display:flex;align-items:center;gap:10px;margin:2px 0;width:100%;font-size:13px}.nav:hover,.nav[aria-current=page]{background:#3e526b;color:white}.ico{width:20px;flex:none;text-align:center;font-size:16px}.compact .nav{padding:8px}.foot{margin-top:auto;border-top:1px solid #495567;padding:16px 0}.main{min-width:0}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 25px;background:white;border-bottom:1px solid var(--line)}.crumb{font-size:12px;color:var(--muted)}h1{font-size:clamp(21px,3vw,30px);letter-spacing:-1px;margin:3px 0;line-height:1.18}h2{font-size:18px;margin:0 0 12px}h3{font-size:14px;margin:12px 0 6px}.content{padding:22px 25px 35px;max-width:1700px;margin:auto}.card{background:white;border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow);min-width:0;padding:17px;margin-bottom:14px}.banner{border-left:3px solid #b88740;background:#fff7e8;border-radius:7px;padding:10px 13px;color:#705124;font-size:12px;margin-bottom:15px}.badge{display:inline-flex;align-items:center;border-radius:20px;padding:4px 9px;font-weight:650;font-size:11px;background:#e8edf2;color:#3f5268}.badge.amber{background:#fff0d6;color:#82521c}.badge.green{background:#e2f0e9;color:#24634d}.badge.red{background:#f9e7e7;color:#8a3439}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:13px}.kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));margin:12px 0}.kpi{border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:8px;padding:12px;min-width:0}.kpi strong{display:block;font-size:15px;margin:6px 0}.kpi small{color:var(--muted)}.field{border:1px solid var(--line);border-radius:9px;padding:12px;min-width:0}.field label,label{display:block;font-weight:650;margin-bottom:6px}.field input:not([type=checkbox]),.field select,textarea,input[type=file]{display:block;width:100%;min-width:0}.field input[type=checkbox]{margin-right:6px}.field small,small{display:block;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}.helper{margin-top:7px}.helper summary{cursor:pointer;color:#254c80;font-size:12px;font-weight:650}.helper p{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}.helper-meta{color:var(--muted)}.field-error{color:#8a3439!important;font-weight:650}.field-error:empty{display:none}[aria-invalid=true]{border:2px solid #ac4e51!important}.group{border:0;margin:0;padding:0;min-width:0}.note{color:var(--muted);line-height:1.5}.error{color:#8a3439;font-weight:650}.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.primary{background:#294669;color:white;border-color:#294669}.primary:hover{background:#3e526b;color:white}.summary,pre{background:#f1f4f7;border-radius:7px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}textarea{font-family:Consolas,monospace;min-height:380px;resize:vertical}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:720px){.shell,.shell.compact{grid-template-columns:1fr}.sidebar{position:static;height:auto;padding:12px}.sidebar nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.compact .sidebar nav{display:none}.compact .brand .navtext{display:block}.topbar,.content{padding:12px}.topbar{align-items:flex-start;flex-wrap:wrap}.sidebar .foot{display:none}}
+
+.structured-block{border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;min-width:0}.structured-block>summary{font-weight:700;font-size:14px;cursor:pointer;color:#254c80}.structured-block>fieldset{margin-top:12px}.structured-row{margin:10px 0;padding:12px;background:#f9fafb;box-shadow:none}.structured-row .field{background:#fff}.structured-row textarea{min-height:96px;font:13px/1.5 'Segoe UI',Arial,sans-serif}.structured-row select[multiple]{min-height:90px}.structured-row output{display:block;overflow-wrap:anywhere;font-weight:650}.structured-row .actions button{font-size:12px}.structured-row .actions strong{overflow-wrap:anywhere}.structured-row .field input[type=checkbox]{display:block;width:20px;height:20px}.structured-block summary:focus-visible{outline:3px solid #b57724;outline-offset:2px}#command-copy{min-height:85px}#payload-hash{overflow-wrap:anywhere}
+/* Perfil analítico independente. Evita que o SHA ou o seletor de arquivo alarguem o painel. */
+[data-panel=demand] {min-width:0;overflow-wrap:anywhere}
+[data-panel=demand] fieldset,[data-panel=demand] label {min-width:0}
+[data-panel=demand] input:not([type=checkbox]),[data-panel=demand] select {width:100%;max-width:100%}
+[data-panel=demand] small {display:block}
+</style></head>
+<body><header class="topbar"><div><div class="crumb"><a href="editor.html">TFI / Central de Configurações</a> / Canais e fontes / Aquisição</div><h1>Aquisição multiprovedor</h1></div><span class="badge amber">Offline · REAL-02 NO-GO</span></header>
+<main class="content">
+<div class="banner"><strong>Configuração prospectiva.</strong> Nenhuma leitura de Outlook, Teams, cache ou banco. Habilitar é intenção, não autorização. O rascunho é mantido apenas nesta página; exporte os arquivos privados antes de fechar.</div>
+<section class="card"><h2>Versão do Outlook</h2><div class="grid"><div class="field"><label for="acq-preference">Preferência compartilhada (e-mail e agenda)</label><select id="acq-preference" aria-describedby="hint_acq-preference"><option value="Auto">Automático (prefere Novo Outlook)</option><option value="New">Novo Outlook</option><option value="Classic">Outlook clássico</option></select><details class="helper"><summary>Saiba mais</summary><p id="hint_acq-preference">Auto (padrão): prefere Novo Outlook detectado; utiliza Clássico somente quando Novo não foi detectado e Clássico foi detectado. Novo ou Clássico: escolha explícita compartilhada por E-mail e Agenda no modo Local. Não muda aplicativo padrão do Windows, não abre cliente e não alterna automaticamente por falha. A seleção não comprova autorização, cobertura ou capacidade.</p></details></div><div class="kpi"><small>Inventário e seleção nativa</small><strong id="acq-inventory"></strong><small>Graph e Synthetic não dependem desta escolha. Nenhuma troca por falha.</small></div></div></section>
+<section class="card"><h2>Diagnóstico por superfície</h2><span class="badge" id="acq-validity" role="status"></span><div class="table-wrap"><table><thead><tr><th>Superfície</th><th>Provedor</th><th>Configuração</th><th>Qualificação</th><th>Cliente local</th><th>Autorização</th><th>Disponibilidade</th><th>Cobertura</th><th>Aquisição</th></tr></thead><tbody id="acq-routes"></tbody></table></div><p class="note" id="acq-evidence-state" role="status"></p></section>
+<div id="acq-fields"></div>
+<section class="card"><h2>Arquivos de configuração e evidência</h2><div class="grid"><label>Importar configuração de aquisição<input type="file" accept=".json,application/json" id="acq-import-config"></label><label>Importar preferência Outlook<input type="file" accept=".json,application/json" id="acq-import-policy"></label><label>Importar diagnóstico nativo<input type="file" accept=".json,application/json" id="acq-import-evidence"></label></div><div class="actions"><button type="button" class="primary" id="acq-export-config">Exportar aquisição</button><button type="button" class="primary" id="acq-export-policy">Exportar preferência Outlook</button><button type="button" id="acq-reset">Restaurar exemplo</button></div><p role="status" aria-live="polite" id="acq-message"></p><div class="grid"><div class="kpi"><small>SHA-256 aquisição (bytes canônicos)</small><strong id="acq-hash-config"></strong></div><div class="kpi"><small>SHA-256 preferência</small><strong id="acq-hash-policy"></strong></div></div><details class="helper"><summary>Como inspecionar no PowerShell</summary><p>Exporte ambos os arquivos para pasta privada. Execute manualmente no repositório candidato, substituindo os caminhos; não execute em ambiente corporativo sem autorização. O resultado contém somente metadados de diagnóstico. Não é registro, aplicação ou homologação.</p><pre> &amp; .\src\operational\Inspect-TfiAcquisition.ps1 -ConfigurationPath '&lt;arquivo aquisição&gt;' -OutlookPolicyPath '&lt;arquivo preferência&gt;' -ProbeOutlookEnvironment -IncludeEvidence | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath '&lt;diagnóstico novo.json&gt;' -Encoding UTF8</pre><p>Importe o diagnóstico nesta tela. Editar qualquer campo invalida a associação. O SHA comprova correspondência de bytes, não autenticidade ou permissão. Não envie arquivos de configuração a terceiros.</p></details></section>
+</main><script type="application/json" id="acq-default">{
+  "Schema": "TFI.Acquisition.Config/1.0",
+  "Sources": [
+    {
+      "Surface": "TeamsMessages",
+      "InstanceId": "local-1",
+      "Enabled": false,
+      "Mode": "Auto",
+      "TenantId": "",
+      "ClientId": "",
+      "LocalDirectory": "",
+      "LocalFormat": "Unspecified"
+    },
+    {
+      "Surface": "OutlookEmail",
+      "InstanceId": "local-2",
+      "Enabled": false,
+      "Mode": "Auto",
+      "TenantId": "",
+      "ClientId": "",
+      "LocalDirectory": "",
+      "LocalFormat": "Unspecified"
+    },
+    {
+      "Surface": "TeamsAgenda",
+      "InstanceId": "local-3",
+      "Enabled": false,
+      "Mode": "Auto",
+      "TenantId": "",
+      "ClientId": "",
+      "LocalDirectory": "",
+      "LocalFormat": "Unspecified"
+    },
+    {
+      "Surface": "OutlookAgenda",
+      "InstanceId": "local-4",
+      "Enabled": false,
+      "Mode": "Auto",
+      "TenantId": "",
+      "ClientId": "",
+      "LocalDirectory": "",
+      "LocalFormat": "Unspecified"
+    }
+  ]
+}
+</script><script type="application/json" id="acq-policy-default">{
+  "Schema": "TFI.OutlookClient.Policy/1.0",
+  "Preference": "Auto"
+}
+</script><script type="application/json" id="acq-hints">{
+  "Schema": "TFI.Acquisition.Hints/1.0",
+  "Fields": {
+    "hint_Enabled": "Habilita a intenção de uso da superfície; não autoriza leitura. Padrão: falso.",
+    "hint_Mode": "Auto seleciona Local quando os dois identificadores estão vazios; Graph quando ambos são UUIDs válidos. Local e Graph explícitos não executam fallback. Synthetic somente laboratório.",
+    "hint_TenantId": "Identificador do tenant do aplicativo aprovado, fornecido pela TI. Não é senha. Deixe vazio com ClientId se não houver configuração Graph.",
+    "hint_ClientId": "Identificador do aplicativo aprovado, obtido junto à TI. Deve acompanhar TenantId; não informe segredo.",
+    "hint_InstanceId": "Identidade estável da origem no escopo do canal. Alterações exigem revisão de linhagem; coincidência entre canais não comprova identidade física compartilhada.",
+    "hint_LocalDirectory": "Diretório explicitamente qualificado para a origem. Não selecione raiz do perfil, cache interno ou dados corporativos não autorizados.",
+    "hint_LocalFormat": "Unspecified não qualifica leitura; ApprovedFeed exige fonte documentada e liberação; NativePending indica interface ainda não qualificada. Nenhum valor concede autorização.",
+    "hint_OutlookClientPreference": "Auto (padrão): prefere Novo Outlook detectado; utiliza Clássico somente quando Novo não foi detectado e Clássico foi detectado. Novo ou Clássico: escolha explícita compartilhada por E-mail e Agenda no modo Local. Não muda aplicativo padrão do Windows, não abre cliente e não alterna automaticamente por falha. A seleção não comprova autorização, cobertura ou capacidade."
+  },
+  "States": {
+    "Disabled": "Intenção de uso desligada.",
+    "NeedsConfiguration": "Dados obrigatórios ainda ausentes.",
+    "GraphApprovalRequired": "Gate institucional necessário.",
+    "NativeDecoderUnqualified": "Interface nativa ainda não comprovada.",
+    "LocalApprovalRequired": "Liberação da fonte ainda necessária.",
+    "SyntheticExplicit": "Modo fictício explícito; não representa operação real.",
+    "Invalid": "Configuração inválida.",
+    "NotProbed": "Disponibilidade ainda não observada.",
+    "Unknown": "Cobertura desconhecida; não interpretar como zero."
+  }
+}
+</script><script>'use strict';
+const TfiOperationalEvidence=(()=>{
+ // SHA-256 dos bytes exatos; associação de conteúdo, não assinatura de origem.
+ function digest(bytes){
+  const b=Array.from(bytes),bits=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);
+  for(let i=7;i>=0;i--)b.push(Math.floor(bits/2**(i*8))&255);
+  const h=[],k=[];for(let n=2;k.length<64;n++){let prime=true;for(let d=2;d*d<=n;d++)if(n%d===0){prime=false;break;}if(!prime)continue;if(h.length<8)h.push((Math.sqrt(n)%1*2**32)>>>0);k.push((Math.cbrt(n)%1*2**32)>>>0);}
+  const rr=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let j=0;j<b.length;j+=64){const w=[];for(let i=0;i<16;i++)w.push((b[j+4*i]<<24)|(b[j+4*i+1]<<16)|(b[j+4*i+2]<<8)|b[j+4*i+3]);for(let i=16;i<64;i++){const x=w[i-15],y=w[i-2];w.push(((rr(x,7)^rr(x,18)^(x>>>3))+(rr(y,17)^rr(y,19)^(y>>>10))+w[i-16]+w[i-7])|0);}
+   let [a,c,d,e,f,g,l,q]=h;for(let i=0;i<64;i++){const t=(q+(rr(f,6)^rr(f,11)^rr(f,25))+((f&g)^(~f&l))+k[i]+w[i])|0,u=((rr(a,2)^rr(a,13)^rr(a,22))+((a&c)^(a&d)^(c&d)))|0;q=l;l=g;g=f;f=(e+t)|0;e=d;d=c;c=a;a=(t+u)|0;}[a,c,d,e,f,g,l,q].forEach((v,i)=>h[i]=(h[i]+v)|0);
+  }return h.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('');
+ }
+ const fingerprint=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+ const revision=v=>typeof v==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$/.test(v);
+ function plan(v){
+  if(!v||!['TFI.Operational.Plan/1.0','TFI.Operational.Plan/1.1'].includes(v.Schema)||v.State!=='ValidatedSyntheticConfiguration'||v.RealSources!=='Prohibited'||v.Sound!=='Disabled'||!fingerprint(v.Fingerprint)||!revision(v.Revision))throw Error('Plano sintético nativo esperado.');
+  return {revision:v.Revision,fingerprint:v.Fingerprint,schema:v.Schema};
+ }
+ function history(v){
+  const list=Array.isArray(v)?v:[v];
+  if(!list.length||list.length>4096||list.some(x=>!x||!revision(x.Revision)||!fingerprint(x.Fingerprint)||typeof x.RegisteredUtc!=='string'||x.RegisteredUtc.length>64))throw Error('Histórico de revisões esperado.');
+  return list.map(x=>({revision:x.Revision,fingerprint:x.Fingerprint}));
+ }
+ function parse(kind,raw){
+  if(typeof raw!=='string'||raw.length>262144)throw Error('Evidência acima do limite.');
+  const v=JSON.parse(raw.replace(/^\ufeff/,''));
+  if(kind==='plan')return plan(v);
+  if(kind==='history')return history(v);
+  if(kind==='status'){
+   const p=plan(v?.Plan);
+   if(v.ActiveFingerprint!==p.fingerprint||typeof v.Name!=='string'||!/^wave05-ai-[a-f0-9]{32}$/.test(v.Name)||typeof v.DatabaseId!=='string'||!/^[a-f0-9]{32}$/.test(v.DatabaseId))throw Error('Status sem vínculo coerente.');
+   return {...p,lab:v.Name,databaseId:v.DatabaseId};
+  }
+  throw Error('Tipo de evidência desconhecido.');
+ }
+ function match(payload,bundle,evidence){
+  if(!payload||payload.snapshot!==JSON.stringify(bundle))return {plan:false,history:false,status:false};
+  const matches=v=>v?.fingerprint===payload.fingerprint&&v.revision===bundle.Revision;
+  const validPlan=v=>matches(v)&&v.schema===(bundle.Schema==='TFI.Operational.Bundle/1.1'?'TFI.Operational.Plan/1.1':'TFI.Operational.Plan/1.0');
+  return {plan:validPlan(evidence.plan)||validPlan(evidence.status),history:(evidence.history??[]).some(matches),status:validPlan(evidence.status)};
+ }
+ return {digest,parse,match};
+})();
+
+'use strict';
+const TfiAcquisitionModel=(()=>{
+ const surfaces=['TeamsMessages','OutlookEmail','TeamsAgenda','OutlookAgenda'];
+ const fields=['Surface','InstanceId','Enabled','Mode','TenantId','ClientId','LocalDirectory','LocalFormat'];
+ const uuid=s=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)&&s!=='00000000-0000-0000-0000-000000000000';
+ const exact=(v,keys)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(v,k));
+ const formats=['Unspecified','ApprovedFeed','NativePending'];
+ function route(s){
+  if(!exact(s,fields)||!surfaces.includes(s.Surface)||typeof s.InstanceId!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(s.InstanceId)||typeof s.Enabled!=='boolean'||!['Auto','Local','Graph','Synthetic'].includes(s.Mode)||typeof s.TenantId!=='string'||typeof s.ClientId!=='string'||typeof s.LocalDirectory!=='string'||s.LocalDirectory.length>260||/[\x00-\x1f\x7f]/.test(s.LocalDirectory)||!formats.includes(s.LocalFormat))throw Error('TFI_LOCAL_CONFIG');
+  const has=!!s.TenantId;
+  if(has!==!!s.ClientId||(has&&(!uuid(s.TenantId)||!uuid(s.ClientId)))||(s.Mode==='Graph'&&!has))throw Error('TFI_LOCAL_GRAPH_CONFIG');
+  const mode=s.Mode==='Auto'?(has?'Graph':'Local'):s.Mode;
+  const state=!s.Enabled?'Disabled':mode==='Local'&&(!s.LocalDirectory.trim()||s.LocalFormat==='Unspecified')?'NeedsConfiguration':mode==='Synthetic'?'SyntheticExplicit':mode==='Graph'?'GraphApprovalRequired':s.LocalFormat==='NativePending'?'NativeDecoderUnqualified':'LocalApprovalRequired';
+  return {Surface:s.Surface,SelectedMode:mode,ConfigurationState:state,CanAcquire:false,Coverage:'Unknown',FallbackOnDenied:false};
+ }
+ function configuration(v){
+  if(!exact(v,['Schema','Sources'])||v.Schema!=='TFI.Acquisition.Config/1.0'||!Array.isArray(v.Sources)||v.Sources.length!==4||surfaces.some(s=>v.Sources.filter(x=>x&&x.Surface===s).length!==1))throw Error('TFI_ACQ_CONFIG_SHAPE');
+  return {Schema:v.Schema,Sources:surfaces.map(s=>{const x=v.Sources.find(x=>x.Surface===s);route(x);return Object.fromEntries(fields.map(k=>[k,x[k]]));})};
+ }
+ function policy(v){
+  if(!exact(v,['Schema','Preference'])||v.Schema!=='TFI.OutlookClient.Policy/1.0'||!['Auto','New','Classic'].includes(v.Preference))throw Error('TFI_ACQ_OUTLOOK_POLICY');
+  return {Schema:v.Schema,Preference:v.Preference};
+ }
+ const serialize=v=>JSON.stringify(v,null,2)+'\n';
+ function evidence(v,hashes,config,pref){
+  if(!v||v.Schema!=='TFI.Acquisition.Inspection/1.2'||v.ConfigurationValid!==true||v.OperationalReady!==false||v.Error!==null||
+      !v.InputFingerprint||v.InputFingerprint.ConfigurationSha256!==hashes.config||v.InputFingerprint.OutlookPolicySha256!==hashes.policy||
+      typeof v.ObservedUtc!=='string'||!Number.isFinite(Date.parse(v.ObservedUtc))||!Array.isArray(v.Sources)||v.Sources.length!==4)throw Error('TFI_ACQ_EVIDENCE_MISMATCH');
+  const sel=v.OutlookClient, inv=v.OutlookInventory;
+  if(!sel||!inv||inv.Schema!=='TFI.OutlookClient.Inventory/1.0'||!['Present','NotDetected','Unknown'].includes(inv.New)||!['Present','NotDetected','Unknown'].includes(inv.Classic)||![true,false,null].includes(inv.NewRunning)||![true,false,null].includes(inv.ClassicRunning)||inv.NewRunning===true&&inv.New!=='Present'||inv.ClassicRunning===true&&inv.Classic!=='Present'||sel.Preference!==pref.Preference||sel.CanAcquire!==false||sel.FallbackOnFailure!==false||sel.Authorization!=='NotEstablished'||sel.Coverage!=='Unknown')throw Error('TFI_ACQ_EVIDENCE_SELECTION');
+  const selected=pref.Preference==='Auto'?(inv.New==='Present'?'New':inv.New==='NotDetected'&&inv.Classic==='Present'?'Classic':null):pref.Preference;
+  const state=selected===null?(inv.New==='Unknown'||inv.Classic==='Unknown'?'InventoryIncomplete':'NoClientDetected'):(inv[selected]==='Present'?'Selected':inv[selected]==='Unknown'?'InventoryIncomplete':'SelectedClientNotDetected');
+  if(sel.SelectedClient!==selected||sel.State!==state)throw Error('TFI_ACQ_EVIDENCE_SELECTION');
+  const qualification=selected==='New'?'NativeInterfaceUnproven':selected==='Classic'?'NativeLabPending':'Unknown';
+  if(sel.Qualification!==qualification)throw Error('TFI_ACQ_EVIDENCE_SELECTION');
+  const rows=config.Sources.map(s=>{
+   const local=route(s),matches=v.Sources.filter(x=>x&&x.Surface===s.Surface);
+   if(matches.length!==1)throw Error('TFI_ACQ_EVIDENCE_ROUTE');
+   const x=matches[0], outlook=local.SelectedMode==='Local'&&s.Surface.startsWith('Outlook');
+   const q=outlook?qualification:local.SelectedMode==='Graph'?'InstitutionalGateRequired':local.SelectedMode==='Synthetic'?'LaboratoryOnly':'NativeInterfaceUnproven';
+   if(x.SelectedMode!==local.SelectedMode||x.ConfigurationState!==local.ConfigurationState||x.Qualification!==q||x.Authorization!=='NotEstablished'||x.Availability!=='NotProbed'||x.Coverage!=='Unknown'||x.CanAcquire!==false||x.FallbackOnDenied!==false||x.Error!==null||
+     (outlook&&(x.SelectedClient!==selected||x.ClientSelectionState!==state)))throw Error('TFI_ACQ_EVIDENCE_ROUTE');
+   return {...local,Qualification:q,Authorization:'NotEstablished',Availability:'NotProbed',SelectedClient:outlook?selected:null};
+  });
+  return {ObservedUtc:v.ObservedUtc,New:inv.New,Classic:inv.Classic,NewRunning:inv.NewRunning,ClassicRunning:inv.ClassicRunning,SelectedClient:selected,State:state,Rows:rows};
+ }
+ return {surfaces,fields,formats,route,configuration,policy,serialize,evidence};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=TfiAcquisitionModel;
+
+'use strict';
+(()=>{
+ const M=TfiAcquisitionModel,by=id=>document.getElementById(id), clone=x=>JSON.parse(JSON.stringify(x));
+ const configDefault=JSON.parse(by('acq-default').textContent),policyDefault=JSON.parse(by('acq-policy-default').textContent),hints=JSON.parse(by('acq-hints').textContent);
+ const names={TeamsMessages:'Teams · Mensagens',TeamsAgenda:'Teams · Agenda',OutlookEmail:'Outlook · E-mail',OutlookAgenda:'Outlook · Agenda'};
+ const labels={Enabled:'Habilitar intenção de uso',Mode:'Provedor de aquisição',InstanceId:'Identidade da fonte',TenantId:'Tenant ID',ClientId:'Client ID',LocalDirectory:'Diretório local qualificado',LocalFormat:'Formato local'};
+ const modes={Auto:'Automático',Local:'Local',Graph:'Microsoft Graph',Synthetic:'Sintético'};
+ const formats={Unspecified:'Não definido',ApprovedFeed:'Feed aprovado (pendente de liberação)',NativePending:'Interface nativa não qualificada'};
+ const statusLabels={Disabled:'Desabilitado',NeedsConfiguration:'Configuração incompleta',GraphApprovalRequired:'Aguardando gate Graph',NativeDecoderUnqualified:'Interface não qualificada',LocalApprovalRequired:'Aguardando autorização local',SyntheticExplicit:'Laboratório sintético',Invalid:'Inválido',NotProbed:'Não consultada',Unknown:'Desconhecida',NotEstablished:'Não comprovada',NativeLabPending:'Laboratório clássico pendente',NativeInterfaceUnproven:'Interface local não comprovada',InstitutionalGateRequired:'Gate institucional',LaboratoryOnly:'Somente laboratório',Present:'Detectado',NotDetected:'Não detectado',InventoryIncomplete:'Inventário inconclusivo',NoClientDetected:'Nenhum cliente detectado',Selected:'Selecionado',SelectedClientNotDetected:'Cliente selecionado não detectado',New:'Novo Outlook',Classic:'Outlook clássico'};
+ const label=v=>statusLabels[v]||modes[v]||'Não definido';
+ let config=clone(configDefault),policy=clone(policyDefault),evidence=null,epoch=0;
+ const controls=new Map();
+ const enc=new TextEncoder();
+ const digest=s=>TfiOperationalEvidence.digest(enc.encode(s));
+ const snapshot=()=>{const c=M.configuration(config),p=M.policy(policy);return {c,p,configText:M.serialize(c),policyText:M.serialize(p)}};
+ const hashes=s=>({config:digest(s.configText),policy:digest(s.policyText)});
+ function node(tag,txt,cls){const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el;}
+ function option(value,txt){const el=node('option',txt);el.value=value;return el;}
+ function message(txt){by('acq-message').textContent=txt;}
+ function invalidate(){epoch++;evidence=null;}
+ function drawFields(){
+  const root=by('acq-fields');root.replaceChildren();controls.clear();
+  for(const s of config.Sources){
+   const section=node('section',undefined,'card');section.append(node('h2',names[s.Surface]));const grid=node('div',undefined,'grid');
+   for(const k of ['Enabled','Mode','InstanceId','TenantId','ClientId','LocalDirectory','LocalFormat']){
+    const id='acq-'+s.Surface+'-'+k,helpId='hint_'+id,field=node('div',undefined,'field'),lab=node('label',labels[k]);lab.htmlFor=id;
+    let input;if(k==='Mode'||k==='LocalFormat'){input=node('select');for(const [value,txt] of Object.entries(k==='Mode'?modes:formats))input.append(option(value,txt));}
+    else{input=node('input');input.type=k==='Enabled'?'checkbox':'text';if(k!=='Enabled')input.maxLength=k==='LocalDirectory'?260:k==='InstanceId'?128:36;input.autocomplete='off';input.spellcheck=false;}
+    input.id=id;input.setAttribute('aria-describedby',helpId);if(k==='Enabled')input.checked=s[k];else input.value=s[k];
+    const detail=node('details',undefined,'helper');const summary=node('summary','Saiba mais');summary.setAttribute('aria-label','Ajuda: '+labels[k]);const help=node('p',hints.Fields['hint_'+k]);help.id=helpId;detail.append(summary,help);
+    input.addEventListener('input',()=>{s[k]=k==='Enabled'?input.checked:input.value;invalidate();refresh();});
+    field.append(lab,input,detail);grid.append(field);controls.set(id,input);
+   }
+   section.append(grid);root.append(section);
+  }
+  by('acq-preference').value=policy.Preference;
+ }
+ function refresh(){
+  const body=by('acq-routes');body.replaceChildren();
+  let valid=true;
+  for(const s of config.Sources){
+   let route;try{route=M.route(s);}catch{valid=false;route={Surface:s.Surface,SelectedMode:null,ConfigurationState:'Invalid'};}
+   const ev=evidence?.Rows.find(x=>x.Surface===s.Surface),row=node('tr');
+   for(const t of [names[s.Surface],label(route.SelectedMode),label(route.ConfigurationState),ev?label(ev.Qualification):'Não comprovada',ev?label(ev.SelectedClient):s.Surface.startsWith('Outlook')&&route.SelectedMode==='Local'?'Aguardando inventário':'Não aplicável','Não comprovada','Não consultada','Desconhecida','Bloqueada'])row.append(node('td',t));
+   body.append(row);
+  }
+  let s;try{s=snapshot();}catch{valid=false;}
+  by('acq-export-config').disabled=!valid;by('acq-export-policy').disabled=!valid;by('acq-import-evidence').disabled=!valid;
+  by('acq-validity').textContent=valid?'Configuração consistente para inspeção':'Configuração inválida — revise IDs e campos';
+  by('acq-validity').className='badge '+(valid?'green':'red');
+  by('acq-hash-config').textContent=s?hashes(s).config:'Indisponível';
+  by('acq-hash-policy').textContent=s?hashes(s).policy:'Indisponível';
+  by('acq-inventory').textContent=evidence?'Novo: '+label(evidence.New)+' · Clássico: '+label(evidence.Classic)+' · Seleção: '+label(evidence.SelectedClient)+' · '+label(evidence.State):'Inventário não associado ao rascunho. Exporte os dois arquivos e importe a inspeção nativa.';
+  by('acq-evidence-state').textContent=evidence?'Evidência compatível por hash (não autenticada) · '+evidence.ObservedUtc:'Nenhuma evidência associada';
+ }
+ async function readFile(input,limit){
+  const file=input.files?.[0];input.value='';if(!file||file.size<1||file.size>limit)throw Error('Arquivo ausente ou acima do limite.');
+  const bytes=await file.arrayBuffer();if(bytes.byteLength>limit)throw Error('Limite.');
+  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+ }
+ function download(name,text){const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));const a=node('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),0);message('Download solicitado. Confirme os arquivos gravados localmente; nenhum dado foi aplicado.');}
+ by('acq-preference').addEventListener('change',e=>{policy.Preference=e.target.value;invalidate();refresh();});
+ by('acq-export-config').addEventListener('click',()=>download('tfi-acquisition.json',snapshot().configText));
+ by('acq-export-policy').addEventListener('click',()=>download('tfi-outlook-client.json',snapshot().policyText));
+ for(const [id,kind] of [['acq-import-config','config'],['acq-import-policy','policy'],['acq-import-evidence','evidence']]){
+  by(id).addEventListener('change',async e=>{
+   const started=epoch;
+   try{
+    const data=await readFile(e.target,kind==='policy'?4096:262144);
+    if(epoch!==started)throw Error('Rascunho mudou durante a leitura; importe novamente.');
+    if(kind==='config'){const next=M.configuration(data);invalidate();config=next;drawFields();message('Configuração carregada. Exporte os bytes canônicos antes da inspeção.');}
+    else if(kind==='policy'){const next=M.policy(data);invalidate();policy=next;drawFields();message('Preferência carregada. Exporte os bytes canônicos antes da inspeção.');}
+    else{const s=snapshot();evidence=M.evidence(data,hashes(s),s.c,s.p);epoch++;message('Evidência associada por hash. Não comprova autorização nem coleta.');}
+    refresh();
+   }catch{message('Importação recusada: formato, conteúdo ou vínculo incompatível. Rascunho preservado.');}
+  });
+ }
+ by('acq-reset').addEventListener('click',()=>{if(!window.confirm('Restaurar o exemplo e descartar o rascunho local?'))return;invalidate();config=clone(configDefault);policy=clone(policyDefault);drawFields();refresh();message('Modelo restaurado.');});
+ drawFields();refresh();
+})();
+</script></body></html>

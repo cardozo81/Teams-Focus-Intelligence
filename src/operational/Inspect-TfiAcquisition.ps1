@@ -1,13 +1,14 @@
 ﻿#requires -Version 5.1
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$ConfigurationPath,
-      [string]$OutlookPolicyPath='',[switch]$ProbeOutlookEnvironment)
+      [string]$OutlookPolicyPath='',[switch]$ProbeOutlookEnvironment,[switch]$IncludeEvidence)
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 # Inspeção declarativa; não abre fonte, cliente, rede ou banco.
 $surfaces=@('TeamsMessages','OutlookEmail','TeamsAgenda','OutlookAgenda')
 $root=Split-Path -Parent $PSScriptRoot
 try {
+    if ($IncludeEvidence -and (-not $OutlookPolicyPath.Length -or -not $ProbeOutlookEnvironment)) {throw 'TFI_ACQ_EVIDENCE_PARAMETERS'}
     $file=[IO.FileInfo]::new([IO.Path]::GetFullPath($ConfigurationPath))
     if (-not $file.Exists -or $file.Length -lt 1 -or $file.Length -gt 262144) {throw 'TFI_ACQ_CONFIG_FILE'}
     $bytes=[IO.File]::ReadAllBytes($file.FullName)
@@ -73,6 +74,17 @@ try {
                 $row | Add-Member -NotePropertyName ClientSelectionState -NotePropertyValue $selection.State
             }
         }
+    }
+    if ($IncludeEvidence) {
+        $sha=[Security.Cryptography.SHA256]::Create()
+        try {
+            $configHash=[BitConverter]::ToString($sha.ComputeHash($bytes)).Replace('-','').ToLowerInvariant()
+            $policyHash=[BitConverter]::ToString($sha.ComputeHash($policyBytes)).Replace('-','').ToLowerInvariant()
+        } finally {$sha.Dispose()}
+        $report.Schema='TFI.Acquisition.Inspection/1.2'
+        $report | Add-Member -NotePropertyName InputFingerprint -NotePropertyValue ([pscustomobject]@{ConfigurationSha256=$configHash;OutlookPolicySha256=$policyHash})
+        $report | Add-Member -NotePropertyName OutlookInventory -NotePropertyValue $inventory
+        $report | Add-Member -NotePropertyName ObservedUtc -NotePropertyValue ([datetime]::UtcNow.ToString('o'))
     }
     $report
 } catch {
