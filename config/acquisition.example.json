@@ -1,0 +1,45 @@
+{
+  "Schema": "TFI.Acquisition.Config/1.0",
+  "Sources": [
+    {
+      "Surface": "TeamsMessages",
+      "InstanceId": "local-1",
+      "Enabled": false,
+      "Mode": "Auto",
+      "TenantId": "",
+      "ClientId": "",
+      "LocalDirectory": "",
+      "LocalFormat": "Unspecified"
+    },
+    {
+      "Surface": "OutlookEmail",
+      "InstanceId": "local-2",
+      "Enabled": false,
+      "Mode": "Auto",
+      "TenantId": "",
+      "ClientId": "",
+      "LocalDirectory": "",
+      "LocalFormat": "Unspecified"
+    },
+    {
+      "Surface": "TeamsAgenda",
+      "InstanceId": "local-3",
+      "Enabled": false,
+      "Mode": "Auto",
+      "TenantId": "",
+      "ClientId": "",
+      "LocalDirectory": "",
+      "LocalFormat": "Unspecified"
+    },
+    {
+      "Surface": "OutlookAgenda",
+      "InstanceId": "local-4",
+      "Enabled": false,
+      "Mode": "Auto",
+      "TenantId": "",
+      "ClientId": "",
+      "LocalDirectory": "",
+      "LocalFormat": "Unspecified"
+    }
+  ]
+}

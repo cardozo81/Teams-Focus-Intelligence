@@ -1,0 +1,11 @@
+﻿@{
+    RootModule='TFI.Source.Local.psm1'
+    ModuleVersion='0.1.0'
+    GUID='f27d7ac6-a454-4df8-aab6-bc7c283f5e31'
+    PowerShellVersion='5.1'
+    CompatiblePSEditions=@('Desktop')
+    FunctionsToExport=@('Resolve-TfiAcquisitionRoute','Get-TfiLocalLabBatch')
+    CmdletsToExport=@()
+    VariablesToExport=@()
+    AliasesToExport=@()
+}
