@@ -151,7 +151,7 @@ ORDER BY message,revision LIMIT 301
         Assert-7B (@($topics.Rows|Where-Object State -CEQ 'Candidate').Count -gt 0 -and @($topics.Rows|Where-Object State -CEQ 'UnverifiedRevision').Count -eq 0) 'corpus e hashes das revisoes verificados'
         Assert-7B (@($topics.Rows | Where-Object {@($_.PSObject.Properties.Name|Where-Object {$_ -cnotin @('Day','Partition','State','Topic','Count','Demand')}).Count}).Count -eq 0) 'projecao sem corpo, thread ou identidade de mensagem'
         $topicInput=Get-7BTopicInput $store $settings.Outlook.InstanceId
-        $changed=@($topicInput.Rows | Select-Object *)
+        $changed=@(foreach ($row in $topicInput.Rows) {$row.Clone()})
         $changed[0].fingerprint=('0'*64)
         $bad=Get-TfiOutlookTopicProjection $settings.Outlook.InstanceId $topicInput.Frontier $changed $changed.Count
         Assert-7B ($bad.State -ceq 'Available' -and ($bad.Rows|Where-Object State -CEQ 'UnverifiedRevision'|Measure-Object Count -Sum).Sum -eq 1) 'hash de revisao divergente nao autoriza tema'
