@@ -1148,7 +1148,6 @@ function Get-TfiMetricContributions {
                 PolicyVersion=$e.PolicyVersion;ConfigurationVersion=$e.ConfigurationVersion;ChannelProfileVersion=$e.ChannelProfileVersion
                 EventId=$e.EventId;EventRevision=$e.EventRevision;ContributionId=('mc-'+$idHash);Method=$Method
             }
-            if (-not (TFI.Contracts\Test-TfiContract -Contract MetricContribution -Value $row).IsValid) { throw 'Contribuição inválida.' }
             if (-not $uniqueIds.Add($row.ContributionId)) { throw 'Identidade duplicada.' }
             $rows.Add($row)
         }
@@ -1219,6 +1218,10 @@ function Get-TfiMetricContributions {
                 }
             }
         }
+        # O envelope é produzido internamente, com no máximo 76 linhas ordinárias.
+        # Validação integral antes de retorno: mesmos contratos e invariantes por linha,
+        # uma leitura de catálogo por lote, sem devolver contribuições parciais.
+        if (-not (TFI.Contracts\Test-TfiContract -Contract MetricContribution -MetricRows ($rows.ToArray())).IsValid) { throw 'Contribuição inválida.' }
         $previousRevision=$null
         if ($decision -ceq 'Correction') { $previousRevision=[long]$prior.EventRevision }
         if ($h1) {

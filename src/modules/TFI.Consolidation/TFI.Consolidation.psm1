@@ -103,7 +103,7 @@ function Update-TfiConGroup($Group,$Row,$Method,[int]$Sign) {
     }
 }
 
-function Add-TfiConEnvelope($ctx,$plan,$tx,$m,[bool]$fromState,$MaxEnvelopes,$timers) {
+function Add-TfiConEnvelope($ctx,$plan,$tx,$m,[bool]$fromState,$MaxEnvelopes,$timers,[switch]$ProjectionOnly) {
     $validate=$plan.Validator
     $tx.Failure=if ($fromState) {'TFI_CON_STATE'} else {'TFI_CON_ENVELOPE'}
     $legacyFields=@('State','Contributions','StockAction','DeliveryId','PreviousRevision','Error')
@@ -282,6 +282,11 @@ function Add-TfiConEnvelope($ctx,$plan,$tx,$m,[bool]$fromState,$MaxEnvelopes,$ti
     }
     if ($byMetric.Count -ne $expected.Count) { throw 'METRIC_SET' }
     foreach ($id in $expected) { if (-not $byMetric.ContainsKey($id)) { throw 'METRIC_SET' } }
+    # A projeção durável usa contexto descartável por envelope. Todos os contratos,
+    # identidade, revisões, janela e totais já foram verificados; a transação SQLite
+    # é responsável pelo estoque, acumuladores e retrações. Não materializar um
+    # segundo estoque transitório que nunca será retornado ao chamador.
+    if ($ProjectionOnly) { return }
     if ($timers) { $timers.Semantics.Stop(); $timers.Accumulators.Start() }
     $touched=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     if ($m.StockAction -cne 'None' -and $null -ne $old) {
@@ -556,7 +561,7 @@ function ConvertTo-TfiConsolidationProjection($Envelope,$Plan,$Integrity) {
         if ($i.ReasonCode -ceq 'RepeatedDelivery') { $ctx.Ledger.Add($Envelope.DeliveryId,'VerifiedByIntegrity') }
     }
     $tx=@{Replays=0;Rejected=0;Accepted=0;Failure='TFI_CON_ENVELOPE'}
-    try { Add-TfiConEnvelope $ctx $Plan $tx $Envelope $false 1 $null }
+    try { Add-TfiConEnvelope $ctx $Plan $tx $Envelope $false 1 $null -ProjectionOnly }
     catch { throw $tx.Failure }
     $rows=@(foreach ($r in $Envelope.Contributions) {
         [ordered]@{Id=$r.ContributionId;Metric=$r.MetricId;Version=$r.MetricVersion;Scope=$Plan.Defs[$r.MetricId].Scope

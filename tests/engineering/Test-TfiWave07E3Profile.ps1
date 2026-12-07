@@ -3,6 +3,7 @@
 param(
     [Parameter(Mandatory)][ValidatePattern('\A[a-f0-9]{40}\z')][string]$ExpectedSha,
     [Parameter(Mandatory)][ValidatePattern('\A[a-f0-9]{40}\z')][string]$ExpectedTree,
+    [ValidateSet('All','Metrics','Consolidation','Profile','Supervisor')][string]$Phase='All',
     [string]$PriorPipelineEvidence=(Join-Path $env:TEMP 'tfi-wave07e2-19f3ea45f9e54a399b6640e869f5ce42/pipeline-candidate-70.json')
 )
 Set-StrictMode -Version Latest
@@ -20,7 +21,7 @@ function Assert-7E3([bool]$Pass,[string]$Name) {
 }
 function Assert-7E3Identity {
     if ((git rev-parse HEAD) -cne $ExpectedSha -or (git rev-parse 'HEAD^{tree}') -cne $ExpectedTree -or
-        (git rev-parse 'HEAD^') -cne $base -or @(git status --porcelain -uall).Count) {throw 'TFI_7E3_IDENTITY'}
+        (git rev-parse 'HEAD^') -cne 'c79dc82594682d3da2b4c0c344d007e7e9e501a5' -or (git rev-parse 'HEAD^^') -cne $base -or @(git status --porcelain -uall).Count) {throw 'TFI_7E3_IDENTITY'}
 }
 function Read-7E3Json([string]$Path) {
     if (-not [IO.File]::Exists($Path) -or ([IO.FileInfo]::new($Path)).Length -gt 1048576) {throw 'TFI_7E3_EVIDENCE'}
@@ -35,7 +36,8 @@ try {
     Assert-7E3Identity
     $allow=@('src/modules/TFI.PersistentPipeline/TFI.PersistentPipeline.psm1','src/Start-TfiMultichannelMonitor.ps1',
         'src/MultichannelSynthetic.ps1','src/HeterogeneousSynthetic.ps1','tests/engineering/Invoke-TfiWave07E2Probe.ps1',
-        'tests/engineering/Test-TfiWave07E3Profile.ps1','docs/engineering/TFI-WAVE-07E3.md')
+        'tests/engineering/Test-TfiWave07E3Profile.ps1','docs/engineering/TFI-WAVE-07E3.md',
+        'src/modules/TFI.Metrics/TFI.Metrics.psm1','src/modules/TFI.Consolidation/TFI.Consolidation.psm1')
     $delta=@(git diff --name-only $base HEAD)
     Assert-7E3 ($LASTEXITCODE -eq 0 -and $delta.Count -eq $allow.Count -and @($delta|Where-Object {$_ -cnotin $allow}).Count -eq 0) 'exact delta'
     foreach ($rel in $delta) {
@@ -59,12 +61,23 @@ try {
     Write-Host "TFI_7E3_ENV SHA=$ExpectedSha TREE=$ExpectedTree PS=$($PSVersionTable.PSVersion) OS=$([Environment]::OSVersion.Version)"
     Write-Host "TFI_7E3_EVIDENCE $dir"
     $probe=Join-Path $PSScriptRoot 'Invoke-TfiWave07E2Probe.ps1'
+    foreach ($suite in @('Metrics','Consolidation')) {
+        if ($Phase -cin @('All',$suite)) {
+            Write-Host "TFI_7E3_SUITE_START $suite"
+            & $exe -NoProfile -NonInteractive -File (Join-Path $root "tests/unit/Test-Tfi$suite.ps1") | Out-Host
+            if ($LASTEXITCODE -ne 0) {throw "TFI_7E3_SUITE_FAIL $suite"}
+            Assert-7E3Identity
+            Write-Host "TFI_7E3_SUITE_OK $suite"
+        }
+    }
+    if ($Phase -cin @('All','Profile')) {
     $file=Join-Path $dir 'pipeline-profile-70.json'
     & $exe -NoProfile -NonInteractive -File $probe -Root $root -ExpectedSha $ExpectedSha -ExpectedTree $ExpectedTree -Mode Pipeline -Size 70 -BudgetSeconds 300 -ProfileStages -Output $file | Out-Host
     if ($LASTEXITCODE -ne 0) {throw 'TFI_7E3_PROFILE_CHILD'}
     $data=Read-7E3Json $file
-    Assert-7E3 ($data.SHA -ceq $ExpectedSha -and $data.Tree -ceq $ExpectedTree -and $data.Mode -ceq 'Pipeline' -and
-        $data.Result.State -ceq 'Complete' -and $data.Result.Revisions -eq 70 -and $data.Result.Canonical -ceq $prior.Result.Canonical) 'profile preserves durable domain'
+    Assert-7E3 ($data.SHA -ceq $ExpectedSha -and $data.Tree -ceq $ExpectedTree -and $data.Mode -ceq 'Pipeline') 'profile identity'
+    Write-Host ('TFI_7E3_PROFILE_RAW '+(ConvertTo-Json -InputObject $data -Depth 20 -Compress))
+    Assert-7E3 ($data.Result.State -ceq 'Complete' -and $data.Result.Revisions -eq 70 -and $data.Result.Canonical -ceq $prior.Result.Canonical) 'profile preserves durable domain'
     $batchStages=@('State','Collection','SourcePolicy','Normalization','History','LedgerPreparation','Integrity','LedgerIndex','Commit')
     $eventStages=@('EventDispatch','MessageAnalysis','AnalysisSerialization','Classification','AttentionStatePreparation','Attention',
         'AttentionStateMaterialization','Metrics','ClassificationVersionCheck','ConsolidationEnvelope','ChangeMaterialization')
@@ -80,6 +93,8 @@ try {
     Assert-7E3 ($total -gt 0 -and $accounted -gt 0 -and $accounted -le ($total+1)) 'non-overlapping durations'
     Write-Host ('TFI_7E3_STAGE_PROFILE '+(ConvertTo-Json -InputObject @($stages|Sort-Object TotalMs -Descending) -Depth 6 -Compress))
     Write-Host ('TFI_7E3_PROFILE_SUM '+(ConvertTo-Json -InputObject ([pscustomobject]@{ProcessingMs=$total;AccountedMs=$accounted;WallMs=$data.WallMs;PriorWallMs=$prior.WallMs;SHA256=(Get-FileHash -LiteralPath $file).Hash}) -Compress))
+    }
+    if ($Phase -cin @('All','Supervisor')) {
     # Prova negativa de escopo antes de criar qualquer laboratório.
     . (Join-Path $root 'src/MultichannelSynthetic.ps1')
     $rejected=$false
@@ -96,6 +111,7 @@ try {
         $d.Result.EngineeringExecution.Scope -ceq 'AdmissionAtSafeBoundary' -and $d.Result.Demand.Operations.Pending -eq 0 -and
         (Get-FileHash -LiteralPath $d.Result.Report -Algorithm SHA256).Hash -ceq $d.Result.ReportSHA256) 'bounded admission and final report'
     Write-Host ('TFI_7E3_BUDGET '+(ConvertTo-Json -InputObject ([pscustomobject]@{Observations=$d.Result.Observations;Rounds=$d.Result.Rounds;Execution=$d.Result.EngineeringExecution;WallMs=$d.WallMs;SHA256=(Get-FileHash -LiteralPath $file).Hash}) -Depth 6 -Compress))
+    }
     Assert-7E3Identity
-    Write-Host "TFI_7E3_PROFILE_GATE_OK checks=$checks; optimization and full capacity still pending"
+    Write-Host "TFI_7E3_PROFILE_GATE_OK phase=$Phase checks=$checks; full capacity still pending"
 } finally {Pop-Location}
