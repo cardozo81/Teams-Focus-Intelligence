@@ -165,11 +165,12 @@ function Get-TfiSyntheticBatch {
                 if ($events.Count -eq 0) { $i++; $availability='Unavailable'; $state='Unavailable' }
                 break
             }
-            if (-not (TFI.Contracts\Test-TfiContract -Contract SourceEvent -Value $event).IsValid) {
-                return (New-TfiSyntheticFailure 'TFI_SYN_CONTRACT' '$.Events')
-            }
             $events.Add($event)
             $i++
+        }
+        # Validar o lote integral antes de expor eventos/cursor; sem cache entre chamadas.
+        if ($events.Count -gt 0 -and -not (TFI.Contracts\Test-TfiContract -Contract SourceEvent -SourceRows ($events.ToArray())).IsValid) {
+            return (New-TfiSyntheticFailure 'TFI_SYN_CONTRACT' '$.Events')
         }
         $complete = ($i -eq $total)
         if ($complete -and $state -ceq 'Available') { $state = 'Completed' }

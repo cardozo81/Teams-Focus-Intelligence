@@ -222,13 +222,16 @@ function Test-TfiInvariants {
     }
 }
 
-# Porta em lote restrita às duas populações do ENG-09. O catálogo, os planos e
-# as provas de strings são privados da chamada. O caminho escalar continua independente.
-function Test-TfiMetricBatch([string]$Contract,[object[]]$Rows) {
+# Porta em lote restrita às duas populações ENG-09 ou SourceEvent (via SourceRows).
+# O catálogo, planos e provas de strings são privados da chamada. Caminho escalar independente.
+# SourceRows não altera a autorização da fonte; é validação de contrato, não aquisição.
+function Test-TfiMetricBatch([string]$Contract,[object[]]$Rows,[switch]$SourceBatch) {
     $errors=[Collections.Generic.List[object]]::new()
     $index=-1
     try {
-        if ($Contract -cnotin @('MetricContribution','ConsolidatedMetric') -or $Rows.Count -lt 1 -or $Rows.Count -gt 128) {
+        $allowed=if ($SourceBatch) {$Contract -ceq 'SourceEvent' -and $Rows.Count -le 100}
+        else {$Contract -cin @('MetricContribution','ConsolidatedMetric') -and $Rows.Count -le 128}
+        if (-not $allowed -or $Rows.Count -lt 1) {
             throw 'BATCH'
         }
         $catalog=Get-TfiValidationCatalog
@@ -299,9 +302,11 @@ function Test-TfiContract {
     param(
         [Parameter(Mandatory,Position=0)][string]$Contract,
         [Parameter(Mandatory,Position=1,ParameterSetName='Single')][AllowNull()][AllowEmptyCollection()]$Value,
-        [Parameter(Mandatory,ParameterSetName='Batch')][AllowEmptyCollection()][object[]]$MetricRows
+        [Parameter(Mandatory,ParameterSetName='Batch')][AllowEmptyCollection()][object[]]$MetricRows,
+        [Parameter(Mandatory,ParameterSetName='SourceBatch')][AllowEmptyCollection()][object[]]$SourceRows
     )
     if ($PSCmdlet.ParameterSetName -eq 'Batch') { return (Test-TfiMetricBatch $Contract $MetricRows) }
+    if ($PSCmdlet.ParameterSetName -eq 'SourceBatch') { return (Test-TfiMetricBatch $Contract $SourceRows -SourceBatch) }
     $errors = [System.Collections.Generic.List[object]]::new()
     try {
         $catalog = Get-TfiValidationCatalog
