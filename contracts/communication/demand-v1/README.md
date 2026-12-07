@@ -17,3 +17,9 @@ Estados de associação `Proven`, `Candidate`, `Multiple`, `Contradictory` e `No
 Tempo UTC para comparações. Dia civil, granularidade semanal iniciada na segunda e apresentações usam America/Sao_Paulo. Teams usa instante da observação da revisão, Outlook o instante de ocorrência disponível no histórico, agenda a observação da representação. Prazo civil tem fim exclusivo ao próximo dia/minuto. A janela do perfil usa o dia da última evidência. O filtro do relatório afeta a apresentação. O painel de coexistência compara a última evidência por dia com a ocupação única já calculada pela agenda, mantendo a cobertura parcial e a ausência de dados.
 
 O relógio e a cobertura fazem parte do snapshot. Sem persistência adicional, migração, escore de produtividade, provedor de IA ou fonte real.
+
+## Operação e decisões na 7D
+
+No monitor com perfil explícito, `Operations` é uma extensão de apresentação. Registra volume disponível, limites, banco e WAL, backlog, memória amostrada, leitura, análise, publicação anterior e amostras por origem. P50 por etapa é publicado com pelo menos duas amostras e P95 com pelo menos vinte. A ausência de medição é JSON nulo. O resultado nativo inclui a duração e bytes da publicação final.
+
+`TFI.Demand.ReviewDecision/1.0` é um registro privado separado do SQLite. Cada entrada liga o hash do registro anterior, a revisão supersedida quando aplicável, o ID do banco, o hash do pacote, do perfil, da regra, do catálogo e do snapshot. A referência privada identifica cada revisão e fingerprint. O lease e a cabeça esperada protegem a publicação imutável concorrente. A atualização de uma decisão cria nova entrada. Estão previstas confirmação, rejeição e abstenção. Decisões de teste carregam origem `SyntheticTest`. As contagens públicas consideram somente registros humanos. A validade expira por divergência de identidade, contexto ou revisão. A trilha de decisões não concede conclusão, fusão ou atenção.

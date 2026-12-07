@@ -1,5 +1,9 @@
 # Onda 7A — Central de Configurações: expansão funcional integrada
 
+## Perfil de demandas na Onda 7D
+
+O painel offline **Perfil de demandas** importa, edita e exporta `TFI.Demand.Profile/1.0`. A validação final ocorre no comando nativo `InspectDemandProfile`. O SHA-256 efetivo vincula o perfil a `Run` ou `Resume` quando informado explicitamente. Os bundles registrados 1.0/1.1 conservam seus formatos e bytes. A prova 7D verificou o download físico do perfil e a igualdade do hash com a validação nativa. [Procedimento e evidências da 7D](TFI-WAVE-07D.md).
+
 ## Aceite visual 7A/7B/7C e autorização 7D — 07/12/2026
 
 O responsável aprovou expressamente o aceite visual e autorizou nova grande onda em 07/12/2026. A disposição refere-se à Central 7A e aos relatórios 7B/7C indicados no parecer imediatamente anterior. Não é nova execução de testes nem comprovação de download físico, clipboard real ou acessibilidade assistiva integral. Preservar evidências e SHAs técnicos anteriores; não repetir gates. #21 permanece aberta para os residuais próprios e integração governada do perfil de demandas. REAL-02 NO-GO. O Codex local será escritor exclusivo após este encerramento documental.

@@ -1,5 +1,50 @@
 # Onda 7D — maturidade operacional, escala e revisão humana
 
+## Entrega verificada e critérios residuais — 07/12/2026
+
+Gate seletivo executado em PowerShell Desktop 5.1.26100.9818 x64, SQLite WindowsNative, Node 24.17.0 e Chrome local. O gate consolidado registrou `TFI_7D_VERIFIED` em `f763c9c64f4d32f9cffffdfe646e9e7090ebcfa7`, árvore `7e87e1b1993cced283f0d3fb4b52a70596690a72`, com 10 verificações nativas de consolidação e 36 verificações Chrome, além dos contrastes de recuperação, auditoria e referência preservados por hash. Registrou `AcquisitionComplete=False`. O ajuste focal da apresentação `80efd3acc7398caac7b7773c774e282aa0200877`, árvore `66427619a1d41069b1fb8aba9fa4b4090ae3c5ab`, corrigiu a serialização de percentis não aferidos após inspeção da captura. O relatório foi republicado a partir do mesmo snapshot, com igualdade do núcleo analítico e oito verificações Chrome residuais. CSP, teclado, responsividade, ausência de erros JavaScript e tráfego HTTP observado, encerramento e remoção do perfil passaram nos ensaios finais. O aceite humano da tela 7D e a revisão cega seguem pendentes.
+
+| Bloco | Evidência e residual |
+|---|---|
+| 7D.1 Escala | 1k/5k/10k/25k qualificados no motor e no banco intermediário. HTML completo e interação até 10k no ensaio isolado. 25k retorna indisponibilidade explícita no HTML. Aquisição real do adaptador sintético qualificada em 1k e contida em 3.200/5.000 pelo orçamento de 120 s. O pipeline completo foi medido no corpus normal de 100 observações. |
+| 7D.2 Otimização | Perfil focal 7C em 5k mostrou 837 ms de materialização, 390 ms de indexação e 148 ms de cobertura dentro de 1.437 ms. Cobertura agora usa uma passagem, chaves são compostas uma vez, a materialização evita ordenação e alocações desnecessárias, e o SQLite recebe limite vinculado. Igualdade canônica em 18 contrastes e cargas 1k/5k. O relatório do monitor continua com teto de 6.000 revisões e 4 MiB. |
+| 7D.3 Antes do commit | O filho executou a transação real Outlook instrumentada no ponto BeforeCommit. A leitura na transação viu posição 14 enquanto a segunda conexão SQLite observou 7. A interrupção real confirmou rollback ao prefixo 7 e reentrega única das sete entregas. |
+| 7D.4 Retomada | A retomada pelo mesmo nome, ID SQLite e bundle registrado igualou a execução contínua. Teams 8/8, Outlook 58 e agenda física 28/6. Comparação de cursores, revisões, entregas, observações, acumuladores e fila. Backlog final zero. IA inativa, nenhuma entrada de ledger na prova. O processo todo foi interrompido, com escrita pendente apenas no Outlook. |
+| 7D.5 Qualidade | Referência de engenharia congelada e separada, 18/18 estados, cinco vínculos comprovados, 13 abstenções, precisão/revocação 1,00 para vínculo comprovado neste conjunto, zero fusões falsas e zero conclusões indevidas. Instrumento cego com exportação separada entregue e conferido sem previsões. Revisão humana e concordância entre revisores pendentes. |
+| 7D.6 Decisões | Livro privado opt-in no laboratório governado. CAS pelo hash da cabeça, registro imutável encadeado, correção, recusa de confirmação concorrente e obsolescência. Testes com origem SyntheticTest excluídos dos indicadores humanos. |
+| 7D.7 Central | Painel separado do bundle 1.0/1.1, com helpers, importação, edição, exportação física e SHA efetivo validado pelo PowerShell. O gate conferiu que o rascunho do bundle não mudou durante a edição. |
+| 7D.8–9 Relatório | Capacidade, banco/WAL, memória amostrada, backlog, tempos, estado por origem, fronteira, agenda, evolução e validade de decisões. P95 por origem exige 20 amostras e aparece como indisponível nas amostras menores. A página limita as linhas materializadas em cada tabela. |
+| 7D.10 Gate | Parser, equivalência, referências congeladas, hashes, governança, recuperação, HTML, Chrome e Central verificados. As evidências 6C–7C foram preservadas. Escala de aquisição e revisão humana permanecem residuais. |
+
+### Benchmark por etapa
+
+| Revisões | Motor 7C P95 (ms) | Motor 7D P50/P95 (ms) | SQLite 7D P50 (ms) | Geração e escrita HTML (ms) | Chrome, abertura (ms) |
+|---:|---:|---:|---:|---:|---:|
+| 1.000 | 2.334,78 | 117,67 / 172,35 | 36,50 | 197,72 | 96,05 |
+| 5.000 | 8.018,48 | 787,12 / 989,32 | 102,72 | 935,14 | 116,17 |
+| 10.000 | Teto 7C | 1.696,49 / 1.788,70 | 225,15 | 1.238,70 | 161,99 |
+| 25.000 | Teto 7C | 4.550,78 / 4.997,90 | 648,24 | 2.190,58 | 91,06, página degradada |
+
+- Motor em memória com uma rodada de aquecimento, 20 amostras em 1k e três nos perfis maiores. P95 com três amostras coincide com o máximo. Comparação na mesma máquina/dados, com variação de carga entre execuções. Pico privado amostrado do processo 7D em 25k de 627.388.416 bytes. O arquivo em 10k tinha 3.379.719 bytes.
+- SQLite WindowsNative recebeu dados sintéticos em ponto intermediário, sem adaptador, em lotes SQL de 250. Em 25k havia 25.000 revisões/entregas/observações, 12.500 mensagens distintas e 20.602.592 bytes incluindo arquivos auxiliares. O estágio de 15.000 revisões adicionais usou 930,56 ms de DML e 466,88 ms de commits em 60 transações. Cinco leituras por volume.
+- Aquisição isolada do adaptador em 1.000 revisões únicas consumiu 29,52 s e P95 de 4,58 s por lote de 100. O perfil seguinte parou em 3.200 revisões sob o orçamento de 120 s. Perfis de aquisição 10k e 25k ficaram em aberto. 50k não executado, diante da recusa do payload em 25k e da margem insuficiente no teste de aquisição.
+- Pipeline completo comparado em uma execução por revisão, com 100 observações, nove rodadas e backlog amostrado de sete. O relógio externo registrou 103,52 s na base e 100,51 s no candidato. CPU 82,81 s e 82,16 s. Sem inferência de ganho de pipeline por uma rodada. No candidato, a última publicação custou 3.051,77 ms, leitura de demandas 19,38 ms e análise 668,99 ms. O gate conserva os estágios de aquisição, processamento/commit e projeção disponíveis por fonte.
+- O relógio de Chrome mede navegação local e verificação de interface nas páginas de escala. A primeira abertura do relatório governado apresentou uma demora de 10,94 s na amostra inicial. A latência de página não é latência de captura nem de produtividade.
+
+### Operação, governança e artefatos
+
+`Invoke-TfiOperationalConfiguration.ps1 -Action InspectDemandProfile -DemandProfilePath <arquivo>` devolve SHA-256 canônico. `Run` e `Resume` aceitam `-DemandProfilePath` e `-ExpectedDemandProfileHash` juntos. O perfil é independente do pacote registrado. O motor determina a análise na publicação final. A telemetria de publicação final sai no resultado nativo, e o HTML pode mostrar uma publicação anterior já concluída.
+
+`Invoke-TfiDemandReview.ps1 -Action Inspect` exige laboratório, ID, hash do pacote e perfil. A ação devolve contexto privado, candidatos com extremos por revisão/hash, hash do snapshot e hash da cabeça. `Decide` requer explicitamente os dois hashes atuais, ID privado da associação, decisão, motivo e alias. Uma correção usa o motivo `Correction` e vincula o registro anterior. Registro humano é trilha de auditoria separada, sem reclassificar evidência automática, fundir trabalhos ou inferir conclusão. Solo histórico e referências obsoletas permanecem auditáveis. O HTML expõe contagens de validade, preservando os identificadores e aliases privados.
+
+O instrumento de avaliação em `revisao-cega.html` contém somente casos e controles. Cada revisor exporta o próprio JSON. O gate aceita `-ReviewA` e `-ReviewB` para comparar arquivos independentes da mesma referência, com alias distintos. Referência SHA-256 `55299b29ad2f6bfc139b9939ecadf13a6957d822a5679502a4d08e33b04bdb4e`.
+
+- `%TEMP%/tfi-wave07d-dfcca4adaeaf4f98ad3324ca2897d5f1` contém Central, revisão cega, escalas, capturas e gate. HTML da Central SHA-256 `5fc5722ab2ded1e76dac4ff5c445e836697832da76c24f80ad4877522091437d`. Instrumento SHA-256 `f19346ae5d09f380551c7e18a6ad05cdc37e071e2556c6aca0285ac0179e1dda`.
+- `%TEMP%/tfi-wave07d-57874eff38944910b0748242a93d3ba6` contém relatório residual, logs de Chrome e capturas. SHA-256 do relatório `f11f444c269922efd14501a36a4011edb7daa9e74c6e9b290cf302744af221a1`.
+- `%TEMP%/tfi-wave07d-baf1c0c016574aa8a9043fca02a03985` contém o marcador transacional, SHA-256 `620ca73f8b8cf4e7699461484feb8ebe8621e3cacfb151d08cc767bb8d5b12c3`. Projeção canônica pós-recuperação `3902008a4902b0f6f5370d0fccc5a845da9779cfff941d6e84fa4d9896ee7d4a`.
+
+O gate executa em `main` limpa com `-ExpectedSha` e `-ExpectedTree`, com opção de reteste por artefatos fixados quando as etapas anteriores já foram comprovadas. Os próximos testes focam aquisição sintética de escala e pipeline integrado sob carga, além da revisão humana cega e do aceite visual próprio. Issues #1, #9, #18, #19 e #21 permanecem abertas. #12 e #20 mantêm trilhas separadas. **REAL-02 NO-GO.**
+
 ## Mandato autorizado em 07/12/2026
 
 Base funcional `56db024bb233eb7f5c9ff7adb4364c3905851c4c`, árvore `250598e1aebd039cd04775d793f157fd02b12b79`. Aceite visual 7A/7B/7C aprovado pelo responsável. Codex local escritor exclusivo após o encerramento documental. Sincronizar main por fast-forward, conferir base e delta documental, checkout limpo. Windows PowerShell Desktop 5.1 x64, SQLite WindowsNative, Node e Chrome. Ler AGENTS.md, ROADMAP, PROJECT-STATUS, TFI-WAVE-07A-CENTRAL.md, TFI-WAVE-07B.md, TFI-WAVE-07C.md, contracts/communication/demand-v1/README.md, EXECUTION-ENVIRONMENTS e issues #1/#9/#18/#19/#21; #12/#20 permanecem trilhas reais separadas. Executar grande lote sem interrupções para aprovações de baixo risco. Contrastes focais durante implementação e gate seletivo integrado ao final.

@@ -1,5 +1,9 @@
 # Instruções permanentes para agentes — TFI
 
+## Onda 7D — entregas técnicas verificadas — 07/12/2026
+
+Entregas verificadas de otimização, rollback antes do commit Outlook, retomada governada multicanal, referência sintética, instrumento cego, decisões privadas, Central e relatório. Motor e SQLite a 25.000 revisões em laboratório, HTML de escala até 10.000 e degradação explícita a 25.000. Aquisição qualificada em 1.000, com perfil 5.000 interrompido no orçamento. Aceite visual 7D e revisão humana pendentes. REAL-02 NO-GO. [Registro](docs/engineering/TFI-WAVE-07D.md).
+
 ## Aceite visual 7A/7B/7C e autorização 7D — 07/12/2026
 
 O responsável aprovou expressamente o aceite visual e autorizou nova grande onda em 07/12/2026. A disposição refere-se à Central 7A e aos relatórios 7B/7C indicados no parecer imediatamente anterior. Não é nova execução de testes nem comprovação de download físico, clipboard real ou acessibilidade assistiva integral. Preservar evidências e SHAs técnicos anteriores; não repetir gates. #21 permanece aberta para os residuais próprios e integração governada do perfil de demandas. REAL-02 NO-GO. O Codex local será escritor exclusivo após este encerramento documental.
