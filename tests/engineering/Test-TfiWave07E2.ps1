@@ -4,7 +4,7 @@ param(
     [Parameter(Mandatory)][ValidatePattern('\A[a-f0-9]{40}\z')][string]$ExpectedSha,
     [Parameter(Mandatory)][ValidatePattern('\A[a-f0-9]{40}\z')][string]$ExpectedTree,
     [Parameter(Mandatory)][string]$BaselineRoot,
-    [ValidateSet('All','Contracts','Scale','Pipeline','Supervisor')][string]$Phase='All',
+    [ValidateSet('All','Contracts','ResidualAll','ResidualContracts','Scale','Pipeline','Supervisor')][string]$Phase='All',
     [ValidateRange(60,300)][int]$AcquisitionBudgetSeconds=120,
     [ValidateRange(120,600)][int]$PipelineBudgetSeconds=300,
     [string]$PriorValidationProfile=(Join-Path $env:TEMP 'tfi-wave07e-8fe93b4c2d954e01ba608b22f85e33e1/validation-profile.json')
@@ -39,7 +39,17 @@ try {
         $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) -or $root -ieq $baseRoot) {throw 'TFI_7E2_ENV'}
     Assert-7E2Root $root $ExpectedSha $ExpectedTree
     Assert-7E2Root $baseRoot $baseSha $baseTree
-    if ((git rev-parse 'HEAD^') -cne $baseSha) {throw 'TFI_7E2_PARENT'}
+    # Hotfix apenas do gate/documentação: o candidato funcional anterior permanece intacto.
+    $priorCandidate='823427d292154926eb47385bc9ef30f26e1a8101'
+    $priorTree='6465db6d9bcde96314e94507e3838c28be681b4a'
+    if ((git rev-parse 'HEAD^') -cne $priorCandidate -or
+        (git rev-parse ($priorCandidate+'^{tree}')) -cne $priorTree -or
+        (git rev-parse ($priorCandidate+'^')) -cne $baseSha) {throw 'TFI_7E2_PARENT'}
+    $hotfixDelta=@(git diff --name-only $priorCandidate HEAD)
+    if ($LASTEXITCODE -ne 0 -or $hotfixDelta.Count -ne 2 -or
+        @($hotfixDelta|Where-Object {$_ -cnotin @('tests/engineering/Test-TfiWave07E2.ps1','docs/engineering/TFI-WAVE-07E2.md')}).Count) {
+        throw 'TFI_7E2_HOTFIX_DELTA'
+    }
     $allow=@('AGENTS.md','docs/engineering/TFI-WAVE-07E2.md',
         'src/adapters/input/TFI.Source.Synthetic/TFI.Source.Synthetic.psm1','src/modules/TFI.Contracts/TFI.Contracts.psm1',
         'src/modules/TFI.Collection/TFI.Collection.psm1','src/modules/TFI.Normalization/TFI.Normalization.psm1',
@@ -122,16 +132,38 @@ try {
         Assert-7E2Gate (-not $declined.IsValid -and $null -eq $declined.InvalidIndex -and $declined.Errors.Count -eq 0) 'getter not evaluated'
         $old=Test-TfiContract -Contract SourceEvent -SourceRows $batch.Events
         Assert-7E2Gate ($old.IsValid -and -not (Test-TfiContract -Contract SourceEvent -MetricRows $batch.Events).IsValid) 'existing batch boundaries preserved'
+    }
+    if ($Phase -cin @('ResidualAll','ResidualContracts')) {
+        Write-Host "TFI_7E2_PRESERVED source=human-log SHA=$priorCandidate TREE=$priorTree suites=194 focal=8"
+        Write-Host 'TFI_7E2_PRESERVED scope=contracts,synth,collection,normalization,cache,ordinary-proof; not reexecuted'
+    }
+    if ($Phase -cin @('All','Contracts','ResidualAll','ResidualContracts')) {
         $priorHash='F86444CE6C407AC9A2796BDABF58199C558A51F80671F14BCE8D2F1F61E0CAD6'
         $priorState='Unavailable';$priorSummary=$null
         if ([IO.File]::Exists($PriorValidationProfile) -and ([IO.FileInfo]::new($PriorValidationProfile)).Length -le 65536 -and
             (Get-FileHash -LiteralPath $PriorValidationProfile -Algorithm SHA256).Hash -ceq $priorHash) {
-            $prior=@(ConvertFrom-Json -InputObject ([IO.File]::ReadAllText($PriorValidationProfile,$utf8)))
+            # Desktop 5.1 entrega o array JSON como um único objeto de pipeline.
+            # Atribuição separada + enumeração explícita evita @(@(...)).
+            $decoded=ConvertFrom-Json -InputObject ([IO.File]::ReadAllText($PriorValidationProfile,$utf8))
+            $prior=@($decoded | ForEach-Object {$_})
+            if ($prior.Count -ne 10) {throw 'TFI_7E2_PRIOR_PROFILE_SHAPE'}
+            foreach ($entry in $prior) {
+                if ($entry -isnot [pscustomobject] -or
+                    @($entry.PSObject.Properties.Name).Count -ne 4 -or
+                    @('Mode','Round','Rows','Ms' | Where-Object {$_ -cnotin $entry.PSObject.Properties.Name}).Count -or
+                    $entry.Mode -cnotin @('Scalar','Batch') -or $entry.Rows -ne 100 -or
+                    $entry.Round -notin 1..5 -or $entry.Ms -is [string] -or
+                    [double]::IsNaN([double]$entry.Ms) -or [double]::IsInfinity([double]$entry.Ms) -or
+                    [double]$entry.Ms -lt 0) {throw 'TFI_7E2_PRIOR_PROFILE_SHAPE'}
+            }
             $priorSummary=@(foreach ($mode in @('Scalar','Batch')) {
-                $times=@($prior|Where-Object Mode -CEQ $mode|ForEach-Object {[double]$_.Ms}|Sort-Object)
-                if ($times.Count -ne 5) {throw 'TFI_7E2_PRIOR_PROFILE_SHAPE'}
+                $samples=@($prior|Where-Object {$_.Mode -ceq $mode})
+                $rounds=@($samples|ForEach-Object {$_.Round}|Sort-Object -Unique)
+                $times=@($samples|ForEach-Object {[double]$_.Ms}|Sort-Object)
+                if ($times.Count -ne 5 -or $rounds.Count -ne 5) {throw 'TFI_7E2_PRIOR_PROFILE_SHAPE'}
                 [pscustomobject]@{Mode=$mode;Count=$times.Count;P50Ms=$times[2];MaxMs=$times[-1]}
             })
+            Assert-7E2Gate ($priorSummary.Count -eq 2) 'prior validation profile PS5.1 array enumeration'
             $priorState='HashVerified'
         }
         Write-7E2Evidence ([pscustomobject]@{State=$priorState;ExpectedHash=$priorHash;Summary=$priorSummary}) 'prior-validation.json'
@@ -148,10 +180,10 @@ try {
         })
         Write-7E2Evidence $timing 'boundary-timings.json'
         Write-Host ('TFI_7E2_BOUNDARY_TIMINGS '+(Get-7E2Json $timing))
-        $status.Contracts='Complete'
+        $status.Contracts=if ($Phase -cin @('ResidualAll','ResidualContracts')) {'ResidualComplete'} else {'Complete'}
         Write-Host 'TFI_7E2_CONTRACTS_OK'
     }
-    if ($Phase -cin @('All','Scale')) {
+    if ($Phase -cin @('All','ResidualAll','Scale')) {
         $b=Invoke-7E2Probe Acquisition Base 1000 $AcquisitionBudgetSeconds 'acquisition-base-1000'
         $a=Invoke-7E2Probe Acquisition Candidate 1000 $AcquisitionBudgetSeconds 'acquisition-candidate-1000'
         Assert-7E2Gate ($a.Result.State -ceq 'Complete' -and $b.Result.State -ceq 'Complete' -and $a.Result.Revisions -eq 1000 -and $b.Result.Revisions -eq 1000) 'paired 1k acquisition'
@@ -170,7 +202,7 @@ try {
         Write-Host ('TFI_7E2_ACQUISITION '+(Get-7E2Json $overview))
         Write-Host "TFI_7E2_SCALE state=$($status.Scale)"
     }
-    if ($Phase -cin @('All','Pipeline')) {
+    if ($Phase -cin @('All','ResidualAll','Pipeline')) {
         $before=Invoke-7E2Probe Pipeline Base 70 $PipelineBudgetSeconds 'pipeline-base-70'
         $after=Invoke-7E2Probe Pipeline Candidate 70 $PipelineBudgetSeconds 'pipeline-candidate-70'
         Assert-7E2Gate ($before.Result.State -ceq 'Complete' -and $after.Result.State -ceq 'Complete' -and
@@ -190,7 +222,7 @@ try {
         Write-Host ('TFI_7E2_PIPELINE '+(Get-7E2Json $overview))
         Write-Host "TFI_7E2_PIPELINE state=$($status.Pipeline)"
     }
-    if ($Phase -cin @('All','Supervisor')) {
+    if ($Phase -cin @('All','ResidualAll','Supervisor')) {
         $s=Invoke-7E2Probe Supervisor Candidate 250 $PipelineBudgetSeconds 'supervisor-candidate'
         Assert-7E2Gate ($s.Result.State -ceq 'Complete' -and $s.Result.Observations -eq 342 -and $s.Result.Sources.Count -eq 4 -and
             (Get-FileHash -LiteralPath $s.Result.Report -Algorithm SHA256).Hash -ceq $s.Result.ReportSHA256) 'normal monitor and HTML evidence'
