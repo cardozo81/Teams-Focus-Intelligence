@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## 07/12/2026 — ALT-07: foco em prova experimental corporativa
+
+Evidências da #20 recuperadas: ZIP portátil Graph 2.41.2 com 66 arquivos, identidade e importação SDK pessoal/corporativa já aprovadas no recorte; autorização de prova controlada informada em 04/12, mas aplicativo Entra não provisionado e operador sem acesso à área de registro, sem evidência posterior de resolução. Não repetir montagem/preflight ou diagnóstico. [Roteiro ALT-07](../engineering/TFI-ALT-07-PILOTO-CORPORATIVO.md): priorizar provisionamento pela TI para chat exclusivamente fictício e prova de leitura com pacote existente; alternativa Power Automate somente com autorização separada, prova de gatilho em recursos fictícios, sem transporte ou coleta real. REAL-02 NO-GO até requisitos efetivos; homologação sintética preservada, sem novo código ou pacote.
+
 ## 07/12/2026 — ALT-06: qualificação documental e decisão de bloqueio
 
 ALT-06A suspensa por ambiente: tentativa /PIM não comprovou sessão clássica isolada (somente olk observado, MK_E_UNAVAILABLE, PST inexistente); candidato aa20fe81f0d05c88ccf68ccb27c145dc6a04c377 não publicado. Alternativa oficial de abertura clássica temporária não prova perfil fictício. Auto=New e adaptador clássico preservados. Novo Outlook OOM/MAPI não suportados; Web Add-ins e Teams local não comprovam observação passiva integral. Power Automate/Workflows é candidato institucional parcial, com limitações documentadas de edição, respostas de canal, janela de agenda e entrega; sem autorização nem execução. Graph REAL-02 NO-GO. [Parecer e protocolo ALT-06](../engineering/TFI-REAL-ALT-06-QUALIFICACAO.md). Prioridade: decisão institucional por rota e prova controlada de interface; nenhuma alteração executável, pacote novo, migração ou repetição de gates aprovados. Homologação sintética ALT-05 preservada; real bloqueada.

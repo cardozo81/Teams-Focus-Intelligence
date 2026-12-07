@@ -1,5 +1,9 @@
 # TFI-REAL-02 — Candidato de prova de fonte (não homologado)
 
+## 07/12/2026 — ALT-07: foco em prova experimental corporativa
+
+Evidências da #20 recuperadas: ZIP portátil Graph 2.41.2 com 66 arquivos, identidade e importação SDK pessoal/corporativa já aprovadas no recorte; autorização de prova controlada informada em 04/12, mas aplicativo Entra não provisionado e operador sem acesso à área de registro, sem evidência posterior de resolução. Não repetir montagem/preflight ou diagnóstico. [Roteiro ALT-07](TFI-ALT-07-PILOTO-CORPORATIVO.md): priorizar provisionamento pela TI para chat exclusivamente fictício e prova de leitura com pacote existente; alternativa Power Automate somente com autorização separada, prova de gatilho em recursos fictícios, sem transporte ou coleta real. REAL-02 NO-GO até requisitos efetivos; homologação sintética preservada, sem novo código ou pacote.
+
 ## REAL-02 — autorização institucional informada para prova controlada (04/12/2026)
 
 O responsável informou “autorização concedida” em resposta à solicitação específica de avaliação institucional para uso do SDK portátil Microsoft.Graph.Authentication 2.41.2 e prova controlada Graph de leitura de chat fictício. Registrar a autorização como informada pelo responsável, sem presumir verificação independente de seu conteúdo ou ampliar o perímetro. Antes de executar, confirmar localmente que a aprovação abrange o pacote/versão, app Entra de teste pré-consentido, conta, tenant, Chat.Read delegado, recurso exclusivo fictício, autenticação, rede e tratamento; disponibilidade de Client ID, Tenant ID e ID do chat ainda não demonstrada. Se algum requisito faltar ou a aprovação for mais restrita, não iniciar a leitura. Não publicar identificadores, comprovantes ou conteúdo corporativo.
