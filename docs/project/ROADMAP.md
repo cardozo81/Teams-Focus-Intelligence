@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## Onda 7C — entidades de trabalho e acompanhamento (07/12/2026)
+
+Entidades de trabalho por revisão verificada, associação conservadora entre quatro canais, ciclo de vida observável, temas Teams e painel integrado com perfil analítico nativo separado. Gate 7C passou 25 verificações nativas, interrupção e recuperação de leitura, payload real e Chrome. Residual visual passou 11 verificações com CSP e zero HTTP observado. Aceite visual humano pendente. REAL-02 NO-GO. [Registro](../engineering/TFI-WAVE-07C.md). Próximo lote proposto inclui referência cega revisada, escala sintética SQLite e recuperação durante transação.
+
 ## Onda 7B — encerramento técnico (07/12/2026)
 
 Gate técnico concluído pela composição das evidências nativas e residuais. Referência de 66 casos, SQLite WindowsNative, 22 verificações nativas incluindo recuperação Outlook após commit, 58 contrastes Node, 17 DOM simulado, payload real e 22 verificações Chrome offline. Aceite visual pendente. REAL-02 NO-GO. [Registro](../engineering/TFI-WAVE-07B.md). A Onda 7C está autorizada pelo mandato local.

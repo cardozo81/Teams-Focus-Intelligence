@@ -1,5 +1,27 @@
 # Onda 7C — inteligência de demandas e entidades de trabalho
 
+## Encerramento técnico sintético — 07/12/2026
+
+Candidato funcional `8a635a7202d946b6a7930d03897f0409043ffdad`, árvore `4c9c3a39f3d46b99104697f9bb3ea35e0075f690`. A entrada normal rodou em PowerShell Desktop 5.1.26100.9818 x64, SQLite WindowsNative, com Teams, Outlook e as duas fontes físicas de agenda. Seu HTML foi conferido pelo SHA-256 `efdb799ed7fd11d91033f1fe5c3e42e8ef490f6552a904d7c8961cd23085a0d4`. O gate reutilizou essa execução por nome, identidade SQLite e hash do HTML. `TFI_7C_GATE_OK`, exit 0. 25 verificações nativas, entre elas 16 contrastes focais do motor e do perfil, seguidas de payload reconciliado e 10 verificações no Chrome. O arquivo `evidence.json` com projeção, identidade e hash tem SHA-256 `3d43f6494294ff91dfa78bd919db26e2c2d89f344f1f67fa4e2e8b89aa98ec52`.
+
+O relatório integrado observou oito entidades, uma multicanal, uma resposta vinculada de 60 s, cinco entidades com alteração, três com prazo identificado, duas com prazo transcorrido, uma com recorrência e quatro com situação inconclusiva. Nenhuma conclusão explícita no corpus integrado. O contraste independente da fixture operacional comprovou o caminho de conclusão explícita e o bloqueio por contradição. As seis declarações do relatório terminaram com três vínculos comprovados no corpus, dois múltiplos e um contraditório. Os casos focais também comprovaram abstenção por ausência de alvo ou hash divergente e o tratamento de associações meramente contextuais.
+
+A recuperação interrompeu o filho de leitura próprio, que mantinha o lease do laboratório. A reabertura com a mesma identidade confirmou integridade SQLite, fronteiras, revisões e ausência de duplicação. Snapshot SHA-256 `1d35186d4bfc3ce5829cc02bb4f4d696fc63bd8fe00ad4cf78cf178185abd828`. Esta é evidência após interrupção da leitura analítica. A evidência de queda após commit Outlook pertence à 7B.
+
+| Revisões | Entidades | Vínculos | P50 (ms) | P95 (ms) | Pico privado amostrado do processo (bytes) |
+|---:|---:|---:|---:|---:|---:|
+| 600 | 200 | 200 | 1.171,09 | 1.453,91 | 136.650.752 |
+| 3.000 | 1.744 | 256 | 6.150,94 | 6.299,15 | 225.062.912 |
+| 6.000 | 3.744 | 256 | 9.276,35 | 9.685,43 | 318.242.816 |
+
+Benchmark do motor nativo em memória. Um aquecimento e cinco rodadas por perfil. O P95 usa o posto mais próximo e coincide com o máximo das cinco rodadas. O pico privado é de todo o processo. O ensaio não mede aquisição, SQLite sob volume representativo, nem o tempo do pipeline. `benchmark.json` SHA-256 `3e12f2fc79269bbcd8a506c23eb11effd58870d084b6636d1ef8d59b44cc3bc8`.
+
+A revisão de apresentação `29a56b869ed688f044e736f55570f0356f09953b`, árvore `6ba5263e8a90b6ab8c76ee2e906ddbafa3bd4e48`, colocou o acesso ao detalhe na primeira coluna, incluiu filtro de prioridade inconclusiva e deixou a criação de botões limitada à página visível. Residual preservou byte a byte os payloads de demandas, atuação e agenda, confirmou opt-in e executou 11 verificações Chrome, com CSP aprovada, zero erros JavaScript, zero HTTP observado e remoção do perfil. HTML final SHA-256 `bea6ab4266bfc854cd48f5e4cfb82629fafc2f07d27de6a970827031878c68c0`.
+
+Evidências locais em `%TEMP%/tfi-wave07c-ec673fe39b8f40cca92224afd27b7b30` (gate, benchmark e recuperação) e `%TEMP%/tfi-wave07c-7a4e299a40b44e02a9eccf1e825784b3` (HTML final e três capturas). Aceite visual humano pendente. #1, #9, #18, #19 e #21 abertas. **REAL-02 NO-GO.**
+
+Próximo lote recomendado após aceite visual: qualificar a associação com referência cega revisada por humanos, medir SQLite e relatório em escala sintética e provar recuperação durante a transação em laboratório novo. Registrar decisões humanas de associação versionadas conforme os resultados. A autorização institucional e provedores externos seguem em trilhas próprias.
+
 ## Operação sintética e perfil
 
 A entrada normal é `src/Start-TfiMultichannelMonitor.ps1` com `-DemandProfile`, execução finita e configuração `TFI.Multichannel/1.4` com IA desligada. Um laboratório não governado precisa ser novo. A retomada governada usa o vínculo de laboratório já exigido pelo monitor. A projeção é calculada na publicação final, com um snapshot SQLite, sem gravação de novas entidades e sem executar regras de acompanhamento a cada mensagem.
