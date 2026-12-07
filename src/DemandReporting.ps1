@@ -9,16 +9,17 @@
         if ($channel -ceq 'Calendar') {$channel=if ($source.Instance -ceq 'cal-shared') {'SharedCalendar'} else {'IndependentCalendar'}}
         $times=@(foreach ($p in $source.Latency.PSObject.Properties) {
             $t=$p.Value
-            [pscustomobject]@{Stage=$p.Name;Samples=$t.Count;P50Ms=if ($t.Count -ge 2) {$t.P50};
-                P95Ms=if ($t.Count -ge 20) {$t.P95}}
+            [pscustomobject]@{Stage=$p.Name;Samples=$t.Count
+                P50Ms=if ($t.Count -ge 2) {$t.P50} else {$null}
+                P95Ms=if ($t.Count -ge 20) {$t.P95} else {$null}}
         })
         [pscustomobject]@{Source=$channel;State=$source.State;Acquisitions=$source.Acquisitions;Observations=$source.Observations
             Failures=$source.Failures;Timeouts=$source.Timeouts;BlockedRounds=$source.BlockedRounds;Stages=$times}
     })
-    [pscustomobject]@{Schema='TFI.Demand.Operations/1.0';Rows=if ($Snapshot.Rows.Count -le 6000) {$Snapshot.Rows.Count};
+    [pscustomobject]@{Schema='TFI.Demand.Operations/1.0';Rows=if ($Snapshot.Rows.Count -le 6000) {$Snapshot.Rows.Count} else {$null};
         RevisionLimit=6000;PayloadLimitBytes=4MB;Degradation=if ($Projection.State -cne 'Available') {$Projection.State} else {'None'}
         SqliteReadMs=[math]::Round($ReadMs,2);AnalysisMs=[math]::Round($AnalysisMs,2)
-        PriorPublicationCount=$Publications.Count;PriorPublicationMs=if ($Publications.Count) {[math]::Round($Publications[$Publications.Count-1],2)};
+        PriorPublicationCount=$Publications.Count;PriorPublicationMs=if ($Publications.Count) {[math]::Round($Publications[$Publications.Count-1],2)} else {$null};
         DatabaseBytes=$capacity.DatabaseBytes;WalBytes=$capacity.WalBytes;Pending=$capacity.PendingObservations
         AdmissionBlocked=$capacity.AdmissionBlocked;PrivateBytes=$Run.Resources.SampledPeakPrivateBytes
         Sources=$sources;HumanReview=$Review;ReferenceQuality='SeparateSyntheticReference'}

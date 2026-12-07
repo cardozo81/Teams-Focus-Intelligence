@@ -26,7 +26,7 @@
         const parts=Object.fromEntries(dateFmt.formatToParts(new Date(utc)).map(p=>[p.type,p.value]));
         return parts.day+'/'+parts.month+'/'+parts.year+' '+parts.hour+':'+parts.minute+':'+parts.second;
     }
-    const fmt=value=>value==null?'Não aferido':typeof value==='number'?numbers.format(value):typeof value==='boolean'?(value?'Sim':'—'):(labels[value]||value);
+    const fmt=value=>value==null||typeof value==='object'?'Não aferido':typeof value==='number'?numbers.format(value):typeof value==='boolean'?(value?'Sim':'—'):(labels[value]||value);
     function element(tag,text){
         const node=document.createElement(tag);
         if(text!==undefined)node.textContent=String(text);

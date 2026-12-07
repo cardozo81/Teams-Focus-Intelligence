@@ -25,9 +25,10 @@ async function connect(url){
     });
     return socket;
 }
-async function main(report,editor,review,pages,dir,chrome){
+async function main(report,editor,review,pages,dir,chrome,mode){
+    const reportOnly=mode==='--report-only';
     const scaled=[1000,5000,10000,25000].map(n=>[n,path.join(pages,'scale-'+n+'.html')]);
-    for(const file of [report,editor,review,...scaled.map(x=>x[1])])verifyCsp(file);
+    for(const file of reportOnly?[report]:[report,editor,review,...scaled.map(x=>x[1])])verifyCsp(file);
     const temp=fs.realpathSync(os.tmpdir()),profile=fs.mkdtempSync(path.join(temp,'tfi-agenda-7d-'));
     const remove=ownedProfile(temp,profile);
     const child=spawn(chrome,['--headless','--no-first-run','--disable-sync','--disable-background-networking','--no-proxy-server',
@@ -108,11 +109,18 @@ async function main(report,editor,review,pages,dir,chrome){
         const reportInteraction=performance.now()-reportStart;
         await wait('document.querySelector("#demand-results").textContent.includes("Capacidade e publicação")&&document.querySelector("#demand-results").textContent.includes("Validade das decisões humanas")');
         await wait('JSON.parse(document.querySelector("#demand-projection").textContent).Operations.Sources.length===4');
+        await wait('!document.querySelector("#demand-results").textContent.includes("[object Object]")');
         await shot('01-operacao-7d.png','#demand-results>details:nth-last-of-type(4)');
         await viewport(390,844);
         await wait('(()=>{const p=document.querySelector("#demand-panel");return p.scrollWidth<=p.clientWidth+1})()');
         await shot('02-operacao-mobile-7d.png','#demand-panel');
         timings.push({Page:'GovernedReport',LoadMs:reportMs,InteractionMs:Number(reportInteraction.toFixed(2))});
+        if(reportOnly){
+            await wait('JSON.parse(document.querySelector("#demand-projection").textContent).Operations.Sources.every(s=>s.Stages.every(t=>t.Samples>=20||t.P95Ms===null))');
+            assert.deepEqual(errors,[]);assert.deepEqual(http,[]);
+            fs.writeFileSync(path.join(dir,'chrome-report.json'),JSON.stringify({checks,timings,JS_ERRORS:0,HTTP:0}),{flag:'wx'});
+            return;
+        }
         await viewport(1440,1000);
         for(const [n,file] of scaled){
             const load=await go(file,'escala '+n,n===25000?'#workspace-overview':'#demand-panel');
@@ -174,5 +182,5 @@ async function main(report,editor,review,pages,dir,chrome){
     console.log('TFI_7D_TEARDOWN_OK');
 }
 const args=process.argv.slice(2);
-if(args.length!==6)throw Error('Informe relatório, Central, instrumento, diretório dos perfis de escala, evidências e Chrome.');
+if(args.length!==6&&!(args.length===7&&args[6]==='--report-only'))throw Error('Informe relatório, Central, instrumento, diretório dos perfis de escala, evidências e Chrome.');
 main(...args).catch(e=>{console.error(e);process.exitCode=1;});
