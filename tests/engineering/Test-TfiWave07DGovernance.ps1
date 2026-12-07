@@ -8,7 +8,7 @@ function Invoke-7DReviewGovernance($Recovery,$Profile) {
     try {
         $snapshot=Read-TfiDemandSnapshot $store $settings
         $pair=@($snapshot.Rows | Where-Object {$_.Channel -ceq 'OutlookEmail' -and $_.Role -ceq 'Identified' -and $_.Kind -cne 'Deleted'} |
-            Group-Object Item | ForEach-Object {
+            Group-Object {$_.Item} | ForEach-Object {
                 $name=$_.Name
                 $_.Group | Where-Object { $_.Revision -eq (($snapshot.Rows | Where-Object {$_.Channel -ceq 'OutlookEmail' -and $_.Item -ceq $name} |
                         ForEach-Object {$_.Revision} | Measure-Object -Maximum).Maximum)}

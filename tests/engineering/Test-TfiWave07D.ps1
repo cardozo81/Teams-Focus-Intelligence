@@ -3,6 +3,7 @@
 param([Parameter(Mandatory)][ValidatePattern('\A[a-f0-9]{40}\z')][string]$ExpectedSha,
     [Parameter(Mandatory)][ValidatePattern('\A[a-f0-9]{40}\z')][string]$ExpectedTree,
     [string]$VerifiedArtifacts,[ValidatePattern('\A[A-Fa-f0-9]{64}\z')][string]$ArtifactsSha256,
+    [string]$QualityArtifact,[ValidatePattern('\A[A-Fa-f0-9]{64}\z')][string]$QualitySha256,
     [string]$ReviewA,[string]$ReviewB,[string]$Chrome=(Join-Path $env:ProgramFiles 'Google/Chrome/Application/chrome.exe'))
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -76,7 +77,9 @@ try {
     . (Join-Path $PSScriptRoot 'Test-TfiWave07DGovernance.ps1')
     $profileFile=Join-Path $root 'config/demand.synthetic.v1.json'
     $profile=(Read-TfiDemandProfile $profileFile '').Profile
-    $quality=Get-7DReferenceCases $profile (Get-7DReferenceProjection $root)
+    $quality=if ($QualityArtifact -or $QualitySha256) {
+        Read-7DJson (Get-7DArtifact $QualityArtifact $QualitySha256)
+    } else {Get-7DReferenceCases $profile (Get-7DReferenceProjection $root)}
     Assert-7D ($quality.Canonical -eq 18 -and $quality.FalseMerges -eq 0 -and $quality.UndueCompletion -eq 0 -and
         $quality.Metrics.CriticalViolations -eq 0 -and $quality.Metrics.Samples -eq 18) 'equivalência com 7C e guardas da referência congelada'
     Write-7DJson $quality (Join-Path $evidence 'quality.json')
