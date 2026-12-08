@@ -1,0 +1,41 @@
+{
+  "Schema": "TFI.Ai.ProbeConfiguration/1.0",
+  "Connections": [
+    {
+      "ConnectionId": "openai",
+      "Provider": "OpenAI",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256
+    },
+    {
+      "ConnectionId": "anthropic",
+      "Provider": "Anthropic",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256
+    },
+    {
+      "ConnectionId": "deepseek",
+      "Provider": "DeepSeek",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256
+    },
+    {
+      "ConnectionId": "gemini",
+      "Provider": "Gemini",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256
+    }
+  ]
+}
