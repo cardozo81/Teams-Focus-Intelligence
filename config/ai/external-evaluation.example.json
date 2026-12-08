@@ -1,0 +1,74 @@
+{
+  "Schema": "TFI.Ai.ExternalEvaluation/1.0",
+  "Revision": "external-evaluation-001",
+  "ConnectionConfiguration": {
+    "Schema": "TFI.Ai.ProbeConfiguration/1.0",
+    "Connections": [
+      {
+        "ConnectionId": "openai",
+        "Provider": "OpenAI",
+        "Enabled": false,
+        "Model": "REPLACE_WITH_MODEL_ID",
+        "ApiKey": "",
+        "TimeoutMs": 15000,
+        "MaxOutputTokens": 256
+      },
+      {
+        "ConnectionId": "anthropic",
+        "Provider": "Anthropic",
+        "Enabled": false,
+        "Model": "REPLACE_WITH_MODEL_ID",
+        "ApiKey": "",
+        "TimeoutMs": 15000,
+        "MaxOutputTokens": 256
+      },
+      {
+        "ConnectionId": "deepseek",
+        "Provider": "DeepSeek",
+        "Enabled": false,
+        "Model": "REPLACE_WITH_MODEL_ID",
+        "ApiKey": "",
+        "TimeoutMs": 15000,
+        "MaxOutputTokens": 256
+      },
+      {
+        "ConnectionId": "gemini",
+        "Provider": "Gemini",
+        "Enabled": false,
+        "Model": "REPLACE_WITH_MODEL_ID",
+        "ApiKey": "",
+        "TimeoutMs": 15000,
+        "MaxOutputTokens": 256
+      }
+    ]
+  },
+  "Routes": [
+    {
+      "Channel": "TeamsMessage",
+      "ConnectionId": "openai",
+      "ReservationMicroUsd": 10000
+    },
+    {
+      "Channel": "OutlookEmail",
+      "ConnectionId": "deepseek",
+      "ReservationMicroUsd": 10000
+    },
+    {
+      "Channel": "TeamsAgenda",
+      "ConnectionId": "anthropic",
+      "ReservationMicroUsd": 10000
+    },
+    {
+      "Channel": "OutlookAgenda",
+      "ConnectionId": "gemini",
+      "ReservationMicroUsd": 10000
+    }
+  ],
+  "Limits": {
+    "MaxCalls": 4,
+    "MaxCallsPerConnection": 2,
+    "MaxCallsPerMinute": 4,
+    "BudgetMicroUsd": 40000,
+    "FailureThreshold": 1
+  }
+}
