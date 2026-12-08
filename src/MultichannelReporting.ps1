@@ -75,7 +75,7 @@ function ConvertTo-TfiWorkspaceOverview($Teams,$Outlook,$Calendar,$Ai,[string]$T
         ($cards -join '')+'</div>'+(ConvertTo-TfiOperationalSummary $OperationalPlan)+(ConvertTo-TfiCommunicationOverview $Teams $Outlook)+(ConvertTo-TfiWorkstreamSection $Teams $Outlook $Calendar)+(ConvertTo-TfiDemandSection $Demand)+'<div class="section"><h2>Análise executiva das mensagens do Teams</h2><span>Os filtros abaixo se aplicam a esta análise.</span></div></section>'
 }
 
-function ConvertTo-TfiMultichannelHtml($Teams,$Outlook,[string]$TeamsState,[string]$OutlookState,[ValidateSet('Sequential','Concurrent')][string]$Mode='Sequential',$Calendar=$null,$Ai=$null,$OperationalPlan=$null,$OperationalHealth=$null,$Simulation=$null,$Followup=$null,$Demand=$null) {
+function ConvertTo-TfiMultichannelHtml($Teams,$Outlook,[string]$TeamsState,[string]$OutlookState,[ValidateSet('Sequential','Concurrent')][string]$Mode='Sequential',$Calendar=$null,$Ai=$null,$OperationalPlan=$null,$OperationalHealth=$null,$Simulation=$null,$Followup=$null,$Demand=$null,[switch]$ConfigurationCenterAvailable) {
     $semantic=$null -ne $Outlook -and $Outlook.Schema -ceq 'TFI.Outlook.Insights/1.1'
     $body=[Text.StringBuilder]::new()
     $null=$body.Append('<section id="outlook" hidden><p>As contagens refletem os e-mails observados na base sintética até esta publicação.</p>')
@@ -133,13 +133,17 @@ function ConvertTo-TfiMultichannelHtml($Teams,$Outlook,[string]$TeamsState,[stri
     if ($null -eq $Teams) { $Teams=[pscustomobject]@{Schema='TFI.Insights/1.0';State='Unavailable'} }
     $modeLabel=if ($Mode -ceq 'Concurrent') {'AQUISIÇÃO CONCORRENTE'} else {'SEQUENCIAL'}
     $status=$modeLabel
-    ConvertTo-TfiReportHtml $Teams -ChannelContent $body.ToString() -WorkspaceOverview $overview -ChannelStatus $status -TeamsChannelStatus (Get-TfiMultichannelLabel $TeamsState) -Followup $Followup
+    ConvertTo-TfiReportHtml $Teams -ChannelContent $body.ToString() -WorkspaceOverview $overview -ChannelStatus $status -TeamsChannelStatus (Get-TfiMultichannelLabel $TeamsState) -Followup $Followup -ConfigurationCenterAvailable:$ConfigurationCenterAvailable
 }
 
 function Write-TfiMultichannelReport($Store,[string]$Name,$Teams,$Outlook,[string]$TeamsState,[string]$OutlookState,
     [ValidateSet('Sequential','Concurrent')][string]$Mode='Sequential',$Calendar=$null,$Ai=$null,
     [ValidatePattern('\A[A-Za-z0-9][A-Za-z0-9_-]{0,47}\.html\z')][string]$ReportFile='multichannel.html',$OperationalPlan=$null,$OperationalHealth=$null,$Simulation=$null,$Followup=$null,$Demand=$null) {
-    $html=ConvertTo-TfiMultichannelHtml $Teams $Outlook $TeamsState $OutlookState $Mode $Calendar $Ai $OperationalPlan $OperationalHealth $Simulation $Followup $Demand
+    $center=$false
+    if ($null -ne $OperationalPlan) {
+        try {$center=Publish-TfiConfigurationCenterAssets $Store $Name} catch {Write-Host 'TFI_CONFIGURATION_CENTER_PUBLICATION_FAILED'}
+    }
+    $html=ConvertTo-TfiMultichannelHtml $Teams $Outlook $TeamsState $OutlookState $Mode $Calendar $Ai $OperationalPlan $OperationalHealth $Simulation $Followup $Demand -ConfigurationCenterAvailable:$center
     & (Get-Module TFI.Persistence) {
         param($lab,$expected,$document,$reportFile)
         $directory=Get-TfiDbRoot $lab $false
@@ -161,4 +165,37 @@ function Write-TfiMultichannelReport($Store,[string]$Name,$Teams,$Outlook,[strin
         } finally { if ([IO.File]::Exists($temporary)) { [IO.File]::Delete($temporary) } }
         $target
     } $Name $Store.Directory $html $ReportFile
+}
+
+
+function Publish-TfiConfigurationCenterAssets($Store,[string]$Name) {
+    # Only repository-built offline assets, never private configuration.
+    $source=Join-Path $PSScriptRoot 'operational'
+    $names=@{'editor.html'='configuration.html';'acquisition.html'='acquisition.html'}
+    foreach ($asset in $names.Keys) {
+        if (-not [IO.File]::Exists((Join-Path $source $asset))) {return $false}
+    }
+    & (Get-Module TFI.Persistence) {
+        param($lab,$expected,$assets,$names)
+        $root=Get-TfiDbRoot $lab $false
+        if ($root -ine $expected) {throw 'TFI_MC_REPORT_ROOT'}
+        $dir=Join-Path $root 'reports'
+        if (-not (Test-Path -LiteralPath $dir)) {New-TfiPrivateDirectory $dir}
+        Assert-TfiPrivateAcl $dir $true
+        foreach ($asset in $names.Keys) {
+            $from=Join-Path $assets $asset;$target=Join-Path $dir $names[$asset]
+            Assert-TfiDbFiles $target
+            if ([IO.File]::Exists($target) -and (Get-FileHash -LiteralPath $target).Hash -ceq (Get-FileHash -LiteralPath $from).Hash) {continue}
+            $bytes=[IO.File]::ReadAllBytes($from)
+            if ($bytes.Length -gt 2097152) {throw 'TFI_CONFIGURATION_CENTER_SIZE'}
+            $temporary=Join-Path $dir ('configuration-'+[guid]::NewGuid().ToString('N')+'.tmp')
+            try {
+                $stream=[IO.File]::Open($temporary,'CreateNew','Write','None')
+                try {$stream.Write($bytes,0,$bytes.Length);$stream.Flush($true)} finally {$stream.Dispose()}
+                if ([IO.File]::Exists($target)) {[IO.File]::Replace($temporary,$target,[System.Management.Automation.Language.NullString]::Value)}
+                else {[IO.File]::Move($temporary,$target)}
+            } finally {if ([IO.File]::Exists($temporary)) {[IO.File]::Delete($temporary)}}
+        }
+        $true
+    } $Name $Store.Directory $source $names
 }

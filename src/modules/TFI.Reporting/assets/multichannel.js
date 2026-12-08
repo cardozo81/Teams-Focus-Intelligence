@@ -258,7 +258,24 @@ const tfiChannelExtension = (()=>{
    meter.min=0;meter.max=n;meter.value=v;meter.setAttribute('aria-label',label.textContent);line.append(label,meter);chart.append(line);
   }
  }
+
+ function initializeExternalAi(){
+  const body=by('external-ai-rows');if(!body)return;
+  const rows=[...body.rows],fields=[['external-ai-provider',5],['external-ai-channel',3],['external-ai-state',8],['external-ai-connection',6],['external-ai-model',7]];
+  const controls=fields.map(([id,index])=>[by(id),index]);
+  if(controls.some(([el])=>!el))return;
+  for(const [el,index] of controls){
+   const values=[...new Set(rows.map(row=>row.cells[index]?.textContent??'').filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+   for(const val of values){const option=document.createElement('option');option.value=val;option.textContent=val;el.append(option);}
+  }
+  const render=()=>{let n=0;for(const row of rows){row.hidden=controls.some(([el,index])=>el.value&&el.value!==row.cells[index]?.textContent);if(!row.hidden)n++;}
+   by('external-ai-filter-count').textContent=n+' de '+rows.length+' registros apresentados; os cartões acima representam toda a sessão.';};
+  for(const [el] of controls)el.addEventListener('change',render);
+  by('external-ai-reset').addEventListener('click',()=>{for(const [el] of controls)el.value='';render();});
+  render();
+ }
  function initialize(){
+  initializeExternalAi();
   render();renderCalendar();
   agenda?.initialize(rememberTeams);
   for(const el of filters.concat(actionKeys.map(by)))el.addEventListener('change',()=>{render();save();});

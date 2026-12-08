@@ -120,7 +120,7 @@ function Get-TfiReportCspHash([string]$Source) {
 }
 function ConvertTo-TfiReportHtml {
     [CmdletBinding()]
-    param([Parameter(Mandatory)]$Insights,[ValidateRange(0,600)][int]$RefreshSeconds=0,$MonitorTelemetry=$null,$Followup=$null,[string]$ChannelContent,[string]$WorkspaceOverview,[string]$ChannelStatus,[string]$TeamsChannelStatus)
+    param([Parameter(Mandatory)]$Insights,[ValidateRange(0,600)][int]$RefreshSeconds=0,$MonitorTelemetry=$null,$Followup=$null,[string]$ChannelContent,[string]$WorkspaceOverview,[string]$ChannelStatus,[string]$TeamsChannelStatus,[switch]$ConfigurationCenterAvailable)
     $ErrorActionPreference='Stop'
     if ($RefreshSeconds -ne 0 -and $RefreshSeconds -lt 5) { throw 'TFI_REPORT_REFRESH_INTERVAL' }
     $model=New-TfiPresentationModel $Insights $MonitorTelemetry
@@ -161,9 +161,10 @@ function ConvertTo-TfiReportHtml {
         WORKSPACE_STATUS='<span class="badge">America/Sao_Paulo</span>'
         CHANNEL_ID=''; TEAMS_STATUS='<span class="badge green">PoC</span>'
         OTHER_CHANNELS='<button type="button" class="ch future" disabled>Outlook · futuro</button><button type="button" class="ch future" disabled>Outras fontes · futuro</button>'
-        OVERVIEW=''; CHANNEL_VIEWS=''; FOOTER_NAME='TFI • Teams Focus Intelligence'
+        CONFIGURATION_LINK=''; OVERVIEW=''; CHANNEL_VIEWS=''; FOOTER_NAME='TFI • Teams Focus Intelligence'
     }
     if ($ChannelContent) {
+        if ($ConfigurationCenterAvailable) {$parts.CONFIGURATION_LINK='<a class="nav" href="configuration.html" aria-label="Configurações — Central offline"><span class="ico" aria-hidden="true">&#9881;</span><span class="navtext">Configurações</span></a>'}
         $parts.TITLE='Teams Focus Intelligence — TFI'
         $parts.BODY_MODE=' class="multichannel"'
         $parts.BRAND='<strong>Teams Focus Intelligence</strong>'

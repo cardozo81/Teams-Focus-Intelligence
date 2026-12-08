@@ -41,6 +41,7 @@ function Read-TfiAiExternalEvaluation([string]$Path) {
         $f=Get-Item -LiteralPath $Path -ErrorAction Stop
         if ($f -isnot [IO.FileInfo] -or $f.Length -gt 262144 -or $f.Length -eq 0 -or
             $f.FullName.StartsWith(([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..')).TrimEnd('\')+'\'),[StringComparison]::OrdinalIgnoreCase)) {throw 'TFI_AI_EXTERNAL_CONFIG'}
+        & (Get-Module TFI.Persistence) {param($path) Assert-TfiLocalPath $path} $f.FullName
         $value=ConvertFrom-Json -InputObject ([IO.File]::ReadAllText($f.FullName)) -ErrorAction Stop
         ConvertTo-TfiAiExternalEvaluation $value
     } catch {throw 'TFI_AI_EXTERNAL_CONFIG'}
@@ -83,9 +84,11 @@ function Add-TfiAiExternalReservation($Store,$Row,$Route,$External,[bool]$Author
         if ($q.state -ceq 'Reserved') {$q.reserve=$Route.Reservation}
     }
     & (Get-Module TFI.Persistence) {
-        param($s,$p,$limits)
+        param($s,$p,$limits,$fp,$approved)
         $db=$s.Connection;$tx=Begin-TfiDbTransaction $db $true
         try {
+            $pin=Invoke-TfiSql $db 'SELECT fingerprint,phase,authorized FROM ai_external_evaluation_config_v1 WHERE singleton=1' @{} Row $tx
+            if ($pin.fingerprint -cne $fp -or $pin.phase -cne 'Running' -or $pin.authorized -ne [int]$approved) {throw 'TFI_AI_EXTERNAL_PIN'}
             if ((Invoke-TfiSql $db 'SELECT count(*) FROM ai_external_evaluation_v1 WHERE work_id=@id' $p Scalar $tx) -gt 0) {throw 'TFI_AI_EXTERNAL_DUPLICATE'}
             if ($p.state -ceq 'Reserved') {
                 $usage=Invoke-TfiSql $db @'
@@ -110,7 +113,7 @@ VALUES(@id,@attempt,@channel,@task,@provider,@connection,@model,@state,@at,@fini
             $tx.Commit()
             [pscustomobject]@{State=$p.state;AttemptId=$p.attempt}
         } finally {$tx.Dispose()}
-    } $Store $q $External.Limits
+    } $Store $q $External.Limits $External.Fingerprint $Authorized
 }
 
 function Complete-TfiAiExternalReservation($Store,$Reservation,$Result) {
@@ -130,15 +133,15 @@ function Invoke-TfiAiExternalEvaluation($Store,$External,[bool]$Authorized) {
     # This entry point is called only after the finite synthetic supervisor exits.
     # Limit the audit selection explicitly; no retries, replay, fallback or source access.
     $selection=& (Get-Module TFI.Persistence) {
-        param($s)
+        param($s,$fp,$authorized)
         $db=$s.Connection
         $eligible="FROM ai_work w WHERE w.state NOT IN ('Cancelled','ConfigurationChanged') AND NOT (w.domain='Calendar' AND EXISTS(SELECT 1 FROM cal_observation o WHERE o.calendar_key=w.scope AND o.occurrence=w.subject AND o.disposition='Conflict'))"
         $total=Invoke-TfiSql $db ('SELECT count(*) '+$eligible) @{} Scalar
         $rows=Invoke-TfiSql $db ('SELECT w.id,w.channel,w.task,w.signal,w.baseline '+$eligible+' ORDER BY w.id LIMIT 256') @{} Rows
-        Invoke-TfiSql $db "UPDATE ai_external_evaluation_config_v1 SET eligible=@total,selected=@selected,phase='Running' WHERE singleton=1 AND phase='Prepared'" @{total=$total;selected=$rows.Count} Exec
+        Invoke-TfiSql $db "UPDATE ai_external_evaluation_config_v1 SET eligible=@total,selected=@selected,phase='Running' WHERE singleton=1 AND phase='Prepared' AND fingerprint=@fp AND authorized=@authorized" @{total=$total;selected=$rows.Count;fp=$fp;authorized=[int]$authorized} Exec
         if ((Invoke-TfiSql $db 'SELECT changes()' @{} Scalar) -ne 1) {throw 'TFI_AI_EXTERNAL_NO_REPLAY'}
         [pscustomobject]@{Rows=$rows}
-    } $Store
+    } $Store $External.Fingerprint $Authorized
     foreach ($row in $selection.Rows) {
         $route=$External.Routes[$row.channel]
         if ($null -ne $route -and $row.task -cne $route.Task) {throw 'TFI_AI_EXTERNAL_TASK'}
