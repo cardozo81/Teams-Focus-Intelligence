@@ -4,8 +4,10 @@
  if(!root)return;
  const M=TfiAiProbeEditor,by=id=>document.getElementById('ai-probe-'+id);
  const sample=M.parse(by('sample').textContent);
+ const X=TfiAiExternalEvaluationEditor,evalSample=X.parse(by('eval-sample').textContent);
  const status=(msg)=>{by('status').textContent=msg;};
  let rows=[],importGeneration=0,diagnosticGeneration=0,diagnostics=[];
+ let routeInputs={};
  function field(container,labelText,name,value,index,type,help){
   const wrap=document.createElement('div');wrap.className='field';
   const label=document.createElement('label'),input=document.createElement(type==='select'?'select':'input'),hint=document.createElement('small');
@@ -28,10 +30,78 @@
   return input;
  }
  function readUnchecked(){return {Schema:M.schema,Connections:rows.map(r=>({ConnectionId:r.ConnectionId.value,Provider:r.Provider.value,Enabled:r.Enabled.checked,Model:r.Model.value,ApiKey:r.ApiKey.value,TimeoutMs:r.TimeoutMs.valueAsNumber,MaxOutputTokens:r.MaxOutputTokens.valueAsNumber}))};}
+
+ const labels={TeamsMessage:'Teams Mensagens',OutlookEmail:'Outlook E-mail',TeamsAgenda:'Teams Agenda',OutlookAgenda:'Outlook Agenda'};
+ const limitFields={MaxCalls:'eval-calls',MaxCallsPerConnection:'eval-per-connection',MaxCallsPerMinute:'eval-per-minute',BudgetMicroUsd:'eval-budget',FailureThreshold:'eval-failures'};
+ for(const channel of X.channels){
+  const wrap=document.createElement('div');wrap.className='field';
+  const label=document.createElement('label'),select=document.createElement('select'),costLabel=document.createElement('label'),cost=document.createElement('input'),hint=document.createElement('small');
+  select.id='ai-probe-route-'+channel;label.htmlFor=select.id;label.textContent=labels[channel];
+  cost.id=select.id+'-reserve';costLabel.htmlFor=cost.id;costLabel.textContent='Reserva por tentativa (micro-USD)';
+  cost.type='number';cost.min='1';cost.max='100000000';cost.step='1';cost.value='10000';
+  hint.id='hint_'+select.id;hint.textContent='Escolha uma conexão existente ou nenhuma. A reserva é um limite local declarado, não uma tarifa. 10.000 micro-USD = USD 0,01.';
+  select.setAttribute('aria-describedby',hint.id);cost.setAttribute('aria-describedby',hint.id);
+  wrap.append(label,select,costLabel,cost,hint);by('eval-routes').append(wrap);routeInputs[channel]={select,cost};
+  select.addEventListener('change',()=>{cost.disabled=!select.value;refreshEvaluation();});
+  cost.addEventListener('input',refreshEvaluation);
+ }
+ function setRouteOptions(){
+  const ids=[...new Set(rows.map(r=>r.ConnectionId.value).filter(v=>/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/.test(v)&&!/\s/.test(v)))];
+  for(const {select,cost} of Object.values(routeInputs)){
+   const old=select.value;select.replaceChildren();
+   const blank=document.createElement('option');blank.value='';blank.textContent='Sem rota';select.append(blank);
+   for(const id of ids){const option=document.createElement('option');option.value=id;option.textContent=id;select.append(option);}
+   if(old&&!ids.includes(old)){const missing=document.createElement('option');missing.value=old;missing.textContent='Conexão não localizada: '+old;select.append(missing);}
+   select.value=old;cost.disabled=!old;
+  }
+ }
+ function readEvaluation(){
+  const Limits=Object.fromEntries(Object.entries(limitFields).map(([key,id])=>[key,by(id).valueAsNumber]));
+  return {Schema:X.schema,Revision:by('eval-revision').value,ConnectionConfiguration:readUnchecked(),
+    Routes:X.channels.filter(ch=>routeInputs[ch].select.value).map(Channel=>({Channel,ConnectionId:routeInputs[Channel].select.value,ReservationMicroUsd:routeInputs[Channel].cost.valueAsNumber})),Limits};
+ }
+ function refreshEvaluation(){
+  try{X.validate(readEvaluation());by('eval-private').disabled=false;by('eval-sanitized').disabled=false;by('eval-state').textContent='Estrutura preliminar válida; requer InspectExternalAi e execução finita explícita.';}
+  catch{by('eval-private').disabled=true;by('eval-sanitized').disabled=true;by('eval-state').textContent='Configuração inválida ou incompleta: revise rotas, IDs, modelos e limites.';}
+ }
+ function setEvaluation(v){
+  by('eval-revision').value=v.Revision;
+  for(const [key,id] of Object.entries(limitFields))by(id).value=v.Limits[key];
+  setRouteOptions();
+  for(const ch of X.channels){const r=v.Routes.find(r=>r.Channel===ch),fields=routeInputs[ch];
+   fields.select.value=r?.ConnectionId??'';fields.cost.value=r?.ReservationMicroUsd??10000;fields.cost.disabled=!fields.select.value;
+  }
+  refreshEvaluation();
+ }
+ function downloadEvaluation(includeSecrets){
+  try{
+   if(includeSecrets&&!confirm('Exportar avaliação com API Keys em texto simples? Guarde o JSON em diretório privado fora do Git.'))return;
+   const bytes=X.serialize(readEvaluation(),includeSecrets);if(new TextEncoder().encode(bytes).length>262144)throw Error('TFI_AI_EXTERNAL_CONFIG');
+   const url=URL.createObjectURL(new Blob([bytes],{type:'application/json'})),a=document.createElement('a');
+   a.href=url;a.download=includeSecrets?'tfi-ai-evaluation.private.json':'tfi-ai-evaluation.sanitized.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   by('eval-state').textContent='Download solicitado. O arquivo não foi aplicado ao monitor; valide no componente nativo.';
+  }catch{by('eval-state').textContent='Exportação recusada.';}
+ }
+ by('eval-private').addEventListener('click',()=>downloadEvaluation(true));
+ by('eval-sanitized').addEventListener('click',()=>downloadEvaluation(false));
+ by('eval-revision').addEventListener('input',refreshEvaluation);
+ for(const id of Object.values(limitFields))by(id).addEventListener('input',refreshEvaluation);
+ by('eval-import').addEventListener('change',async e=>{
+  const file=e.target.files[0],token=++importGeneration;if(!file)return;
+  try{
+   if(file.size>262144)throw Error('TFI_AI_EXTERNAL_CONFIG');
+   const value=X.parse(await file.text());if(token!==importGeneration)return;
+   if(!confirm('Substituir conexões, credenciais, rotas e limites da avaliação?'))return;
+   render(value.ConnectionConfiguration);setEvaluation(value);by('eval-state').textContent='Importado. Validação nativa pendente.';
+  }catch{if(token===importGeneration)by('eval-state').textContent='Importação recusada.';}
+  finally{if(token===importGeneration||token+1===importGeneration)e.target.value='';}
+ });
+
  function refresh(){
   try{M.validate(readUnchecked());by('private').disabled=false;by('sanitized').disabled=false;status('Estrutura preliminar válida. Nenhuma conexão comprovada.');}
   catch{by('private').disabled=true;by('sanitized').disabled=true;status('Revise IDs únicos, modelo, chave e faixas numéricas.');}
   by('add').disabled=rows.length>=32;
+  setRouteOptions();refreshEvaluation();
  }
  function render(value){
   ++importGeneration;
@@ -76,14 +146,14 @@
   let n=1;while(used.has('connection-'+n))n++;
   v.Connections.push({ConnectionId:'connection-'+n,Provider:'OpenAI',Enabled:false,Model:'REPLACE_WITH_MODEL_ID',ApiKey:'',TimeoutMs:30000,MaxOutputTokens:256});render(v);
  });
- by('clear').addEventListener('click',()=>{if(confirm('Descartar rascunho de conexões e credenciais desta página?'))render(sample);});
+ by('clear').addEventListener('click',()=>{if(confirm('Descartar conexões, credenciais, rotas e limites desta página?')){render(sample);setEvaluation(evalSample);}});
  by('import').addEventListener('change',async e=>{
   const file=e.target.files[0],token=++importGeneration;if(!file)return;
   try{
    if(file.size>262144)throw Error('TFI_AI_PROBE_CONFIG');
    const v=M.parse(await file.text());if(token!==importGeneration)return;
    if(!confirm('Substituir o rascunho privado de conexões desta página?'))return;
-   render(v);status('Configuração importada. Nenhuma conexão comprovada.');
+   render(v);status('Conexões importadas. Revise as rotas da avaliação; nenhuma conexão comprovada.');
   }catch{if(token===importGeneration)status('Importação recusada. Formato inválido ou incompatível.');}
   finally{if(token===importGeneration||token+1===importGeneration)e.target.value='';}
  });
@@ -109,5 +179,5 @@
   finally{if(token===diagnosticGeneration)e.target.value='';}
  });
  by('clear-results').addEventListener('click',()=>{++diagnosticGeneration;diagnostics=[];by('result').value='';renderDiagnostics();status('Diagnósticos removidos da sessão.');});
- render(sample);
+ render(sample);setEvaluation(evalSample);
 })();
