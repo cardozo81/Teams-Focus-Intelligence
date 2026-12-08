@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## 08/12/2026 — AI-REAL-01: candidato inicial de conectividade externa
+
+Candidato isolado, sem alteração da main, com protocolos P0 (OpenAI Responses, Anthropic Messages, DeepSeek Chat Completions, Gemini GenerateContent), prova fictícia opt-in nativa e Central offline de configuração privada/diagnóstico importado. Modelo V8 com 30 contrastes, baseline HTML reproduzida; Windows/Chrome e API comercial não executados. Sem ledger real, roteamento, orçamento financeiro, integração Dashboard ou homologação; não alterar dados corporativos. ALT-09 preservado e REAL-02 NO-GO. [Registro](../engineering/TFI-AI-REAL-01.md).
+
 ## 07/12/2026 — ALT-07: foco em prova experimental corporativa
 
 Evidências da #20 recuperadas: ZIP portátil Graph 2.41.2 com 66 arquivos, identidade e importação SDK pessoal/corporativa já aprovadas no recorte; autorização de prova controlada informada em 04/12, mas aplicativo Entra não provisionado e operador sem acesso à área de registro, sem evidência posterior de resolução. Não repetir montagem/preflight ou diagnóstico. [Roteiro ALT-07](../engineering/TFI-ALT-07-PILOTO-CORPORATIVO.md): priorizar provisionamento pela TI para chat exclusivamente fictício e prova de leitura com pacote existente; alternativa Power Automate somente com autorização separada, prova de gatilho em recursos fictícios, sem transporte ou coleta real. REAL-02 NO-GO até requisitos efetivos; homologação sintética preservada, sem novo código ou pacote.

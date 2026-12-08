@@ -8,7 +8,7 @@ Mandato de 08/12/2026. Recorte inicial executável, não homologado, em branch i
 - Resultado sanitizado em JSON: estado, início/fim UTC, latência, código HTTP, tokens informados quando válidos, identidade de tentativa; desconhecido não vira zero. Sem eco da credencial, cabeçalho, resposta ou prompt. Ausência de informação impede inferir cobrança. Gemini output representa tokens de candidatos, não total faturável.
 - Sem autorização explícita de consumo, apenas validação local. A indicação ConfigurationValidNotTested não comprova conectividade.
 - Catálogo de protocolo baseado nas referências oficiais: https://developers.openai.com/api/reference/resources/responses/methods/create ; https://platform.claude.com/docs/en/api/messages/create ; https://api-docs.deepseek.com/api/create-chat-completion/ ; https://ai.google.dev/api/generate-content .
-- Preservados os contratos e motores existentes. Não há integração com ledger, supervisor, Central ou Dashboard; o contrato de resposta sintético v1 não é contrato de tokens comerciais. Roteamento externo e uso de dados permanecem bloqueados. Sem migração.
+- Preservados os contratos e motores existentes. Não há integração com ledger, supervisor ou Dashboard; a Central possui painel de diagnóstico, sem aplicação ao monitor; o contrato de resposta sintético v1 não é contrato de tokens comerciais. Roteamento externo e uso de dados permanecem bloqueados. Sem migração.
 
 ## Gate futuro consolidado
 
@@ -21,3 +21,7 @@ Somente depois da aprovação de consumo, acrescentar -AuthorizePaidProbe; um en
 ## Limites
 
 Sem cobertura P1, catálogo dinâmico, endpoint personalizado, credencial alternativa, orçamento financeiro durável, rate limit detalhado, auditoria ACL ou isolamento de proxy. Timeout e limites de buffer não são garantia de custo ou de cancelamento remoto. Não há diferenciação confiável entre quota e rate limit em HTTP 429 genérico; o resultado conserva a ambiguidade. Não há homologação nativa, comercial ou corporativa.
+
+## Complemento UI — 08/12/2026
+
+Área de conexões reais incorporada à seção Inteligência artificial da Central, sem alterar o bundle operacional: múltiplas conexões, helpers, chave mascarada/revelação, endpoint fixado por protocolo, importação/exportação separadas, exportação sanitizada, descarte de rascunho e painel de até 100 diagnósticos sanitizados importados. Sem rede no navegador e sem persistência de chaves no localStorage. Projeção não autenticada, não vincula o diagnóstico à revisão ativa e não representa o ledger. A exportação privada exige confirmação. O modelo teve 30 contrastes de comportamento em V8 (mais uma checagem da hash do build); sintaxe JS analisada por new Function, baseline do HTML reconstruída integralmente antes do build novo. Teste Node equivalente preparado, não executado via Node; DOM real, Chrome e PowerShell Desktop pendentes. Não confundir Central de diagnóstico com configuração operacional aplicada. O comando continua necessário para a prova local; menu global, integração de execução e telemetria no Dashboard permanecem pendentes.

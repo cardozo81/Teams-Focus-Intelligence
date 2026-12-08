@@ -9,7 +9,7 @@ function Get-TfiAiProbeFields($Object, [string[]]$Required, [string[]]$Optional 
 
 function Get-TfiAiProbeConnection($Configuration, [string]$ConnectionId) {
     Get-TfiAiProbeFields $Configuration @('Schema','Connections')
-    if ($Configuration.Schema -cne 'TFI.Ai.ProbeConfiguration/1.0' -or
+    if ($Configuration.Schema -isnot [string] -or $Configuration.Schema -cne 'TFI.Ai.ProbeConfiguration/1.0' -or
         $Configuration.Connections -isnot [array] -or $Configuration.Connections.Count -lt 1 -or
         $Configuration.Connections.Count -gt 32) { throw 'TFI_AI_PROBE_CONFIG' }
     $ids = @()
@@ -25,6 +25,7 @@ function Get-TfiAiProbeConnection($Configuration, [string]$ConnectionId) {
             ($c.MaxOutputTokens -isnot [int] -and $c.MaxOutputTokens -isnot [long]) -or $c.MaxOutputTokens -lt 64 -or $c.MaxOutputTokens -gt 1024) {
             throw 'TFI_AI_PROBE_CONFIG'
         }
+        $null = New-TfiAiProbeRequest $c
         $ids += $c.ConnectionId
         if ($c.ConnectionId -ceq $ConnectionId) { $selected = $c }
     }
@@ -33,6 +34,8 @@ function Get-TfiAiProbeConnection($Configuration, [string]$ConnectionId) {
 }
 
 function New-TfiAiProbeRequest($Connection) {
+    if ($Connection.Model -isnot [string] -or $Connection.Model -cnotmatch '\A[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}\z' -or
+        $Connection.ApiKey -isnot [string] -or ($Connection.ApiKey.Length -gt 0 -and $Connection.ApiKey -cnotmatch '\A[!-~]{1,4096}\z')) { throw 'TFI_AI_PROBE_CONFIG' }
     $model = $Connection.Model
     $limit = $Connection.MaxOutputTokens
     $prompt = 'This is a synthetic connectivity test. Reply with exactly TFI_OK and nothing else.'
