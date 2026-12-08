@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## 08/12/2026 — AI-REAL-02: avaliação externa integrada candidata
+
+Conexões P0, rotas e orçamento de reserva por laboratório, execução externa comparativa pós-aquisição finita sintética, ledger SQLite auxiliar, painel com filtros, Central e atalho global, lançador WinForms candidato. 24 contrastes V8 e 14 verificações SQL isoladas em Linux; Windows/Chrome/API real não executados. Sem envio corporativo, sem alterações canônicas ou migração de banco existente; sem homologação financeira/comercial. Main e ALT-09 preservados, REAL-02 NO-GO. Gate seletivo preparado; não publicar main até disposição do gate. [Registro](../engineering/TFI-AI-REAL-02.md).
+
 ## 08/12/2026 — AI-REAL-01: candidato inicial de conectividade externa
 
 Candidato isolado, sem alteração da main, com protocolos P0 (OpenAI Responses, Anthropic Messages, DeepSeek Chat Completions, Gemini GenerateContent), prova fictícia opt-in nativa e Central offline de configuração privada/diagnóstico importado. Modelo V8 com 30 contrastes, baseline HTML reproduzida; Windows/Chrome e API comercial não executados. Sem ledger real, roteamento, orçamento financeiro, integração Dashboard ou homologação; não alterar dados corporativos. ALT-09 preservado e REAL-02 NO-GO. [Registro](../engineering/TFI-AI-REAL-01.md).

@@ -1,5 +1,9 @@
 # Instruções permanentes para agentes — TFI
 
+## 08/12/2026 — AI-REAL-02: avaliação externa integrada candidata
+
+Conexões P0, rotas e orçamento de reserva por laboratório, execução externa comparativa pós-aquisição finita sintética, ledger SQLite auxiliar, painel com filtros, Central e atalho global, lançador WinForms candidato. 24 contrastes V8 e 14 verificações SQL isoladas em Linux; Windows/Chrome/API real não executados. Sem envio corporativo, sem alterações canônicas ou migração de banco existente; sem homologação financeira/comercial. Main e ALT-09 preservados, REAL-02 NO-GO. Gate seletivo preparado; não publicar main até disposição do gate. [Registro](docs/engineering/TFI-AI-REAL-02.md).
+
 ## 07/12/2026 — ALT-07: foco em prova experimental corporativa
 
 Evidências da #20 recuperadas: ZIP portátil Graph 2.41.2 com 66 arquivos, identidade e importação SDK pessoal/corporativa já aprovadas no recorte; autorização de prova controlada informada em 04/12, mas aplicativo Entra não provisionado e operador sem acesso à área de registro, sem evidência posterior de resolução. Não repetir montagem/preflight ou diagnóstico. [Roteiro ALT-07](docs/engineering/TFI-ALT-07-PILOTO-CORPORATIVO.md): priorizar provisionamento pela TI para chat exclusivamente fictício e prova de leitura com pacote existente; alternativa Power Automate somente com autorização separada, prova de gatilho em recursos fictícios, sem transporte ou coleta real. REAL-02 NO-GO até requisitos efetivos; homologação sintética preservada, sem novo código ou pacote.
