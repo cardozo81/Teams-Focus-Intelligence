@@ -3,11 +3,13 @@
 param([Parameter(Mandatory)][ValidatePattern('\A(?:wave04-[A-Za-z0-9][A-Za-z0-9_-]{0,55}|wave05-ai-[A-Za-z0-9][A-Za-z0-9_-]{0,53})\z')][string]$Name,
     $Configuration,[ValidateRange(0,10000)][int]$MaxPolls=0,[ValidateRange(32,1024)][int]$MaxDiskMiB=512,$PromptCatalog,$OperationalPlan=$null,
     [string]$RegisteredFingerprint,[string]$ExpectedDatabaseId,$DemandProfile,
+    [string]$ExternalAiPath,[ValidatePattern('\A[a-f0-9]{64}\z')][string]$ExpectedExternalFingerprint,[switch]$AuthorizeExternalAiSpend,
     [switch]$EngineeringProgress,[ValidateRange(0,3600)][int]$EngineeringBudgetSeconds=0)
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'MultichannelSynthetic.ps1')
 . (Join-Path $PSScriptRoot 'MultichannelReporting.ps1')
+. (Join-Path $PSScriptRoot 'AiExternalEvaluation.ps1')
 $governed=[bool]$RegisteredFingerprint
 $resume=[bool]$ExpectedDatabaseId
 $preferences=$null
@@ -42,6 +44,14 @@ $semantic=$settings.Schema -cin @('TFI.Multichannel/1.2','TFI.Multichannel/1.3',
 if (($EngineeringProgress -or $EngineeringBudgetSeconds -gt 0) -and
     ($governed -or $resume -or $interactive -or $settings.Schema -cne 'TFI.Multichannel/1.4' -or
     $settings.Mode -cne 'Sequential' -or $settings.Ai.Enabled)) {throw 'TFI_ENG_FINITE_SYNTHETIC_ONLY'}
+$external=$null
+if ($ExternalAiPath -or $ExpectedExternalFingerprint -or $AuthorizeExternalAiSpend) {
+    if (-not $ExternalAiPath -or -not $ExpectedExternalFingerprint -or -not $governed -or $resume -or $interactive -or
+        -not $ai -or -not $settings.Ai.Enabled -or $EngineeringProgress -or $EngineeringBudgetSeconds -gt 0 -or
+        $PSBoundParameters.ContainsKey('DemandProfile')) {throw 'TFI_AI_EXTERNAL_FINITE_NEW_LAB_ONLY'}
+    $external=Read-TfiAiExternalEvaluation $ExternalAiPath
+    if ($external.Fingerprint -cne $ExpectedExternalFingerprint) {throw 'TFI_AI_EXTERNAL_PIN'}
+}
 $demandSettings=$null;$demandEvidence=$null
 if ($PSBoundParameters.ContainsKey('DemandProfile')) {
     if (-not $ai -or $settings.Ai.Enabled -or $interactive) {throw 'TFI_DEMAND_OPT_IN_FINITE_SYNTHETIC'}
@@ -57,10 +67,15 @@ if ($resume) {
 }
 $store=Open-TfiPersistence @open
 try {
+    if ($resume -and (Test-TfiAiExternalEvaluationExists $store)) {throw 'TFI_AI_EXTERNAL_NO_REPLAY'}
     $databaseId=$ExpectedDatabaseId
     if ($governed) {
         if (-not $resume) {$databaseId=Set-TfiOperationalBinding $store $Name $RegisteredFingerprint}
         Write-Host ('TFI_OP_LAB '+$Name+' DATABASE='+$databaseId+' SHA256='+$RegisteredFingerprint)
+    }
+    if ($null -ne $external) {
+        Initialize-TfiAiExternalEvaluation $store $external ([bool]$AuthorizeExternalAiSpend) $RegisteredFingerprint
+        Write-Host ('TFI_AI_EXTERNAL_PREPARED '+$external.Fingerprint+' authorized='+[bool]$AuthorizeExternalAiSpend)
     }
     $aiLabel=if ($ai -and $settings.Ai.Enabled) {'IA simulada; som desligado'} else {'IA e som desligados'}
     Write-Host ('TFI | Teams + Outlook sintéticos | '+$settings.Mode+' | S encerra | '+$aiLabel)
@@ -84,6 +99,22 @@ try {
     }.GetNewClosure()
     $result=Invoke-TfiMultichannel $store $settings $MaxPolls -Interactive:$interactive -Publish $publisher -OperationalRunId $databaseId -EngineeringProgress:$EngineeringProgress -EngineeringBudgetSeconds $EngineeringBudgetSeconds
     if ($EngineeringProgress) {Write-Host 'TFI_7E3_PROGRESS stage=FinalReport'}
+    if ($null -ne $external) {
+        try {
+            Invoke-TfiAiExternalEvaluation $store $external ([bool]$AuthorizeExternalAiSpend)
+        } catch {
+            try {Set-TfiAiExternalPhase $store 'Failed'} catch {Write-Host 'TFI_AI_EXTERNAL_LEDGER_FAILED'}
+            Write-Host 'TFI_AI_EXTERNAL_EVALUATION_FAILED'
+        }
+        $externalSnapshot=$null
+        try {$externalSnapshot=Get-TfiAiExternalEvaluationSnapshot $store} catch {Write-Host 'TFI_AI_EXTERNAL_SNAPSHOT_FAILED'}
+        if ($null -ne $externalSnapshot) {
+            $result.Ai | Add-Member -NotePropertyName ExternalEvaluation -NotePropertyValue $externalSnapshot
+            Write-Host ('TFI_AI_EXTERNAL_PHASE '+$externalSnapshot.Phase+' rows='+$externalSnapshot.Rows.Count)
+        } else {
+            $result.Ai | Add-Member -NotePropertyName ExternalEvaluation -NotePropertyValue ([pscustomobject]@{Phase='Unavailable'})
+        }
+    }
     $cal=if ($calendar) {$result.Calendar} else {$null}
     $aiInsights=if ($ai) {$result.Ai} else {$null}
     $health=$null;$simulation=$null;$followup=$null

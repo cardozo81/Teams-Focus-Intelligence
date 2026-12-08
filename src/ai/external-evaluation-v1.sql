@@ -3,6 +3,8 @@ CREATE TABLE ai_external_evaluation_config_v1 (
  revision TEXT NOT NULL,
  fingerprint TEXT NOT NULL CHECK(length(fingerprint)=64),
  metadata TEXT NOT NULL,
+ bundle_fingerprint TEXT NOT NULL CHECK(length(bundle_fingerprint)=64),
+ phase TEXT NOT NULL CHECK(phase IN('Prepared','Running','Completed','Failed')),
  authorized INTEGER NOT NULL CHECK(authorized IN(0,1)),
  max_calls INTEGER NOT NULL CHECK(max_calls BETWEEN 1 AND 32),
  budget_micro_usd INTEGER NOT NULL CHECK(budget_micro_usd>0),

@@ -51,7 +51,9 @@ function ConvertTo-TfiAiSection($Ai) {
     $null=$body.Append(('<section id="complementary-ai" data-channel="ai" lang="{0}" hidden><p class="banner" role="status"><b>{1}</b> · {2}</p>' -f $Ai.PresentationLocale,
         (& $label $state),(& $label 'Synthetic evidence and resource units. The deterministic engine remains authoritative.')))
     if ($null -eq $Ai.PSObject.Properties['Rows']) {
-        $null=$body.Append('<p>'+(& $label 'No quality evaluation for the current configuration.')+'</p></section>')
+        $null=$body.Append('<p>'+(& $label 'No quality evaluation for the current configuration.')+'</p>')
+        if ($null -ne $Ai.PSObject.Properties['ExternalEvaluation']) {$null=$body.Append((ConvertTo-TfiAiExternalEvaluationSection $Ai.ExternalEvaluation))}
+        $null=$body.Append('</section>')
         return $body.ToString()
     }
     if ($Ai.State -ceq 'Simulated') {
@@ -155,6 +157,46 @@ function ConvertTo-TfiAiSection($Ai) {
             $null=$body.Append('</details>')
         }
     }
+    if ($null -ne $Ai.PSObject.Properties['ExternalEvaluation']) {$null=$body.Append((ConvertTo-TfiAiExternalEvaluationSection $Ai.ExternalEvaluation))}
     $null=$body.Append('</section>')
     $body.ToString()
+}
+
+function ConvertTo-TfiAiExternalEvaluationSection($External) {
+    if ($null -eq $External) {return ''}
+    $b=[Text.StringBuilder]::new()
+    $null=$b.Append('<div class="card quality" id="external-ai-executions"><h3>Execuções de IA externa — avaliação em corpus sintético</h3><p class="note">Chamadas comerciais opcionais sobre sinais categóricos fictícios. Sem dados corporativos, sem enriquecimento de decisões canônicas, sem soma com a IA simulada.</p>')
+    if ($External.Phase -ceq 'Unavailable') { $null=$b.Append('<p class="empty">Diagnóstico indisponível. Não interpretar como ausência de chamadas.</p></div>');return $b.ToString() }
+    $fmt={param($v) if ($null -eq $v) {'—'} else {$v}}
+    $null=$b.Append(('<p>Fase: <b>{0}</b> · revisão {1} · autorização de consumo nesta sessão: {2}</p><p>Configuração externa (sem segredos): <code>{3}</code><br>Bundle operacional: <code>{4}</code></p>' -f
+        (ConvertTo-TfiMultiHtmlText $External.Phase),(ConvertTo-TfiMultiHtmlText $External.Revision),$(if($External.Authorized){'Sim'}else{'Não'}),(ConvertTo-TfiMultiHtmlText $External.Fingerprint),(ConvertTo-TfiMultiHtmlText $External.BundleFingerprint)))
+    $rows=@($External.Rows)
+    $calls=@($rows | Where-Object {$_.reserved_micro_usd -gt 0}).Count
+    $network=@($rows | Where-Object {$_.network_attempted -eq 1}).Count
+    $uncertain=@($rows | Where-Object {$_.state -ceq 'Reserved'}).Count
+    $success=@($rows | Where-Object {$_.state -ceq 'Succeeded'}).Count
+    $abstained=@($rows | Where-Object {$_.state -ceq 'Abstained'}).Count
+    $null=$b.Append('<div class="cards">')
+    foreach ($metric in @(@('Elegíveis',$External.Eligible),@('Selecionados (máx. 256)',$External.Selected),@('Registros',$rows.Count),@('Reservas',$calls),@('Rede tentada',$network),@('Entrega desconhecida',$uncertain),@('Evidências validadas',$success),@('Abstenções',$abstained))) {
+        $null=$b.Append(('<article><h3>{0}</h3><strong>{1}</strong></article>' -f (ConvertTo-TfiMultiHtmlText $metric[0]),(ConvertTo-TfiMultiHtmlText $metric[1])))
+    }
+    $null=$b.Append('</div>')
+    $culture=[Globalization.CultureInfo]::InvariantCulture
+    $usd={param($n) ([decimal]$n/1000000).ToString('0.000000',$culture)}
+    $null=$b.Append(('<p>Limite local declarado: USD {0} · reservas mantidas: USD {1} · saldo de reserva: USD {2} · limite de chamadas: {3}.</p><p class="note">Reserva informada pelo usuário, não tarifa calculada nem fatura. Cobrança efetiva desconhecida, inclusive quando a resposta se perde. Orçamento restrito a este laboratório. Não há retentativa ou fallback.</p>' -f
+        (& $usd $External.BudgetMicroUsd),(& $usd $External.ReservedMicroUsd),(& $usd $External.RemainingMicroUsd),$External.MaxCalls))
+    if ($External.Eligible -gt $External.Selected) {$null=$b.Append(('<p class="note">{0} trabalhos fora da seleção limitada.</p>' -f ($External.Eligible-$External.Selected)))}
+    $null=$b.Append('<details open><summary>Rotas efetivas desta avaliação</summary><div class="table"><table><thead>'+ (ConvertTo-TfiAiHtmlRow @('Canal','Rotina','Provedor','Conexão','Modelo','Habilitado','Timeout ms','Limite saída','Reserva micro-USD') 'th')+'</thead><tbody>')
+    foreach ($r in $External.Plan.Routes) {
+        $null=$b.Append((ConvertTo-TfiAiHtmlRow @($r.Channel,$r.Task,$r.Provider,$r.ConnectionId,$r.Model,$r.Enabled,$r.TimeoutMs,$r.MaxOutputTokens,$r.ReservationMicroUsd)))
+    }
+    $null=$b.Append('</tbody></table></div></details><h4>Histórico de tentativas e decisões de admissão</h4><p class="note">Horários UTC; saída reportada não inclui necessariamente todos os tokens faturáveis. Reserva sem conclusão indica entrega e custo desconhecidos.</p>')
+    $null=$b.Append('<div class="table" role="region" aria-label="Execuções de IA externa" tabindex="0"><table><thead>'+(ConvertTo-TfiAiHtmlRow @('Tentativa','Início UTC','Conclusão UTC','Canal','Rotina','Provedor','Conexão','Modelo','Estado','HTTP','Rede','Latência ms','Entrada','Saída reportada','Reserva micro-USD','Evidência') 'th')+'</thead><tbody id="external-ai-rows">')
+    foreach ($r in $rows) {
+        $networkLabel=if ($null -eq $r.network_attempted) {'Desconhecida'} elseif ($r.network_attempted -eq 1) {'Tentada'} else {'Não'}
+        $state=if ($r.state -ceq 'Reserved') {'Reserved / DeliveryUnknown'} else {$r.state}
+        $null=$b.Append((ConvertTo-TfiAiHtmlRow @($r.attempt_id,$r.started_utc,(& $fmt $r.finished_utc),$r.channel,$r.task,(& $fmt $r.provider),(& $fmt $r.connection_id),(& $fmt $r.model),$state,(& $fmt $r.http_status),$networkLabel,(& $fmt $r.latency_ms),(& $fmt $r.input_tokens),(& $fmt $r.output_tokens),$r.reserved_micro_usd,(& $fmt $r.value))))
+    }
+    $null=$b.Append('</tbody></table></div></div>')
+    $b.ToString()
 }
