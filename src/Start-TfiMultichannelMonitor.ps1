@@ -65,6 +65,11 @@ if ($resume) {
     $open.ExpectedDatabaseId=$ExpectedDatabaseId
     $open.ExpectedOperationalFingerprint=$RegisteredFingerprint
 }
+if ($resume) {
+    # A prohibited resume must be rejected before opening the existing database for writes.
+    $preflight=Open-TfiPersistence -Name $Name -ReadOnly -Multichannel -OutlookSemantic:$semantic -Calendar:$calendar -Ai:$ai -ExpectedDatabaseId $ExpectedDatabaseId
+    try {if (Test-TfiAiExternalEvaluationExists $preflight) {throw 'TFI_AI_EXTERNAL_NO_REPLAY'}} finally {Close-TfiPersistence $preflight}
+}
 $store=Open-TfiPersistence @open
 try {
     if ($resume -and (Test-TfiAiExternalEvaluationExists $store)) {throw 'TFI_AI_EXTERNAL_NO_REPLAY'}

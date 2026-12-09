@@ -61,13 +61,13 @@ try {
         param($s)
         $db=$s.Connection
         Invoke-TfiSql $db "INSERT INTO ai_configuration VALUES(@fp,@at,'[]')" @{fp=('a'*64);at=(Get-TfiNow)} Exec
-        foreach ($i in 1..3) {
+        foreach ($i in 1..7) {
             Invoke-TfiSql $db @'
 INSERT INTO ai_work(id,domain,scope,subject,revision,channel,task,configuration,signal,baseline)
 VALUES(@id,'Teams','test',@subject,1,'TeamsMessage','MessageSemantics',@fp,'ExplicitRequest','Unknown')
 '@ @{id=$i;subject=('fixture-'+$i);fp=('a'*64)} Exec
         }
-        Invoke-TfiSql $db "UPDATE ai_external_evaluation_config_v1 SET phase='Running',eligible=3,selected=3 WHERE singleton=1" @{} Exec
+        Invoke-TfiSql $db "UPDATE ai_external_evaluation_config_v1 SET phase='Running',eligible=7,selected=7 WHERE singleton=1" @{} Exec
     } $store
     $row={param($id) [pscustomobject]@{id=$id;channel='TeamsMessage';task='MessageSemantics'}}
     $first=Add-TfiAiExternalReservation $store (& $row 1) $settings.Routes['TeamsMessage'] $settings $true
@@ -80,17 +80,39 @@ VALUES(@id,'Teams','test',@subject,1,'TeamsMessage','MessageSemantics',@fp,'Expl
     Reject-External {Add-TfiAiExternalReservation $store (& $row 3) $settings.Routes['TeamsMessage'] $settings $false} 'authorization pin'
     $third=Add-TfiAiExternalReservation $store (& $row 3) $null $settings $true
     Assert-External ($third.State -ceq 'NotConfigured') 'unconfigured'
+    # Fixtures exercise a successful completion and abstention without invoking any network transport.
+    # Use distinct connections on the ledger's existing work channel; this is an isolated reservation test,
+    # not a test of route selection (the integrated dry-run below exercises that).
+    $route2=$settings.Routes['OutlookEmail'];$route3=$settings.Routes['TeamsAgenda']
+    $fourth=Add-TfiAiExternalReservation $store (& $row 4) $route2 $settings $true
+    Assert-External ($fourth.State -ceq 'Reserved') 'second provider admitted'
+    $success=[pscustomobject]@{State='Succeeded';CompletedUtc=[datetime]::UtcNow.ToString('o');NetworkAttempted=$false;HttpStatus=$null;InputTokens=20L;OutputTokens=12L;LatencyMs=4L;Value='Demand'}
+    Complete-TfiAiExternalReservation $store $fourth $success
+    Reject-External {Complete-TfiAiExternalReservation $store $fourth $success} 'completion cannot be replayed'
+    $fifth=Add-TfiAiExternalReservation $store (& $row 5) $route2 $settings $true
+    Assert-External ($fifth.State -ceq 'Reserved') 'second reservation on connection'
+    $abstain=[pscustomobject]@{State='Abstained';CompletedUtc=[datetime]::UtcNow.ToString('o');NetworkAttempted=$false;HttpStatus=$null;InputTokens=20L;OutputTokens=8L;LatencyMs=5L;Value=$null}
+    Complete-TfiAiExternalReservation $store $fifth $abstain
+    $sixth=Add-TfiAiExternalReservation $store (& $row 6) $route2 $settings $true
+    Assert-External ($sixth.State -ceq 'QuotaExceeded') 'connection quota'
+    $seventh=Add-TfiAiExternalReservation $store (& $row 7) $route3 $settings $true
+    Assert-External ($seventh.State -ceq 'Reserved') 'last reserve before budget'
+    # Intentionally leave the final reservation without a completion: no inference was issued by this fixture.
     $snapshot=Get-TfiAiExternalEvaluationSnapshot $store
-    Assert-External ($snapshot.Rows.Count -eq 3 -and $snapshot.ReservedMicroUsd -eq 10000) 'reserve retained'
+    Assert-External ($snapshot.Rows.Count -eq 7 -and $snapshot.ReservedMicroUsd -eq 40000 -and $snapshot.RemainingMicroUsd -eq 0) 'reserve retained'
+    Assert-External (@($snapshot.Rows | Where-Object {$_.state -ceq 'Succeeded' -and $_.value -ceq 'Demand'}).Count -eq 1) 'persisted success'
+    Assert-External (@($snapshot.Rows | Where-Object {$_.state -ceq 'Abstained' -and $null -eq $_.value}).Count -eq 1) 'persisted abstention'
+    Assert-External (@($snapshot.Rows | Where-Object {$_.state -ceq 'Reserved' -and $null -eq $_.network_attempted}).Count -eq 1) 'unknown delivery retained'
     Assert-External ($null -eq $snapshot.Rows[0].input_tokens) 'unknown tokens'
     Assert-External ((ConvertTo-Json $snapshot -Depth 12) -notmatch 'TEST_ONLY') 'no credentials'
-    Set-TfiAiExternalPhase $store 'Completed'
+    Set-TfiAiExternalPhase $store 'Failed'
 } finally {Close-TfiPersistence $store}
 if ($Integrated) {
     $tmp=Join-Path ([IO.Path]::GetTempPath()) ('tfi-ai-eval-'+[guid]::NewGuid().ToString('N'))
     $null=New-Item -ItemType Directory -Path $tmp
     $bundle=ConvertFrom-Json ([IO.File]::ReadAllText((Join-Path $root 'config/operational.bundle.synthetic.example.json')))
     $bundle.Configuration.Ai.Enabled=$true;$bundle.Configuration.Outlook.Enabled=$true;$bundle.Configuration.Calendar.Enabled=$true
+    $bundle.Revision='ai-human-gate';$bundle.Runtime.MaxPolls=10
     $bp=Join-Path $tmp 'bundle.json';$ep=Join-Path $tmp 'evaluation.private.json'
     [IO.File]::WriteAllText($bp,(ConvertTo-Json $bundle -Depth 30))
     [IO.File]::WriteAllText($ep,(ConvertTo-Json $example -Depth 12))
@@ -99,12 +121,16 @@ if ($Integrated) {
     $ext=& $op -Action InspectExternalAi -ExternalAiPath $ep
     $run=& $op -Action Run -Path $bp -ExpectedFingerprint $plan.Fingerprint -ExternalAiPath $ep -ExpectedExternalFingerprint $ext.Fingerprint -MaxPolls 10
     $s=$run.Result.Ai.ExternalEvaluation
-    Assert-External ($s.Phase -ceq 'Completed' -and $s.Rows.Count -gt 0 -and $s.ReservedMicroUsd -eq 0) 'finite integrated dry-run'
+    Assert-External ($s.Phase -ceq 'Completed' -and $s.Rows.Count -gt 0 -and $s.Rows.Count -eq $s.Selected -and $s.ReservedMicroUsd -eq 0 -and -not $s.Authorized) 'finite integrated dry-run'
     Assert-External (@($s.Rows | Where-Object {$_.network_attempted -ne 0}).Count -eq 0) 'zero external calls'
     $html=[IO.File]::ReadAllText($run.Result.ReportPath)
     Assert-External ($html.Contains('external-ai-executions') -and $html.Contains('href="configuration.html"') -and $html -notmatch 'TEST_ONLY') 'report and global shortcut'
     $status=& $op -Action Status -Lab $run.Name -ExpectedDatabaseId $run.DatabaseId
-    Assert-External ($status.ExternalEvaluation.Fingerprint -ceq $s.Fingerprint) 'persisted status'
+    Assert-External ($status.ExternalEvaluation.Fingerprint -ceq $s.Fingerprint -and $status.ExternalEvaluation.Rows.Count -eq $s.Rows.Count) 'persisted status'
+    Reject-External {& $op -Action Resume -Lab $run.Name -ExpectedDatabaseId $run.DatabaseId -ExpectedFingerprint $plan.Fingerprint -MaxPolls 1} 'external lab replay refused'
+    $after=& $op -Action Status -Lab $run.Name -ExpectedDatabaseId $run.DatabaseId
+    Assert-External ($after.ExternalEvaluation.Phase -ceq 'Completed' -and $after.ExternalEvaluation.Rows.Count -eq $s.Rows.Count) 'status preserved after refused replay'
     Write-Host ('TFI_AI_EXTERNAL_EVIDENCE lab='+$run.Name+' report='+$run.Result.ReportPath)
+    Write-Host ('TFI_AI_HUMAN_DEMO '+(ConvertTo-Json -Compress -InputObject ([pscustomobject]@{Lab=$run.Name;DatabaseId=$run.DatabaseId;ReportPath=$run.Result.ReportPath;BundlePath=$bp;EvaluationPath=$ep;Eligible=$s.Eligible;Selected=$s.Selected;Rows=$s.Rows.Count})))
 }
 Write-Host ('TFI_AI_EXTERNAL_GATE_OK checks='+$script:checks+' network=0 lab='+$lab)

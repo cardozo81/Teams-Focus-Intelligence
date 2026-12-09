@@ -95,6 +95,7 @@ function New-TfiAiProbeRequest($Connection,$Evidence=$null) {
         'Chat' {
             $body=@{model=$model;messages=@(@{role='user';content=$prompt});stream=$false}
             $body[$provider.OutputParameter]=$limit
+            if ($provider.Id -ceq 'MiMo') {$body.thinking=@{type='disabled'}}
             if ($provider.Id -ceq 'OpenRouter') {$body.provider=@{allow_fallbacks=$false;require_parameters=$true;data_collection='deny'}}
         }
         'Gemini' {$body=@{contents=@(@{role='user';parts=@(@{text=$prompt})});generationConfig=@{maxOutputTokens=$limit;candidateCount=1}}}
