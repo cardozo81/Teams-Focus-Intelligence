@@ -10,7 +10,9 @@ function Test-TfiAiExternalModel($Provider,$Model) {
     if ($Provider.ModelKind -ceq 'Simple') {return $Model -cmatch '\A[A-Za-z0-9][A-Za-z0-9_.-]{0,127}\z'}
     if ($Model -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9_.-]*(?:/[A-Za-z0-9][A-Za-z0-9_.-]*)*(?::[A-Za-z0-9][A-Za-z0-9_.-]*)?\z') {return $false}
     # Do not allow server-side presets, auto routing or online model variants at the gateway.
-    if ($Provider.Id -ceq 'OpenRouter' -and ($Model -ceq 'openrouter/auto' -or $Model -clike '*:online' -or $Model -clike '*:free' -or $Model -clike '*:nitro' -or $Model -clike '*:floor')) {return $false}
+    if ($Provider.Id -ceq 'OpenRouter' -and ($Model -like 'openrouter/*' -or $Model -like '*:online' -or $Model -like '*:nitro' -or $Model -like '*:floor')) {return $false}
+    if ($Provider.Id -ceq 'Groq' -and $Model -like 'groq/compound*') {return $false}
+    if ($Provider.Id -cin @('OpenRouter','Perplexity') -and $Model -cne 'REPLACE_WITH_MODEL_ID' -and -not $Model.Contains('/')) {return $false}
     return $true
 }
 function Get-TfiAiExternalEndpoint($Connection,$Provider) {
@@ -87,7 +89,7 @@ function New-TfiAiProbeRequest($Connection,$Evidence=$null) {
     switch -CaseSensitive ($provider.Protocol) {
         'Responses' {
             $body=@{model=$model;input=$prompt;max_output_tokens=$limit;store=$false;stream=$false}
-            if ($provider.Id -ceq 'Perplexity') {$body.tools=@()}
+            if ($provider.Id -ceq 'Perplexity') {$body.tools=@();$body.max_tool_calls=0}
         }
         'Messages' {$body=@{model=$model;messages=@(@{role='user';content=$prompt});max_tokens=$limit;stream=$false}}
         'Chat' {
@@ -212,6 +214,7 @@ function Invoke-TfiAiSyntheticProbe($Connection, [switch]$AuthorizePaidProbe,$Ev
         if (-not $Connection.Enabled) { $result.State='Disabled'; return $result }
         if (-not (Test-TfiAiExternalCredential $Connection)) { $result.State='CredentialMissing'; return $result }
         if (-not $AuthorizePaidProbe) { $result.State='ConfigurationValidNotTested'; return $result }
+        if ($Connection.Model -ceq 'REPLACE_WITH_MODEL_ID') { $result.State='ConfigurationInvalid'; return $result }
         Add-Type -AssemblyName System.Net.Http -ErrorAction Stop
         $handler = [System.Net.Http.HttpClientHandler]::new()
         $handler.AllowAutoRedirect = $false

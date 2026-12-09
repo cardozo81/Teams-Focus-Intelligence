@@ -43,7 +43,15 @@ function Read-TfiAiExternalEvaluation([string]$Path) {
         if ($f -isnot [IO.FileInfo] -or $f.Length -gt 262144 -or $f.Length -eq 0 -or
             $f.FullName.StartsWith(([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..')).TrimEnd('\')+'\'),[StringComparison]::OrdinalIgnoreCase)) {throw 'TFI_AI_EXTERNAL_CONFIG'}
         & (Get-Module TFI.Persistence) {param($path) Assert-TfiLocalPath $path} $f.FullName
-        $value=ConvertFrom-Json -InputObject ([IO.File]::ReadAllText($f.FullName)) -ErrorAction Stop
+        $stream=[IO.File]::Open($f.FullName,'Open','Read','Read')
+        try {
+            if ($stream.Length -lt 2 -or $stream.Length -gt 262144) {throw 'TFI_AI_EXTERNAL_CONFIG'}
+            $reader=[IO.BinaryReader]::new($stream)
+            $bytes=$reader.ReadBytes([int]$stream.Length)
+            if ($bytes.Length -ne $stream.Length) {throw 'TFI_AI_EXTERNAL_CONFIG'}
+        } finally {$stream.Dispose()}
+        $raw=[Text.UTF8Encoding]::new($false,$true).GetString($bytes).TrimStart([char]0xfeff)
+        $value=ConvertFrom-Json -InputObject $raw -ErrorAction Stop
         ConvertTo-TfiAiExternalEvaluation $value
     } catch {throw 'TFI_AI_EXTERNAL_CONFIG'}
 }
