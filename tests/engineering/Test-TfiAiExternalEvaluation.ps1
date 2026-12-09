@@ -61,15 +61,23 @@ try {
         param($s)
         $db=$s.Connection
         Invoke-TfiSql $db "INSERT INTO ai_configuration VALUES(@fp,@at,'[]')" @{fp=('a'*64);at=(Get-TfiNow)} Exec
-        foreach ($i in 1..7) {
+        foreach ($i in 1..8) {
+            $domain=if ($i -le 3) {'Teams'} elseif ($i -le 6) {'Outlook'} else {'Calendar'}
+            $channel=if ($i -le 3) {'TeamsMessage'} elseif ($i -le 6) {'OutlookEmail'} elseif ($i -eq 7) {'TeamsAgenda'} else {'OutlookAgenda'}
+            $task=if ($i -le 6) {'MessageSemantics'} else {'CalendarSemantics'}
+            $signal=if ($i -le 6) {'ExplicitRequest'} else {'Individual'}
             Invoke-TfiSql $db @'
 INSERT INTO ai_work(id,domain,scope,subject,revision,channel,task,configuration,signal,baseline)
-VALUES(@id,'Teams','test',@subject,1,'TeamsMessage','MessageSemantics',@fp,'ExplicitRequest','Unknown')
-'@ @{id=$i;subject=('fixture-'+$i);fp=('a'*64)} Exec
+VALUES(@id,@domain,'test',@subject,1,@channel,@task,@fp,@signal,'Unknown')
+'@ @{id=$i;domain=$domain;channel=$channel;task=$task;signal=$signal;subject=('fixture-'+$i);fp=('a'*64)} Exec
         }
-        Invoke-TfiSql $db "UPDATE ai_external_evaluation_config_v1 SET phase='Running',eligible=7,selected=7 WHERE singleton=1" @{} Exec
+        Invoke-TfiSql $db "UPDATE ai_external_evaluation_config_v1 SET phase='Running',eligible=8,selected=8 WHERE singleton=1" @{} Exec
     } $store
-    $row={param($id) [pscustomobject]@{id=$id;channel='TeamsMessage';task='MessageSemantics'}}
+    $row={param($id)
+        $channel=if ($id -le 3) {'TeamsMessage'} elseif ($id -le 6) {'OutlookEmail'} elseif ($id -eq 7) {'TeamsAgenda'} else {'OutlookAgenda'}
+        $task=if ($id -le 6) {'MessageSemantics'} else {'CalendarSemantics'}
+        [pscustomobject]@{id=$id;channel=$channel;task=$task}
+    }
     $first=Add-TfiAiExternalReservation $store (& $row 1) $settings.Routes['TeamsMessage'] $settings $true
     Assert-External ($first.State -ceq 'Reserved') 'reserve'
     $failure=[pscustomobject]@{State='Timeout';CompletedUtc=[datetime]::UtcNow.ToString('o');NetworkAttempted=$true;HttpStatus=$null;InputTokens=$null;OutputTokens=$null;LatencyMs=10;Value=$null}
@@ -81,8 +89,7 @@ VALUES(@id,'Teams','test',@subject,1,'TeamsMessage','MessageSemantics',@fp,'Expl
     $third=Add-TfiAiExternalReservation $store (& $row 3) $null $settings $true
     Assert-External ($third.State -ceq 'NotConfigured') 'unconfigured'
     # Fixtures exercise a successful completion and abstention without invoking any network transport.
-    # Use distinct connections on the ledger's existing work channel; this is an isolated reservation test,
-    # not a test of route selection (the integrated dry-run below exercises that).
+    # This is an isolated reservation test with fixture rows on their respective channels.
     $route2=$settings.Routes['OutlookEmail'];$route3=$settings.Routes['TeamsAgenda']
     $fourth=Add-TfiAiExternalReservation $store (& $row 4) $route2 $settings $true
     Assert-External ($fourth.State -ceq 'Reserved') 'second provider admitted'
@@ -97,9 +104,11 @@ VALUES(@id,'Teams','test',@subject,1,'TeamsMessage','MessageSemantics',@fp,'Expl
     Assert-External ($sixth.State -ceq 'QuotaExceeded') 'connection quota'
     $seventh=Add-TfiAiExternalReservation $store (& $row 7) $route3 $settings $true
     Assert-External ($seventh.State -ceq 'Reserved') 'last reserve before budget'
+    $eighth=Add-TfiAiExternalReservation $store (& $row 8) $settings.Routes['OutlookAgenda'] $settings $true
+    Assert-External ($eighth.State -ceq 'BudgetExceeded') 'budget cap'
     # Intentionally leave the final reservation without a completion: no inference was issued by this fixture.
     $snapshot=Get-TfiAiExternalEvaluationSnapshot $store
-    Assert-External ($snapshot.Rows.Count -eq 7 -and $snapshot.ReservedMicroUsd -eq 40000 -and $snapshot.RemainingMicroUsd -eq 0) 'reserve retained'
+    Assert-External ($snapshot.Rows.Count -eq 8 -and $snapshot.ReservedMicroUsd -eq 40000 -and $snapshot.RemainingMicroUsd -eq 0) 'reserve retained'
     Assert-External (@($snapshot.Rows | Where-Object {$_.state -ceq 'Succeeded' -and $_.value -ceq 'Demand'}).Count -eq 1) 'persisted success'
     Assert-External (@($snapshot.Rows | Where-Object {$_.state -ceq 'Abstained' -and $null -eq $_.value}).Count -eq 1) 'persisted abstention'
     Assert-External (@($snapshot.Rows | Where-Object {$_.state -ceq 'Reserved' -and $null -eq $_.network_attempted}).Count -eq 1) 'unknown delivery retained'

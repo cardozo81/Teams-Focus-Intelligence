@@ -57,6 +57,7 @@ foreach ($c in $config.Connections) {
     if ($p.Auth -ceq 'ApiKey') {Assert-Intl ($wire.Headers['api-key'] -ceq $c.ApiKey) 'resource or MiMo header'}
     if ($p.Auth -ceq 'OptionalBearer') {Assert-Intl (-not $wire.Headers.ContainsKey('Authorization')) 'local key optional'}
     if ($p.Protocol -ceq 'Chat') {Assert-Intl ($wire.Body[$p.OutputParameter] -eq 256) 'output cap'}
+    if ($c.Provider -ceq 'MiMo') {Assert-Intl ($wire.Body.thinking.type -ceq 'disabled') 'MiMo bounded non-thinking probe'}
     if ($c.Provider -ceq 'Perplexity') {Assert-Intl ($wire.Body.tools.Count -eq 0 -and $wire.Body.max_tool_calls -eq 0) 'no tools'}
     if ($c.Provider -ceq 'OpenRouter') {Assert-Intl (-not $wire.Body.provider.allow_fallbacks -and $wire.Body.provider.data_collection -ceq 'deny') 'gateway policy'}
     $dry=Invoke-TfiAiSyntheticProbe $selected
