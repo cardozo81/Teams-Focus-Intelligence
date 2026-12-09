@@ -13,7 +13,7 @@
   const label=document.createElement('label'),input=document.createElement(type==='select'?'select':'input'),hint=document.createElement('small');
   const id='ai-probe-'+index+'-'+name;
   label.htmlFor=id;label.textContent=labelText;input.id=id;hint.id='hint_'+id;hint.textContent=help;input.setAttribute('aria-describedby',hint.id);
-  if(type==='select'){for(const p of M.providers){const option=document.createElement('option');option.value=p;option.textContent=p;input.append(option);}}
+  if(type==='select'){for(const p of M.providers){const option=document.createElement('option');option.value=p;option.textContent=M.provider(p).Label;input.append(option);}}
   else input.type=type;
   if(type==='checkbox')input.checked=value;
   else input.value=value;
@@ -29,7 +29,7 @@
   }
   return input;
  }
- function readUnchecked(){return {Schema:M.schema,Connections:rows.map(r=>({ConnectionId:r.ConnectionId.value,Provider:r.Provider.value,Enabled:r.Enabled.checked,Model:r.Model.value,ApiKey:r.ApiKey.value,TimeoutMs:r.TimeoutMs.valueAsNumber,MaxOutputTokens:r.MaxOutputTokens.valueAsNumber}))};}
+ function readUnchecked(){return {Schema:M.schema,Connections:rows.map(r=>({ConnectionId:r.ConnectionId.value,Provider:r.Provider.value,Enabled:r.Enabled.checked,Model:r.Model.value,ApiKey:r.ApiKey.value,TimeoutMs:r.TimeoutMs.valueAsNumber,MaxOutputTokens:r.MaxOutputTokens.valueAsNumber,...(!M.provider(r.Provider.value).Endpoint?{Endpoint:r.Endpoint.value}:{})}))};}
 
  const labels={TeamsMessage:'Teams Mensagens',OutlookEmail:'Outlook E-mail',TeamsAgenda:'Teams Agenda',OutlookAgenda:'Outlook Agenda'};
  const limitFields={MaxCalls:'eval-calls',MaxCallsPerConnection:'eval-per-connection',MaxCallsPerMinute:'eval-per-minute',BudgetMicroUsd:'eval-budget',FailureThreshold:'eval-failures'};
@@ -114,12 +114,19 @@
     Provider:field(grid,'Provedor','Provider',c.Provider,index,'select','Determina o protocolo oficial e a autenticação.'),
     Enabled:field(grid,'Habilitar prova de conexão','Enabled',c.Enabled,index,'checkbox','Permite testar somente quando o comando nativo também autorizar consumo. Não habilita o monitor.'),
     Model:field(grid,'ID oficial do modelo','Model',c.Model,index,'text','Informe o ID disponível na sua conta de API. Não é uma lista de modelos homologados.'),
-    ApiKey:field(grid,'API Key local','ApiKey',c.ApiKey,index,'password','Credencial privada. O arquivo exportado com chave em texto simples pode ser lido por quem tiver acesso.'),
+    ApiKey:field(grid,'API Key local','ApiKey',c.ApiKey,index,'password','Credencial privada. Opcional para Ollama e LM Studio locais. O arquivo com chave em texto simples pode ser lido por quem tiver acesso.'),
+    Endpoint:field(grid,'Endpoint do recurso (Azure / Qwen)','Endpoint',M.provider(c.Provider).Endpoint?'':(c.Endpoint??''),index,'text','Somente endpoint HTTPS completo do recurso Azure OpenAI ou workspace Qwen autorizado. Não aceita hosts arbitrários, parâmetros, portas ou caminhos alternativos.'),
     TimeoutMs:field(grid,'Timeout (ms)','TimeoutMs',c.TimeoutMs,index,'number','Tempo limite local de espera: 1.000 a 120.000 ms; padrão 30.000. Não garante cancelamento remoto.'),
     MaxOutputTokens:field(grid,'Limite de saída (tokens)','MaxOutputTokens',c.MaxOutputTokens,index,'number','64 a 1.024, padrão 256. Limite por prova, não orçamento financeiro.')
    };
-   const dest=document.createElement('p');dest.className='note';const update=()=>{dest.textContent='Endpoint oficial: '+(M.endpoint(r.Provider.value,r.Model.value)??'modelo inválido')+' · sem redirecionamento';};
-   r.Provider.addEventListener('change',update);r.Model.addEventListener('input',update);update();box.append(dest);
+   const dest=document.createElement('p');dest.className='note';
+   const update=()=>{const p=M.provider(r.Provider.value),custom=!p.Endpoint;
+    r.Endpoint.disabled=!custom;r.Endpoint.parentElement.hidden=!custom;
+    const endpoint=M.endpoint(p.Id,r.Model.value,custom?r.Endpoint.value:'',r.Enabled.checked);
+    dest.textContent='Protocolo: '+p.Protocol+' · destino: '+(endpoint===null?'inválido':endpoint||'informe o endpoint do recurso')+' · sem redirecionamento. '+(p.Auth==='OptionalBearer'?'Loopback sem proxy; o serviço local pode encaminhar para nuvem.':'Credencial específica desta API.');
+   };
+   r.Provider.addEventListener('change',()=>{r.Endpoint.value='';update();refresh();});for(const input of [r.Model,r.Endpoint,r.Enabled])input.addEventListener('input',update);
+   r.Enabled.addEventListener('change',update);update();box.append(dest);
    const remove=document.createElement('button');remove.type='button';remove.textContent='Remover conexão';remove.disabled=value.Connections.length===1;
    remove.addEventListener('click',()=>{const v=readUnchecked();v.Connections.splice(index,1);render(v);});
    box.append(remove);by('rows').append(box);rows.push(r);
@@ -147,6 +154,7 @@
   v.Connections.push({ConnectionId:'connection-'+n,Provider:'OpenAI',Enabled:false,Model:'REPLACE_WITH_MODEL_ID',ApiKey:'',TimeoutMs:30000,MaxOutputTokens:256});render(v);
  });
  by('clear').addEventListener('click',()=>{if(confirm('Descartar conexões, credenciais, rotas e limites desta página?')){render(sample);setEvaluation(evalSample);}});
+ by('catalog').addEventListener('click',()=>{const v=readUnchecked();const used=new Set(v.Connections.map(c=>c.ConnectionId.toLowerCase()));for(const c of sample.Connections){if(v.Connections.some(x=>x.Provider===c.Provider))continue;if(v.Connections.length>=32)break;let id=c.ConnectionId,n=1;while(used.has(id.toLowerCase()))id=c.ConnectionId+'-'+n++;used.add(id.toLowerCase());v.Connections.push({...c,ConnectionId:id});}render(v);status('Catálogo adicionado sem substituir conexões existentes. Revise rotas e modelos.');});
  by('import').addEventListener('change',async e=>{
   const file=e.target.files[0],token=++importGeneration;if(!file)return;
   try{
