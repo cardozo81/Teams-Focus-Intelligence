@@ -22,7 +22,6 @@ function Convert-TfiAiModelList([string]$Provider,[string]$Json,[string]$Credent
     $p=Get-TfiAiExternalProvider $Provider
     $v=ConvertFrom-Json -InputObject $Json -ErrorAction Stop
     if ($v -isnot [pscustomobject]) {throw 'TFI_AI_MODELS_RESPONSE'}
-    $items=if ($Provider -ceq 'Gemini') {$v.models} else {$v.data}
     # Do not lose a one-element or empty JSON array through the pipeline.
     if ($Provider -ceq 'Gemini') {$items=$v.models} else {$items=$v.data}
     if ($items -isnot [array]) {throw 'TFI_AI_MODELS_RESPONSE'}

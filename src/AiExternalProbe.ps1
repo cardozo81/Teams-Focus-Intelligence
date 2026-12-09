@@ -295,3 +295,29 @@ function Convert-TfiAiExternalDecision([string]$Json,$Evidence) {
         $d.supports.Count -ne 1 -or $d.supports[0] -isnot [string] -or $d.supports[0] -cne 'signal-1') {throw 'TFI_AI_EXTERNAL_RESPONSE'}
     [pscustomobject]@{State='Succeeded';Value=$d.value}
 }
+
+function Read-TfiAiProbeConfiguration([string]$ConfigurationPath) {
+    $file=Get-Item -LiteralPath $ConfigurationPath -Force -ErrorAction Stop
+    if ($file -isnot [IO.FileInfo] -or $file.FullName -cnotmatch '\A[A-Za-z]:\\' -or $file.FullName.Substring(2).Contains(':') -or
+        [IO.DriveInfo]::new([IO.Path]::GetPathRoot($file.FullName)).DriveType -ne 'Fixed') {throw 'TFI_AI_PROBE_CONFIG'}
+    $node=$file
+    while ($null -ne $node) {
+        if ($node.Attributes -band [IO.FileAttributes]::ReparsePoint) {throw 'TFI_AI_PROBE_CONFIG'}
+        $node=if ($node -is [IO.FileInfo]) {$node.Directory} else {$node.Parent}
+    }
+    $stream=[IO.File]::Open($file.FullName,'Open','Read','Read')
+    try {
+        if ($stream.Length -lt 2 -or $stream.Length -gt 262144) {throw 'TFI_AI_PROBE_CONFIG'}
+        $reader=[IO.BinaryReader]::new($stream)
+        $bytes=$reader.ReadBytes([int]$stream.Length)
+        if ($bytes.Length -ne $stream.Length) {throw 'TFI_AI_PROBE_CONFIG'}
+    } finally {$stream.Dispose()}
+    $raw=[Text.UTF8Encoding]::new($false,$true).GetString($bytes).TrimStart([char]0xfeff)
+    $config=ConvertFrom-Json -InputObject $raw -ErrorAction Stop
+    Get-TfiAiProbeFields $config @('Schema','Connections')
+    if ($config.Connections -isnot [array] -or $config.Connections.Count -lt 1) {throw 'TFI_AI_PROBE_CONFIG'}
+    $null=Get-TfiAiProbeConnection $config $config.Connections[0].ConnectionId
+    $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..')).TrimEnd('\')+'\'
+    if ($file.FullName.StartsWith($root,[StringComparison]::OrdinalIgnoreCase) -and @($config.Connections | Where-Object {$_.ApiKey.Length -gt 0}).Count -gt 0) {throw 'TFI_AI_PROBE_PRIVATE_PATH'}
+    return $config
+}

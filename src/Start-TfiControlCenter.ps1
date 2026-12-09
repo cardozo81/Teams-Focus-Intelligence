@@ -9,6 +9,7 @@ if ($PSVersionTable.PSEdition -cne 'Desktop' -or -not [Environment]::Is64BitProc
 . (Join-Path $PSScriptRoot 'OperationalConfiguration.ps1')
 . (Join-Path $PSScriptRoot 'OperationalRepository.ps1')
 . (Join-Path $PSScriptRoot 'AiExternalEvaluation.ps1')
+. (Join-Path $PSScriptRoot 'AiModelDiscovery.ps1')
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
@@ -16,13 +17,15 @@ $script:controlRoot=$PSScriptRoot
 $script:controlDraftPath=$null;$script:controlDraftPlan=$null;$script:controlActive=$null
 $script:controlExternalPath=$null;$script:controlExternalPlan=$null;$script:controlChild=$null
 $script:controlLab=$null;$script:controlReport=$null;$script:controlHistory=@()
+$script:controlProbePath=$null;$script:controlProbeIds=@();$script:controlProbeResult=$null
+$script:controlChildKind='Monitor';$script:controlChildOut=$null;$script:controlChildErr=$null
 $form=[Windows.Forms.Form]::new()
 $form.Text='TFI | Controle operacional local'
 $form.Size=[Drawing.Size]::new(1000,650);$form.MinimumSize=[Drawing.Size]::new(760,540)
 $form.StartPosition='CenterScreen';$form.AutoScaleMode='Dpi'
 $form.Font=[Drawing.Font]::new('Segoe UI',10)
 $top=[Windows.Forms.FlowLayoutPanel]::new()
-$top.Dock='Top';$top.Height=218;$top.AutoScroll=$true;$top.WrapContents=$true
+$top.Dock='Top';$top.Height=300;$top.AutoScroll=$true;$top.WrapContents=$true
 $top.Padding=[Windows.Forms.Padding]::new(10)
 $output=[Windows.Forms.TextBox]::new()
 $output.Multiline=$true;$output.ReadOnly=$true;$output.ScrollBars='Vertical';$output.Dock='Fill'
@@ -113,6 +116,73 @@ $null=Add-TfiControlButton 'Validar IA externa' {
     $script:controlExternalPlan=[pscustomobject]@{Fingerprint=$ext.Fingerprint;Plan=$ext.Public}
     Write-TfiControlText (Format-TfiControlPlan $script:controlExternalPlan)
 }
+
+$probeBox=[Windows.Forms.ComboBox]::new();$probeBox.DropDownStyle='DropDownList';$probeBox.Width=300
+$null=Add-TfiControlButton 'Importar conexões IA (JSON)' {
+    $path=Select-TfiControlJson 'Selecione o JSON de conexões de IA (privado ou sem chaves)'
+    if ($path) {
+        $cfg=Read-TfiAiProbeConfiguration $path
+        $script:controlProbePath=$path
+        $script:controlProbeIds=@($cfg.Connections | ForEach-Object {$_.ConnectionId})
+        $probeBox.Items.Clear()
+        foreach ($c in $cfg.Connections) {$null=$probeBox.Items.Add($c.ConnectionId+' | '+$c.Provider)}
+        if ($probeBox.Items.Count -gt 0) {$probeBox.SelectedIndex=0}
+        $script:controlProbeResult=$null
+        Write-TfiControlText ('Configuração validada localmente. Conexões: '+$script:controlProbeIds.Count+'. Nenhuma chamada efetuada.')
+    }
+}
+$top.Controls.Add($probeBox)
+function Start-TfiControlProbe([ValidateSet('Validate','Discover','Probe')][string]$Action) {
+    if ($null -ne $script:controlChild -or -not $script:controlProbePath -or $probeBox.SelectedIndex -lt 0) {throw 'TFI_CONTROL_PROBE_REQUIRED'}
+    $id=$script:controlProbeIds[$probeBox.SelectedIndex]
+    $cfg=Read-TfiAiProbeConfiguration $script:controlProbePath
+    $c=Get-TfiAiProbeConnection $cfg $id
+    if ($Action -ceq 'Validate') {
+        $spec=New-TfiAiProbeRequest $c
+        Write-TfiControlText (ConvertTo-Json -InputObject ([pscustomobject]@{State='ValidatedLocally';ConnectionId=$id;Provider=$c.Provider;Model=$c.Model;Enabled=$c.Enabled;Endpoint=$spec.Uri;CredentialAvailable=(Test-TfiAiExternalCredential $c);NetworkAttempted=$false}) -Depth 4)
+        return
+    }
+    $argsList=@('-NoProfile','-File',(Quote-TfiControlArgument (Join-Path $script:controlRoot 'Invoke-TfiAiConnectionProbe.ps1')),
+        '-ConfigurationPath',(Quote-TfiControlArgument $script:controlProbePath),'-ConnectionId',$id)
+    if ($Action -ceq 'Discover') {
+        if (-not (Get-TfiAiModelListEndpoint $c.Provider)) {Write-TfiControlText 'Descoberta não implementada para este provedor. Informe o modelo oficial manualmente.';return}
+        $message='Consultar o catálogo de modelos de '+$c.Provider+'? Será realizada uma requisição GET autorizada, sem conteúdo de mensagens.'
+        if ([Windows.Forms.MessageBox]::Show($message,'TFI | Confirmar acesso à rede','YesNo','Question') -ne [Windows.Forms.DialogResult]::Yes) {return}
+        $argsList+=@('-ListModels','-AuthorizeNetwork')
+    } else {
+        if (-not $c.Enabled -or $c.Model -ceq 'REPLACE_WITH_MODEL_ID' -or -not (Test-TfiAiExternalCredential $c)) {throw 'TFI_CONTROL_PROBE_CONFIGURATION'}
+        $message='Autorizar uma requisição de inferência fictícia a '+$c.Provider+' / '+$c.Model+'? Pode haver cobrança, inclusive em caso de timeout. Sem dados corporativos.'
+        if ([Windows.Forms.MessageBox]::Show($message,'TFI | Confirmar consumo','YesNo','Warning') -ne [Windows.Forms.DialogResult]::Yes) {return}
+        $argsList+='-AuthorizePaidProbe'
+    }
+    $psi=[Diagnostics.ProcessStartInfo]::new()
+    $psi.FileName=Join-Path $PSHOME 'powershell.exe';$psi.Arguments=$argsList -join ' '
+    $psi.UseShellExecute=$false;$psi.CreateNoWindow=$true
+    $psi.RedirectStandardOutput=$true;$psi.RedirectStandardError=$true
+    $psi.WorkingDirectory=Split-Path $script:controlRoot -Parent
+    $script:controlProbeResult=$null
+    $script:controlChildKind=$Action
+    $script:controlChild=[Diagnostics.Process]::Start($psi)
+    $script:controlChildOut=$script:controlChild.StandardOutput.ReadToEndAsync()
+    $script:controlChildErr=$script:controlChild.StandardError.ReadToEndAsync()
+    $top.Enabled=$false
+    Write-TfiControlText 'Diagnóstico iniciado. O resultado sanitizado será apresentado após o encerramento do processo. Sem nova tentativa automática.'
+}
+$null=Add-TfiControlButton 'Validar conexão (offline)' {Start-TfiControlProbe 'Validate'}
+$null=Add-TfiControlButton 'Consultar modelos (GET)' {Start-TfiControlProbe 'Discover'}
+$null=Add-TfiControlButton 'Testar conexão (inferência)' {Start-TfiControlProbe 'Probe'}
+$null=Add-TfiControlButton 'Exportar resultado de IA' {
+    if ($null -eq $script:controlProbeResult) {throw 'TFI_CONTROL_PROBE_RESULT'}
+    $dialog=[Windows.Forms.SaveFileDialog]::new()
+    try {
+        $dialog.Filter='JSON (*.json)|*.json';$dialog.FileName='tfi-ai-diagnostic.local.json';$dialog.OverwritePrompt=$true
+        if ($dialog.ShowDialog() -eq [Windows.Forms.DialogResult]::OK) {
+            [IO.File]::WriteAllText($dialog.FileName,(ConvertTo-Json -InputObject $script:controlProbeResult -Depth 5),[Text.UTF8Encoding]::new($false))
+            Write-TfiControlText 'Diagnóstico exportado. IDs de modelos podem ser privados; não versione o arquivo.'
+        }
+    } finally {$dialog.Dispose()}
+}
+
 $useExternal=[Windows.Forms.CheckBox]::new();$useExternal.AutoSize=$true;$useExternal.Text='Avaliação externa (corpus fictício)'
 $spend=[Windows.Forms.CheckBox]::new();$spend.AutoSize=$true;$spend.Text='Autorizar consumo nesta sessão'
 $top.Controls.Add($useExternal);$top.Controls.Add($spend)
@@ -139,6 +209,7 @@ $runButton=Add-TfiControlButton 'Iniciar novo laboratório' {
     $psi=[Diagnostics.ProcessStartInfo]::new()
     $psi.FileName=Join-Path $PSHOME 'powershell.exe';$psi.Arguments=$argsList -join ' '
     $psi.UseShellExecute=$false;$psi.WorkingDirectory=Split-Path $script:controlRoot -Parent
+    $script:controlChildKind='Monitor'
     $script:controlChild=[Diagnostics.Process]::Start($psi)
     $script:controlLab=$lab;$script:controlReport=Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) ('TFI-PERSIST-02\'+$lab+'\reports\multichannel.html')
     $spend.Checked=$false;$top.Enabled=$false
@@ -156,8 +227,26 @@ $null=Add-TfiControlButton 'Diagnóstico / status' {
 $timer=[Windows.Forms.Timer]::new();$timer.Interval=500
 $timer.Add_Tick({
     if ($null -ne $script:controlChild -and $script:controlChild.HasExited) {
-        $code=$script:controlChild.ExitCode;$script:controlChild.Dispose();$script:controlChild=$null;$top.Enabled=$true
-        Write-TfiControlText ('Processo encerrado. Código '+$code+'. Consulte Diagnóstico / status e o relatório. Código zero não comprova sucesso de cada tentativa.')
+        $code=$script:controlChild.ExitCode
+        $kind=$script:controlChildKind
+        if ($kind -cne 'Monitor' -and (-not $script:controlChildOut.IsCompleted -or -not $script:controlChildErr.IsCompleted)) {return}
+        try {
+            if ($kind -ceq 'Monitor') {
+                Write-TfiControlText ('Processo encerrado. Código '+$code+'. Consulte Diagnóstico / status e o relatório. Código zero não comprova sucesso de cada tentativa.')
+            } else {
+                $raw=$script:controlChildOut.GetAwaiter().GetResult()
+                $null=$script:controlChildErr.GetAwaiter().GetResult()
+                if ($raw.Length -gt 262144) {throw 'TFI_CONTROL_PROBE_RESULT'}
+                $v=ConvertFrom-Json -InputObject $raw -ErrorAction Stop
+                $schema=if ($kind -ceq 'Discover') {'TFI.Ai.ModelDiscovery/1.0'} else {'TFI.Ai.ProbeResult/1.0'}
+                if ($v.Schema -cne $schema -or $v.State -isnot [string]) {throw 'TFI_CONTROL_PROBE_RESULT'}
+                $script:controlProbeResult=$v
+                Write-TfiControlText (ConvertTo-Json -InputObject $v -Depth 5)
+            }
+        } catch {Write-TfiControlText 'Diagnóstico indisponível. A saída bruta do processo não foi exibida.'}
+        finally {
+            $script:controlChild.Dispose();$script:controlChild=$null;$script:controlChildOut=$null;$script:controlChildErr=$null;$top.Enabled=$true
+        }
     }
 })
 $form.Add_FormClosing({param($sender,$eventArgs) if ($null -ne $script:controlChild -and -not $script:controlChild.HasExited) {$eventArgs.Cancel=$true}})
