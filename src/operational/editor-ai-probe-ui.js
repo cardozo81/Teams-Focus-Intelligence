@@ -165,6 +165,32 @@
   }catch{if(token===importGeneration)status('Importação recusada. Formato inválido ou incompatível.');}
   finally{if(token===importGeneration||token+1===importGeneration)e.target.value='';}
  });
+
+ let modelList=null,modelGeneration=0;
+ by('model-list-import').addEventListener('change',async e=>{
+  const f=e.target.files[0],token=++modelGeneration;if(!f)return;
+  try{
+   if(f.size>262144)throw Error('TFI_AI_MODELS_RESULT');
+   const v=M.discovery(JSON.parse((await f.text()).replace(/^\ufeff/,'')));
+   if(token!==modelGeneration)return;
+   modelList=v;by('model-list-select').replaceChildren();
+   for(const id of v.Models){const opt=document.createElement('option');opt.value=id;opt.textContent=id;by('model-list-select').append(opt);}
+   by('model-list-apply').disabled=v.State!=='Succeeded'||!v.Models.length;
+   by('model-list-status').textContent=v.State==='Succeeded'?v.Provider+' / '+v.ConnectionId+' · '+v.Models.length+' IDs'+(v.Partial?' (lista parcial)':'')+' · origem importada, não autenticada; modelo listado não comprova inferência.':'Consulta: '+v.State;
+  }catch{if(token===modelGeneration){modelList=null;by('model-list-select').replaceChildren();by('model-list-apply').disabled=true;by('model-list-status').textContent='Resultado recusado.';}}
+  finally{if(token===modelGeneration)e.target.value='';}
+ });
+ by('model-list-apply').addEventListener('click',()=>{
+  if(!modelList||modelList.State!=='Succeeded')return;
+  const matches=rows.filter(r=>r.Provider.value===modelList.Provider&&r.ConnectionId.value===modelList.ConnectionId);
+  if(matches.length!==1){by('model-list-status').textContent='Conexão correspondente não localizada ou ambígua. Selecione o ID manualmente.';return;}
+  const selected=by('model-list-select').value;
+  if(!modelList.Models.includes(selected))return;
+  if(!confirm('Substituir apenas o modelo da conexão '+modelList.ConnectionId+' por '+selected+'?'))return;
+  matches[0].Model.value=selected;matches[0].Model.dispatchEvent(new Event('input',{bubbles:true}));
+  by('model-list-status').textContent='Modelo aplicado ao rascunho. Exporte e valide novamente; nenhuma conexão comprovada.';
+ });
+
  function renderDiagnostics(){
   const body=by('diagnostics');body.replaceChildren();
   for(const d of diagnostics){

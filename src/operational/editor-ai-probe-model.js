@@ -14,7 +14,10 @@ const TfiAiProbeEditor=(()=>{
   if(typeof x!=='string'||x.length>128||x.includes('..')||/\s/.test(x)||!p)return false;
   if(p.ModelKind==='Simple')return /^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(x);
   if(!/^[A-Za-z0-9][A-Za-z0-9_.-]*(?:\/[A-Za-z0-9][A-Za-z0-9_.-]*)*(?::[A-Za-z0-9][A-Za-z0-9_.-]*)?$/.test(x))return false;
-  return p.Id!=='OpenRouter'||!(x==='openrouter/auto'||/:(?:online|free|nitro|floor)$/.test(x));
+  if(p.Id==='OpenRouter'&&(/^openrouter\//i.test(x)||/:(?:online|nitro|floor)$/i.test(x)))return false;
+  if(p.Id==='Groq'&&/^groq\/compound/i.test(x))return false;
+  if(['OpenRouter','Perplexity'].includes(p.Id)&&x!=='REPLACE_WITH_MODEL_ID'&&!x.includes('/'))return false;
+  return true;
  }
  const key=x=>typeof x==='string'&&x.length<=4096&&!/[^\x21-\x7e]/.test(x);
  const integer=(x,min,max)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
@@ -65,5 +68,20 @@ const TfiAiProbeEditor=(()=>{
      (v.State==='Succeeded'&&(!v.NetworkAttempted||v.HttpStatus===null||v.HttpStatus<200||v.HttpStatus>=300)))throw Error('TFI_AI_PROBE_RESULT');
   return Object.fromEntries(names.map(k=>[k,v[k]]));
  }
- return {schema,catalog,providers,provider,endpoint,validate,parse,exportConfig,result};
+ function discovery(v){
+  const names=['Schema','Provider','ConnectionId','State','ObservedUtc','NetworkAttempted','HttpStatus','Models','Partial','Rejected'];
+  if(!obj(v)||v.Schema!=='TFI.Ai.ModelDiscovery/1.0')throw Error('TFI_AI_MODELS_RESULT');
+  if(exact(v,['Schema','State','NetworkAttempted'])&&v.State==='ConfigurationInvalid'&&v.NetworkAttempted===false)return {State:v.State,Models:[]};
+  if(!exact(v,names)||!providers.includes(v.Provider)||!id(v.ConnectionId)||![...states,'NotAuthorized','NotSupported'].includes(v.State)||
+    !utc(v.ObservedUtc)||typeof v.NetworkAttempted!=='boolean'||!(v.HttpStatus===null||integer(v.HttpStatus,100,599))||
+    !Array.isArray(v.Models)||v.Models.length>500||new Set(v.Models).size!==v.Models.length||
+    v.Models.some(m=>m==='REPLACE_WITH_MODEL_ID'||!model(m,provider(v.Provider)))||
+    !(v.Partial===null||typeof v.Partial==='boolean')||!count(v.Rejected))throw Error('TFI_AI_MODELS_RESULT');
+  if(v.State==='Succeeded'){
+    if(!v.NetworkAttempted||v.HttpStatus===null||v.HttpStatus<200||v.HttpStatus>=300||typeof v.Partial!=='boolean'||v.Rejected===null)throw Error('TFI_AI_MODELS_RESULT');
+  }else if(v.Models.length||v.Partial!==null||v.Rejected!==null)throw Error('TFI_AI_MODELS_RESULT');
+  if(!v.NetworkAttempted&&v.HttpStatus!==null)throw Error('TFI_AI_MODELS_RESULT');
+  return Object.fromEntries(names.map(k=>[k,v[k]]));
+ }
+ return {schema,catalog,providers,provider,endpoint,validate,parse,exportConfig,result,discovery};
 })();
