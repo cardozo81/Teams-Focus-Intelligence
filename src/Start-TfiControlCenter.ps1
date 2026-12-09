@@ -143,7 +143,7 @@ function Start-TfiControlProbe([ValidateSet('Validate','Discover','Probe')][stri
         return
     }
     $argsList=@('-NoProfile','-File',(Quote-TfiControlArgument (Join-Path $script:controlRoot 'Invoke-TfiAiConnectionProbe.ps1')),
-        '-ConfigurationPath',(Quote-TfiControlArgument $script:controlProbePath),'-ConnectionId',$id)
+        '-ConfigurationPath',(Quote-TfiControlArgument $script:controlProbePath),'-ConnectionId',$id,'-ExpectedConnectionFingerprint',(Get-TfiAiConnectionFingerprint $c))
     if ($Action -ceq 'Discover') {
         if (-not (Get-TfiAiModelListEndpoint $c.Provider)) {Write-TfiControlText 'Descoberta não implementada para este provedor. Informe o modelo oficial manualmente.';return}
         $message='Consultar o catálogo de modelos de '+$c.Provider+'? Será realizada uma requisição GET autorizada, sem conteúdo de mensagens.'

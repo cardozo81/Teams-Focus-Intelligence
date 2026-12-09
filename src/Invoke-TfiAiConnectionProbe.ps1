@@ -4,7 +4,8 @@ param(
     [Parameter(Mandatory=$true)][string]$ConnectionId,
     [switch]$AuthorizePaidProbe,
     [switch]$ListModels,
-    [switch]$AuthorizeNetwork
+    [switch]$AuthorizeNetwork,
+    [ValidatePattern('\A[a-f0-9]{64}\z')][string]$ExpectedConnectionFingerprint
 )
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'AiExternalProbe.ps1')
@@ -13,6 +14,7 @@ try {
     if (($ListModels -and $AuthorizePaidProbe) -or (-not $ListModels -and $AuthorizeNetwork)) {throw 'TFI_AI_PROBE_CONFIG'}
     $config=Read-TfiAiProbeConfiguration $ConfigurationPath
     $connection=Get-TfiAiProbeConnection $config $ConnectionId
+    if ($ExpectedConnectionFingerprint -and (Get-TfiAiConnectionFingerprint $connection) -cne $ExpectedConnectionFingerprint) {throw 'TFI_AI_PROBE_PIN'}
     if ($ListModels) {$result=Invoke-TfiAiModelDiscovery $connection -AuthorizeNetwork:$AuthorizeNetwork}
     else {$result=Invoke-TfiAiSyntheticProbe $connection -AuthorizePaidProbe:$AuthorizePaidProbe}
     $result | ConvertTo-Json -Depth 5

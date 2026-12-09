@@ -321,3 +321,16 @@ function Read-TfiAiProbeConfiguration([string]$ConfigurationPath) {
     if ($file.FullName.StartsWith($root,[StringComparison]::OrdinalIgnoreCase) -and @($config.Connections | Where-Object {$_.ApiKey.Length -gt 0}).Count -gt 0) {throw 'TFI_AI_PROBE_PRIVATE_PATH'}
     return $config
 }
+
+# Pin the declared destination and invocation settings, not the credential itself.
+function Get-TfiAiConnectionFingerprint($Connection) {
+    $spec=New-TfiAiProbeRequest $Connection
+    $public=[pscustomobject][ordered]@{
+        Schema='TFI.Ai.Connection.Public/1.0';ConnectionId=$Connection.ConnectionId;Provider=$Connection.Provider
+        Model=$Connection.Model;Enabled=$Connection.Enabled;Endpoint=$spec.Uri;TimeoutMs=$Connection.TimeoutMs
+        MaxOutputTokens=$Connection.MaxOutputTokens;CredentialAvailable=(Test-TfiAiExternalCredential $Connection)
+    }
+    $bytes=[Text.UTF8Encoding]::new($false,$true).GetBytes((ConvertTo-Json -InputObject $public -Depth 4 -Compress))
+    $sha=[Security.Cryptography.SHA256]::Create()
+    try {([BitConverter]::ToString($sha.ComputeHash($bytes))).Replace('-','').ToLowerInvariant()} finally {$sha.Dispose()}
+}

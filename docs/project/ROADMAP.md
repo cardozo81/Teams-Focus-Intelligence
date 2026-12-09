@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## 08/12/2026 — AI-REAL-03: catálogo internacional candidato
+
+16 opções (OpenAI, Claude, MiMo, DeepSeek e Perplexity priorizados; 14 remotas e 2 loopback), 12 descobertas GET, endpoint guardado Azure/Qwen, Central e controle nativo ampliados, pin de diagnóstico, exportação e importação de resultados. 85 contrastes V8; gate nativo preparado, não executado; sem chamada comercial, sem fonte real, sem alteração canônica, sem homologação. Main e ALT-09 preservados, REAL-02 NO-GO. Limites de custo seguem por laboratório, modo externo independente e conciliação pendentes. [Registro](../engineering/TFI-AI-REAL-03.md).
+
 ## 08/12/2026 — AI-REAL-02: avaliação externa integrada candidata
 
 Conexões P0, rotas e orçamento de reserva por laboratório, execução externa comparativa pós-aquisição finita sintética, ledger SQLite auxiliar, painel com filtros, Central e atalho global, lançador WinForms candidato. 24 contrastes V8 e 14 verificações SQL isoladas em Linux; Windows/Chrome/API real não executados. Sem envio corporativo, sem alterações canônicas ou migração de banco existente; sem homologação financeira/comercial. Main e ALT-09 preservados, REAL-02 NO-GO. Gate seletivo preparado; não publicar main até disposição do gate. [Registro](../engineering/TFI-AI-REAL-02.md).
