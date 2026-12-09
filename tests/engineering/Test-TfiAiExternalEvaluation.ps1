@@ -136,7 +136,12 @@ if ($Integrated) {
     Assert-External ($html.Contains('external-ai-executions') -and $html.Contains('href="configuration.html"') -and $html -notmatch 'TEST_ONLY') 'report and global shortcut'
     $status=& $op -Action Status -Lab $run.Name -ExpectedDatabaseId $run.DatabaseId
     Assert-External ($status.ExternalEvaluation.Fingerprint -ceq $s.Fingerprint -and $status.ExternalEvaluation.Rows.Count -eq $s.Rows.Count) 'persisted status'
-    Reject-External {& $op -Action Resume -Lab $run.Name -ExpectedDatabaseId $run.DatabaseId -ExpectedFingerprint $plan.Fingerprint -MaxPolls 1} 'external lab replay refused'
+    $reportHash=(Get-FileHash -LiteralPath $run.Result.ReportPath).Hash
+    $refused=$false
+    try {$null=& $op -Action Resume -Lab $run.Name -ExpectedDatabaseId $run.DatabaseId -ExpectedFingerprint $plan.Fingerprint -MaxPolls 1}
+    catch {$refused=$_.Exception.Message -ceq 'TFI_AI_EXTERNAL_NO_REPLAY'}
+    Assert-External $refused 'external lab replay refused by exact guard'
+    Assert-External ((Get-FileHash -LiteralPath $run.Result.ReportPath).Hash -ceq $reportHash) 'report unchanged after refused replay'
     $after=& $op -Action Status -Lab $run.Name -ExpectedDatabaseId $run.DatabaseId
     Assert-External ($after.ExternalEvaluation.Phase -ceq 'Completed' -and $after.ExternalEvaluation.Rows.Count -eq $s.Rows.Count) 'status preserved after refused replay'
     Write-Host ('TFI_AI_EXTERNAL_EVIDENCE lab='+$run.Name+' report='+$run.Result.ReportPath)

@@ -38,7 +38,7 @@ function Quote-Arg([string]$Value) {
 function Invoke-Focal([string]$Name,[string]$Program,[string[]]$Arguments,[string]$Marker) {
     $stdout=Join-Path $evidence ($Name+'.stdout.txt');$stderr=Join-Path $evidence ($Name+'.stderr.txt')
     $clock=[Diagnostics.Stopwatch]::StartNew()
-    $argLine=(@($Arguments | ForEach-Object {Quote-Arg $_}) -join ' ')
+    $argLine=(@($Arguments | ForEach-Object {if ($_ -cmatch '\A-{1,2}[A-Za-z][A-Za-z0-9-]*\z') {$_} else {Quote-Arg $_}}) -join ' ')
     $proc=Start-Process -FilePath $Program -ArgumentList $argLine -WorkingDirectory $root -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru -Wait -NoNewWindow
     try {$code=$proc.ExitCode} finally {$proc.Dispose()}
     $clock.Stop()

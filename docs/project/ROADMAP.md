@@ -1,5 +1,9 @@
 # Roadmap e marcos
 
+## 09/12/2026 — AI-REAL-04: handoff de homologação humana
+
+Escopo de catálogo internacional e avaliação sintética congelado para aceite. Gate único com SHA/árvore, fixtures de 16 opções, ledger, integração finita sem rede, evidência e abertura do Dashboard/controle. Ajustes MiMo não-thinking e recusa de replay antes de escrita. Testes Windows e aceite UI/comercial pendentes; REAL-02 NO-GO. Main preservada. [Roteiro](../engineering/TFI-AI-REAL-04-HOMOLOGACAO.md).
+
 ## 08/12/2026 — AI-REAL-03: catálogo internacional candidato
 
 16 opções (OpenAI, Claude, MiMo, DeepSeek e Perplexity priorizados; 14 remotas e 2 loopback), 12 descobertas GET, endpoint guardado Azure/Qwen, Central e controle nativo ampliados, pin de diagnóstico, exportação e importação de resultados. 85 contrastes V8; gate nativo preparado, não executado; sem chamada comercial, sem fonte real, sem alteração canônica, sem homologação. Main e ALT-09 preservados, REAL-02 NO-GO. Limites de custo seguem por laboratório, modo externo independente e conciliação pendentes. [Registro](../engineering/TFI-AI-REAL-03.md).
