@@ -1,0 +1,151 @@
+{
+  "Schema": "TFI.Ai.ProbeConfiguration/1.0",
+  "Connections": [
+    {
+      "ConnectionId": "openai",
+      "Provider": "OpenAI",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256
+    },
+    {
+      "ConnectionId": "anthropic",
+      "Provider": "Anthropic",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256
+    },
+    {
+      "ConnectionId": "mimo",
+      "Provider": "MiMo",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256
+    },
+    {
+      "ConnectionId": "deepseek",
+      "Provider": "DeepSeek",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256
+    },
+    {
+      "ConnectionId": "perplexity",
+      "Provider": "Perplexity",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256
+    },
+    {
+      "ConnectionId": "gemini",
+      "Provider": "Gemini",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256
+    },
+    {
+      "ConnectionId": "xai",
+      "Provider": "xAI",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256
+    },
+    {
+      "ConnectionId": "mistral",
+      "Provider": "Mistral",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256
+    },
+    {
+      "ConnectionId": "groq",
+      "Provider": "Groq",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256
+    },
+    {
+      "ConnectionId": "openrouter",
+      "Provider": "OpenRouter",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256
+    },
+    {
+      "ConnectionId": "together",
+      "Provider": "Together",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256
+    },
+    {
+      "ConnectionId": "fireworks",
+      "Provider": "Fireworks",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256
+    },
+    {
+      "ConnectionId": "azureopenai",
+      "Provider": "AzureOpenAI",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256,
+      "Endpoint": ""
+    },
+    {
+      "ConnectionId": "qwen",
+      "Provider": "Qwen",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256,
+      "Endpoint": ""
+    },
+    {
+      "ConnectionId": "ollama",
+      "Provider": "Ollama",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256
+    },
+    {
+      "ConnectionId": "lmstudio",
+      "Provider": "LMStudio",
+      "Enabled": false,
+      "Model": "REPLACE_WITH_MODEL_ID",
+      "ApiKey": "",
+      "TimeoutMs": 30000,
+      "MaxOutputTokens": 256
+    }
+  ]
+}

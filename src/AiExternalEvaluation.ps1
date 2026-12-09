@@ -24,10 +24,11 @@ function ConvertTo-TfiAiExternalEvaluation($Value) {
         Assert-TfiExternalInteger $route.ReservationMicroUsd 1 $Value.Limits.BudgetMicroUsd
         $c=Get-TfiAiProbeConnection $Value.ConnectionConfiguration $route.ConnectionId
         if ($c.Enabled -and $c.Model -ceq 'REPLACE_WITH_MODEL_ID') {throw 'TFI_AI_EXTERNAL_CONFIG'}
+        $endpoint=(New-TfiAiProbeRequest $c).Uri
         $task=if ($route.Channel -clike '*Agenda') {'CalendarSemantics'} else {'MessageSemantics'}
         $routes.Add($route.Channel,[pscustomobject]@{Connection=$c;Task=$task;Reservation=[long]$route.ReservationMicroUsd})
         [pscustomobject][ordered]@{Channel=$route.Channel;Task=$task;ConnectionId=$c.ConnectionId;Provider=$c.Provider;Model=$c.Model
-            Enabled=$c.Enabled;TimeoutMs=$c.TimeoutMs;MaxOutputTokens=$c.MaxOutputTokens;ReservationMicroUsd=$route.ReservationMicroUsd}
+            Enabled=$c.Enabled;Endpoint=$endpoint;TimeoutMs=$c.TimeoutMs;MaxOutputTokens=$c.MaxOutputTokens;ReservationMicroUsd=$route.ReservationMicroUsd}
     })
     $limits=$Value.Limits | Select-Object MaxCalls,MaxCallsPerConnection,MaxCallsPerMinute,BudgetMicroUsd,FailureThreshold
     $metadata=[pscustomobject][ordered]@{Schema='TFI.Ai.ExternalEvaluation.Public/1.0';Revision=$Value.Revision;Prompt='TFI-AI-EXTERNAL-CATEGORICAL/1.0'
@@ -80,7 +81,7 @@ function Add-TfiAiExternalReservation($Store,$Row,$Route,$External,[bool]$Author
     if ($null -ne $Route) {
         $c=$Route.Connection
         $q.provider=$c.Provider;$q.connection=$c.ConnectionId;$q.model=$c.Model
-        $q.state=if (-not $c.Enabled) {'Disabled'} elseif ([string]::IsNullOrEmpty($c.ApiKey)) {'CredentialMissing'} elseif (-not $Authorized) {'NotAuthorized'} else {'Reserved'}
+        $q.state=if (-not $c.Enabled) {'Disabled'} elseif (-not (Test-TfiAiExternalCredential $c)) {'CredentialMissing'} elseif (-not $Authorized) {'NotAuthorized'} else {'Reserved'}
         if ($q.state -ceq 'Reserved') {$q.reserve=$Route.Reservation}
     }
     & (Get-Module TFI.Persistence) {

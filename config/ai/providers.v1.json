@@ -1,0 +1,165 @@
+{
+  "Schema": "TFI.Ai.ProviderCatalog/1.0",
+  "Providers": [
+    {
+      "Id": "OpenAI",
+      "Label": "ChatGPT / OpenAI",
+      "Protocol": "Responses",
+      "Endpoint": "https://api.openai.com/v1/responses",
+      "Auth": "Bearer",
+      "OutputParameter": "max_output_tokens",
+      "ModelKind": "Simple",
+      "Documentation": "https://developers.openai.com/api/reference/resources/responses/methods/create"
+    },
+    {
+      "Id": "Anthropic",
+      "Label": "Claude / Anthropic",
+      "Protocol": "Messages",
+      "Endpoint": "https://api.anthropic.com/v1/messages",
+      "Auth": "Anthropic",
+      "OutputParameter": "max_tokens",
+      "ModelKind": "Simple",
+      "Documentation": "https://platform.claude.com/docs/en/api/messages/create"
+    },
+    {
+      "Id": "MiMo",
+      "Label": "Xiaomi MiMo",
+      "Protocol": "Chat",
+      "Endpoint": "https://api.xiaomimimo.com/v1/chat/completions",
+      "Auth": "ApiKey",
+      "OutputParameter": "max_completion_tokens",
+      "ModelKind": "Simple",
+      "Documentation": "https://mimo.mi.com/docs/en-US/api/chat/openai-api-post"
+    },
+    {
+      "Id": "DeepSeek",
+      "Label": "DeepSeek",
+      "Protocol": "Chat",
+      "Endpoint": "https://api.deepseek.com/chat/completions",
+      "Auth": "Bearer",
+      "OutputParameter": "max_tokens",
+      "ModelKind": "Simple",
+      "Documentation": "https://api-docs.deepseek.com/api/create-chat-completion/"
+    },
+    {
+      "Id": "Perplexity",
+      "Label": "Perplexity Agent API",
+      "Protocol": "Responses",
+      "Endpoint": "https://api.perplexity.ai/v1/responses",
+      "Auth": "Bearer",
+      "OutputParameter": "max_output_tokens",
+      "ModelKind": "Qualified",
+      "Documentation": "https://docs.perplexity.ai/docs/agent-api/openai-compatibility"
+    },
+    {
+      "Id": "Gemini",
+      "Label": "Google Gemini",
+      "Protocol": "Gemini",
+      "Endpoint": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+      "Auth": "Google",
+      "OutputParameter": "maxOutputTokens",
+      "ModelKind": "Simple",
+      "Documentation": "https://ai.google.dev/api/generate-content"
+    },
+    {
+      "Id": "xAI",
+      "Label": "Grok / xAI",
+      "Protocol": "Chat",
+      "Endpoint": "https://api.x.ai/v1/chat/completions",
+      "Auth": "Bearer",
+      "OutputParameter": "max_tokens",
+      "ModelKind": "Simple",
+      "Documentation": "https://docs.grok.com/developers/rest-api-reference/inference/chat-completions"
+    },
+    {
+      "Id": "Mistral",
+      "Label": "Mistral AI / Le Chat",
+      "Protocol": "Chat",
+      "Endpoint": "https://api.mistral.ai/v1/chat/completions",
+      "Auth": "Bearer",
+      "OutputParameter": "max_tokens",
+      "ModelKind": "Simple",
+      "Documentation": "https://docs.mistral.ai/api/endpoint/chat"
+    },
+    {
+      "Id": "Groq",
+      "Label": "Groq",
+      "Protocol": "Chat",
+      "Endpoint": "https://api.groq.com/openai/v1/chat/completions",
+      "Auth": "Bearer",
+      "OutputParameter": "max_completion_tokens",
+      "ModelKind": "Qualified",
+      "Documentation": "https://console.groq.com/docs/api-reference"
+    },
+    {
+      "Id": "OpenRouter",
+      "Label": "OpenRouter (gateway)",
+      "Protocol": "Chat",
+      "Endpoint": "https://openrouter.ai/api/v1/chat/completions",
+      "Auth": "Bearer",
+      "OutputParameter": "max_tokens",
+      "ModelKind": "Qualified",
+      "Documentation": "https://openrouter.ai/docs/api/api-reference/chat/send-chat-completion-request"
+    },
+    {
+      "Id": "Together",
+      "Label": "Together AI",
+      "Protocol": "Chat",
+      "Endpoint": "https://api.together.ai/v1/chat/completions",
+      "Auth": "Bearer",
+      "OutputParameter": "max_tokens",
+      "ModelKind": "Qualified",
+      "Documentation": "https://docs.together.ai/reference/chat-completions"
+    },
+    {
+      "Id": "Fireworks",
+      "Label": "Fireworks AI",
+      "Protocol": "Chat",
+      "Endpoint": "https://api.fireworks.ai/inference/v1/chat/completions",
+      "Auth": "Bearer",
+      "OutputParameter": "max_tokens",
+      "ModelKind": "Qualified",
+      "Documentation": "https://fireworksai.readme.io/reference/createchatcompletion"
+    },
+    {
+      "Id": "AzureOpenAI",
+      "Label": "Azure OpenAI / Microsoft Foundry",
+      "Protocol": "Responses",
+      "Endpoint": "",
+      "Auth": "ApiKey",
+      "OutputParameter": "max_output_tokens",
+      "ModelKind": "Simple",
+      "Documentation": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses"
+    },
+    {
+      "Id": "Qwen",
+      "Label": "Qwen / Alibaba Cloud Model Studio",
+      "Protocol": "Chat",
+      "Endpoint": "",
+      "Auth": "Bearer",
+      "OutputParameter": "max_tokens",
+      "ModelKind": "Simple",
+      "Documentation": "https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope"
+    },
+    {
+      "Id": "Ollama",
+      "Label": "Ollama (loopback)",
+      "Protocol": "Chat",
+      "Endpoint": "http://127.0.0.1:11434/v1/chat/completions",
+      "Auth": "OptionalBearer",
+      "OutputParameter": "max_tokens",
+      "ModelKind": "Qualified",
+      "Documentation": "https://docs.ollama.com/api/openai-compatibility"
+    },
+    {
+      "Id": "LMStudio",
+      "Label": "LM Studio (loopback)",
+      "Protocol": "Chat",
+      "Endpoint": "http://127.0.0.1:1234/v1/chat/completions",
+      "Auth": "OptionalBearer",
+      "OutputParameter": "max_tokens",
+      "ModelKind": "Qualified",
+      "Documentation": "https://lmstudio.ai/docs/developer/openai-compat"
+    }
+  ]
+}

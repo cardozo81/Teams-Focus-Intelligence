@@ -1,3 +1,37 @@
+# Catalog is shipped with the application, not read from a user configuration.
+$script:tfiExternalProviderCatalog=ConvertFrom-Json -InputObject ([IO.File]::ReadAllText((Join-Path $PSScriptRoot '../config/ai/providers.v1.json')))
+function Get-TfiAiExternalProvider([string]$Id) {
+    $matches=@($script:tfiExternalProviderCatalog.Providers | Where-Object {$_.Id -ceq $Id})
+    if ($matches.Count -ne 1) {throw 'TFI_AI_PROBE_CONFIG'}
+    $matches[0]
+}
+function Test-TfiAiExternalModel($Provider,$Model) {
+    if ($Model -isnot [string] -or $Model.Length -gt 128 -or $Model.Contains('..')) {return $false}
+    if ($Provider.ModelKind -ceq 'Simple') {return $Model -cmatch '\A[A-Za-z0-9][A-Za-z0-9_.-]{0,127}\z'}
+    if ($Model -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9_.-]*(?:/[A-Za-z0-9][A-Za-z0-9_.-]*)*(?::[A-Za-z0-9][A-Za-z0-9_.-]*)?\z') {return $false}
+    # Do not allow server-side presets, auto routing or online model variants at the gateway.
+    if ($Provider.Id -ceq 'OpenRouter' -and ($Model -ceq 'openrouter/auto' -or $Model -clike '*:online' -or $Model -clike '*:free' -or $Model -clike '*:nitro' -or $Model -clike '*:floor')) {return $false}
+    return $true
+}
+function Get-TfiAiExternalEndpoint($Connection,$Provider) {
+    $declared=if ('Endpoint' -cin @($Connection.PSObject.Properties.Name)) {$Connection.Endpoint} else {''}
+    if ($declared -isnot [string]) {throw 'TFI_AI_PROBE_CONFIG'}
+    if ($Provider.Id -cin @('AzureOpenAI','Qwen')) {
+        if (-not $declared -and -not $Connection.Enabled) {return ''}
+        $pattern=if ($Provider.Id -ceq 'AzureOpenAI') {'\Ahttps://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.openai\.azure\.com/openai/v1/responses\z'}
+            else {'\Ahttps://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.(?:ap-southeast-1|cn-beijing|cn-hongkong|us-east-1|ap-northeast-1)\.maas\.aliyuncs\.com/compatible-mode/v1/chat/completions\z'}
+        if ($declared -cnotmatch $pattern) {throw 'TFI_AI_PROBE_CONFIG'}
+        return $declared
+    }
+    $uri=$Provider.Endpoint.Replace('{model}',$Connection.Model)
+    if ($declared -and $declared -cne $uri) {throw 'TFI_AI_PROBE_CONFIG'}
+    $uri
+}
+function Test-TfiAiExternalCredential($Connection) {
+    $p=Get-TfiAiExternalProvider $Connection.Provider
+    return ($p.Auth -ceq 'OptionalBearer' -or -not [string]::IsNullOrEmpty($Connection.ApiKey))
+}
+
 # External provider protocol boundary, synthetic connection probe only.
 # No source adapters, arbitrary messages, tools, or canonical state changes.
 function Get-TfiAiProbeFields($Object, [string[]]$Required, [string[]]$Optional = @()) {
@@ -18,8 +52,8 @@ function Get-TfiAiProbeConnection($Configuration, [string]$ConnectionId) {
         Get-TfiAiProbeFields $c @('ConnectionId','Provider','Enabled','Model','ApiKey','TimeoutMs','MaxOutputTokens') @('Endpoint')
         if ($c.ConnectionId -isnot [string] -or $c.ConnectionId -cnotmatch '\A[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}\z' -or
             $c.ConnectionId -in $ids -or $c.Enabled -isnot [bool] -or
-            $c.Provider -isnot [string] -or $c.Provider -cnotin @('OpenAI','Anthropic','DeepSeek','Gemini') -or
-            $c.Model -isnot [string] -or $c.Model -cnotmatch '\A[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}\z' -or
+            $c.Provider -isnot [string] -or
+            -not (Test-TfiAiExternalModel (Get-TfiAiExternalProvider $c.Provider) $c.Model) -or
             $c.ApiKey -isnot [string] -or ($c.ApiKey.Length -gt 0 -and $c.ApiKey -cnotmatch '\A[!-~]{1,4096}\z') -or
             ($c.TimeoutMs -isnot [int] -and $c.TimeoutMs -isnot [long]) -or $c.TimeoutMs -lt 1000 -or $c.TimeoutMs -gt 120000 -or
             ($c.MaxOutputTokens -isnot [int] -and $c.MaxOutputTokens -isnot [long]) -or $c.MaxOutputTokens -lt 64 -or $c.MaxOutputTokens -gt 1024) {
@@ -34,41 +68,37 @@ function Get-TfiAiProbeConnection($Configuration, [string]$ConnectionId) {
 }
 
 function New-TfiAiProbeRequest($Connection,$Evidence=$null) {
-    if ($Connection.Model -isnot [string] -or $Connection.Model -cnotmatch '\A[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}\z' -or
-        $Connection.ApiKey -isnot [string] -or ($Connection.ApiKey.Length -gt 0 -and $Connection.ApiKey -cnotmatch '\A[!-~]{1,4096}\z')) { throw 'TFI_AI_PROBE_CONFIG' }
-    $model = $Connection.Model
-    $limit = $Connection.MaxOutputTokens
-    $prompt = 'This is a synthetic connectivity test. Reply with exactly TFI_OK and nothing else.'
-    if ($null -ne $Evidence) { $prompt = New-TfiAiExternalPrompt $Evidence }
-    $headers = @{}
-    switch -CaseSensitive ($Connection.Provider) {
-        'OpenAI' {
-            $uri = 'https://api.openai.com/v1/responses'
-            $headers.Authorization = 'Bearer ' + $Connection.ApiKey
-            $body = @{model=$model;input=$prompt;max_output_tokens=$limit;store=$false;stream=$false}
-        }
-        'Anthropic' {
-            $uri = 'https://api.anthropic.com/v1/messages'
-            $headers['x-api-key'] = $Connection.ApiKey
-            $headers['anthropic-version'] = '2023-06-01'
-            $body = @{model=$model;messages=@(@{role='user';content=$prompt});max_tokens=$limit;stream=$false}
-        }
-        'DeepSeek' {
-            $uri = 'https://api.deepseek.com/chat/completions'
-            $headers.Authorization = 'Bearer ' + $Connection.ApiKey
-            $body = @{model=$model;messages=@(@{role='user';content=$prompt});max_tokens=$limit;stream=$false}
-        }
-        'Gemini' {
-            $uri = 'https://generativelanguage.googleapis.com/v1beta/models/' + $model + ':generateContent'
-            $headers['x-goog-api-key'] = $Connection.ApiKey
-            $body = @{contents=@(@{role='user';parts=@(@{text=$prompt})});generationConfig=@{maxOutputTokens=$limit;candidateCount=1}}
-        }
-        default { throw 'TFI_AI_PROBE_CONFIG' }
+    $provider=Get-TfiAiExternalProvider $Connection.Provider
+    if (-not (Test-TfiAiExternalModel $provider $Connection.Model) -or
+        $Connection.ApiKey -isnot [string] -or ($Connection.ApiKey.Length -gt 0 -and $Connection.ApiKey -cnotmatch '\A[!-~]{1,4096}\z')) {throw 'TFI_AI_PROBE_CONFIG'}
+    $uri=Get-TfiAiExternalEndpoint $Connection $provider
+    $model=$Connection.Model;$limit=$Connection.MaxOutputTokens
+    $prompt='This is a synthetic connectivity test. Reply with exactly TFI_OK and nothing else.'
+    if ($null -ne $Evidence) {$prompt=New-TfiAiExternalPrompt $Evidence}
+    $headers=@{}
+    switch -CaseSensitive ($provider.Auth) {
+        'Bearer' {$headers.Authorization='Bearer '+$Connection.ApiKey}
+        'OptionalBearer' {if ($Connection.ApiKey.Length -gt 0) {$headers.Authorization='Bearer '+$Connection.ApiKey}}
+        'ApiKey' {$headers['api-key']=$Connection.ApiKey}
+        'Anthropic' {$headers['x-api-key']=$Connection.ApiKey;$headers['anthropic-version']='2023-06-01'}
+        'Google' {$headers['x-goog-api-key']=$Connection.ApiKey}
+        default {throw 'TFI_AI_PROBE_CONFIG'}
     }
-    # Fixed HTTPS destination; no custom endpoint or redirect in this slice.
-    if ('Endpoint' -cin @($Connection.PSObject.Properties.Name) -and
-        ($Connection.Endpoint -isnot [string] -or $Connection.Endpoint -cne $uri)) { throw 'TFI_AI_PROBE_CONFIG' }
-    [pscustomobject]@{Uri=$uri;Headers=$headers;Body=$body}
+    switch -CaseSensitive ($provider.Protocol) {
+        'Responses' {
+            $body=@{model=$model;input=$prompt;max_output_tokens=$limit;store=$false;stream=$false}
+            if ($provider.Id -ceq 'Perplexity') {$body.tools=@()}
+        }
+        'Messages' {$body=@{model=$model;messages=@(@{role='user';content=$prompt});max_tokens=$limit;stream=$false}}
+        'Chat' {
+            $body=@{model=$model;messages=@(@{role='user';content=$prompt});stream=$false}
+            $body[$provider.OutputParameter]=$limit
+            if ($provider.Id -ceq 'OpenRouter') {$body.provider=@{allow_fallbacks=$false;require_parameters=$true;data_collection='deny'}}
+        }
+        'Gemini' {$body=@{contents=@(@{role='user';parts=@(@{text=$prompt})});generationConfig=@{maxOutputTokens=$limit;candidateCount=1}}}
+        default {throw 'TFI_AI_PROBE_CONFIG'}
+    }
+    [pscustomobject]@{Uri=$uri;Headers=$headers;Body=$body;Protocol=$provider.Protocol;Loopback=($provider.Auth -ceq 'OptionalBearer')}
 }
 
 function Get-TfiAiProbeCount($Value) {
@@ -102,12 +132,15 @@ function Convert-TfiAiProbeResponse([string]$Provider, [int]$HttpStatus, [string
     if ($p -isnot [pscustomobject]) { return $r }
     $pieces = @()
     $complete = $false
-    switch -CaseSensitive ($Provider) {
-        'OpenAI' {
+    try {$protocol=(Get-TfiAiExternalProvider $Provider).Protocol} catch {return $r}
+    $unexpected=$false
+    switch -CaseSensitive ($protocol) {
+        'Responses' {
             $r.InputTokens = Get-TfiAiProbeCount $p.usage.input_tokens
             $r.OutputTokens = Get-TfiAiProbeCount $p.usage.output_tokens
             $complete = $p.status -ceq 'completed'
             foreach ($item in @($p.output)) {
+                if ($null -ne $item -and $item.type -cnotin @('message','reasoning')) {$unexpected=$true}
                 if ($item.type -ceq 'message' -and $item.role -ceq 'assistant' -and $item.status -ceq 'completed') {
                     foreach ($part in @($item.content)) {
                         if ($part.type -ceq 'output_text' -and $part.text -is [string]) { $pieces += $part.text }
@@ -115,20 +148,23 @@ function Convert-TfiAiProbeResponse([string]$Provider, [int]$HttpStatus, [string
                 }
             }
         }
-        'Anthropic' {
+        'Messages' {
             $r.InputTokens = Get-TfiAiProbeCount $p.usage.input_tokens
             $r.OutputTokens = Get-TfiAiProbeCount $p.usage.output_tokens
             $complete = $p.type -ceq 'message' -and $p.role -ceq 'assistant' -and $p.stop_reason -ceq 'end_turn'
             foreach ($part in @($p.content)) {
+                if ($null -ne $part -and $part.type -cnotin @('text','thinking','redacted_thinking')) {$unexpected=$true}
                 if ($part.type -ceq 'text' -and $part.text -is [string]) { $pieces += $part.text }
             }
         }
-        'DeepSeek' {
+        'Chat' {
             $r.InputTokens = Get-TfiAiProbeCount $p.usage.prompt_tokens
             $r.OutputTokens = Get-TfiAiProbeCount $p.usage.completion_tokens
             if (@($p.choices).Count -eq 1) {
                 $choice = @($p.choices)[0]
                 $complete = $choice.finish_reason -ceq 'stop' -and $choice.message.role -ceq 'assistant'
+                if ($null -ne $choice.message.tool_calls -and @($choice.message.tool_calls).Count -gt 0) {$unexpected=$true}
+                if ($null -ne $choice.message.function_call) {$unexpected=$true}
                 if ($choice.message.content -is [string]) { $pieces += $choice.message.content }
             }
         }
@@ -140,11 +176,13 @@ function Convert-TfiAiProbeResponse([string]$Provider, [int]$HttpStatus, [string
                 $choice = @($p.candidates)[0]
                 $complete = $choice.finishReason -ceq 'STOP' -and $choice.content.role -ceq 'model'
                 foreach ($part in @($choice.content.parts)) {
+                    if ($null -ne $part.functionCall -or $null -ne $part.executableCode -or $null -ne $part.codeExecutionResult) {$unexpected=$true}
                     if ($part.thought -ne $true -and $part.text -is [string]) { $pieces += $part.text }
                 }
             }
         }
     }
+    if ($unexpected) {$r.State='InvalidResponse';return $r}
     if (-not $complete) { $r.State = 'IncompleteOrInvalidResponse' }
     elseif ($null -ne $Evidence) {
         $r.State='InvalidResponse'
@@ -172,13 +210,14 @@ function Invoke-TfiAiSyntheticProbe($Connection, [switch]$AuthorizePaidProbe,$Ev
     try {
         $spec = New-TfiAiProbeRequest $Connection $Evidence
         if (-not $Connection.Enabled) { $result.State='Disabled'; return $result }
-        if ([string]::IsNullOrEmpty($Connection.ApiKey)) { $result.State='CredentialMissing'; return $result }
+        if (-not (Test-TfiAiExternalCredential $Connection)) { $result.State='CredentialMissing'; return $result }
         if (-not $AuthorizePaidProbe) { $result.State='ConfigurationValidNotTested'; return $result }
         Add-Type -AssemblyName System.Net.Http -ErrorAction Stop
         $handler = [System.Net.Http.HttpClientHandler]::new()
         $handler.AllowAutoRedirect = $false
         $handler.UseCookies = $false
         $handler.UseDefaultCredentials = $false
+        if ($spec.Loopback) {$handler.UseProxy=$false}
         $client = [System.Net.Http.HttpClient]::new($handler)
         $client.Timeout = [timespan]::FromMilliseconds($Connection.TimeoutMs)
         $client.MaxResponseContentBufferSize = 1048576
